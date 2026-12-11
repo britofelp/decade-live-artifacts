@@ -1,0 +1,101 @@
+# Privacy-gate allowlist: name-like phrases that are NOT personal data. One per line, case-insensitive.
+# Add only products, companies, papers, document terms. Never a person's name.
+# Company CNPJs may be added as 14 digits, without punctuation.
+Decade AI Case
+Decade Case
+Live AI Artifacts
+Ask Decade
+Open Finance
+OFB Accounts
+OFB Credit Cards
+Thinking Machines
+Mercado Libre
+Copilot Money
+Actual Budget
+Event Sourcing
+Claude Haiku
+MOSTLY CONTRADICTED
+Rent PIX
+Holder CPF
+The PIX
+The PDF
+The LLM
+An LLM
+Which LLM
+In README
+Each URL
+Vercel Gateway
+Ask Felipe
+# Generic words from transaction labels (bank, provider, transfer type)
+Nubank
+OpenAI
+Transferencia
+# Process vocabulary (warnings only)
+PASS WITH ISSUES
+Claude Code
+AI Gateway
+Review Log
+# One-word lines exempt a word from the export denylist (privacy_gate check 3).
+# Only generic vocabulary: English words, banking/transaction terms, banks, big merchants.
+# NEVER a person's first name or surname (the owner's name is blinded instead, protocol §4).
+the
+run
+code
+via
+out
+web
+part
+line
+free
+live
+real
+person
+card
+bill
+account
+payments
+pending
+view
+store
+stores
+incl
+auto
+pix
+ted
+boleto
+pagamento
+operacao
+credito
+debito
+vista
+transporte
+tarifa
+restaurante
+outros
+mercado
+supermercado
+estorno
+cashback
+brasil
+itau
+bradesco
+nubank
+copilot
+parcela
+saldo
+imposto
+salario
+investimento
+tesouro
+energia
+internet
+poupanca
+escola
+vivo
+ifood
+amazon
+fatura
+transferencia
+compra
+juros
+aluguel

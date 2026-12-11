@@ -1,0 +1,18 @@
+# Raw Open Finance exports: personal data, never committed. See README for where to put them.
+data/
+# Any JSON outside docs/ (exports, run outputs, caches)
+*.json
+!docs/**/*.json
+# Spike outputs
+spikes/**/out*
+# OS / tooling
+.DS_Store
+.omc/
+__pycache__/
+# Prototype run outputs (ledgers, analyses) until Q-013 decides what gets committed
+runs/
+# Keep shared Claude Code settings committable; local settings stay ignored
+!.claude/settings.json
+# Prototype test fixtures are synthetic (never copied from data/) and committed
+!prototype/tests/fixtures/*.json
+.venv/
