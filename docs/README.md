@@ -17,7 +17,8 @@ Read in this order: brief → decisions → open questions → latest doc per ph
 - `process/allowlist.txt`: names and terms the privacy gate lets through
 
 ## Research (`research/`, scripts in `research/scripts/`)
-_none yet_
+- `research/2026-12-11-q008-count-once.md`: Q-008, counting bill payments, exchanges and loan payments once (bill payment = one `bill.payments[]` entry; card `PAGAMENTO` is a purchase; CC ∪ BT by ID; FX once per operation). Status in the doc
+- `research/2026-12-11-q016-sync-model.md`: Q-016, how Open Finance receivers sync and keep data (incremental sync into an own store; monthly call caps; no data webhooks found). Status in the doc
 
 ## Analysis (`analysis/`)
 _none yet_
