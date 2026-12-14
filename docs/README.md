@@ -27,7 +27,7 @@ _none yet_
 _none yet_
 
 ## Build (`build/`, code in `../prototype/`)
-_none yet_
+- `build/2026-12-11-increment-1-skeleton.md`: walking skeleton on U1 (mock OFB server → raw store → count-once ledger → HTML), warm determinism. Status in the doc
 
 ## Verification (`verification/`)
 - `verification/2026-12-09-process.md`: the process itself, PASS WITH ISSUES (8 majors: no build or measurement step, exit rules, privacy rule and gate)

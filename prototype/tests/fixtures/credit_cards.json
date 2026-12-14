@@ -1,0 +1,26 @@
+[
+ {
+  "id": "card-synth-A",
+  "list_metadata": {"creditCardNetwork": "VISA", "productType": "GOLD", "name": "SYNTHETIC CARD"},
+  "transactions": [
+   {"transactionId": "c-01", "creditDebitType": "DEBITO", "transactionType": "PAGAMENTO", "paymentType": "A_VISTA", "transactionName": "SYNTHETIC STORE", "amount": {"amount": "200.00", "currency": "BRL"}, "brazilianAmount": {"amount": "200.00", "currency": "BRL"}, "transactionDateTime": "2026-01-08T03:00:00.000Z", "billPostDate": "2026-01-08", "billId": "bill-1"},
+   {"transactionId": "c-02", "creditDebitType": "DEBITO", "transactionType": "PAGAMENTO", "paymentType": "A_VISTA", "transactionName": "SYNTHETIC ABROAD", "amount": {"amount": "10.00", "currency": "USD"}, "brazilianAmount": {"amount": "55.00", "currency": "BRL"}, "transactionDateTime": "2026-01-12T03:00:00.000Z", "billPostDate": "2026-01-12", "billId": "bill-1"},
+   {"transactionId": "c-03", "creditDebitType": "DEBITO", "transactionType": "PAGAMENTO", "paymentType": "A_PRAZO", "chargeIdentificator": 1, "chargeNumber": 2, "transactionName": "SYNTHETIC SOFA", "amount": {"amount": "100.00", "currency": "BRL"}, "brazilianAmount": {"amount": "100.00", "currency": "BRL"}, "transactionDateTime": "2026-01-15T03:00:00.000Z", "billPostDate": "2026-01-15", "billId": "bill-1"},
+   {"transactionId": "c-04", "creditDebitType": "DEBITO", "transactionType": "PAGAMENTO", "paymentType": "A_PRAZO", "chargeIdentificator": 2, "chargeNumber": 2, "transactionName": "SYNTHETIC SOFA", "amount": {"amount": "100.00", "currency": "BRL"}, "brazilianAmount": {"amount": "100.00", "currency": "BRL"}, "transactionDateTime": "2026-01-15T03:00:00.000Z", "billPostDate": "2026-02-15", "billForecastDate": "2026-03"},
+   {"transactionId": "c-05", "creditDebitType": "CREDITO", "transactionType": "PAGAMENTO", "transactionName": "PAGAMENTO RECEBIDO", "amount": {"amount": "300.00", "currency": "BRL"}, "brazilianAmount": {"amount": "300.00", "currency": "BRL"}, "transactionDateTime": "2026-02-09T03:00:00.000Z", "billPostDate": "2026-02-09"},
+   {"transactionId": "c-06", "creditDebitType": "DEBITO", "transactionType": "PAGAMENTO", "paymentType": "A_VISTA", "transactionName": "SYNTHETIC PLACEHOLDER", "amount": {"amount": "15.00", "currency": "BRL"}, "brazilianAmount": {"amount": "15.00", "currency": "BRL"}, "transactionDateTime": "2026-03-02T03:00:00.000Z", "billPostDate": "0001-01-01"}
+  ],
+  "transactions_current": [],
+  "bills": [
+   {
+    "bill": {"billId": "bill-1", "billClosingDate": "2026-01-31", "dueDate": "2026-02-08", "billTotalAmount": {"amount": "385.00", "currency": "BRL"}, "billMinimumAmount": {"amount": "38.50", "currency": "BRL"}, "isInstalment": false, "financeCharges": [],
+             "payments": [{"valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO", "paymentDate": "2026-02-09", "paymentMode": "DEBITO_CONTA_CORRENTE", "amount": "300.00", "currency": "BRL"}]},
+    "transactions": [
+     {"transactionId": "c-01", "creditDebitType": "DEBITO", "transactionType": "PAGAMENTO", "paymentType": "A_VISTA", "transactionName": "SYNTHETIC STORE", "amount": {"amount": "200.00", "currency": "BRL"}, "brazilianAmount": {"amount": "200.00", "currency": "BRL"}, "transactionDateTime": "2026-01-08T03:00:00.000Z", "billPostDate": "2026-01-08", "billId": "bill-1"},
+     {"transactionId": "c-02", "creditDebitType": "DEBITO", "transactionType": "PAGAMENTO", "paymentType": "A_VISTA", "transactionName": "SYNTHETIC ABROAD", "amount": {"amount": "10.00", "currency": "USD"}, "brazilianAmount": {"amount": "50.00", "currency": "BRL"}, "transactionDateTime": "2026-01-12T03:00:00.000Z", "billPostDate": "2026-01-12", "billId": "bill-1"},
+     {"transactionId": "c-07", "creditDebitType": "DEBITO", "transactionType": "PAGAMENTO", "paymentType": "A_VISTA", "transactionName": "SYNTHETIC BT ONLY", "amount": {"amount": "30.00", "currency": "BRL"}, "brazilianAmount": {"amount": "30.00", "currency": "BRL"}, "transactionDateTime": "2026-01-25T03:00:00.000Z", "billPostDate": "2026-01-25", "billId": "bill-1"}
+    ]
+   }
+  ]
+ }
+]

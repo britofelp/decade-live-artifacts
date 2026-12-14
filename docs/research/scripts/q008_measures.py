@@ -10,7 +10,7 @@ Run (from the project root):
 Inputs : <root>/openfinance-{1,2,3}/connection_raw_snapshot/<type>/<uuid>/<uuid>/{accounts,credit_cards,
          credit_operations,exchanges}.json  -> U1, U2, U3. customer_data.json is never opened.
 Outputs: stdout = compact summary (Markdown). Full results (Markdown tables) are written to
-         /private/tmp/claude-501/s/447169820793/scratchpad/q008/out_full.txt (a 2nd CLI argument overrides
+         runs/research/q008_out_full.txt (git-ignored) (a 2nd CLI argument overrides
          the path; keep it outside the repo). Runtime goes to stderr. Aggregates only:
          counts, cents sums, percentages, histograms. No names, documents, IDs or free text.
 Deterministic: no randomness, everything sorted; tie-break (container key, array index), never printed.

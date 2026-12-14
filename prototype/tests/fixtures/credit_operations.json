@@ -1,0 +1,12 @@
+{
+ "loans": [
+  {
+   "id": "loan-synth-1",
+   "identification": {"data": {"productType": "EMPRESTIMOS", "productSubType": "CREDITO_PESSOAL_SEM_CONSIGNACAO", "contractDate": "2025-12-01"}},
+   "payments": {"data": {"paidInstalments": 2, "contractOutstandingBalance": "0.00", "releases": [
+     {"paymentId": "rel-1", "isOverParcelPayment": false, "paidDate": "2026-02-15", "currency": "BRL", "paidAmount": "80.00"},
+     {"paymentId": "rel-2", "isOverParcelPayment": false, "paidDate": "2026-03-15", "currency": "BRL", "paidAmount": "80.00"}
+   ]}}
+  }
+ ]
+}
