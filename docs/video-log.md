@@ -25,3 +25,4 @@ The backbone of the 5–10 minute video (D3: "the paths you rejected are as inte
 | 2026-12-11 | Serve pending rows flagged, replace when posted (D-012) | taken | Resolves the D-003 / D-010 tension; gives a real update path without altering data | D-012; `research/2026-12-11-q016-sync-model.md` |
 | 2026-12-11 | Skeleton before judgment: mock OFB server, raw store, count-once ledger and HTML first, with no model calls | taken | The count-once rules are approach-independent (D-001 still proposed) and every later number sits on them | `build/2026-12-11-increment-1-skeleton.md` |
 | 2026-12-11 | Serve the export's snapshot balance from the mock | rejected | It would leak the future into early cuts | `build/2026-12-11-increment-1-skeleton.md` §Assumptions |
+| 2026-12-14 | Call Claude through headless Claude Code instead of an API key (D-013) | taken | No key available; reports tokens and list-price cost per call, so cost is still measurable | D-013 |
