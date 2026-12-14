@@ -48,7 +48,7 @@ class LedgerRecord(unittest.TestCase):
     def test_record_has_every_contract_field(self):
         self.assertEqual(quiet_main(self.args + ["--cut", C1])[0], 0)
         (r,) = self.recs()
-        for k in ("user", "cut", "totals", "new_since_previous_cut", "model_calls", "tokens", "cost_usd",
+        for k in ("user", "cut", "totals", "new_since_previous_cut", "model_calls", "tokens_in", "tokens_out", "cost_usd",
                   "wall_time_s", "transactions_total", "ledger_sha256", "sync"):
             self.assertIn(k, r)
         self.assertEqual((r["user"], r["cut"]), ("U9", C1))
@@ -57,7 +57,7 @@ class LedgerRecord(unittest.TestCase):
         quiet_main(self.args + ["--cut", C1])
         (r,) = self.recs()
         self.assertEqual(r["model_calls"], {"haiku": 0, "sonnet": 0, "opus": 0})
-        self.assertEqual((r["tokens"], r["cost_usd"]), (0, 0.0))
+        self.assertEqual((r["tokens_in"], r["tokens_out"], r["cost_usd"]), (0, 0, 0.0))
 
     def test_wall_time_is_a_positive_number(self):
         quiet_main(self.args + ["--cut", C1])
@@ -106,9 +106,9 @@ class WarmCheckCanFail(unittest.TestCase):
         real = run.render
         calls = []
 
-        def flaky(conn, user, cut):
+        def flaky(conn, user, cut, led):
             calls.append(1)
-            return real(conn, user, cut) + ("<!-- %d -->" % len(calls))
+            return real(conn, user, cut, led) + ("<!-- %d -->" % len(calls))
 
         with mock.patch.object(run, "render", flaky):
             rc, out = quiet_main(self.args + ["--warm-check", "--cut", C2])

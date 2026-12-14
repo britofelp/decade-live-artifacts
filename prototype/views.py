@@ -23,7 +23,7 @@ def _table(header, rows, numeric_from=1):
     return "\n".join(out)
 
 
-def render(conn, user, cut):
+def render(conn, user, cut, led):
     q = conn.execute
     months = q("SELECT month, SUM(CASE WHEN direction='in' THEN cents ELSE 0 END),"
                " SUM(CASE WHEN direction='out' THEN cents ELSE 0 END) FROM ledger_entries WHERE counted=1"
@@ -62,6 +62,17 @@ def render(conn, user, cut):
         "excluded. Amounts in BRL. Model calls: 0.</p>",
         "<h2>Cashflow by month</h2>",
         _table(("Month", "Inflow", "Outflow", "Net"), mrows),
+        "<h2>Closed months restated since the previous cut</h2>",
+        _table(("Month", "Inflow before", "Inflow now", "Outflow before", "Outflow now", "Why (rows)"),
+               [(r["month"], r["inflow_before"], r["inflow_after"], r["outflow_before"], r["outflow_after"],
+                 "; ".join("%s: %d" % kv for kv in sorted(r["causes"].items())))
+                for r in led["restated_closed_months"]] or [("none", "", "", "", "", "")]),
+        "<h2>Data warnings</h2>",
+        _table(("What", "Count", "Value"), [
+            ("foreign rows without a BRL value (excluded)", led["counts"]["fx_missing_brl"], "unknown"),
+            ("card rows suspected to be counted twice under two ids (still counted)",
+             led["counts"]["suspected_card_duplicates"]["rows"], led["counts"]["suspected_card_duplicates"]["value"]),
+        ] + [("bill-only foreign rows, BRL check: " + k, v, "") for k, v in led["counts"]["bill_only_fx_check"].items()]),
         "<h2>Mirrors, pending, replaced</h2>",
         _table(("What", "Count"), misc),
         "<h2>Ledger units by kind, status and role</h2>",

@@ -69,7 +69,7 @@ def run_cut(conn, base, user, cut, out_root, mode, jsonl_path):
     led = build(conn, cut)
     led["user"] = user
     ledger_bytes = canonical(led)
-    html_bytes = render(conn, user, cut).encode("utf-8")
+    html_bytes = render(conn, user, cut, led).encode("utf-8")
     wall = round(time.perf_counter() - t0, 3)
     d = os.path.join(out_root, "cut-%s" % cut)
     os.makedirs(d, exist_ok=True)
@@ -88,7 +88,9 @@ def run_cut(conn, base, user, cut, out_root, mode, jsonl_path):
         "transactions_total": c["transactions_total"], "new_since_previous_cut": c["new_since_previous_cut"],
         "pending": c["pending"], "replaced": c["replaced_by_id"] + c["replaced_linked"], "matured": c["matured"],
         "mirrors": c["mirrors"], "totals": led["totals"],
-        "model_calls": {"haiku": 0, "sonnet": 0, "opus": 0}, "tokens": 0, "cost_usd": 0.0, "cost_note": COST_NOTE,
+        "restated_closed_months": led["restated_closed_months"], "fx_missing_brl": c["fx_missing_brl"],
+        "bill_only_fx_check": c["bill_only_fx_check"], "suspected_card_duplicates": c["suspected_card_duplicates"],
+        "model_calls": {"haiku": 0, "sonnet": 0, "opus": 0}, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "cost_note": COST_NOTE,
         "wall_time_s": wall, "sync": summary, "calls_vs_caps": caps,
         "ledger_sha256": hashlib.sha256(ledger_bytes).hexdigest(),
         "html_sha256": hashlib.sha256(html_bytes).hexdigest(),
