@@ -1,4 +1,5 @@
 """Small shared helpers: money as integer cents, ISO dates, canonical JSON. Stdlib only (Python 3.9)."""
+
 import datetime
 import json
 from decimal import Decimal, ROUND_HALF_UP
@@ -59,4 +60,6 @@ def month_ends(first, last):
 
 def canonical(obj):
     """Canonical JSON bytes: sorted keys, fixed separators, UTF-8, trailing newline."""
-    return (json.dumps(obj, sort_keys=True, ensure_ascii=False, indent=1, separators=(",", ": ")) + "\n").encode("utf-8")
+    return (
+        json.dumps(obj, sort_keys=True, ensure_ascii=False, indent=1, separators=(",", ": ")) + "\n"
+    ).encode("utf-8")

@@ -11,6 +11,7 @@ cursor - 40 days (a bill becomes visible only after its last payment; payments t
 weeks). Lists, transactions-current, loan payments and exchange events are re-read every sync; bill
 transactions and exchange details are fetched once per bill / operation.
 """
+
 import datetime
 import hashlib
 import json
@@ -68,7 +69,9 @@ def open_store(path):
     return conn
 
 
-_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # localhost only, ignore proxy env
+_OPENER = urllib.request.build_opener(
+    urllib.request.ProxyHandler({})
+)  # localhost only, ignore proxy env
 
 
 def http_get(url):
@@ -84,10 +87,17 @@ class Syncer:
         self.conn, self.base, self.page_size = conn, base_url, page_size
         self.cut = cut if isinstance(cut, datetime.date) else datetime.date.fromisoformat(cut)
         self.cut_s = self.cut.isoformat()
-        self.run = (conn.execute("SELECT COALESCE(MAX(sync_run), 0) FROM sync_log").fetchone()[0]
-                    or 0) + 1
-        self.run = max(self.run, (conn.execute("SELECT COALESCE(MAX(sync_run), 0) FROM raw_responses")
-                                  .fetchone()[0] or 0) + 1)
+        self.run = (
+            conn.execute("SELECT COALESCE(MAX(sync_run), 0) FROM sync_log").fetchone()[0] or 0
+        ) + 1
+        self.run = max(
+            self.run,
+            (
+                conn.execute("SELECT COALESCE(MAX(sync_run), 0) FROM raw_responses").fetchone()[0]
+                or 0
+            )
+            + 1,
+        )
         self.seq = 0
         self.summary = {"sync_run": self.run, "calls": 0, "pages": 0, "raw_rows": 0, "errors": 0}
 
@@ -95,13 +105,15 @@ class Syncer:
     def cursor(self, endpoint, resource):
         row = self.conn.execute(
             "SELECT MAX(window_to) FROM sync_log WHERE endpoint=? AND resource=? AND status='ok' AND cut<=?",
-            (endpoint, resource, self.cut_s)).fetchone()
+            (endpoint, resource, self.cut_s),
+        ).fetchone()
         return datetime.date.fromisoformat(row[0]) if row and row[0] else None
 
     def fetched_before(self, endpoint, resource):
         row = self.conn.execute(
             "SELECT 1 FROM sync_log WHERE endpoint=? AND resource=? AND status='ok' AND cut<=? LIMIT 1",
-            (endpoint, resource, self.cut_s)).fetchone()
+            (endpoint, resource, self.cut_s),
+        ).fetchone()
         return row is not None
 
     def window(self, endpoint, resource, overlap=OVERLAP_DAYS):
@@ -127,8 +139,18 @@ class Syncer:
             self.conn.execute(
                 "INSERT INTO raw_responses (cut, sync_run, endpoint, resource, params, fetched_seq, http_status,"
                 " sha256, body) VALUES (?,?,?,?,?,?,?,?,?)",
-                (self.cut_s, self.run, endpoint, resource, params, self.seq, st,
-                 hashlib.sha256(body).hexdigest(), sqlite3.Binary(body)))
+                (
+                    self.cut_s,
+                    self.run,
+                    endpoint,
+                    resource,
+                    params,
+                    self.seq,
+                    st,
+                    hashlib.sha256(body).hexdigest(),
+                    sqlite3.Binary(body),
+                ),
+            )
             self.summary["raw_rows"] += 1
             if st != 200:
                 status = "HTTP %d" % st
@@ -154,8 +176,20 @@ class Syncer:
         self.conn.execute(
             "INSERT INTO sync_log (cut, sync_run, endpoint, resource, window_from, window_to, calls, pages, cap,"
             " used_in_month, status) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-            (self.cut_s, self.run, endpoint, resource, wf.isoformat() if wf else None,
-             wt.isoformat() if wt else None, calls, pages, cap, used, status))
+            (
+                self.cut_s,
+                self.run,
+                endpoint,
+                resource,
+                wf.isoformat() if wf else None,
+                wt.isoformat() if wt else None,
+                calls,
+                pages,
+                cap,
+                used,
+                status,
+            ),
+        )
         return status == "ok", data
 
     # -------------------------------------------------------------- the sync plan
@@ -163,22 +197,46 @@ class Syncer:
         ok, accs = self.fetch("accounts.list", "-", ACC, {})
         for aid in sorted(a["accountId"] for a in accs or []):
             lo, hi = self.window("accounts.transactions", aid)
-            self.fetch("accounts.transactions", aid, "%s/%s/transactions" % (ACC, aid),
-                       {"fromBookingDate": lo.isoformat(), "toBookingDate": hi.isoformat()}, (lo, hi))
-            self.fetch("accounts.transactions-current", aid, "%s/%s/transactions-current" % (ACC, aid), {})
+            self.fetch(
+                "accounts.transactions",
+                aid,
+                "%s/%s/transactions" % (ACC, aid),
+                {"fromBookingDate": lo.isoformat(), "toBookingDate": hi.isoformat()},
+                (lo, hi),
+            )
+            self.fetch(
+                "accounts.transactions-current", aid, "%s/%s/transactions-current" % (ACC, aid), {}
+            )
         ok, cards = self.fetch("cards.list", "-", CARD, {})
         for cid in sorted(c["creditCardAccountId"] for c in cards or []):
             lo, hi = self.window("cards.transactions", cid)
-            self.fetch("cards.transactions", cid, "%s/%s/transactions" % (CARD, cid),
-                       {"fromTransactionDate": lo.isoformat(), "toTransactionDate": hi.isoformat()}, (lo, hi))
-            self.fetch("cards.transactions-current", cid, "%s/%s/transactions-current" % (CARD, cid), {})
+            self.fetch(
+                "cards.transactions",
+                cid,
+                "%s/%s/transactions" % (CARD, cid),
+                {"fromTransactionDate": lo.isoformat(), "toTransactionDate": hi.isoformat()},
+                (lo, hi),
+            )
+            self.fetch(
+                "cards.transactions-current", cid, "%s/%s/transactions-current" % (CARD, cid), {}
+            )
             lo, hi = self.window("cards.bills", cid, BILL_OVERLAP_DAYS)
-            ok, bills = self.fetch("cards.bills", cid, "%s/%s/bills" % (CARD, cid),
-                                   {"fromDueDate": lo.isoformat(), "toDueDate": hi.isoformat()}, (lo, hi))
+            ok, bills = self.fetch(
+                "cards.bills",
+                cid,
+                "%s/%s/bills" % (CARD, cid),
+                {"fromDueDate": lo.isoformat(), "toDueDate": hi.isoformat()},
+                (lo, hi),
+            )
             for bid in sorted(b["billId"] for b in bills or []):
                 res = "%s/%s" % (cid, bid)
                 if not self.fetched_before("cards.bill-transactions", res):
-                    self.fetch("cards.bill-transactions", res, "%s/%s/bills/%s/transactions" % (CARD, cid, bid), {})
+                    self.fetch(
+                        "cards.bill-transactions",
+                        res,
+                        "%s/%s/bills/%s/transactions" % (CARD, cid, bid),
+                        {},
+                    )
         for kind in ("loans", "financings"):
             base = "/open-banking/%s/v2/contracts" % kind
             ok, cons = self.fetch(kind + ".list", "-", base, {})

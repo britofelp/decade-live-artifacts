@@ -37,6 +37,7 @@ Rules (assumptions are marked [A]):
   snapshot balance, which would leak the future); every other endpoint: 30.
   Responses carry X-Mock-Call-Cap and X-Mock-Calls-Used headers for the sync log.
 """
+
 import datetime
 import json
 import os
@@ -71,7 +72,10 @@ ROUTES = [  # (endpoint name, regex); resource id groups follow the path order
     ("loans.list", re.compile(r"^/open-banking/loans/v2/contracts$")),
     ("loans.payments", re.compile(r"^/open-banking/loans/v2/contracts/([^/]+)/payments$")),
     ("financings.list", re.compile(r"^/open-banking/financings/v2/contracts$")),
-    ("financings.payments", re.compile(r"^/open-banking/financings/v2/contracts/([^/]+)/payments$")),
+    (
+        "financings.payments",
+        re.compile(r"^/open-banking/financings/v2/contracts/([^/]+)/payments$"),
+    ),
     ("exchanges.list", re.compile(r"^%s$" % EX)),
     ("exchanges.detail", re.compile(r"^%s/([^/]+)$" % EX)),
     ("exchanges.events", re.compile(r"^%s/([^/]+)/events$" % EX)),
@@ -105,7 +109,9 @@ def _d(s):
 
 
 def bill_visible_date(bill):
-    days = [_d(bill.get("dueDate"))] + [_d(p.get("paymentDate")) for p in bill.get("payments") or []]
+    days = [_d(bill.get("dueDate"))] + [
+        _d(p.get("paymentDate")) for p in bill.get("payments") or []
+    ]
     days = [x for x in days if x is not None]
     return max(days) if days else None
 
@@ -124,8 +130,10 @@ class Transmitter:
         self.lock = threading.Lock()
         self.acc = {a["id"]: a for a in self.data["accounts"]}
         self.cards = {c["id"]: c for c in self.data["credit_cards"]}
-        self.contracts = {k: {c["id"]: c for c in (self.data["credit_operations"].get(k) or [])}
-                          for k in ("loans", "financings")}
+        self.contracts = {
+            k: {c["id"]: c for c in (self.data["credit_operations"].get(k) or [])}
+            for k in ("loans", "financings")
+        }
         self.ops = {x["id"]: x for x in self.data["exchanges"]}
 
     # ------------------------------------------------------------ control
@@ -168,8 +176,10 @@ class Transmitter:
                     return self._serve(name, m.groups(), path, q)
             raise HttpError(404, "NAO_ENCONTRADO", "unknown path")
         except HttpError as e:
-            body = {"errors": [{"code": e.code, "title": e.code, "detail": e.msg}],
-                    "meta": {"requestDateTime": self._req_dt()}}
+            body = {
+                "errors": [{"code": e.code, "title": e.code, "detail": e.msg}],
+                "meta": {"requestDateTime": self._req_dt()},
+            }
             return e.status, json.dumps(body, sort_keys=True).encode("utf-8"), {}
 
     def _req_dt(self):
@@ -219,7 +229,9 @@ class Transmitter:
         except ValueError:
             raise HttpError(422, "PARAMETRO_INVALIDO", "bad page parameter")
         if page < 1 or size < 1 or size > PAGE_SIZE_MAX:
-            raise HttpError(422, "PARAMETRO_INVALIDO", "page >= 1, 1 <= page-size <= %d" % PAGE_SIZE_MAX)
+            raise HttpError(
+                422, "PARAMETRO_INVALIDO", "page >= 1, 1 <= page-size <= %d" % PAGE_SIZE_MAX
+            )
         return page, size
 
     def _link(self, path, q, page):
@@ -233,17 +245,30 @@ class Transmitter:
             pages = max(1, (total + size - 1) // size)
             if page > pages:
                 raise HttpError(422, "PAGINA_INEXISTENTE", "page beyond last page")
-            chunk = data[(page - 1) * size: page * size]
-            links = {"self": self._link(path, q, page), "first": self._link(path, q, 1),
-                     "last": self._link(path, q, pages)}
+            chunk = data[(page - 1) * size : page * size]
+            links = {
+                "self": self._link(path, q, page),
+                "first": self._link(path, q, 1),
+                "last": self._link(path, q, pages),
+            }
             if page > 1:
                 links["prev"] = self._link(path, q, page - 1)
             if page < pages:
                 links["next"] = self._link(path, q, page + 1)
-            return {"data": chunk, "links": links,
-                    "meta": {"totalRecords": total, "totalPages": pages, "requestDateTime": self._req_dt()}}
-        return {"data": data, "links": {"self": self._link(path, q, 1)},
-                "meta": {"totalRecords": 1, "totalPages": 1, "requestDateTime": self._req_dt()}}
+            return {
+                "data": chunk,
+                "links": links,
+                "meta": {
+                    "totalRecords": total,
+                    "totalPages": pages,
+                    "requestDateTime": self._req_dt(),
+                },
+            }
+        return {
+            "data": data,
+            "links": {"self": self._link(path, q, 1)},
+            "meta": {"totalRecords": 1, "totalPages": 1, "requestDateTime": self._req_dt()},
+        }
 
     # ------------------------------------------------------------ resources
     def _serve(self, name, ids, path, q):
@@ -251,9 +276,17 @@ class Transmitter:
         page, size = self._page(q)
         lo = hi = None
         if name in ("accounts.transactions", "cards.transactions"):
-            lo, hi = self._window(q, ("fromBookingDate", "fromTransactionDate"), ("toBookingDate", "toTransactionDate"))
+            lo, hi = self._window(
+                q,
+                ("fromBookingDate", "fromTransactionDate"),
+                ("toBookingDate", "toTransactionDate"),
+            )
         elif name.endswith("transactions-current"):
-            lo, hi = self._window(q, ("fromBookingDate", "fromTransactionDate"), ("toBookingDate", "toTransactionDate"))
+            lo, hi = self._window(
+                q,
+                ("fromBookingDate", "fromTransactionDate"),
+                ("toBookingDate", "toTransactionDate"),
+            )
             floor = C - datetime.timedelta(days=CURRENT_DAYS)
             lo = floor if lo is None or lo < floor else lo
         cap = self._cap(name, lo, hi)
@@ -265,8 +298,9 @@ class Transmitter:
             if counted and used >= cap:
                 raise HttpError(423, "LIMITE_MENSAL_EXCEDIDO", "monthly call limit reached")
             data = self._data(name, ids, q, lo, hi)
-            body = json.dumps(self._envelope(data, path, q, page, size), ensure_ascii=False,
-                              separators=(",", ":")).encode("utf-8")
+            body = json.dumps(
+                self._envelope(data, path, q, page, size), ensure_ascii=False, separators=(",", ":")
+            ).encode("utf-8")
             if counted:
                 used += 1
                 self.counters[ckey] = used
@@ -293,24 +327,44 @@ class Transmitter:
             return d is not None and d <= C and (lo is None or d >= lo) and d <= hi
 
         if name == "accounts.list":
-            return [{"accountId": a["id"], "type": ((a.get("detail") or {}).get("data") or {}).get("type"),
-                     "subtype": ((a.get("detail") or {}).get("data") or {}).get("subtype")}
-                    for a in self.data["accounts"]]
+            return [
+                {
+                    "accountId": a["id"],
+                    "type": ((a.get("detail") or {}).get("data") or {}).get("type"),
+                    "subtype": ((a.get("detail") or {}).get("data") or {}).get("subtype"),
+                }
+                for a in self.data["accounts"]
+            ]
         if name == "accounts.transactions":
-            return [r for r in self._get(self.acc, ids[0]).get("transactions") or [] if in_win(r.get("transactionDateTime"))]
+            return [
+                r
+                for r in self._get(self.acc, ids[0]).get("transactions") or []
+                if in_win(r.get("transactionDateTime"))
+            ]
         if name == "accounts.transactions-current":
-            return [r for r in self._get(self.acc, ids[0]).get("transactions_current") or []
-                    if in_win(r.get("transactionDateTime"))]
+            return [
+                r
+                for r in self._get(self.acc, ids[0]).get("transactions_current") or []
+                if in_win(r.get("transactionDateTime"))
+            ]
         if name == "accounts.balances":
             raise HttpError(404, "NAO_ENCONTRADO", "balances are not served at historical cuts")
         if name == "cards.list":
-            return [{"creditCardAccountId": c["id"],
-                     "creditCardNetwork": (c.get("list_metadata") or {}).get("creditCardNetwork"),
-                     "productType": (c.get("list_metadata") or {}).get("productType")}
-                    for c in self.data["credit_cards"]]
+            return [
+                {
+                    "creditCardAccountId": c["id"],
+                    "creditCardNetwork": (c.get("list_metadata") or {}).get("creditCardNetwork"),
+                    "productType": (c.get("list_metadata") or {}).get("productType"),
+                }
+                for c in self.data["credit_cards"]
+            ]
         if name in ("cards.transactions", "cards.transactions-current"):
             lname = "transactions" if name == "cards.transactions" else "transactions_current"
-            return [r for r in self._get(self.cards, ids[0]).get(lname) or [] if in_win(r.get("transactionDateTime"))]
+            return [
+                r
+                for r in self._get(self.cards, ids[0]).get(lname) or []
+                if in_win(r.get("transactionDateTime"))
+            ]
         if name == "cards.bills":
             flo = self._date_param(q, "fromDueDate")
             fhi = self._date_param(q, "toDueDate")
@@ -331,7 +385,11 @@ class Transmitter:
                     vis = bill_visible_date(bill)
                     if vis is None or vis > C:
                         break
-                    return [r for r in b.get("transactions") or [] if (_d(r.get("transactionDateTime")) or C) <= C]
+                    return [
+                        r
+                        for r in b.get("transactions") or []
+                        if (_d(r.get("transactionDateTime")) or C) <= C
+                    ]
             raise HttpError(404, "NAO_ENCONTRADO", "unknown or not yet visible bill")
         if name in ("loans.list", "financings.list"):
             kind = name.split(".")[0]
@@ -340,18 +398,28 @@ class Transmitter:
                 d = (c.get("identification") or {}).get("data") or {}
                 cd = _d(d.get("contractDate"))
                 if cd is None or cd <= C:
-                    out.append({"contractId": c["id"], "productType": d.get("productType"),
-                                "productSubType": d.get("productSubType")})
+                    out.append(
+                        {
+                            "contractId": c["id"],
+                            "productType": d.get("productType"),
+                            "productSubType": d.get("productSubType"),
+                        }
+                    )
             return out
         if name in ("loans.payments", "financings.payments"):
             c = self._get(self.contracts[name.split(".")[0]], ids[0])
             pdata = (c.get("payments") or {}).get("data") or {}
             out = dict(pdata)
-            out["releases"] = [r for r in pdata.get("releases") or [] if (_d(r.get("paidDate")) or C) <= C]
+            out["releases"] = [
+                r for r in pdata.get("releases") or [] if (_d(r.get("paidDate")) or C) <= C
+            ]
             return out
         if name == "exchanges.list":
-            return [{"operationId": x["id"]} for x in self.data["exchanges"]
-                    if (_d(((x.get("detail") or {}).get("data") or {}).get("operationDate")) or C) <= C]
+            return [
+                {"operationId": x["id"]}
+                for x in self.data["exchanges"]
+                if (_d(((x.get("detail") or {}).get("data") or {}).get("operationDate")) or C) <= C
+            ]
         if name == "exchanges.detail":
             x = self._get(self.ops, ids[0])
             d = (x.get("detail") or {}).get("data") or {}
@@ -393,6 +461,7 @@ def start(transmitter, port=0):
 
 if __name__ == "__main__":
     import argparse
+
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("export_dir")
     ap.add_argument("--as-of")

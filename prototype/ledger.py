@@ -41,6 +41,7 @@ Rules (Q-008 count-once, D-003 / D-012 pending):
   are paired only if both carry the same counterparty id and the same MCC.
 - Restatements: the previous cut is recomputed from raw; closed months whose totals differ are listed with causes.
 """
+
 import datetime
 import json
 import statistics
@@ -97,11 +98,21 @@ def greedy(left, right, ok, days_of):
 def load_raw(conn, cut_s):
     rows = conn.execute(
         "SELECT id, cut, endpoint, resource, params, body FROM raw_responses WHERE http_status=200 AND cut<=? "
-        "ORDER BY id", (cut_s,)).fetchall()
+        "ORDER BY id",
+        (cut_s,),
+    ).fetchall()
     out = []
     for rid, cut, ep, res, params, body in rows:
-        out.append({"id": rid, "cut": cut, "endpoint": ep, "resource": res, "params": json.loads(params),
-                    "data": json.loads(bytes(body))["data"]})
+        out.append(
+            {
+                "id": rid,
+                "cut": cut,
+                "endpoint": ep,
+                "resource": res,
+                "params": json.loads(params),
+                "data": json.loads(bytes(body))["data"],
+            }
+        )
     return out
 
 
@@ -116,9 +127,14 @@ def fx_check(ratio, reference):
 def _row_fields(row, versions):
     """Attributes the judgment layer reads, plus the earliest raw response that holds exactly this copy."""
     mcc = row.get("payeeMCC")
-    return {"tx_type": row.get("type") or row.get("transactionType"), "descriptor": row.get("transactionName"),
-            "cp_id": row.get("partieCnpjCpf"), "cp_person": row.get("partiePersonType"),
-            "mcc": str(mcc) if mcc else None, "raw_id": min(v[0] for v in versions if v[3] == row)}
+    return {
+        "tx_type": row.get("type") or row.get("transactionType"),
+        "descriptor": row.get("transactionName"),
+        "cp_id": row.get("partieCnpjCpf"),
+        "cp_person": row.get("partiePersonType"),
+        "mcc": str(mcc) if mcc else None,
+        "raw_id": min(v[0] for v in versions if v[3] == row),
+    }
 
 
 def compute(conn, cut):
@@ -140,12 +156,16 @@ def compute(conn, cut):
         elif ep in ("accounts.transactions", "accounts.transactions-current"):
             src = "tx" if ep == "accounts.transactions" else "cur"
             for row in data:
-                acc_v.setdefault((res, row.get("transactionId")), []).append((r["id"], r["cut"], src, row))
+                acc_v.setdefault((res, row.get("transactionId")), []).append(
+                    (r["id"], r["cut"], src, row)
+                )
         elif ep in ("cards.transactions", "cards.transactions-current", "cards.bill-transactions"):
             src = {"cards.transactions": "cc", "cards.transactions-current": "cur"}.get(ep, "bt")
             cid = res.split("/")[0]
             for row in data:
-                card_v.setdefault((cid, row.get("transactionId")), []).append((r["id"], r["cut"], src, row))
+                card_v.setdefault((cid, row.get("transactionId")), []).append(
+                    (r["id"], r["cut"], src, row)
+                )
         elif ep == "cards.bills":
             for b in data:
                 k = (res, b.get("billId"))
@@ -154,8 +174,14 @@ def compute(conn, cut):
         elif ep in ("loans.payments", "financings.payments"):
             kind = ep.split(".")[0]
             for row in data.get("releases") or []:
-                k = (kind, res, str(row.get("paymentId")), str(row.get("instalmentId")), str(row.get("paidDate")),
-                     str(row.get("paidAmount")))
+                k = (
+                    kind,
+                    res,
+                    str(row.get("paymentId")),
+                    str(row.get("instalmentId")),
+                    str(row.get("paidDate")),
+                    str(row.get("paidAmount")),
+                )
                 if k not in rels:
                     rels[k] = {"row": row, "first_seen": r["cut"]}
         elif ep == "exchanges.detail":
@@ -175,7 +201,13 @@ def compute(conn, cut):
 
     entries = []
     links = []
-    counts = {"pending": 0, "replaced_by_id": 0, "replaced_linked": 0, "matured": 0, "fx_missing_brl": 0}
+    counts = {
+        "pending": 0,
+        "replaced_by_id": 0,
+        "replaced_linked": 0,
+        "matured": 0,
+        "fx_missing_brl": 0,
+    }
 
     # ---------------------------------------------------------------- account units
     def acc_pending(src, row):
@@ -192,11 +224,24 @@ def compute(conn, cut):
         if no_brl:
             c = None
         d = date_of(row.get("transactionDateTime"))
-        entries.append({"key": "acc|%s|%s" % (aid, tid), "kind": "account", "label": acc_lab[aid], "res": aid,
-                        "date": d, "cents": c, "direction": "in" if row.get("creditDebitType") == "CREDITO" else "out",
-                        "status": "pending" if pend else "posted", "role": "fx_no_brl" if no_brl else "normal",
-                        "first_seen": min(v[1] for v in vs), "matured": False, "replaced_by_id": by_id,
-                        "pending_by_source": pend, **_row_fields(row, vs)})
+        entries.append(
+            {
+                "key": "acc|%s|%s" % (aid, tid),
+                "kind": "account",
+                "label": acc_lab[aid],
+                "res": aid,
+                "date": d,
+                "cents": c,
+                "direction": "in" if row.get("creditDebitType") == "CREDITO" else "out",
+                "status": "pending" if pend else "posted",
+                "role": "fx_no_brl" if no_brl else "normal",
+                "first_seen": min(v[1] for v in vs),
+                "matured": False,
+                "replaced_by_id": by_id,
+                "pending_by_source": pend,
+                **_row_fields(row, vs),
+            }
+        )
 
     # ---------------------------------------------------------------- card units
     rates = {}
@@ -229,21 +274,48 @@ def compute(conn, cut):
         first = min(v[1] for v in vs)
         post_d = bpd or tx_d
         matured = (not pend) and bpd is not None and first < bpd.isoformat()
-        entries.append({"key": "card|%s|%s" % (cid, tid), "kind": "card", "label": card_lab[cid], "res": cid,
-                        "date": post_d, "tx_date": tx_d, "cents": a,
-                        "direction": "in" if row.get("creditDebitType") == "CREDITO" else "out",
-                        "status": "pending" if pend else "posted",
-                        "role": "fx_no_brl" if cur != "BRL" and a is None else "normal", "first_seen": first,
-                        "matured": matured, "replaced_by_id": by_id, "pending_by_source": src_pending,
-                        "fx_check": check, **_row_fields(row, vs)})
+        entries.append(
+            {
+                "key": "card|%s|%s" % (cid, tid),
+                "kind": "card",
+                "label": card_lab[cid],
+                "res": cid,
+                "date": post_d,
+                "tx_date": tx_d,
+                "cents": a,
+                "direction": "in" if row.get("creditDebitType") == "CREDITO" else "out",
+                "status": "pending" if pend else "posted",
+                "role": "fx_no_brl" if cur != "BRL" and a is None else "normal",
+                "first_seen": first,
+                "matured": matured,
+                "replaced_by_id": by_id,
+                "pending_by_source": src_pending,
+                "fx_check": check,
+                **_row_fields(row, vs),
+            }
+        )
         srcs = {v[2] for v in vs}
         if raw_c is not None and tx_d is not None and len(srcs & {"cc", "bt"}) == 1:
             cn = None if row.get("chargeNumber") is None else str(row.get("chargeNumber"))
-            sig = (cid, row.get("creditDebitType"), row.get("transactionType"), raw_c, cur, tx_d,
-                   None if row.get("chargeIdentificator") is None else str(row.get("chargeIdentificator")),
-                   None if cn in ("0", "1") else cn)
-            bill = (row.get("billId"), None if is_sentinel(bpd_raw) or bpd is None else bpd.strftime("%Y-%m"))
-            twins.setdefault(sig, {"cc": [], "bt": []})["cc" if "cc" in srcs else "bt"].append((entries[-1], bill))
+            sig = (
+                cid,
+                row.get("creditDebitType"),
+                row.get("transactionType"),
+                raw_c,
+                cur,
+                tx_d,
+                None
+                if row.get("chargeIdentificator") is None
+                else str(row.get("chargeIdentificator")),
+                None if cn in ("0", "1") else cn,
+            )
+            bill = (
+                row.get("billId"),
+                None if is_sentinel(bpd_raw) or bpd is None else bpd.strftime("%Y-%m"),
+            )
+            twins.setdefault(sig, {"cc": [], "bt": []})["cc" if "cc" in srcs else "bt"].append(
+                (entries[-1], bill)
+            )
 
     # ---------------------------------------------------------------- cross-id CC/BT duplicates
     def same_bill(x, y):
@@ -260,7 +332,8 @@ def compute(conn, cut):
             for b, bb in twins[sig]["bt"]:
                 conf = same_bill(cb, bb)
                 if c["descriptor"] != b["descriptor"] and not (
-                        c["cp_id"] and c["mcc"] and (c["cp_id"], c["mcc"]) == (b["cp_id"], b["mcc"])):
+                    c["cp_id"] and c["mcc"] and (c["cp_id"], c["mcc"]) == (b["cp_id"], b["mcc"])
+                ):
                     conf = None  # different names need a positive counterparty id and MCC match
                 if conf is not None:
                     edges.append((conf, c["key"], b["key"], c, b))
@@ -283,10 +356,22 @@ def compute(conn, cut):
     pays = []
     for (cid, bid), b in sorted(bills.items(), key=lambda kv: (kv[0][0], str(kv[0][1]))):
         for i, p in enumerate(b["bill"].get("payments") or []):
-            pays.append({"key": "pay|%s|%s|%d" % (cid, bid, i), "kind": "bill_payment", "label": card_lab[cid],
-                         "res": cid, "date": date_of(p.get("paymentDate")), "cents": cents(p.get("amount")),
-                         "direction": None, "status": "posted", "role": "bill_payment", "first_seen": b["first_seen"],
-                         "matured": False, "replaced_by_id": False})
+            pays.append(
+                {
+                    "key": "pay|%s|%s|%d" % (cid, bid, i),
+                    "kind": "bill_payment",
+                    "label": card_lab[cid],
+                    "res": cid,
+                    "date": date_of(p.get("paymentDate")),
+                    "cents": cents(p.get("amount")),
+                    "direction": None,
+                    "status": "posted",
+                    "role": "bill_payment",
+                    "first_seen": b["first_seen"],
+                    "matured": False,
+                    "replaced_by_id": False,
+                }
+            )
     pays = [p for p in pays if p["date"] is not None and p["cents"] is not None]
 
     # ---------------------------------------------------------------- FX operations and loan releases
@@ -299,27 +384,65 @@ def compute(conn, cut):
         od = date_of(d.get("operationDate"))
         if v is None or od is None:
             continue
-        fx_entries.append({"key": "fx|%s" % oid, "kind": "fx_op", "label": fx_lab[oid], "res": oid, "date": od,
-                           "cents": v, "direction": "out" if d.get("operationType") == "VENDA" else "in",
-                           "status": "posted", "role": "normal", "first_seen": fx[oid]["first_seen"],
-                           "matured": False, "replaced_by_id": False, "events": len(fx[oid]["events"])})
+        fx_entries.append(
+            {
+                "key": "fx|%s" % oid,
+                "kind": "fx_op",
+                "label": fx_lab[oid],
+                "res": oid,
+                "date": od,
+                "cents": v,
+                "direction": "out" if d.get("operationType") == "VENDA" else "in",
+                "status": "posted",
+                "role": "normal",
+                "first_seen": fx[oid]["first_seen"],
+                "matured": False,
+                "replaced_by_id": False,
+                "events": len(fx[oid]["events"]),
+            }
+        )
     rel_entries = []
     for k in sorted(rels):
         row = rels[k]["row"]
         c, d = cents(row.get("paidAmount")), date_of(row.get("paidDate"))
         if c is None or d is None:
             continue
-        rel_entries.append({"key": "rel|%s" % "|".join(k), "kind": "loan_release", "label": con_lab[k[1]],
-                            "res": k[1], "date": d, "cents": c, "direction": "out", "status": "posted",
-                            "role": "normal", "first_seen": rels[k]["first_seen"], "matured": False,
-                            "replaced_by_id": False})
+        rel_entries.append(
+            {
+                "key": "rel|%s" % "|".join(k),
+                "kind": "loan_release",
+                "label": con_lab[k[1]],
+                "res": k[1],
+                "date": d,
+                "cents": c,
+                "direction": "out",
+                "status": "posted",
+                "role": "normal",
+                "first_seen": rels[k]["first_seen"],
+                "matured": False,
+                "replaced_by_id": False,
+            }
+        )
 
     # ---------------------------------------------------------------- pending replaced by a different id
     def link_pending(kind):
-        pend = [e for e in entries if e["kind"] == kind and e["status"] == "pending" and e["pending_by_source"]
-                and e["date"] is not None and e["cents"] is not None]
-        post = [e for e in entries if e["kind"] == kind and e["status"] == "posted" and e["date"] is not None
-                and e["cents"] is not None]
+        pend = [
+            e
+            for e in entries
+            if e["kind"] == kind
+            and e["status"] == "pending"
+            and e["pending_by_source"]
+            and e["date"] is not None
+            and e["cents"] is not None
+        ]
+        post = [
+            e
+            for e in entries
+            if e["kind"] == kind
+            and e["status"] == "posted"
+            and e["date"] is not None
+            and e["cents"] is not None
+        ]
         day = (lambda e: e["tx_date"] or e["date"]) if kind == "card" else (lambda e: e["date"])
         by = {}
         for q in post:
@@ -344,24 +467,48 @@ def compute(conn, cut):
     link_pending("card")
 
     # ---------------------------------------------------------------- mirrors
-    acc_posted = [e for e in entries if e["kind"] == "account" and e["status"] == "posted" and e["cents"] is not None
-                  and e["date"] is not None]
-    card_credit = [e for e in entries if e["kind"] == "card" and e["status"] == "posted" and e["direction"] == "in"
-                   and e["cents"] is not None and (e["tx_date"] or e["date"]) is not None]
+    acc_posted = [
+        e
+        for e in entries
+        if e["kind"] == "account"
+        and e["status"] == "posted"
+        and e["cents"] is not None
+        and e["date"] is not None
+    ]
+    card_credit = [
+        e
+        for e in entries
+        if e["kind"] == "card"
+        and e["status"] == "posted"
+        and e["direction"] == "in"
+        and e["cents"] is not None
+        and (e["tx_date"] or e["date"]) is not None
+    ]
     by_date = lambda e: e["date"]  # noqa: E731
-    for a, p, dc, dd in greedy([e for e in acc_posted if e["direction"] == "out"], pays, lambda a, p: True, by_date):
+    for a, p, dc, dd in greedy(
+        [e for e in acc_posted if e["direction"] == "out"], pays, lambda a, p: True, by_date
+    ):
         a["role"] = "mirror_bill_payment"
         links.append(("mirror_bill_payment", a["key"], p["key"], dd, dc))
-    for c, p, dc, dd in greedy(card_credit, pays, lambda c, p: c["res"] == p["res"],
-                               lambda e: e.get("tx_date") or e["date"]):
+    for c, p, dc, dd in greedy(
+        card_credit,
+        pays,
+        lambda c, p: c["res"] == p["res"],
+        lambda e: e.get("tx_date") or e["date"],
+    ):
         c["role"] = "mirror_card_payment"
         links.append(("mirror_card_payment", c["key"], p["key"], dd, dc))
     free = [e for e in acc_posted if e["role"] == "normal"]
-    for f, a, dc, dd in greedy(fx_entries, free, lambda f, a: f["direction"] == a["direction"], by_date):
+    for f, a, dc, dd in greedy(
+        fx_entries, free, lambda f, a: f["direction"] == a["direction"], by_date
+    ):
         a["role"] = "mirror_fx"
         links.append(("mirror_fx", a["key"], f["key"], dd, dc))
-    free = [e for e in acc_posted if e["role"] == "normal" and e["direction"] == "out"
-            and e["tx_type"] == "OPERACAO_CREDITO"]
+    free = [
+        e
+        for e in acc_posted
+        if e["role"] == "normal" and e["direction"] == "out" and e["tx_type"] == "OPERACAO_CREDITO"
+    ]
     for r, a, dc, dd in greedy(rel_entries, free, lambda r, a: True, by_date):
         r["role"] = "mirror_loan_release"
         a["role"] = "loan_payment"
@@ -370,8 +517,12 @@ def compute(conn, cut):
     # ---------------------------------------------------------------- totals
     allents = entries + pays + fx_entries + rel_entries
     for e in allents:
-        e["counted"] = (e["status"] == "posted" and e["kind"] != "bill_payment" and e["cents"] is not None
-                        and e["role"] in ("normal", "loan_payment"))
+        e["counted"] = (
+            e["status"] == "posted"
+            and e["kind"] != "bill_payment"
+            and e["cents"] is not None
+            and e["role"] in ("normal", "loan_payment")
+        )
     months = {}
     for e in allents:
         if e["counted"]:
@@ -379,35 +530,55 @@ def compute(conn, cut):
             m[0 if e["direction"] == "in" else 1] += e["cents"]
     tx = [e for e in entries]
     checks = [e["fx_check"] for e in tx if e.get("fx_check")]
-    counts.update({
-        "fx_missing_brl": sum(1 for e in tx if e["role"] == "fx_no_brl"),
-        "bill_only_fx_check": {k: checks.count(k) for k in ("ok", "tax_sized", "odd", "no_reference")},
-        "card_cross_id_duplicates": {"pairs": len(dup_cents), "posted_value_removed": brl(sum(dup_cents)),
-                                     "ambiguous_rows": sum(1 for v in cand.values() if v > 1),
-                                     "kept_posted_bt_over_pending_cc": kept_bt},
-        "transactions_total": len(tx),
-        "account_transactions": sum(1 for e in tx if e["kind"] == "account"),
-        "card_transactions": sum(1 for e in tx if e["kind"] == "card"),
-        "new_since_previous_cut": sum(1 for e in tx if e["first_seen"] == C),
-        "pending": sum(1 for e in tx if e["status"] == "pending"),
-        "replaced_by_id": sum(1 for e in tx if e["replaced_by_id"]),
-        "replaced_linked": sum(1 for e in tx if e["status"] == "replaced"),
-        "matured": sum(1 for e in tx if e["matured"]),
-        "bill_payments": len(pays),
-        "bill_payments_without_account_debit": len(pays) - sum(1 for l in links if l[0] == "mirror_bill_payment"),
-        "fx_operations": len(fx_entries),
-        "fx_events_seen_not_counted": sum(e["events"] for e in fx_entries),
-        "loan_releases": len(rel_entries),
-        "loan_releases_counted_unmatched": sum(1 for e in rel_entries if e["counted"]),
-        "mirrors": {
-            "account_debit_bill_payment": sum(1 for e in tx if e["role"] == "mirror_bill_payment"),
-            "card_credit_bill_payment": sum(1 for e in tx if e["role"] == "mirror_card_payment"),
-            "account_fx": sum(1 for e in tx if e["role"] == "mirror_fx"),
-            "loan_release_mirrored_by_account": sum(1 for e in rel_entries if e["role"] == "mirror_loan_release"),
-        },
-    })
-    excluded = {"mirror_bill_payment": 0, "mirror_card_payment": 0, "mirror_fx": 0, "mirror_loan_release": 0,
-                "pending": 0, "duplicate_cross_id": 0}
+    counts.update(
+        {
+            "fx_missing_brl": sum(1 for e in tx if e["role"] == "fx_no_brl"),
+            "bill_only_fx_check": {
+                k: checks.count(k) for k in ("ok", "tax_sized", "odd", "no_reference")
+            },
+            "card_cross_id_duplicates": {
+                "pairs": len(dup_cents),
+                "posted_value_removed": brl(sum(dup_cents)),
+                "ambiguous_rows": sum(1 for v in cand.values() if v > 1),
+                "kept_posted_bt_over_pending_cc": kept_bt,
+            },
+            "transactions_total": len(tx),
+            "account_transactions": sum(1 for e in tx if e["kind"] == "account"),
+            "card_transactions": sum(1 for e in tx if e["kind"] == "card"),
+            "new_since_previous_cut": sum(1 for e in tx if e["first_seen"] == C),
+            "pending": sum(1 for e in tx if e["status"] == "pending"),
+            "replaced_by_id": sum(1 for e in tx if e["replaced_by_id"]),
+            "replaced_linked": sum(1 for e in tx if e["status"] == "replaced"),
+            "matured": sum(1 for e in tx if e["matured"]),
+            "bill_payments": len(pays),
+            "bill_payments_without_account_debit": len(pays)
+            - sum(1 for l in links if l[0] == "mirror_bill_payment"),
+            "fx_operations": len(fx_entries),
+            "fx_events_seen_not_counted": sum(e["events"] for e in fx_entries),
+            "loan_releases": len(rel_entries),
+            "loan_releases_counted_unmatched": sum(1 for e in rel_entries if e["counted"]),
+            "mirrors": {
+                "account_debit_bill_payment": sum(
+                    1 for e in tx if e["role"] == "mirror_bill_payment"
+                ),
+                "card_credit_bill_payment": sum(
+                    1 for e in tx if e["role"] == "mirror_card_payment"
+                ),
+                "account_fx": sum(1 for e in tx if e["role"] == "mirror_fx"),
+                "loan_release_mirrored_by_account": sum(
+                    1 for e in rel_entries if e["role"] == "mirror_loan_release"
+                ),
+            },
+        }
+    )
+    excluded = {
+        "mirror_bill_payment": 0,
+        "mirror_card_payment": 0,
+        "mirror_fx": 0,
+        "mirror_loan_release": 0,
+        "pending": 0,
+        "duplicate_cross_id": 0,
+    }
     for e in allents:
         if e["cents"] is None:
             continue
@@ -423,10 +594,16 @@ def compute(conn, cut):
     led = {
         "cut": C,
         "rules": "increment-2 (Q-008 count-once, D-012 pending)",
-        "months": [{"month": m, "inflow": brl(v[0]), "outflow": brl(v[1]), "net": brl(v[0] - v[1])}
-                   for m, v in sorted(months.items())],
-        "totals": {"inflow": brl(inflow), "outflow": brl(outflow), "net": brl(inflow - outflow),
-                   "excluded": {k: brl(v) for k, v in excluded.items()}},
+        "months": [
+            {"month": m, "inflow": brl(v[0]), "outflow": brl(v[1]), "net": brl(v[0] - v[1])}
+            for m, v in sorted(months.items())
+        ],
+        "totals": {
+            "inflow": brl(inflow),
+            "outflow": brl(outflow),
+            "net": brl(inflow - outflow),
+            "excluded": {k: brl(v) for k, v in excluded.items()},
+        },
         "counts": counts,
     }
     return led, allents, links
@@ -439,7 +616,11 @@ def restatements(prev, cur):
     old, new = {e["key"]: e for e in pe}, {e["key"]: e for e in ce}
 
     def part(e):
-        return (e["date"].strftime("%Y-%m"), e["direction"], e["cents"]) if e and e["counted"] else None
+        return (
+            (e["date"].strftime("%Y-%m"), e["direction"], e["cents"])
+            if e and e["counted"]
+            else None
+        )
 
     out = []
     for m in sorted(set(pm) | set(cm)):
@@ -452,30 +633,68 @@ def restatements(prev, cur):
             x, y = part(old.get(k)), part(new.get(k))
             if x == y or m not in (x and x[0], y and y[0]):
                 continue
-            now = new.get(k) and (new[k]["role"] if new[k]["status"] == "posted" else new[k]["status"])
-            why = ("row seen later" if k not in old else "pending row posted" if old[k]["status"] == "pending"
-                   else "became " + now if k in new and x and not y else "row values changed")
+            now = new.get(k) and (
+                new[k]["role"] if new[k]["status"] == "posted" else new[k]["status"]
+            )
+            why = (
+                "row seen later"
+                if k not in old
+                else "pending row posted"
+                if old[k]["status"] == "pending"
+                else "became " + now
+                if k in new and x and not y
+                else "row values changed"
+            )
             causes[why] = causes.get(why, 0) + 1
-        out.append({"month": m, "inflow_before": a["inflow"], "inflow_after": b["inflow"],
-                    "outflow_before": a["outflow"], "outflow_after": b["outflow"],
-                    "inflow_change": brl(cents(b["inflow"]) - cents(a["inflow"])),
-                    "outflow_change": brl(cents(b["outflow"]) - cents(a["outflow"])), "causes": causes})
+        out.append(
+            {
+                "month": m,
+                "inflow_before": a["inflow"],
+                "inflow_after": b["inflow"],
+                "outflow_before": a["outflow"],
+                "outflow_after": b["outflow"],
+                "inflow_change": brl(cents(b["inflow"]) - cents(a["inflow"])),
+                "outflow_change": brl(cents(b["outflow"]) - cents(a["outflow"])),
+                "causes": causes,
+            }
+        )
     return out
 
 
 def build(conn, cut):
     """Compute the ledger at a cut, disclose restated closed months, and persist the derived tables."""
     led, allents, links = cur = compute(conn, cut)
-    prev = conn.execute("SELECT MAX(cut) FROM raw_responses WHERE cut<?", (led["cut"],)).fetchone()[0]
+    prev = conn.execute("SELECT MAX(cut) FROM raw_responses WHERE cut<?", (led["cut"],)).fetchone()[
+        0
+    ]
     led["restated_closed_months"] = restatements(compute(conn, prev), cur) if prev else []
     conn.executescript(DERIVED)
     for e in sorted(allents, key=lambda e: e["key"]):
-        conn.execute("INSERT INTO ledger_entries VALUES (%s)" % ",".join("?" * 20),
-                     (e["key"], e["kind"], e["label"], _iso(e["date"]),
-                      e["date"].strftime("%Y-%m") if e["date"] else None, e["direction"], e["cents"], e["status"],
-                      e["role"], int(e["counted"]), e["first_seen"], int(e["matured"]), int(e["replaced_by_id"]),
-                      e.get("tx_type"), e.get("descriptor"), e.get("cp_id"), e.get("cp_person"), e.get("mcc"),
-                      e.get("fx_check"), e.get("raw_id")))
+        conn.execute(
+            "INSERT INTO ledger_entries VALUES (%s)" % ",".join("?" * 20),
+            (
+                e["key"],
+                e["kind"],
+                e["label"],
+                _iso(e["date"]),
+                e["date"].strftime("%Y-%m") if e["date"] else None,
+                e["direction"],
+                e["cents"],
+                e["status"],
+                e["role"],
+                int(e["counted"]),
+                e["first_seen"],
+                int(e["matured"]),
+                int(e["replaced_by_id"]),
+                e.get("tx_type"),
+                e.get("descriptor"),
+                e.get("cp_id"),
+                e.get("cp_person"),
+                e.get("mcc"),
+                e.get("fx_check"),
+                e.get("raw_id"),
+            ),
+        )
     for l in sorted(links):
         conn.execute("INSERT INTO ledger_links VALUES (?,?,?,?,?)", l)
     conn.commit()
