@@ -103,7 +103,7 @@ form.ask textarea::placeholder{color:#716f6a}form.ask textarea:focus{border-colo
 .pick{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin-top:8px}.pick:hover{background:var(--panel)}
 .pick small{display:block;color:var(--mute);font-size:12.5px}
 .views{display:grid;grid-template-columns:1fr 1fr;gap:20px}.view{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
-.prop .filter{margin-top:8px}.view h3{font-size:16px;font-weight:600;margin:0 0 2px;overflow-wrap:anywhere}.view .meta{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.prop .moves{margin-top:8px}.prop .filter{margin-top:8px}.view h3{font-size:16px;font-weight:600;margin:0 0 2px;overflow-wrap:anywhere}.view .meta{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .gr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14px;margin-top:9px}.gr span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
 .gr i{grid-column:1/-1;height:5px;border-radius:3px;background:#c9c6c0;min-width:2px}
 .err{color:#9c2f2c;font-size:13.5px;margin-top:8px}
@@ -370,6 +370,7 @@ function proposal(p, busy, decide) {
   const line = l => h("tr", {}, h("td", {}, l.name), h("td", {}, brl(l.before)), h("td", {}, l.before === l.after ? "igual" : brl(l.after)));
   return h("div", {class: "prop"}, p.changed && h("div", {class: "info", role: "alert", css: {marginBottom: "12px"}}, "Algo mudou desde a prévia anterior, então nada foi aplicado. Esta é a prévia de agora: confira e confirme de novo."),
     h("h3", {}, p.title), h("p", {}, p.text, p.new && " É uma categoria nova."),
+    p.moves && h("p", {class: "moves"}, h("b", {}, "Atenção: "), p.moves),
     p.replaces && h("p", {}, "Substitui o que você já respondeu: " + p.replaces + "."),
     p.block && h("p", {class: "filter"}, h("b", {}, "O que entra: "), p.block.filter + "."),
     p.block && h("div", {css: {marginTop: "12px"}}, groupsOf(p.block)),
@@ -403,7 +404,7 @@ function vAsk(d) {
       inp.value = F.text;
       return [h("form", {class: "ask", onsubmit: e => { e.preventDefault(); F.text = inp.value; go(); }}, inp, h("div", {class: "acts"}, h("button", {class: "btn", type: "submit", disabled: F.wait}, "Ver proposta")))];
     }) : h("div", {class: "info"}, "O Claude está desligado. Para pedir com suas palavras, pare a página e inicie de novo com: ", h("code", {css: {marginTop: "8px", background: "#fff"}}, "python3 prototype/ui.py --model claude")),
-    h("p", {class: "note"}, "Os nomes são trocados por Pessoa A, B… nesta máquina. O Claude (Anthropic) recebe o pedido assim, a lista de favorecidos com nomes mascarados, as categorias e os tipos; valores e datas das transações não vão. Ele só propõe: o cálculo é feito aqui, e o que você confirma é refeito a cada mês sem nova chamada.",
+    h("p", {class: "note"}, "Os nomes que a página reconhece são trocados por Pessoa A, B… nesta máquina; um nome em minúsculas que não está nos seus dados nem nas listas pode passar como palavra comum. O Claude (Anthropic) recebe o pedido assim, a lista de favorecidos com nomes mascarados, as categorias e os tipos; valores e datas das transações não vão. Ele só propõe: o cálculo é feito aqui, e o que você confirma é refeito a cada mês sem nova chamada.",
       R.calls > 0 && ` Até este mês: ${num(R.calls, "chamada", "chamadas")}, US$ ${R.usd.toLocaleString("pt-BR", {minimumFractionDigits: 3, maximumFractionDigits: 3})}.`),
     R.others.length > 0 && h("ol", {class: "items", css: {marginTop: "20px"}}, R.others.map(o => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, o.title), h("p", {}, o.what), h("div", {class: "meta"}, (o.text ? `Você pediu “${o.text}” em ` : "Desde ") + monthL(o.cut)))))));
 }
@@ -420,12 +421,12 @@ function vQuestions(d) {
     ["in", "out"].map(k => h("datalist", {id: "opt-" + k}, Q.options[k].map(o => h("option", {value: o})))),
     g && g.sect !== "correcao" && g.sect !== "fluxo" && okMsg(g.text || `Resposta guardada como “${g.label}”${g.new ? ", uma categoria nova" : ""}. Dinheiro sem explicação: ${pct(g.before)} → ${pct(g.after)}.`),
     Q.later > 0 && h("div", {class: "info"}, num(Q.later, "correção foi feita", "correções foram feitas"), " em um corte posterior. Em ", monthL(d.cut), Q.later === 1 ? " ela ainda não existia." : " elas ainda não existiam.", " Avance o mês para vê-la", Q.later === 1 ? "." : "s."),
-    h("p", {class: "note", css: {margin: "-8px 0 22px"}}, `Uma resposta vale para as transações antigas e novas do mesmo favorecido na mesma direção, por qualquer meio de pagamento, de ${monthL(d.cut)} em diante. Nos cortes anteriores ela não aparece. Se houver duas, vale a última que você deu.`),
+    h("p", {class: "note", css: {margin: "-8px 0 22px"}}, `Uma resposta cobre as transações listadas na pergunta e as próximas do mesmo favorecido que chegarem sem categoria ou sem motivo, por qualquer meio de pagamento, de ${monthL(d.cut)} em diante. O que já tem categoria não muda. Nos cortes anteriores ela não aparece. Se houver duas, vale a última que você deu.`),
     h("ol", {class: "items"}, Q.answered.map(a => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, a.name + ": " + a.label),
-        h("p", {}, `${a.text ? "Você escreveu “" + a.text + "”" : "Corrigido"} em ${monthL(a.cut)}. `, a.only_rows ? "Vale só para " + num(a.rows, "transação", "estas transações") + ", porque o banco não identifica o favorecido." : `Cobre ${num(a.rows, "transação", "transações")}${a.limits ? ", " + a.limits : ""}.`, a.internal && " Saiu da receita e da despesa, por ser movimento entre contas próprias."),
+        h("p", {}, `${a.text ? "Você escreveu “" + a.text + "”" : "Corrigido"} em ${monthL(a.cut)}. `, a.only_rows ? "Vale só para " + num(a.rows, "transação", "estas transações") + ", porque o banco não identifica o favorecido." : `Cobre ${num(a.rows, "transação", "transações")}${a.limits ? ", " + a.limits : ""}. ${a.settled || ""}`, a.internal && " Saiu da receita e da despesa, por ser movimento entre contas próprias."),
         h("div", {class: "meta"}, brl(a.cents) + (a.dir === "in" ? " recebidos · " : " enviados · "), src("Ver transações", a.scope)),
         h("details", {}, h("summary", {}, "Mudar a resposta"), ansForm(a, "a" + a.id, d, "Trocar")))),
-      ), Q.open.map((q, n) => h("li", {}, h("span", {class: "num"}, n + 1), h("div", {}, h("h3", {}, q.title), h("p", {}, q.why, q.generic && " A resposta vale só para estas transações, porque o banco não identifica o favorecido."),
+      ), Q.open.map((q, n) => h("li", {}, h("span", {class: "num"}, n + 1), h("div", {}, h("h3", {}, q.title), h("p", {}, q.why, q.settled && " " + q.settled, q.generic && " A resposta vale só para estas transações, porque o banco não identifica o favorecido."),
         h("div", {class: "meta"}, q.facts + " · ", src("Ver transações", q.scope)), ansForm(q, "q" + n, d, "Responder"))))),
     !Q.open.length && h("p", {class: "empty"}, "Nenhuma pergunta em aberto neste corte."));
 }
@@ -511,7 +512,7 @@ function reset() {
   }}, undo ? "Recuperar" : "Voltar ao original");
   dlg.replaceChildren(h("div", {class: "dh"}, h("h2", {id: "dlgt"}, undo ? `Recuperar as mudanças de ${d.user}?` : `Voltar ${d.user} aos dados originais?`), h("button", {class: "x", type: "button", "aria-label": "Fechar", onclick: () => dlg.close()}, "✕")),
     h("p", {}, undo ? "As respostas, correções e visões que você tinha antes de voltar ao original valem de novo." : `Isto tira da página ${n} que você fez em ${d.user}, em todos os meses: respostas, correções e visões. Os outros usuários não mudam.`),
-    !undo && h("p", {css: {marginTop: "8px"}}, "Uma cópia das mudanças fica guardada nesta máquina, e você pode recuperá-la."),
+    !undo && h("p", {css: {marginTop: "8px"}}, "Uma cópia das mudanças fica guardada nesta máquina, e você pode recuperá-la. Só a última cópia volta por este botão: se você fizer mudanças novas e voltar ao original de novo, as de agora ficam no arquivo, fora da página."),
     err, h("div", {class: "acts"}, go, h("button", {class: "ghost", type: "button", onclick: () => dlg.close()}, "Cancelar")));
   if (!dlg.open) dlg.showModal();
 }

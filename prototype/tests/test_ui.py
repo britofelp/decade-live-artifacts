@@ -320,7 +320,7 @@ class Requests(Ui):
                          "last_date": "2026-03-02", "direction": "out", "total": "5.00"}
         real, seen = ud.corrections.propose, []
 
-        def propose(conn, cut, text, client, choices=(), about=None):
+        def propose(conn, cut, text, client, choices=(), about=None, labels=()):
             seen.append(list(choices))
             if len(choices) < 2:
                 return {"status": "which_one", "question": "", "mention": "ana", "nth": len(choices) + 1,

@@ -20,7 +20,7 @@ import test_judgment as tj  # noqa: E402
 import test_ui as tu  # noqa: E402
 import ui  # noqa: E402
 import ui_data as ud  # noqa: E402
-from test_judgment import CPF, CUTS, PERSON, acc  # noqa: E402
+from test_judgment import CPF, CUTS, PERSON, acc, card  # noqa: E402
 
 PLAIN = tj.export
 OTHER = "URSULINA FROMAGE"  # invented
@@ -38,8 +38,10 @@ def export():
 
 
 class Review(tu.Ui):
+    rows_of = staticmethod(export)
+
     def setUp(self):
-        p = mock.patch.object(tj, "export", export)
+        p = mock.patch.object(tj, "export", self.rows_of)
         p.start()
         self.addCleanup(p.stop)
         super().setUp()
@@ -106,7 +108,7 @@ class OnePayee(Review):
         self.app.views.clear()
         self.assertEqual({(e["tx_type"], e["label"]) for e in self.paid(CUTS[3])}, {("PIX", "housing"), ("TED", "transfer_person")})
         page = self.app.page(7, CUTS[3])["questions"]
-        ted = {ud.ref(e["dkey"]) for e in self.paid(CUTS[3]) if e["tx_type"] == "TED"}
+        ted = {ud.ref(e["party"]) for e in self.paid(CUTS[3])}
         q = [q for q in page["open"] if q["ref"] in ted]
         self.assertEqual([x["rows"] for x in q], [2])
         self.app.answer(7, CUTS[3], q[0]["ref"], "Educação")  # answers what was asked: the earlier answer stays
@@ -319,6 +321,173 @@ class Chosen(Review):
     def test_without_a_name_any_listed_ref_is_accepted(self):
         self.claude.reply = lambda b: {"op": "reclassify", "ref": [i["ref"] for i in b["refs"] if "zorblat" in i["name"].lower() and i["direction"] == "out"][0], "label": "services"}
         self.assertEqual(self.app.ask(7, CUTS[3], "zorblat é serviço")["status"], "proposed")
+
+
+SHOP = "Pix enviado GNARL SOLUCOES LTDA"  # the fake model is unsure about this text, so only the shop's code settles it
+
+
+def mixed():
+    """Payees with rows a rule settles next to open ones: payroll and a PIX from one payer, one shop under two codes."""
+    tx, cards = export()
+    for n, c in enumerate(CUTS):
+        tx.append(acc("pay-%d" % n, c[:7] + "-28", "Folha " + OTHER, "5000.00", "FOLHA_PAGAMENTO", "CREDITO", "99911122233"))
+        cards += [card("gm-%d" % n, c[:7] + "-12", SHOP, "5411", "40.00"), card("gx-%d" % n, c[:7] + "-13", SHOP, "9999", "70.00")]
+    return tx, cards
+
+
+class Scope(Review):
+    """An answer covers what its question lists and later open rows; among the person's corrections the latest one wins."""
+
+    def setUp(self):
+        self.rows_of = mixed
+        super().setUp()
+
+    def labels(self, c):
+        return {e["key"]: e["label"] for e in self.view(c).rows}
+
+    def party(self, c, tid):
+        return [e for e in self.view(c).rows if e["key"].endswith("|" + tid)][0]["party"]
+
+    def of(self, c, party):
+        return {e["key"].split("|")[-1]: e["label"] for e in self.view(c).rows if e["party"] == party}
+
+    def test_every_question_moves_exactly_its_rows(self):
+        for c in (CUTS[2], CUTS[4]):
+            v = self.view(c)
+            for k, g in sum(ud.asks(v), []):
+                before, last = self.labels(c), self.labels(CUTS[-1])
+                self.app.answer(7, c, ud.ref(k), "Outras receitas" if g[0]["direction"] == "in" else "Moradia")
+                after = self.labels(c)
+                self.assertEqual({x for x in after if after[x] != before[x]}, {e["key"] for e in g})
+                end = self.labels(CUTS[-1])
+                self.assertTrue(all(last[x] in ud.OPEN for x in end if end[x] != last[x]))
+            self.app.restore(7)
+
+    def test_settled_rows_of_the_payee_stay_now_and_later_and_the_page_says_so(self):
+        for tid, name, want in (("sal-2", "Outras receitas", {"sal": "other_income", "pay": "salary"}),
+                                ("gx-2", "Compras", {"gx": "shopping", "gm": "groceries"})):
+            k = self.party(CUTS[2], tid)
+            q = [q for q in self.app.page(7, CUTS[2])["questions"]["open"] if q["ref"] == ud.ref(k)][0]
+            self.assertEqual((q["rows"], "Outras 3 transações" in q["settled"]), (3, True))
+            self.assertEqual(self.app.answer(7, CUTS[2], q["ref"], name)["status"], "applied")
+            a = self.app.page(7, CUTS[2])["questions"]["answered"][0]
+            self.assertEqual((a["rows"], a["cents"]), (q["rows"], q["cents"]))
+            d = self.app.detail(7, CUTS[2], a["scope"], CUTS[2][:7])
+            self.assertEqual(sum(m["cents"] for m in d["months"]), q["cents"])
+            for c in CUTS[2:]:
+                self.assertEqual({x: lab for x, lab in self.of(c, k).items()}, {
+                    "%s-%d" % (t, n): lab for t, lab in want.items() for n in range(CUTS.index(c) + 1)})
+            self.app.answer(7, CUTS[3], a["ref"], "Outras receitas" if tid[:3] == "sal" else "Saúde")  # changing it is no wider
+            self.assertEqual({lab for x, lab in self.of(CUTS[4], k).items() if x[:2] in ("pa", "gm")}, {want.get("pay") or want["gm"]})
+
+    def test_a_settled_row_moves_only_through_a_proposal_that_says_so(self):
+        self.relabel("other_income", direction="in")
+        p = self.app.ask(7, CUTS[2], "o que recebi de " + OTHER + " é renda extra")
+        self.assertEqual(p["rows_total"], 6)
+        self.assertIn("3 transações já tinham categoria", p["moves"])
+        self.assertIn("Salário", p["moves"])
+        self.assertIn("R$\u00a015.000,00", p["moves"])
+        self.yes(p)
+        self.assertEqual(set(self.of(CUTS[4], self.party(CUTS[4], "pay-0")).values()), {"other_income"})
+
+    def limited(self, c, name="education"):
+        self.relabel(name, min_amount="1000")
+        p = self.app.ask(7, c, "o que mando para " + PERSON + " a partir de 1000 é educação")
+        self.yes(p)
+        return p
+
+    def test_amount_limited_then_the_payee_then_later_rows(self):
+        k = self.party(CUTS[2], "rent-0")
+        self.limited(CUTS[2])
+        q = [q for q in self.app.page(7, CUTS[2])["questions"]["open"] if q["ref"] == ud.ref(k)][0]
+        self.assertEqual(q["rows"], 4)  # three gifts and the transfer by another means
+        self.app.answer(7, CUTS[2], q["ref"], "Moradia")  # only the rows listed
+        for c in CUTS[2:]:
+            for x, lab in self.of(c, k).items():
+                self.assertEqual(lab, "education" if x.startswith("rent") else "housing", x)
+        self.relabel("services")
+        p = self.app.ask(7, CUTS[2], "o que mando para " + PERSON + " é serviço")
+        self.assertEqual(p["rows_total"], 7)
+        self.assertIn("Educação", p["replaces"])
+        self.assertIn("Moradia", p["replaces"])
+        self.yes(p)
+        for c in CUTS[2:]:
+            self.assertEqual(set(self.of(c, k).values()), {"services"})  # the whole payee, as the proposal said
+        self.assertEqual([a["rows"] for a in self.app.page(7, CUTS[2])["questions"]["answered"]], [7])
+
+    def test_the_payee_then_amount_limited_then_later_rows(self):
+        k = self.party(CUTS[2], "rent-0")
+        self.app.answer(7, CUTS[2], ud.ref(k), "Moradia")
+        p = self.limited(CUTS[3])
+        self.assertEqual(p["rows_total"], 4)
+        self.assertIn("Moradia", p["replaces"])
+        for x, lab in self.of(CUTS[4], k).items():
+            self.assertEqual(lab, "education" if x.startswith("rent") else "housing", x)
+        self.assertEqual(set(self.of(CUTS[2], k).values()), {"housing"})
+        a = [a for a in self.app.page(7, CUTS[4])["questions"]["answered"] if a["label"] == "Moradia"][0]
+        self.app.answer(7, CUTS[4], a["ref"], "Saúde")  # changing one answer leaves the other alone
+        for x, lab in self.of(CUTS[4], k).items():
+            self.assertEqual(lab, "education" if x.startswith("rent") else "health", x)
+
+    def test_a_question_spread_takes_the_listed_rows_only(self):
+        k = self.party(CUTS[2], "gx-2")
+        self.claude.reply = {"op": "spread", "ref": "K1", "months": 2}
+        p = self.app.answer(7, CUTS[2], ud.ref(k), "divida em dois meses")
+        self.assertEqual(p["rows_total"], 3)
+
+    def test_corrections_that_move_number_keep_pointing_at_each_other(self):
+        k = self.party(CUTS[2], "rent-0")
+        self.app.answer(7, CUTS[2], ud.ref(k), "Moradia")
+        a = self.app.page(7, CUTS[2])["questions"]["answered"][0]
+        self.app.answer(7, CUTS[2], a["ref"], "Saúde")
+        with closing(sqlite3.connect(self.store)) as c:
+            dec.add_correction(c, CUTS[4], "track", {"theme": "pets", "any": [{"words": ["petz"]}]}, None)
+        self.assertEqual(self.app.page(7, CUTS[4])["changes"], 2)
+        self.assertEqual(self.stored("SELECT id FROM corrections"), [(1,), (2,), (3,)])
+        self.assertEqual(set(self.of(CUTS[4], k).values()), {"health"})
+
+
+class Round2(Review):
+    def test_the_count_and_the_undo_ignore_what_came_with_the_main_store(self):
+        with closing(sqlite3.connect(self.store)) as c:
+            dec.add_correction(c, CUTS[4], "track", {"theme": "pets", "any": [{"words": ["petz"]}]}, None)
+        self.assertEqual(self.app.page(7, None)["changes"], 0)
+        self.app.answer(7, None, self.question(CUTS[4], person=True)["ref"], "Moradia")
+        self.assertEqual(self.app.page(7, None)["changes"], 1)
+        self.app.restore(7)
+        page = self.app.page(7, None)
+        self.assertEqual((page["changes"], page["undo"]), (0, True))
+        self.app.restore(7, True)
+        self.assertEqual(self.app.page(7, None)["changes"], 1)
+
+    def test_undo_keeps_the_record_of_calls_made_since_the_reset(self):
+        self.app.answer(7, CUTS[4], self.question(CUTS[4], person=True)["ref"], "Moradia")
+        self.app.restore(7)
+        self.app.page(7, None)
+        calls = self.stored("SELECT COUNT(*) FROM llm_calls")[0][0]
+        self.claude.reply = {"op": "view", "title": "Gastos", "filter": {"direction": "out"}, "group_by": "month", "measure": "sum"}
+        self.app.ask(7, CUTS[4], "gastos por mês")
+        self.app.restore(7, True)
+        self.assertEqual(self.stored("SELECT COUNT(*) FROM llm_calls")[0][0], calls + 1)
+        self.assertEqual(self.stored("SELECT status FROM correction_proposals"), [("discarded",)])
+        self.assertEqual(self.app.page(7, CUTS[4])["requests"]["calls"], 1)
+
+    def test_a_theme_about_someone_named_holds_only_their_rows(self):
+        self.claude.reply = lambda b: {"op": "track", "theme": "casa", "words": ["zorblat"], "mcc": ["5411"], "ref": [
+            i["ref"] for i in b["refs"] if i["name"] in b["request"] and i["direction"] == "out"][0]}
+        p = self.app.ask(7, CUTS[3], "acompanhe o que mando para " + PERSON)
+        self.assertNotIn("zorblat", p["block"]["filter"])
+        self.assertTrue(p["rows"])
+        self.assertEqual({r["name"] for r in p["rows"]}, {p["rows"][0]["name"]})
+
+    def test_an_odd_word_of_a_category_is_masked_in_requests_at_any_month(self):
+        ref = [q for q in self.app.page(7, CUTS[3])["questions"]["open"] if q["dir"] == "out"][0]["ref"]
+        with mock.patch.object(ud, "has_name", lambda v, t: False):
+            self.app.answer(7, CUTS[3], ref, "aluguel da vroomka", create=True)
+        self.claude.reply = {"op": "view", "title": "Gastos", "filter": {"direction": "out"}, "group_by": "month", "measure": "sum"}
+        for c in (CUTS[1], CUTS[4]):
+            self.app.ask(7, c, "gastos com vroomka por mês")
+            self.assertNotIn("vroomka", self.claude.bodies[-1].lower())
 
 
 class Minor(Review):

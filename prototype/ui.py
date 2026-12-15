@@ -36,6 +36,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import privacy as pv  # noqa: E402
 import report  # noqa: E402
@@ -100,9 +101,17 @@ class App:
         found = (re.match(r"^snapshot-(\d+)\.sqlite$", f) for f in (os.listdir(d) if os.path.isdir(d) else ()))
         return [os.path.join(d, "snapshot-%d.sqlite" % i) for i in sorted(int(m.group(1)) for m in found if m)]
 
-    @staticmethod
-    def _changes(store):
-        return store.execute("SELECT COUNT(*) FROM corrections").fetchone()[0]
+    def _changes(self, n, store):
+        """How many corrections the person made here: those that came with the main store are not theirs to undo."""
+        return len(self._own(n, store, tables=("corrections",))["corrections"])
+
+    def _own(self, n, store, *others, **kw):
+        main = os.path.join(self.runs_root, "u%d" % n, "store.sqlite")
+        src = sqlite3.connect("file:%s?mode=ro" % quote(main), uri=True) if os.path.exists(main) else sqlite3.connect(":memory:")
+        try:
+            return ud.own_ids(store, src, *others, **kw)
+        finally:
+            src.close()
 
     def restore(self, u, undo=False):
         """One person back to the original data, or, with undo, back to the copy the last reset set aside. Nothing is
@@ -115,7 +124,7 @@ class App:
                 path, kept = self._path(n), self._snapshots(n)
                 store = self._store(n)
                 try:
-                    changes = self._changes(store)
+                    changes = self._changes(n, store)
                 finally:
                     store.close()
                 if undo and changes:
@@ -125,6 +134,7 @@ class App:
                 if not undo and not changes:
                     raise ud.Refused("Não há mudanças para desfazer.")
                 if undo:
+                    self._keep_calls(n, path, kept[-1])
                     os.replace(kept[-1], path)
                 else:
                     last = int(re.search(r"(\d+)\.sqlite$", kept[-1]).group(1)) if kept else 0
@@ -135,6 +145,20 @@ class App:
                 return {"status": "restored" if undo else "reset", "changes": changes}
         finally:
             self.asking.release()
+
+    def _keep_calls(self, n, path, kept):
+        """The copy an undo drops has no changes, but may hold model calls: their record and cost go to the one restored."""
+        cur, back = sqlite3.connect(path), sqlite3.connect(kept)
+        try:
+            own = self._own(n, cur, back)
+            corrections._proposals(back)
+            last = ud._last(back, "correction_proposals")
+            ud.append(cur, back, dict(own, corrections=[]))
+            back.execute("UPDATE correction_proposals SET status='discarded' WHERE id>? AND status='proposed'", (last,))
+            back.commit()
+        finally:
+            cur.close()
+            back.close()
 
     def _store(self, n):
         """Connection to the UI's own copy for user n, made on first use from the main store (opened read-only)."""
@@ -250,7 +274,7 @@ class App:
         n = int(v.user[1:])
         store = self._store(n)
         try:
-            changes = self._changes(store)
+            changes = self._changes(n, store)
         finally:
             store.close()
         return dict(ud.page(v), users=self.users(), model=self.model, changes=changes, notice=self.notice.get(n),
@@ -295,7 +319,7 @@ class App:
                 n = self._user(u)
                 store, v = self._view(n, cut)
                 try:
-                    cut, about = v.cut, ud.target(v, ref)[1] if ref else None
+                    cut, about = v.cut, ud.target(store, v, ref)[1] if ref else None
                     r = ud.propose(store, cut, text, _Waiting(self, n) if self.client else None, choices, about)
                 finally:
                     store.close()
