@@ -42,7 +42,7 @@ You need Python 3.9 or later. There is nothing to install. Run everything from t
 **1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
 
 ```sh
-(cd prototype && python3 -m unittest discover -s tests)     # 94 tests, about 90 seconds
+(cd prototype && python3 -m unittest discover -s tests)     # 95 tests, about 90 seconds
 
 python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
   --all-cuts --model fake:prototype/tests/fixtures/model_replies.json
@@ -205,7 +205,7 @@ The design makes this possible because judgment is data. Each decision is a stor
 
 - **U2 is 28.2% unknown.** Withheld names are the likely main cause, but I have not measured that.
 - **No accuracy figure.** Nobody has labelled a sample to compare against.
-- **The cold check is one sample per user, on an earlier build.** It also starts at the last cut, so it misses the first month's rows. That, and for U3 a later fix to duplicate counting, is why its row counts differ from the current ones.
+- **The cold check is one sample per user.** It starts at the last cut, and a first sync reaches back only 12 months, so it misses some rows from the first month (27 for U1, 108 for U2, 39 for U3). U3's check also ran before a later fix to duplicate counting.
 - **Totals of past months can move.** The largest change at one cut was R$202,111.76 (U3). The report lists these changes, but does not mark recent months as provisional.
 - **The last fixes to the report were not reviewed again.** They corrected the card instalment figures. The tests pass and the U2 figures match the reviewer's estimate.
 - **Paragraph checks cover digits, not meaning.** A correct number described wrongly would pass.
