@@ -8,7 +8,7 @@
 // Each figure carries the address it was read from. Checked: (1) the text equals the value in the file; (2) bars are in
 // proportion to their values; (3) no digit on the page is without an address, apart from the names U1, U2, U3;
 // (4) a cell says "Not run" exactly when the file has no measurement; (5) both languages show the same addresses, and the
-// same value once the text is read back as a number. Exit code 1 if anything differs.
+// same value once the text is read back as a number; (6) with every fold open, every figure can be seen. Exit code 1 if anything differs.
 import {spawn} from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import {fileURLToPath} from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "prototype");
 const url = process.argv[2] || "http://127.0.0.1:8765", home = path.join(root, ".."), saved = process.argv[3] || path.join(home, "benchmark", "results"), chrome = process.argv[4] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -48,6 +48,7 @@ function benchValue(k, only) {
   const {model, results: all} = benchRun.get(k[1]);
   if (k[2] === "model") return model;
   if (k[2] === "runs") return [...new Set(all.map(r => r.run))];
+  if (k[2] === "new_month") { const s = new Map(); for (const r of all) for (const [n, x] of Object.entries(r.steps)) if (x.do === "new_month") s.set(r.run + n, x.usage.cost_usd); return sum([...s.values()], x => x) / s.size; }
   if (k[2] === "by_run") return benchValue(["engines", k[1], "pooled", ...k.slice(4)], k[3]);
   if (k[2] === "pooled") { const l = all.filter(r => (k[3] === "all" || r.bucket === k[3]) && (!only || String(r.run) === only));
     if (k[4] === "status") return l.filter(r => r.status === k[5]).length || undefined;
@@ -100,6 +101,10 @@ const plain = (s, l) => { const x = s.replace(/^(menos de|under) /, "").replace(
 function want(from, as) {
   if (as === "gap") { const g = from.split("|").map(p => p ? cents(value(p)) : 0); return (g[0] > g[1] ? "+" : "") + brl(g[0] - g[1]); }
   if (as === "share") { const [a, b] = from.split("benchmark/").filter(Boolean).map(p => value("benchmark/" + p.replace(/\|$/, ""))); return want2.pct((a || 0) / b); }
+  if (as === "matching") {  // categories with the same amount in both engines, to the cent
+    const [a, b, m] = from.split("|"), of = p => { const q = p.replace("results", "") + "/shown/", at = flat.get(q + "months").indexOf(m), out = new Map(); for (let n = 0, r; (r = flat.get(`${q}categories/#${n}`)); n++) if (r[3 + at] !== undefined && r[3 + at] !== null) out.set(r[0] + r[1], cents(r[3 + at])); return out; };
+    const [x, y] = [of(a), of(b)]; return String([...new Set([...x.keys(), ...y.keys()])].filter(k => Math.abs((x.get(k) || 0) - (y.get(k) || 0)) <= 1).length);
+  }
   if (as === "zero") return group(String(value(from) || 0));
   if (as === "cell") { const [m, d] = from.split("/").pop().split("|"); return want2.month(m) + " " + pt({in: "entradas", out: "saídas"}[d], d); }
   if (as === "key") { const k = from.split("/").pop(); return /^\d{4}-/.test(k) ? want2.month(k) : pt({weekend: "fim de semana", weekday: "dia útil", total: "total"}[k], k); }
@@ -110,7 +115,7 @@ function want(from, as) {
   const v = value(from);
   if (v === undefined || v === null) return undefined;
   if (as in want2) return want2[as](v);
-  return {usd: () => v === 0 ? pt("US$\u00a00", "US$0") : v < .001 ? pt("menos de ", "under ") + usd(.001, 3) : usd(v, 3), usd2: () => v > 0 && v < .01 ? pt("menos de ", "under ") + usd(.01, 2) : v === 0 ? pt("US$\u00a00", "US$0") : usd(v, 2), int: () => group(String(v)), brl: () => brl(cents(v)), text: () => String(v), secs: () => group(String(Math.round(v))) + "\u00a0" + pt("segundos", "seconds")}[as]();
+  return {usd: () => v === 0 ? pt("US$\u00a00", "US$0") : v < .001 ? pt("menos de ", "under ") + usd(.001, 3) : usd(v, 3), usd2: () => v > 0 && v < .01 ? pt("menos de ", "under ") + usd(.01, 2) : v === 0 ? pt("US$\u00a00", "US$0") : usd(v, 2), usd4: () => v === 0 ? pt("US$\u00a00", "US$0") : usd(v, 4), int: () => group(String(v)), brl: () => brl(cents(v)), text: () => String(v), secs: () => group(String(Math.round(v))) + "\u00a0" + pt("segundos", "seconds")}[as]();
 }
 
 // ---- the page, in every state its filters allow
@@ -125,20 +130,22 @@ const call = (method, params = {}) => new Promise(r => { wait[++id] = r; ws.send
 await call("Runtime.enable"); await call("Log.enable"); await call("Page.enable"); await call("Page.navigate", {url: url + "/explore"}); await sleep(2500);
 const read = async l => JSON.parse((await call("Runtime.evaluate", {returnByValue: true, awaitPromise: true, expression: `(${async l => {
   document.querySelector(`.side [data-lang] button[value=${l}]`).click();
-  const seen = new Map(), bars = [], loose = new Set(), cells = []; let states = 0;
+  const seen = new Map(), bars = [], loose = new Set(), hidden = new Set(), cells = []; let states = 0;
   const look = () => { states++;
     for (const el of document.querySelectorAll("main [data-from]")) seen.set([el.dataset.from, el.dataset.as, el.textContent].join("\u0001"), 1);
-    for (const t of document.querySelectorAll("main table")) { const b = [...t.querySelectorAll("[data-bar]")].map(x => [x.dataset.bar, x.dataset.as, parseFloat(x.style.width)]); if (b.length) bars.push(b); }
+    for (const x of document.querySelectorAll("main details")) x.open = true;
+    for (const el of document.querySelectorAll("main [data-from]")) if (!el.getClientRects().length) hidden.add(el.dataset.from);
+    for (const t of new Set([...document.querySelectorAll("main table")].map(x => x.closest("[data-bars]") || x))) { const b = [...t.querySelectorAll("[data-bar]")].map(x => [x.dataset.bar, x.dataset.as, parseFloat(x.style.width)]); if (b.length) bars.push(b); }
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (/\d/.test(n.data) && !p.closest("[data-from], script, style, #live-test")) loose.add(n.data); }
-    const user = document.querySelector("#scorecard [aria-pressed=true]").textContent;
-    document.querySelector("#scorecard table").querySelectorAll("tbody tr").forEach((r, i) => [...r.cells].slice(1).forEach((c, j) => cells.push([user, i, j, /^(Not run|Não rodou)/.test(c.textContent)]))); };
+    const user = document.querySelector("#earlier [aria-pressed=true]").textContent;
+    document.querySelector("#earlier table").querySelectorAll("tbody tr").forEach((r, i) => [...r.cells].slice(1).forEach((c, j) => cells.push([user, i, j, /^(Not run|Não rodou)/.test(c.textContent)]))); };
   const press = (where, n) => document.querySelectorAll(where + " .filters .seg")[n[0]].querySelectorAll("button")[n[1]].click();
   const set = (i, v) => { const s = document.querySelector(`[data-side="${i}"]`); s.value = v; s.dispatchEvent(new Event("change")); };
   const E = [...document.querySelectorAll("[data-side='0'] option")].map(o => o.value);
   for (let u = 0; u < 3; u++) { press("#side-by-side", [0, u]); for (let c = 0; c < 3; c++) { press("#side-by-side", [1, c]); for (const a of E) for (const b of E) { set(0, a); set(1, b); look(); } } }
   for (const b of document.querySelectorAll("#benchmark .filters .seg button")) { document.querySelector(`#benchmark [data-k="${b.dataset.k}"]`).click(); look(); }
   const openings = []; for (const [e, x] of Object.entries(D.benchmark.engines)) for (const [c, runs] of Object.entries(x.cases)) for (const [n, r] of Object.entries(runs)) for (const [s, a] of Object.entries(r.answers)) openings.push([[e, c, n, s].join("/"), a.opening]);
-  return JSON.stringify({openings, engines: Object.keys(D.benchmark.engines), beside: Object.entries(D.benchmark.beside).flatMap(([e, x]) => Object.keys(x).map(k => `${e}/${k}`)), states, seen: [...seen.keys()].map(k => k.split("\u0001")), bars, loose: [...loose], cells, E});
+  return JSON.stringify({openings, engines: Object.keys(D.benchmark.engines), beside: Object.entries(D.benchmark.beside).flatMap(([e, x]) => Object.keys(x).map(k => `${e}/${k}`)), states, seen: [...seen.keys()].map(k => k.split("\u0001")), bars, loose: [...loose], hidden: [...hidden], cells, E});
 }})("${l}")`})).result.value);
 const opened = (await call("Runtime.evaluate", {returnByValue: true, expression: "document.documentElement.lang"})).result.value;  // a new browser profile: nothing saved
 const both = {en: await read("en"), pt: await read("pt")}; let got = both.en;
@@ -168,6 +175,7 @@ for (lang of ["en", "pt"]) { got = both[lang];
     const w = want(from, as); if (w !== text) bad.push(`${lang} ${from} (${as}): page "${text}", file "${w}"`);
   }
   for (const b of got.bars) { const v = b.map(([f, as]) => as.startsWith("count:") ? Number(want(f, as)) : Math.abs(Number(value(f)))), hi = Math.max(...v); b.forEach(([f, , w], i) => { nbars++; if (Math.abs(w - 100 * v[i] / hi) > .05) bad.push(`bar ${f}: ${w}%, should be ${100 * v[i] / hi}%`); }); }
+  for (const h of got.hidden) bad.push("not visible with every fold open: " + h);
   for (const t of got.loose) if (/\d/.test(t.replace(/\bU[123]\b/g, ""))) bad.push("digit with no address: " + t);
   for (const [u, e, c, none] of got.cells) if (none !== (flat.get(`/engines/${got.E[e]}/${u}/${cuts[c]}/status`) !== "measured")) bad.push(`"Not run" is wrong for ${got.E[e]} ${u} ${cuts[c]}`);
   for (const e of [...benchRun.keys()].filter(e => got.E.includes(e.split("/")[0]))) if (![...got.engines, ...got.beside].includes(e)) bad.push("has benchmark results but is not on the page: " + e);

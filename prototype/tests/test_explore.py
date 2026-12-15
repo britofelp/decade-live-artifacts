@@ -246,6 +246,21 @@ def test_results_kept_beside_the_main_ones_are_read_apart(bench):
     assert beside["after_names_fix"]["cases"] == alone["ours"]["cases"]
 
 
+def test_the_cost_of_a_new_month_counts_a_shared_step_once_and_is_never_a_guess(bench):
+    def month(name, run, cost):
+        one = result(name, run, 1)
+        step = {"do": "new_month", "usage": {"calls": 1, "cost_usd": cost}}
+        return dict(one, steps=dict(one["steps"], **{"month-two": step}))
+
+    bench("ours", "claude", month("a", 1, 0.2), month("b", 1, 0.2), month("a", 2, 0.4))
+    got = bench.read()["engines"]["ours"]["new_month"]
+    assert got["steps"] == 2 and got["cost_usd"] == pytest.approx(0.3)
+    bench("ours", "claude", month("a", 1, 0.2), month("a", 2, None))
+    assert bench.read()["engines"]["ours"]["new_month"] == {"steps": 2}
+    bench("ours", "claude", result("a", 1, 2))
+    assert bench.read()["engines"]["ours"]["new_month"] == {"steps": 0}
+
+
 # ------------------------------------------------------------ the committed results
 def test_a_checkout_without_runs_shows_every_result():
     """Read from benchmark/results/, never from runs/."""

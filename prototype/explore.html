@@ -17,7 +17,7 @@ td small,th small{display:block;font-weight:400;color:var(--mute);font-size:12px
 .bar1{display:block;height:5px;border-radius:3px 0 0 3px;background:var(--a);min-width:1px;margin:4px 0 2px auto}.bar1.b{background:var(--b)}.bar1.us{background:var(--ink)}
 .nr{color:var(--mute);font-weight:400;font-size:12.5px;border-bottom:1px dashed #a39f97}
 .caveat{font-size:13px;color:var(--mute);margin-top:12px}.box p.caveat{font-size:13px;color:var(--mute);margin-top:12px}
-.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:18px}.filters label,.filters .lab{font-size:12.5px;color:var(--mute);display:block}.filters select{display:block;margin-top:3px;border:1px solid #b9b6b0;background:#fff;border-radius:8px;padding:6px 9px;font-size:14px;max-width:min(100%,180px)}.filters .seg{margin-top:3px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin-bottom:14px}.filters label,.filters .lab{font-size:12.5px;color:var(--mute);display:block}.filters select{display:block;margin-top:3px;border:1px solid #b9b6b0;background:#fff;border-radius:8px;padding:6px 9px;font-size:14px;max-width:min(100%,168px)}.filters .seg{margin-top:3px}#side-by-side .filters label{max-width:168px}
 .scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-bottom:8px}
 .spec{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:20px}
 .spec button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:13px;color:var(--soft);display:flex;flex-direction:column;gap:5px}
@@ -31,9 +31,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 ui-monospace,Men
 .pool.fit{min-width:0}.pool.fit th:first-child{width:40%}.prop h4{margin-top:14px}
 .pool{table-layout:fixed;font-size:13.5px;min-width:760px;width:100%}.pool th,.pool td{vertical-align:top;white-space:normal;padding:7px 10px 7px 0}.pool th:first-child{width:23%}.pool .grp th{padding-top:18px;font-weight:600}
 .case{border-top:1px solid var(--line);padding:4px 0}.case summary{padding:8px 0}.case summary small{color:var(--mute);margin-left:8px;font-size:12.5px}.case .open{padding:2px 0 18px}.case p{font-size:14px;color:var(--soft);margin:0 0 8px}.case h4{margin:16px 0 4px}.plain{margin:0;padding:0;list-style:none;font-size:14px}.plain li{padding:3px 0}.cmp.did th{width:28%}.cmp.did td{text-align:left;width:72%}.did td small{display:inline;font-size:12px}.did td>div+div{margin-top:8px}
+.fold{border-top:1px solid var(--line);margin:0;padding:9px 0}.fold+.fold{margin:0}.fold>summary{font-size:16px;font-weight:600;color:var(--ink);padding:2px 0}.fold>summary small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin:1px 0 0 17px}.folds{border-bottom:1px solid var(--line);margin-top:20px}.fold .fold:first-of-type{margin-top:10px}
+.found{width:100%;table-layout:fixed;font-size:15px}section{padding:24px 0 24px}section .intro{max-width:none;margin-bottom:14px}#requests .note{max-width:none}.found.asks thead th{font-size:13px}.folds.last{margin-top:0;border-top:0}.folds.last .fold:first-child{border-top:0}.found .mon{display:inline;margin:0}.breaks>div{display:grid;grid-template-columns:24% minmax(0,1fr);border-top:1px solid var(--line);padding:9px 0}.breaks h3{font-size:15px;margin:0}.breaks ul{margin:0;padding:0;list-style:none;font-size:14px}.breaks li{display:inline}.know{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}.items.two>li{padding:12px 0}.items.two>li:nth-child(2){border-top:0;padding-top:4px}.cmp.slim td{padding:4px 8px 4px 0}.cmp.slim tr>:last-child{padding-right:0}.cmp.slim .bar1{height:4px;margin:1px 0 0 auto}.cmp.slim .grp th{padding-top:11px}.found.asks{font-size:14px}.found.asks th,.found.asks td{padding-top:6px;padding-bottom:6px}.found.asks th:last-child{width:21%}.found.asks td div{line-height:1.35}section>.folds:last-child,section>div:last-child>.folds:last-child{border-bottom:0;margin-bottom:-12px}.items.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}.found th,.found td{padding:8px 10px 8px 0;vertical-align:top;white-space:normal}.found th:first-child{width:24%}.found tbody th{font-weight:400;text-align:left}.found td small{font-size:11px;margin-left:-10px}.found td .nr{font-size:12px}.caveat+div>.filters,.note+div>.filters{margin-top:16px}.found .us{background:#f3efe4}.found th.us,.found td.us{padding-right:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
 .off{background:var(--panel);border-radius:12px;padding:18px 20px}.off ul{margin:8px 0 0;padding-left:20px;font-size:14.5px;color:var(--soft)}
 td.num2,.num2{font-variant-numeric:tabular-nums}.req td,.req th{text-align:left}
-@media(max-width:760px){.grid2,.ends{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:minmax(0,1fr)}.box{padding:15px 12px}.box table,.cmp{font-size:12px;table-layout:auto}.box th,.box td,.cmp th,.cmp td{overflow-wrap:break-word;padding-right:6px}.box th:first-child{width:auto}.box td:nth-child(n+2),.cmp:not(.did) td:nth-child(n+2),.cmp:not(.did) th:nth-child(n+2){width:22%}.cmp:not(.did){font-size:11.5px}.cmp:not(.did) td,.cmp:not(.did) th{padding-right:3px}td small{font-size:11.5px}.oc{font-size:12px;gap:3px}.nr{font-size:12px}}
+@media(max-width:760px){.know,.breaks>div{grid-template-columns:minmax(0,1fr)}.breaks h3{margin-bottom:4px}.found.asks th:last-child{width:auto}.found.asks thead th{font-size:11px}.found.asks .oc{font-size:11px;gap:3px}.cmp.slim td{font-size:11.5px;padding-right:4px}.items.two{display:block}.grid3{grid-template-columns:minmax(0,1fr);gap:12px}.found{display:block;font-size:13px}.found thead,.found tbody{display:block}.found tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:2px;border-top:1px solid var(--line)}.found th:first-child{width:auto;grid-column:1/-1;padding:9px 0 2px;color:var(--soft);border:0}.found thead th:first-child{display:none}.found td,.found thead th:not(:first-child){padding:5px 4px 9px;border:0;text-align:left;overflow-wrap:break-word}.found thead th{font-size:11px;line-height:1.25}.found td{font-size:12px}.found tbody tr:last-child td{font-size:11px;padding-left:2px;padding-right:0}.found td small,.found td .nr{font-size:11px;margin-left:0}
+.grid2,.ends{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:minmax(0,1fr)}.box{padding:15px 12px}.box table,.cmp{font-size:12px;table-layout:auto}.box th,.box td,.cmp th,.cmp td{overflow-wrap:break-word;padding-right:6px}.box th:first-child{width:auto}.box td:nth-child(n+2),.cmp:not(.did) td:nth-child(n+2),.cmp:not(.did) th:nth-child(n+2){width:22%}.cmp:not(.did){font-size:11.5px}.cmp:not(.did) td,.cmp:not(.did) th{padding-right:3px}td small{font-size:11.5px}.oc{font-size:12px;gap:3px}.nr{font-size:12px}}
 </style>
 </head>
 <body>
@@ -61,7 +65,7 @@ const ORDER = ["rules_only", "resolve_once", "ours", "ai_code", "regenerate"];  
 const NAME = e => t(`engine.${e}`);
 const money = v => brl(Math.round(100 * Number(v)));
 const outcomeText = v => t(`outcome.${v}`);
-const AS = {usd: v => usd(v), usd2: v => usd(v, 2), int: v => number(v), pct, brl: money, text: String, month: monY, date, cents: brl, zero: v => number(v), secs, outcome: outcomeText, of: v => t("word.of", {a: number(+v.split(" of ")[0]), b: number(+v.split(" of ")[1])})};
+const AS = {usd: v => usd(v), usd2: v => usd(v, 2), usd4: v => usd(v, 4), int: v => number(v), pct, brl: money, text: String, month: monY, date, cents: brl, zero: v => number(v), secs, outcome: outcomeText, of: v => t("word.of", {a: number(+v.split(" of ")[0]), b: number(+v.split(" of ")[1])})};
 const get = path => path.split("/").reduce((x, k) => x === null || x === undefined ? undefined : x[k], D);
 function raw(path, as) {
   const v = get(path);
@@ -97,7 +101,7 @@ const section = (id, title, intro, ...kids) => h("section", {id}, h("div", {clas
 const caveat = (...x) => h("p", {class: "caveat"}, ...x);
 const redraw = () => { for (const f of live) f(); };
 const live = [];
-function part(draw) { const el = h("div", {}); const f = () => el.replaceChildren(...[draw()].flat(9).filter(Boolean)); live.push(f); f(); return el; }  // redrawn when a filter changes
+function part(draw) { const el = h("div", {}); const f = () => { const open = [...el.querySelectorAll("details[id]")].filter(x => x.open).map(x => x.id); el.replaceChildren(...[draw()].flat(9).filter(Boolean)); for (const x of el.querySelectorAll("details[id]")) x.open = open.includes(x.id); }; live.push(f); f(); return el; }  // redrawn when a filter changes
 function seg(id, options, on, pick) {
   const label = t(`filter.${id}`);
   return h("div", {}, h("span", {class: "lab"}, label), h("div", {class: "seg", role: "group", "aria-label": label}, options.map(([k, x]) => h("button", {type: "button", "aria-pressed": String(k === on), "data-k": id + k, onclick: () => { pick(k); redraw(); const b = document.querySelector(`[data-k="${CSS.escape(id + k)}"][data-at="${at}"]`); if (b) b.focus(); }}, x))));
@@ -133,27 +137,43 @@ function grid(measure, sub, first) {  // one row per engine, one column per mont
 // ---------------------------------------------------------------- the sections
 function vQuestion() {
   return h("section", {id: "question"}, h("h1", {}, t("explore.title")), h("p", {class: "lead"}, t("question.lead")),
-    h("div", {class: "chips", role: "group", "aria-label": t("question.start")}, ["scorecard", "requests", "breaks", "side-by-side", "limits"].map(id => h("a", {class: "chip", href: "#" + id, css: {color: "inherit", textDecoration: "none"}}, t(`question.ask.${id}`)))),
-    h("h3", {css: {margin: "34px 0 12px"}}, t("question.pull")),
-    h("div", {class: "grid2"}, ["cheap", "determinism", "flexibility", "verifiability"].map(k => h("div", {class: "box"}, h("h3", {}, t(`question.prop.${k}`)), h("p", {}, t(`question.prop.${k}.text`))))),
-    caveat(T("question.caveat", {calls: V("results/about/real_calls/calls", "int"), date: V("results/about/date", "date")})), caveat(t("explore.recorded")));
+    h("div", {class: "chips", role: "group", "aria-label": t("question.start")}, ["found", "requests", "loses", "side-by-side", "limits"].map(id => h("a", {class: "chip", href: "#" + id, css: {color: "inherit", textDecoration: "none"}}, t(`question.ask.${id}`)))));
+}
+const measures = (e, m) => `${main(e)}/pooled/all/measures/${m}`, tally = (e, m, top, bottom) => count(measures(e, m), top, bottom), rightRows = base => shown(`${base}/right_rows|${base}/rows`, "share", pct(get(base + "/right_rows") / get(base + "/rows")));
+const everyEngine = () => ORDER.every(e => get(main(e)));
+function correction(key, more) {  // what correcting our own faults did to the requests; only with both runs of the engines it names
+  const done = base => count(`${base}/pooled/all/measures/requests`, "done", "asked_of_engine"), old = e => beside(e, "before_wording_fix");
+  return get(old("regenerate")) && get(old("ai_code")) ? T(key, {a1: done(old("regenerate")), a2: done(main("regenerate")), b1: done(old("ai_code")), b2: done(main("ai_code")), again: NAME("regenerate"), code: NAME("ai_code"), ...(more && more(done))}) : null;
+}
+function vFound() {
+  if (!everyEngine()) return section("found", t("found.title"), null, h("div", {class: "off"}, h("h3", {}, t("bench.none")), h("p", {css: {marginTop: "6px"}}, t("bench.none.text"))));
+  const asked = (top, bottom) => e => { const again = beside(e, "after_names_fix") + "/pooled/all/measures/requests"; return !get(`${measures(e, "requests")}/${bottom}`) ? gone("found.nothing") : [tally(e, "requests", top, bottom), get(again) && h("small", {}, T("found.second", {x: count(again, top, bottom)}))]; };
+  const month = e => get(main(e) + "/new_month/cost_usd") === undefined ? gone("state.not_reported") : V(main(e) + "/new_month/cost_usd", "usd4");
+  const rows = {done: asked("done", "asked_of_engine"), wrong: asked("accepted_but_wrong", "asked_of_engine"), held: asked("held", "later_checks"), categories: e => rightRows(measures(e, "accuracy")), totals: e => tally(e, "totals", "right", "cells"), month};
+  const box = (k, values) => h("div", {class: "box"}, h("h3", {}, t(`found.${k}`)), h("p", {}, T(`found.${k}.text`, values)));
+  return section("found", t("found.title"), T("found.intro", {cases: V("benchmark/cases", "len")}),
+    h("table", {class: "found", role: "table", "aria-label": t("found.region")}, h("thead", {role: "rowgroup"}, h("tr", {role: "row"}, h("th", {scope: "col", role: "columnheader"}, t("found.measure")), ORDER.map(e => h("th", {scope: "col", role: "columnheader", class: e === "ours" && "us"}, NAME(e))))),
+      h("tbody", {role: "rowgroup"}, Object.entries(rows).map(([k, cell]) => h("tr", {role: "row"}, h("th", {scope: "row", role: "rowheader"}, t(`found.${k}`)), ORDER.map(e => h("td", {role: "cell", class: e === "ours" && "us"}, cell(e))))))),
+    h("div", {class: "grid3"}, box("costs", {wrong: V(measures("regenerate", "requests") + "/accepted_but_wrong", "int"), totals: rows.totals("regenerate"), month: month("regenerate"), ours: month("ours")}),
+      box("code", {code: tally("ai_code", "requests", "done", "asked_of_engine"), ours: tally("ours", "requests", "done", "asked_of_engine"), held: tally("ai_code", "requests", "held", "later_checks"), ours_held: tally("ours", "requests", "held", "later_checks")}),
+      box("ours", {trace: tally("ours", "trace", "right", "asked"), ours: rows.categories("ours"), code: rows.categories("ai_code"), again: rows.categories("regenerate"), once: NAME("resolve_once")})),
+    caveat(correction("found.correction")), caveat(t("found.version")));
 }
 function detail(e, i) {
   return h("div", {class: "box"}, h("h3", {}, name(e, i)), h("dl", {}, ["does", "keeps", "change", "trace"].map(k => [h("dt", {}, t(`about.${k}`)), h("dd", {}, t(`about.${e}.${k}`))]),
-    h("dt", {}, t("about.model")), h("dd", {}, models(e)),
-    h("dt", {}, t("about.cost")), h("dd", {}, D.cuts.map((c, n) => [n > 0 && " · ", mon(c) + " ", ran(E(e, "U1", c)) ? V(E(e, "U1", c) + "/cost/cost_usd", "usd") : notRun()]))));
+    h("dt", {}, t("about.model")), h("dd", {}, t(`about.${e}.model`)), h("dt", {}, t("about.model_before")), h("dd", {}, models(e))));
 }
 function models(e) {
   const p = E(e, "U1", D.cuts[0]), ids = get(p + "/model_ids") || [];
-  return ids.length ? ids.map((x, n) => V(`${p}/model_ids/${n}`, "text")) : t(e === "rules_only" ? "about.model.none" : "about.model.missing");
+  return ids.length ? join(ids.map((x, n) => V(`${p}/model_ids/${n}`, "text")), ", ") : t(e === "rules_only" ? "about.model.none" : "about.model.missing");
 }
 function vEngines() {
-  const toggle = e => { P.pick = P.pick.includes(e) ? P.pick.length > 1 ? P.pick.filter(x => x !== e) : P.pick : [P.pick[P.pick.length - 1], e]; redraw(); document.querySelector(`.spec [data-e="${e}"]`).focus(); };
+  const toggle = e => { P.pick = P.pick.includes(e) ? P.pick.length > 1 ? P.pick.filter(x => x !== e) : P.pick : [P.pick[P.pick.length - 1], e]; redraw(); $("engine-detail").open = true; document.querySelector(`.spec [data-e="${e}"]`).focus(); };
   return section("engines", t("engines.title"), t("engines.intro"),
     part(() => [h("div", {class: "scale", "aria-hidden": "true"}, h("span", {}, t("engines.fixed")), h("span", {}, t("engines.alone"))),
       h("div", {class: "spec", role: "group", "aria-label": t("engines.pick")}, ORDER.map(e => h("button", {type: "button", "data-e": e, "aria-pressed": String(P.pick.includes(e)), onclick: () => toggle(e)}, h("b", {}, NAME(e)), t(`about.${e}.does`)))),
-      h("div", {class: P.pick.length > 1 ? "grid2" : ""}, P.pick.map((e, i) => detail(e, i)))]),
-    caveat(t("engines.caveat")), prompts());
+      h("div", {class: "folds"}, fold("engine-detail", t("engines.detail"), t("engines.detail.line", {engines: P.pick.map(NAME).join(", ")}), h("div", {class: P.pick.length > 1 ? "grid2" : "", css: {marginTop: "14px"}}, P.pick.map((e, i) => detail(e, i)))))]),
+    caveat(t("engines.caveat")));
 }
 function prompts() {
   const read = path => h("details", {}, h("summary", {}, t("prompts.read")), h("pre", {tabindex: "0"}, V(path, "text", "en")));
@@ -164,18 +184,21 @@ function prompts() {
         h("td", {}, ran(p) ? V(p + "/ledger/category_months_equal_to_their_rows", "of") : tried ? t("prompts.no_sums") : notRun()),
         h("td", {}, get(r + "/status") === "measured" ? of(V(r + "/requests", "count:absorbed"), V(r + "/requests", "len")) : tried ? t("prompts.not_scored") : notRun())); }))),
     read(text));
-  return h("div", {css: {marginTop: "34px"}}, h("h3", {}, t("prompts.title")), h("p", {class: "intro", css: {margin: "4px 0 14px"}}, t("prompts.intro")),
+  return fold("prompts", t("prompts.title"), t("prompts.line"), h("p", {class: "intro", css: {margin: "10px 0 14px"}}, t("prompts.intro")),
     h("div", {class: "grid2"}, side("first", "first/prompt", c => `first/cuts/${c}`), side("current", "prompt", c => E("regenerate", "U1", c))), caveat(t("prompts.caveat")));
 }
 function vScore() {
   const box = (k, sub, first) => h("div", {class: "box"}, h("h3", {}, t(`score.${k}.title`)), h("p", {}, t(`score.${k}.text`)), grid(k, sub, first), caveat(t(`score.${k}.caveat`), k === "repeat" && again()));
   const again = () => { const p = E("ai_code", P.u, D.cuts[0]); return ran(p) && [" ", T("score.repeat.code", {changed: of(V(p + "/code_written_twice/totals_differing", "int"), V(p + "/code_written_twice/totals_compared", "int"))})]; };
-  return section("scorecard", t("score.title"), t("score.intro"),
+  const last = D.cuts[D.cuts.length - 1], cost = e => V(E(e, "U1", last) + "/cost/cost_usd", "usd"), open = e => V(E(e, "U1", last) + "/unknown/value_share", "pct");
+  return section("earlier", t("earlier.title"), T("earlier.intro", {calls: V("results/about/real_calls/calls", "int"), date: V("results/about/date", "date")}),
+    h("p", {css: {margin: "0"}}, T("earlier.adds", {month: monthOf(last), again: cost("regenerate"), ours: cost("ours"), code: cost("ai_code"), again_open: open("regenerate"), ours_open: open("ours"), code_open: open("ai_code"), again_name: NAME("regenerate"), code_name: NAME("ai_code")})),
+    h("div", {class: "folds"}, fold("scorecards", t("score.title"), t("score.intro"), wording(), caveat(t("earlier.models")),
     part(() => [filters("score", userSeg()),
       h("div", {class: "grid2"}, box("cost", p => many("word.calls", raw(p + "/cost/calls", "int"), {n: V(p + "/cost/calls", "int")})), box("repeat", p => ofTotal(V(p + "/same_input_twice/totals_compared", "int"))),
         box("closed", p => ofTotal(V(p + "/settled_months/closed_months", "int")), false), box("absorbed", p => ofTotal(V(p + "/corrections/requests", "len"))),
         box("sums", p => ofTotal(V(p + "/ledger/category_months_against_own_labels/totals_compared", "int"))), box("unknown")),
-      why(P.u), h("h3", {css: {margin: "36px 0 12px"}}, t("ends.title")), filters("ends", userSeg(), cutSeg()), ends()]));
+      why(P.u), h("h3", {css: {margin: "36px 0 12px"}}, t("ends.title")), filters("ends", userSeg(), cutSeg()), ends()])), prompts()));
 }
 function ends() {
   const L = D.against[P.u][P.cut], mine = E("ours", P.u, P.cut);
@@ -185,7 +208,7 @@ function ends() {
   return [h("div", {class: "ends", css: {marginTop: 0}}, box("better"), box("worse")), caveat(t("ends.caveat"), out.length > 0 && [" ", t("ends.out", {engines: out.map(NAME).join(", ")})])];
 }
 function vSide() {
-  return section("side-by-side", t("side.title"), t("side.intro"), part(() => {
+  return section("side-by-side", t("side.title"), [t("side.intro"), " ", t("earlier.from")], part(() => {
     const pick = i => h("label", {}, t(i ? "side.second" : "side.first"), h("select", {"data-side": i, onchange: ev => { const v = ev.target.value; P.pick = i ? [P.pick[0], v] : [v, P.pick[1] || "ours"]; redraw(); document.querySelector(`[data-side="${i}"]`).focus(); }}, ORDER.map(e => h("option", {value: e, selected: e === (P.pick[i] || "ours")}, NAME(e)))));
     const pair = [P.pick[0], P.pick[1] || "ours"], ps = pair.map(e => E(e, P.u, P.cut)), head = filters("side", userSeg(), cutSeg(), pick(0), pick(1));
     const miss = [...new Set(pair.filter((e, i) => !ran(ps[i])))];
@@ -196,11 +219,15 @@ function vSide() {
     const hi = Math.max(...rows.flatMap(r => r.v.map(Math.abs)), 1);
     const gap = (g, from) => h("td", {}, Math.abs(g) > 1 ? shown(from, "gap", plus(g, brl)) : h("span", {class: "note"}, t("side.same")));
     const cell = (r, i) => h("td", {}, r.at[i] ? [V(r.at[i], "brl"), h("i", {class: "bar1" + (i ? " b" : ""), "aria-hidden": "true", "data-bar": r.at[i], "data-as": "brl", css: {width: 100 * Math.abs(r.v[i]) / hi + "%"}})] : "—");
-    const body = d => rows.filter(r => r.d === d).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap) || b.v[0] - a.v[0]).map(r => h("tr", {class: Math.abs(r.gap) > 1 && "diff"}, h("td", {}, category(r.l)), cell(r, 0), cell(r, 1), gap(r.gap, (r.at[0] || "") + "|" + (r.at[1] || ""))));
+    const differs = r => Math.abs(r.gap) > 1, matching = rows.filter(r => !differs(r));
+    const body = (d, which) => rows.filter(r => r.d === d && which(r)).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap) || b.v[0] - a.v[0]).map(r => h("tr", {class: differs(r) && "diff"}, h("td", {}, category(r.l)), cell(r, 0), cell(r, 1), gap(r.gap, (r.at[0] || "") + "|" + (r.at[1] || ""))));
     const total = (x, k) => { const at = ps.map(p => `${p}/shown/totals/${k}`), [a, b] = at.map(q => Math.round(100 * get(q))); return h("tr", {}, h("td", {}, x), at.map(q => h("td", {}, V(q, "brl"))), gap(a - b, at.join("|"))); };
     const group = x => h("tr", {class: "grp"}, h("th", {colspan: 4}, x));
-    return [head, h("table", {class: "cmp"}, h("thead", {}, h("tr", {}, h("th", {}, month(P.cut)), pair.map((e, i) => h("th", {scope: "col"}, name(e, i))), h("th", {scope: "col"}, t("side.gap")))),
-        h("tbody", {}, group(t("side.in_by")), body("in"), group(t("side.out_by")), body("out"), group(t("side.whole")), total(t("side.in"), "inflow_without_internal_moves"), total(t("side.out"), "outflow_without_internal_moves"))),
+    const table = (...kids) => h("table", {class: "cmp slim"}, h("thead", {}, h("tr", {}, h("th", {}, month(P.cut)), pair.map((e, i) => h("th", {scope: "col"}, name(e, i))), h("th", {scope: "col"}, t("side.gap")))), h("tbody", {}, ...kids));
+    const both = which => [["in", "side.in_by"], ["out", "side.out_by"]].map(([d, title]) => { const l = body(d, which); return l.length > 0 && [group(t(title)), l]; });
+    return [head, matching.length === rows.length && h("p", {class: "note"}, t("side.none")),
+      h("div", {"data-bars": "side"}, table(both(differs), group(t("side.whole")), total(t("side.in"), "inflow_without_internal_moves"), total(t("side.out"), "outflow_without_internal_moves")),
+        matching.length > 0 && h("div", {class: "folds"}, fold("matching", T("side.matching", {n: shown(`${ps.join("|")}|${m}`, "matching", number(matching.length))}), null, table(both(r => !differs(r)))))),
       caveat(t("side.caveat")),
       h("details", {}, h("summary", {}, t("side.writes")), h("div", {class: "grid2", css: {marginTop: "12px"}}, pair.map((e, i) => h("div", {class: "box"}, h("h4", {}, name(e, i)), (get(ps[i] + "/shown/insights") || []).length ? h("ul", {}, get(ps[i] + "/shown/insights").map((x, n) => h("li", {}, said(`${ps[i]}/shown/insights/${n}`, "pt-BR")))) : h("p", {}, t("side.no_sentences"))))))];
   }));
@@ -221,8 +248,8 @@ function part0(base, top, bottom) {  // "39 of 40", or a share of the money
   return count(base, top, bottom);
 }
 const count = (base, top, bottom) => of(shown(`${base}/${top}`, "zero", number(get(`${base}/${top}`) || 0)), V(`${base}/${bottom}`, "int"));
-function spread(base, m, top, bottom) {  // the lowest and highest run, when they differ
-  const at = n => `${base}/by_run/${n}/${P.bucket}/measures/${m}`, runs = get(`${base}/runs`).filter(n => get(`${at(n)}/${bottom}`)).map(n => [n, (get(`${at(n)}/${top}`) || 0) / get(`${at(n)}/${bottom}`)]).sort((a, b) => a[1] - b[1]);
+function spread(base, m, top, bottom, bucket = "all") {  // the lowest and highest run, when they differ
+  const at = n => `${base}/by_run/${n}/${bucket}/measures/${m}`, runs = get(`${base}/runs`).filter(n => get(`${at(n)}/${bottom}`)).map(n => [n, (get(`${at(n)}/${top}`) || 0) / get(`${at(n)}/${bottom}`)]).sort((a, b) => a[1] - b[1]);
   const one = ([n, v]) => shown(`${at(n)}/${top}|${at(n)}/${bottom}`, "share", pct(v));
   return runs.length > 1 && runs[0][1] !== runs[runs.length - 1][1] && h("small", {}, T("bench.spread", {a: one(runs[0]), b: one(runs[runs.length - 1])}));
 }
@@ -233,14 +260,14 @@ function pooled() {
     row(t("bench.finished"), p => [shown(p + "/status/ok", "zero", number(get(p + "/status/ok") || 0)), ["not_run", "error"].filter(s => get(`${p}/status/${s}`)).map(s => h("small", {}, T(`bench.status.${s}`, {n: V(`${p}/status/${s}`, "int")})))]),
     row(t("bench.runs"), (p, e) => { const model = get(`${B}/${e}/model`); return [V(`${B}/${e}/runs`, "len"), h("small", {}, t(`bench.model.${model}`))]; }),
     row(t("bench.cost"), p => get(p + "/usage/cost_usd") === undefined ? gone("state.not_reported") : [V(p + "/usage/cost_usd", "usd2"), h("small", {}, get(p + "/usage/calls") === undefined ? t("bench.no_calls") : many("word.calls", get(p + "/usage/calls"), {n: V(p + "/usage/calls", "int")})), get(p + "/usage/cost_usd_not_reported") && h("small", {}, T("bench.no_cost", {n: V(p + "/usage/cost_usd_not_reported", "int")}))]),
-    BMEASURE.flatMap(([m, bottom, lines]) => [OPENS[m] === bottom && h("tr", {class: "grp"}, h("th", {colspan: 6}, t(`bench.group.${m}`))), ...lines.map(top => row(t(`bench.line.${m}.${top}`), (p, e) => [part0(`${p}/measures/${m}`, top, bottom), spread(`${B}/${e}`, m, top, bottom)]))].filter(Boolean)))));
+    BMEASURE.flatMap(([m, bottom, lines]) => [OPENS[m] === bottom && h("tr", {class: "grp"}, h("th", {colspan: 6}, t(`bench.group.${m}`))), ...lines.map(top => row(t(`bench.line.${m}.${top}`), (p, e) => [part0(`${p}/measures/${m}`, top, bottom), spread(`${B}/${e}`, m, top, bottom, P.bucket)]))].filter(Boolean)))));
 }
 // Results kept beside the main ones. They are shown in columns of their own and never added to the rest.
 const BESIDE = {sonnet: "bench.model.sonnet", before_wording_fix: "bench.run.before", after_names_fix: "bench.run.second"};
 const main = e => `benchmark/engines/${e}`, beside = (e, k) => `benchmark/beside/${e}/${k}`;
 function columns(region, cols, measures) {  // cols: [engine, address, what the column is]
-  return h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t(region)}, h("table", {class: "pool"}, h("thead", {}, h("tr", {}, h("th", {}, t(`bench.bucket.${P.bucket}`)), cols.map(([e, , what]) => h("th", {scope: "col"}, NAME(e), h("small", {css: {display: "block", fontWeight: "400"}}, t(what)))))),
-    h("tbody", {}, measures.flatMap(([m, bottom, lines]) => lines.map(top => h("tr", {}, h("th", {scope: "row"}, t(`bench.line.${m}.${top}`)), cols.map(([, base]) => h("td", {}, get(`${base}/pooled/${P.bucket}`) ? [part0(`${base}/pooled/${P.bucket}/measures/${m}`, top, bottom), spread(base, m, top, bottom)] : notRun()))))))));
+  return h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t(region)}, h("table", {class: "pool"}, h("thead", {}, h("tr", {}, h("th", {}, t("found.measure")), cols.map(([e, , what]) => h("th", {scope: "col"}, NAME(e), h("small", {css: {display: "block", fontWeight: "400"}}, t(what)))))),
+    h("tbody", {}, measures.flatMap(([m, bottom, lines]) => lines.map(top => h("tr", {}, h("th", {scope: "row"}, t(`bench.line.${m}.${top}`)), cols.map(([, base]) => h("td", {}, get(`${base}/pooled/all`) ? [part0(`${base}/pooled/all/measures/${m}`, top, bottom), spread(base, m, top, bottom)] : notRun()))))))));
 }
 function standing() {  // where ours loses and where it holds, in the same size; only with results of every engine it names
   if (!["ours", "ai_code", "regenerate", "resolve_once"].every(e => get(main(e)))) return [];
@@ -248,20 +275,23 @@ function standing() {  // where ours loses and where it holds, in the same size;
   const rows = (e, bucket) => { const a = at(e, bucket, "accuracy"); return shown(`${a}/right_rows|${a}/rows`, "share", pct(get(a + "/right_rows") / get(a + "/rows"))); };
   const three = (key, m, top, bottom) => T(key, {ours: n("ours", m, top, bottom), code: n("ai_code", m, top, bottom), again: n("regenerate", m, top, bottom)}), second = beside("ours", "after_names_fix") + "/pooled/all/measures/requests";
   const list = (title, items) => [h("h3", {css: {margin: "28px 0 4px"}}, t(title)), h("ul", {class: "plain"}, items.filter(Boolean).map(x => h("li", {}, x)))];
-  return [...list("bench.loses", [three("bench.loses.requests", "requests", "done", "asked_of_engine"), get(second) && T("bench.loses.refused", {n: V(at("ours", "all", "requests") + "/refused", "int"), m: V(second + "/refused", "int")}), three("bench.loses.held", "requests", "held", "later_checks"),
+  return [h("div", {id: "loses"}), ...list("bench.loses", [three("bench.loses.requests", "requests", "done", "asked_of_engine"), get(second) && T("bench.loses.refused", {n: V(at("ours", "all", "requests") + "/refused", "int"), m: V(second + "/refused", "int")}), three("bench.loses.held", "requests", "held", "later_checks"),
     T("bench.loses.easy", {ours: rows("ours", "happy"), again: rows("regenerate", "happy")}), T("bench.loses.once", {name: NAME("resolve_once"), ours: rows("ours", "all"), once: rows("resolve_once", "all")}), t("bench.loses.month"), t("bench.loses.faults")]),
-  ...list("bench.holds", [three("bench.holds.sums", "totals", "right", "cells"), three("bench.holds.same", "repeat", "same", "items"), three("bench.holds.closed", "settled", "changed_without_cause", "items"), t("bench.holds.level"),
-    get(second) && T("bench.holds.false", {ours: n("ours", "requests", "accepted_but_wrong", "asked_of_engine"), second: count(second, "accepted_but_wrong", "asked_of_engine"), again: n("regenerate", "requests", "accepted_but_wrong", "asked_of_engine")})])];
+  know => h("div", {class: "know"}, h("div", {}, ...list("bench.holds", [three("bench.holds.sums", "totals", "right", "cells"), three("bench.holds.same", "repeat", "same", "items"), three("bench.holds.closed", "settled", "changed_without_cause", "items"), t("bench.holds.level"),
+    get(second) && T("bench.holds.false", {ours: n("ours", "requests", "accepted_but_wrong", "asked_of_engine"), second: count(second, "accepted_but_wrong", "asked_of_engine"), again: n("regenerate", "requests", "accepted_but_wrong", "asked_of_engine")})])), h("div", {}, know))];
 }
+const fold = (id, title, line, ...body) => h("details", {class: "fold", id}, h("summary", {}, title, line && h("small", {}, line)), ...body);  // closed at first, with one line on what is inside
 function bothRuns() {
   const ai = ["regenerate", "ai_code"].flatMap(e => [[e, beside(e, "before_wording_fix"), "bench.run.before"], [e, main(e), "bench.run.after"]]), ours = ["resolve_once", "ours"].flatMap(e => [[e, main(e), "bench.run.first"], [e, beside(e, "after_names_fix"), "bench.run.second"]]);
   if (![...ai, ...ours].some(([, base]) => base.includes("/beside/") && get(base))) return [];
-  return [h("h3", {css: {margin: "28px 0 4px"}}, t("bench.two")), columns("bench.two.region", [...ai, ["rules_only", main("rules_only"), "bench.run.only"], ...ours], BMEASURE.filter(x => x[0] === "requests")),
-    caveat(t("bench.two.ai")), caveat(t("bench.two.ours", {name: NAME("resolve_once")})), caveat(t("bench.two.chance"))];
+  const second = beside("ours", "after_names_fix"), line = get(second) && correction("bench.two.line", done => ({c1: done(main("ours")), c2: done(second)}));
+  return [fold("both-runs", t("bench.two"), line, columns("bench.two.region", [...ai, ["rules_only", main("rules_only"), "bench.run.only"], ...ours], BMEASURE.filter(x => x[0] === "requests")),
+    caveat(t("bench.two.ai")), caveat(t("bench.two.ours", {name: NAME("resolve_once")})), caveat(t("bench.two.chance")))];
 }
 function larger() {
   const cols = ["regenerate", "ai_code"].flatMap(e => [[e, main(e), "bench.model.haiku"], [e, beside(e, "sonnet"), "bench.model.sonnet"]]);
-  return cols.some(([, base]) => base.includes("/beside/") && get(base)) ? [h("h3", {css: {margin: "28px 0 4px"}}, t("bench.sonnet")), columns("bench.sonnet.region", cols, BMEASURE.filter(x => x[0] === "accuracy")), caveat(t("bench.sonnet.note"))] : [];
+  const right = ([, base]) => rightRows(`${base}/pooled/all/measures/accuracy`);
+  return cols.every(([, base]) => get(base)) && cols.some(([, base]) => base.includes("/beside/") && get(base)) ? [fold("larger", t("bench.sonnet"), T("bench.sonnet.line", {a1: right(cols[0]), a2: right(cols[1]), b1: right(cols[2]), b2: right(cols[3]), again: NAME("regenerate"), code: NAME("ai_code")}), columns("bench.sonnet.region", cols, BMEASURE.filter(x => x[0] === "accuracy")), caveat(t("bench.sonnet.note")))] : [];
 }
 function expected(c, i) {  // what the case holds an engine to, one line per check
   const p = `benchmark/cases/${c}/expect/${i}`, e = get(p), n = k => V(`${p}/${k}`, "int");
@@ -297,20 +327,19 @@ function oneCase(C, c) {
       h("h4", {}, t("case.did")), h("table", {class: "cmp did"}, h("tbody", {}, did))));
 }
 function vBench() {
-  const B = D.benchmark, some = Object.keys(B.engines).length > 0;
+  const B = D.benchmark, some = Object.keys(B.engines).length > 0, know = some && [h("h3", {css: {margin: "28px 0 4px"}}, t("bench.know")), h("ul", {class: "plain"}, ["team", "rows", "few", "best"].map(x => h("li", {}, t(`bench.know.${x}`))))];
   return section("benchmark", t("bench.title"), t("bench.intro"),
     !some && h("div", {class: "off"}, h("h3", {}, t("bench.none")), h("p", {css: {marginTop: "6px"}}, t("bench.none.text"))),
-    B.cases.length > 0 && part(() => { const k = P.bucket === "all" ? "len" : "bucket:" + P.bucket; return [h("div", {css: {marginTop: some ? "0" : "22px"}}, filters("bench", seg("cases", ["all", "happy", "sad", "edge"].map(b => [b, t(`bench.bucket.${b}`)]), P.bucket, b => { P.bucket = b; }))),
-      ...standing(),
-      some && [h("h3", {css: {margin: "28px 0 4px"}}, t("bench.all")), h("p", {class: "note", css: {margin: "0 0 8px"}}, t("bench.all.note", {name: NAME("resolve_once")}))],
-      some && pooled(),
-      B.other.length > 0 && caveat(T("bench.other", {names: join(B.other.map((x, n) => V(`benchmark/other/${n}`, "text")), ", ")})),
-      ...ORDER.filter(e => ["accuracy/by_category_month", "settled/by_month_total"].some(k => get(`benchmark/engines/${e}/pooled/all/measures/${k}`))).map(e => caveat(t("bench.no_rows", {engine: NAME(e)}))),
-      some && caveat(t("bench.caveat")),
-      ...bothRuns(), ...larger(),
-      some && [h("h3", {css: {margin: "28px 0 4px"}}, t("bench.know")), h("ul", {class: "plain"}, ["team", "rows", "few", "best"].map(x => h("li", {}, t(`bench.know.${x}`))))],
-      h("h3", {css: {margin: "28px 0 4px"}}, many("bench.cases", raw("benchmark/cases", k), {n: V("benchmark/cases", k)})), h("p", {class: "note", css: {margin: "0 0 8px"}}, t("bench.recorded")),
-      B.cases.map((C, c) => (P.bucket === "all" || C.bucket === P.bucket) && oneCase(C, c)).filter(Boolean)]; }));
+    ...standing().map(x => typeof x === "function" ? x(know) : x), !standing().length && know,
+    B.other.length > 0 && caveat(T("bench.other", {names: join(B.other.map((x, n) => V(`benchmark/other/${n}`, "text")), ", ")})),
+    some && h("div", {class: "folds"}, fold("measures", t("bench.all"), t("bench.all.line"), h("p", {class: "note"}, t("bench.all.note", {name: NAME("resolve_once")})),
+      part(() => [filters("bench", seg("cases", ["all", "happy", "sad", "edge"].map(b => [b, t(`bench.bucket.${b}`)]), P.bucket, b => { P.bucket = b; })), pooled()]),
+      ...ORDER.filter(e => ["accuracy/by_category_month", "settled/by_month_total"].some(k => get(`benchmark/engines/${e}/pooled/all/measures/${k}`))).map(e => caveat(t("bench.no_rows", {engine: NAME(e)}))), caveat(t("bench.caveat"))), ...bothRuns(), ...larger()),
+    B.cases.length > 0 && h("div", {class: "folds last"}, fold("cases", T("bench.cases", {n: V("benchmark/cases", "len")}), T("bench.cases.line", Object.fromEntries(["happy", "sad", "edge"].map(b => [b, V("benchmark/cases", `bucket:${b}`)]))), h("p", {class: "note", css: {margin: "0 0 10px"}}, t("bench.recorded")),
+      h("div", {class: "folds", css: {marginTop: "0"}}, ["happy", "sad", "edge"].map(b => fold(`cases-${b}`, T(`bench.cases.${b}`, {n: V("benchmark/cases", `bucket:${b}`)}), t(`bench.cases.${b}.line`), B.cases.map((C, c) => C.bucket === b && oneCase(C, c))))))));
+}
+function wording() {  // why the AI engines' requests in the earlier comparison may be too low
+  return get("results/about/request_wording") && caveat(correction("requests.wording") || t("requests.wording.bare"));
 }
 const ICON = {absorbed: "✓", partly: "◐", refused: "–", "accepted but wrong": "✕"};
 function outcome(p) {
@@ -318,20 +347,21 @@ function outcome(p) {
   return !o || o === "not run" ? notRun() : h("span", {class: "oc " + (o === "accepted but wrong" ? "wrong" : o)}, h("i", {"aria-hidden": "true"}, ICON[o]), V(p + "/outcome", "outcome"));
 }
 function vRequests() {
-  return section("requests", t("requests.title"), t("requests.intro"), part(() => {
+  return section("requests", t("requests.title"), t("requests.intro"), h("p", {css: {margin: "0 0 14px"}}, everyEngine() ? T("requests.bench", {ours: tally("ours", "requests", "held", "later_checks"), code: tally("ai_code", "requests", "held", "later_checks"), again: tally("regenerate", "requests", "held", "later_checks"), code_name: NAME("ai_code"), again_name: NAME("regenerate")}) : t("earlier.from")), wording(), part(() => {
     const at0 = E("ours", P.u, D.cuts[0]) + "/corrections/requests", reqs = get(at0) || [];
     const find = (e, c, id) => { const l = get(`${E(e, P.u, c)}/corrections/requests`) || [], n = l.findIndex(r => r.id === id); return n < 0 ? null : `${E(e, P.u, c)}/corrections/requests/${n}`; };
     const some = reqs.some(r => ORDER.some(e => D.cuts.some(c => { const p = find(e, c, r.id); return p && get(p + "/outcome") !== "not run"; })));
     const table = cell => h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, t("requests.engine")), D.cuts.map(c => h("th", {scope: "col"}, mon(c))))), h("tbody", {}, ORDER.map(e => h("tr", {class: e === "ours" && "us"}, h("th", {scope: "row"}, NAME(e)), D.cuts.map(c => h("td", {}, cell(e, c)))))));
-    const done = base => count(`${base}/pooled/all/measures/requests`, "done", "asked_of_engine"), old = ["regenerate", "ai_code"].map(e => beside(e, "before_wording_fix"));
-    const wording = get("results/about/request_wording") && caveat(old.every(x => get(x)) ? T("requests.wording", {a1: done(old[0]), a2: done(main("regenerate")), b1: done(old[1]), b2: done(main("ai_code")), again: NAME("regenerate"), code: NAME("ai_code")}) : t("requests.wording.bare"));
-    return [filters("req", userSeg()), wording, h("p", {class: "note", css: {margin: "14px 0 18px"}}, t("requests.key")),
+    const inAll = l => { const all = l.map(([, p]) => p ? get(p + "/outcome") : "not run"); return all.every(o => o === all[0]) ? l[0][1] ? outcome(l[0][1]) : notRun() : l.map(([c, p]) => h("div", {}, h("small", {class: "mon"}, mon(c)), " ", p ? outcome(p) : notRun())); };  // one result when every month had the same
+    return [filters("req", userSeg()), h("p", {class: "note", css: {margin: "14px 0 18px"}}, t("requests.key"), " ", t("requests.same_all")),
       !some && h("div", {class: "off"}, h("h3", {}, t("requests.none", {user: P.u})), reqs.length > 0 && h("p", {css: {marginTop: "6px"}}, T("requests.reason", {reason: said(at0 + "/0/detail")}))),
-      some && h("div", {class: "grid2"}, reqs.map((r, i) => { const typed = find("rules_only", D.cuts[0], r.id); return h("div", {class: "box req"}, h("h3", {}, t(`requests.kind.${r.kind}`)), h("p", {lang: "pt-BR"}, "“", V(`${at0}/${i}/text`, "text"), "”"),
+      some && h("table", {class: "found asks", role: "table", "aria-label": t("requests.title")}, h("thead", {role: "rowgroup"}, h("tr", {role: "row"}, h("th", {scope: "col", role: "columnheader"}, t("requests.asked")), ORDER.map(e => h("th", {scope: "col", role: "columnheader", class: e === "ours" && "us"}, NAME(e))))),
+        h("tbody", {role: "rowgroup"}, reqs.map(r => h("tr", {role: "row"}, h("th", {scope: "row", role: "rowheader"}, t(`requests.kind.${r.kind}`)), ORDER.map(e => h("td", {role: "cell", class: e === "ours" && "us"}, inAll(D.cuts.map(c => [c, find(e, c, r.id)])))))))),
+      some && h("div", {class: "folds"}, fold("request-cards", t("requests.cards"), t("requests.cards.line"), h("div", {class: "grid2", css: {marginTop: "14px"}}, reqs.map((r, i) => { const typed = find("rules_only", D.cuts[0], r.id); return h("div", {class: "box req"}, h("h3", {}, t(`requests.kind.${r.kind}`)), h("p", {lang: "pt-BR"}, "“", V(`${at0}/${i}/text`, "text"), "”"),
         table((e, c) => { const p = find(e, c, r.id); return p ? outcome(p) : notRun(); }),
         typed && get(typed + "/typed_command") && caveat(T("requests.typed", {results: join(D.cuts.map(c => V(find("rules_only", c, r.id) + "/typed_command/outcome", "outcome")), ", ")})),
         h("details", {}, h("summary", {}, t("requests.measured")), h("ul", {}, ORDER.flatMap(e => D.cuts.map(c => [e, c, find(e, c, r.id)])).filter(([e, c, p]) => p && get(p + "/outcome") !== "not run").map(([e, c, p]) => h("li", {}, NAME(e), ", ", mon(c), ": ", said(p + "/detail")))))); })),
-      some && h("div", {class: "box", css: {marginTop: "20px"}}, h("h3", {}, t("requests.cost")), table((e, c) => get(E(e, P.u, c) + "/corrections/cost/cost_usd") === undefined ? notRun() : V(E(e, P.u, c) + "/corrections/cost/cost_usd", "usd")), caveat(t("requests.cost.caveat"))),
+      h("div", {class: "box", css: {marginTop: "20px"}}, h("h3", {}, t("requests.cost")), table((e, c) => get(E(e, P.u, c) + "/corrections/cost/cost_usd") === undefined ? notRun() : V(E(e, P.u, c) + "/corrections/cost/cost_usd", "usd")), caveat(t("requests.cost.caveat"))))),
       why(P.u)];
   }));
 }
@@ -344,7 +374,7 @@ function vBreaks() {
     regenerate: [{error: V(p("regenerate", c1, "ledger/category_months_against_own_labels/largest_difference"), "brl"), month: monthOf(c1)}, {its: of(closed("regenerate"), V(p("regenerate", c1, "settled_months/closed_months"), "int")), month: monthOf(c1), ours: closed("ours")}, {tokens: V(p("regenerate", cz, "cost/tokens_out"), "int"), month: monthOf(cz), time: V(p("regenerate", cz, "cost/seconds"), "secs")}],
     resolve_once: [{refused: reqs("resolve_once", cz), month: monthOf(cz)}, {}, {}],
     rules_only: [{share: share("rules_only", c0), month: monthOf(c0)}, {refused: reqs("rules_only", cz), month: monthOf(cz)}, {}]};
-  return section("breaks", t("breaks.title"), t("breaks.intro"), h("div", {class: "grid2"}, Object.entries(cards).map(([e, lines]) => h("div", {class: "box"}, h("h3", {}, NAME(e)), h("ul", {}, lines.map((v, n) => h("li", {}, T(`breaks.${e}.${n + 1}`, v))))))));
+  return section("breaks", t("breaks.title"), [t("breaks.intro"), " ", t("earlier.from")], h("div", {class: "breaks"}, Object.entries(cards).map(([e, lines]) => h("div", {}, h("h3", {}, NAME(e)), h("ul", {}, lines.map((v, n) => h("li", {}, T(`breaks.${e}.${n + 1}`, v), " ")))))));
 }
 const L = {made: null, err: null, wait: null, result: null};  // the live test: outside the drawing, so a change of language keeps it
 function liveResult(r) {  // expected, answered and scored, from r itself: D.live.last holds it only while the page is open
@@ -377,27 +407,33 @@ function vLive() {
 }
 function vLimits() {
   const users = ["U1", "U2", "U3"], cover = h("table", {class: "cmp"}, h("thead", {}, h("tr", {}, h("th", {}, t("limits.months")), users.map(u => h("th", {scope: "col"}, u)))), h("tbody", {}, ORDER.map(e => h("tr", {}, h("th", {scope: "row"}, NAME(e)), users.map(u => { const on = D.cuts.filter(c => ran(E(e, u, c))); return h("td", {}, on.length ? on.map(mon).join(", ") : notRun()); })))));
-  return section("limits", t("nav.limits"), null, h("ol", {class: "items"}, ["accuracy", "few", "models", "requests", "judging", "counting"].map(k => h("li", {}, h("span", {class: "num", "aria-hidden": "true"}, "!"), h("div", {}, h("h3", {}, t(`limits.${k}`)), h("p", {}, t(`limits.${k}.text`)))))),
-    h("h3", {css: {margin: "26px 0 0"}}, t("limits.ran")), h("div", {class: "scroll"}, cover), why("U2"),
-    caveat(T("limits.source", {date: V("results/about/date", "date"), command: V("results/about/command", "text"), calls: V("results/about/real_calls/calls", "int"), cost: V("results/about/real_calls/cost_usd", "usd2")})));
+  return section("limits", t("nav.limits"), null, h("ol", {class: "items two"}, ["version", "accuracy", "few", "models", "requests", "judging", "counting"].map(k => h("li", {}, h("span", {class: "num", "aria-hidden": "true"}, "!"), h("div", {}, h("h3", {}, t(`limits.${k}`)), h("p", {}, t(`limits.${k}.text`)))))),
+    h("div", {class: "folds"}, fold("ran", t("limits.ran"), t("limits.ran.line"), h("div", {class: "scroll"}, cover), why("U2"), caveat(t("explore.recorded")), caveat(T("limits.source", {date: V("results/about/date", "date"), command: V("results/about/command", "text"), calls: V("results/about/real_calls/calls", "int"), cost: V("results/about/real_calls/cost_usd", "usd2")})))));
 }
 function draw() {  // the whole page, at the start and when the language changes: what was open stays open, and the reading place is kept
-  $("nav").replaceChildren(...["question", "engines", "scorecard", "side-by-side", "benchmark", "requests", "breaks", "live-test", "limits"].map(id => h("a", {href: "#" + id}, t(`nav.${id}`))));
+  $("nav").replaceChildren(...["question", "found", "engines", "benchmark", "earlier", "side-by-side", "requests", "breaks", "live-test", "limits"].map(id => h("a", {href: "#" + id}, t(`nav.${id}`))));
   if (failed !== null) $("main").replaceChildren(h("section", {}, h("h1", {}, t("explore.failed")), h("p", {class: "err", role: "alert"}, failed || t("error.server"))));
   if (!D) return;
   const open = [...$("main").querySelectorAll("details")].map(x => x.open), here = [...$("main").querySelectorAll("section[id]")].filter(x => x.getBoundingClientRect().top < 120).pop(), top = here && here.getBoundingClientRect().top;
   live.length = 0;
-  $("main").replaceChildren(vQuestion(), vEngines(), vScore(), vSide(), vBench(), vRequests(), vBreaks(), vLive(), vLimits());
+  $("main").replaceChildren(vQuestion(), vFound(), vEngines(), vBench(), vScore(), vSide(), vRequests(), vBreaks(), vLive(), vLimits());
   [...$("main").querySelectorAll("details")].forEach((x, i) => { x.open = !!open[i]; });
   if (here) scrollTo({top: $(here.id).getBoundingClientRect().top + scrollY - top, behavior: "instant"});
   follow();
 }
+function reveal() {  // a link to something folded opens it
+  const el = location.hash && $(location.hash.slice(1)); if (!el) return;
+  for (let x = el; x; x = x.parentElement) if (x.tagName === "DETAILS") x.open = true;
+  el.scrollIntoView({behavior: "instant"});
+}
+addEventListener("hashchange", reveal);
+addEventListener("click", e => { const a = e.target.closest("a[href^='#']"); if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); reveal(); } });  // the same link again
 menu();
 language(draw);
 api("/api/explore", {}).then(d => {
   D = d; P.cut = d.cuts[0];
   draw();
-  const el = location.hash && $(location.hash.slice(1)); if (el) el.scrollIntoView({behavior: "instant"});
+  reveal();
 }).catch(e => { console.error(e); D = null; failed = e.message || ""; draw(); });
 </script>
 </body>

@@ -159,6 +159,16 @@ def pooled(results: list[Json]) -> Json:
     return out
 
 
+def new_month(results: list[Json]) -> Json:
+    """{"steps", "cost_usd"}: the average cost of adding a month, each shared step once. Without
+    the cost if a step did not report it."""
+    steps = {(r["run"], n): s for r in results for n, s in r["steps"].items()}
+    costs = [s["usage"].get("cost_usd") for s in steps.values() if s["do"] == "new_month"]
+    if not costs or None in costs:
+        return {"steps": len(costs)}
+    return {"steps": len(costs), "cost_usd": sum(costs) / len(costs)}
+
+
 def engine_results(path: str, by_id: Json) -> Json | None:
     """One packed file: its model, runs, pooled counts and case results, or None."""
     if not os.path.exists(path):
@@ -180,6 +190,7 @@ def engine_results(path: str, by_id: Json) -> Json | None:
         "model": about["model"],
         "runs": numbers,
         "pooled": pooled(every),
+        "new_month": new_month(every),
         "by_run": {n: pooled([r for r in every if r["run"] == n]) for n in numbers},
         "cases": found,
     }
@@ -246,10 +257,14 @@ TOPICS: list[tuple[str, str]] = [  # section, words; the first section that matc
     ("breaks", "quebra|falha|onde erra|perdem?|breaks?|fails?|failures?|loses?|weakness"),
     ("side-by-side", "lado a lado|side[ -]by[ -]side"),
     (
-        "scorecard",
-        r"custos?\b|custam? (?:rodar|cada motor|a ia)|precos?|tokens?|chamadas?|costs?|estabil|"
-        "estavel|determinis|repetib|stab|reproduz|verificab|verificav|rastrea|rapid|latenc|placar|"
-        r"scorecard|prices?\b|cheap|barat|expensive|verifiab|traceab|fast",
+        "found",
+        r"custos?\b|custam? (?:rodar|cada motor|a ia)|precos?|tokens?|chamadas?|costs?|rapid|"
+        r"latenc|prices?\b|cheap|barat|expensive|fast|placar|scorecard|resultados?\b|results?\b|findings?",
+    ),
+    (
+        "measures",
+        "estabil|estavel|determinis|repetib|stab|reproduz|verificab|verificav|rastrea|"
+        "verifiab|traceab",
     ),
     (
         "engines",
