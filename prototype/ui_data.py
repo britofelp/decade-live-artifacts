@@ -10,6 +10,7 @@ given while looking at April is a correction given at the April cut: it covers t
 every cut from April on, and is not there when the reader goes back to March.
 """
 import re
+import sqlite3
 import statistics
 from decimal import Decimal
 
@@ -78,7 +79,7 @@ class Refused(Exception):
 # ------------------------------------------------------------------------------------------ text helpers
 def brl_pt(c):
     s = "{:,.2f}".format(Decimal(abs(c)) / 100).replace(",", "x").replace(".", ",").replace("x", ".")
-    return "%sR$ %s" % ("−" if c < 0 else "", s)
+    return "%sR$\u00a0%s" % ("−" if c < 0 else "", s)
 
 
 def pct_pt(x):
@@ -131,7 +132,8 @@ def cuts_of(conn):
 
 def as_of(conn, cut):
     """In-memory copy holding only what existed at the cut. The store itself is not touched."""
-    mem = report.without(conn, [])
+    mem = sqlite3.connect(":memory:", check_same_thread=False)  # the server answers each request on its own thread
+    conn.backup(mem)
     for (t,) in mem.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE '%no_delete'").fetchall():
         mem.execute("DROP TRIGGER %s" % t)
     for t in ("raw_responses", "sync_log", "llm_calls", "decisions", "corrections"):
@@ -553,6 +555,7 @@ def page(v):
             "earlier": len(v.earlier), "months": v.months, "partial": v.partial, "last_day": v.last_day,
             "lead": lead(v), "cards": cards(v), "unexplained": unexplained(v), "monthly": monthly(v),
             "subscriptions": subscriptions(v), "insights": insights(v), "questions": questions(v), "recurring": recurring(v),
+            "people": {d: any(e["label"] == "transfer_person" and e["direction"] == d for e in v.live) for d in ("in", "out")},
             "totals": dict(tot, rows=len(v.rows), first=v.months[0])}
 
 
