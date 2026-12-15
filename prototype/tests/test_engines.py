@@ -234,6 +234,23 @@ class Engines(Env):
         self.assertEqual((got["status"], got["cost"]["calls"]), ("no complete analysis", 2))
         self.assertEqual([q["outcome"] for q in got["requests"]], ["partly"] + ["refused"] * 4)
 
+    def test_asked_without_a_complete_answer_is_not_the_same_as_never_asked(self):
+        bad, _ = en.entry(self.ctx(Scripted(raw=["{}", "{}"])), "regenerate", CUTS[0], None)
+        self.assertEqual((bad["status"], bad["cost"]["calls"], len(bad["model_ids"])), ("no complete analysis", 2, 1))
+        path = os.path.join(self.out, "u7", "regenerate", "%s-base.call.json" % CUTS[0])
+        rec = en._read(path)
+        en._write(path, dict(rec, calls=rec["calls"][:1]))  # one paid reply, and the model is off
+        one, _ = en.entry(self.ctx(None), "regenerate", CUTS[0], None)
+        self.assertEqual((one["status"], one["cost"]["calls"]), ("no complete analysis", 1))
+
+    def test_our_models_come_from_the_stored_calls(self):
+        c = self.ctx()
+        want = sorted({m for m, in c.conn.execute("SELECT model_id FROM llm_calls WHERE cut<=?", (CUTS[0],))})
+        e, _ = en.entry(c, "ours", CUTS[0], None)
+        self.assertEqual(e["model_ids"], want)
+        self.assertTrue(want)
+        self.assertEqual(en.entry(c, "rules_only", CUTS[0], None)[0]["model_ids"], [])
+
     def test_a_sentence_with_a_possible_name_is_withheld(self):
         self.assertIn("withheld", en.sentence("uma finalidade clara", set()))
         self.assertEqual(en.sentence("os gastos subiram", set()), "os gastos subiram")
@@ -333,8 +350,8 @@ class Results(unittest.TestCase):
             for user in ("U1", "U2", "U3"):
                 for cut in en.CUTS:
                     e = d["engines"][engine][user][cut]
-                    self.assertIn(e["status"], ("measured", "not run"))
-                    if e["status"] == "not run":
+                    self.assertIn(e["status"], ("measured", "not run", "no complete analysis"))
+                    if e["status"] != "measured":
                         self.assertTrue(e["reason"])
                         continue
                     for k in ("shown", "unknown", "ledger", "cost", "same_input_twice", "corrections"):
@@ -342,6 +359,11 @@ class Results(unittest.TestCase):
                     self.assertEqual(set(e["shown"]["monthly"]) >= {cut[:7]}, True)
                     for r in e["corrections"]["requests"]:
                         self.assertIn(r["outcome"], ("absorbed", "partly", "refused", "accepted but wrong", "not run"))
+
+    def test_results_of_another_ledger_are_named_and_not_replaced_by_accident(self):
+        self.assertIn("before the overdraft fix", en.load()["about"]["ledger"])
+        with self.assertRaisesRegex(SystemExit, "another ledger"):
+            en.main(["--collect"])
 
     GENERIC = {"marco"}  # in the public name list, but here only the month of March ("março")
 
