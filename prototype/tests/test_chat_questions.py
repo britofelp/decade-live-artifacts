@@ -19,6 +19,7 @@ import corrections  # noqa: E402
 import intent  # noqa: E402
 import picture  # noqa: E402
 import test_chat as tc  # noqa: E402
+import texts  # noqa: E402
 import ui_data as ud  # noqa: E402
 import wording  # noqa: E402
 from test_judgment import CPF, CUTS, PERSON, acc, card  # noqa: E402
@@ -125,7 +126,7 @@ def test_the_facts_a_question_needs_reach_the_answer(chat, item):
     for need in item["needs"]:
         assert any(has(k, f) for f in ([need] if isinstance(need, str) else need)), need
     if "labels" in item:
-        assert ud.LABELS[item["labels"]] in m["filter"]
+        assert texts.t(m["lang"], "cat." + item["labels"]) in m["filter"]
     if item.get("direction") == "both" and item["labels"] == "transfer_person":
         assert "entradas e saídas" in m["filter"]
         assert k["money_in"]["total"]["sum_of_period"] == "400.00"
@@ -292,7 +293,8 @@ def test_one_month_is_used_only_if_it_was_named(chat, item):
         assert "maio" not in m["filter"]
         assert ("março" in m["filter"]) or ("abril" in m["filter"])
     elif "ultimo mes" not in item["text"]:
-        assert "todos os meses" in m["filter"] and "só de" not in m["filter"]
+        assert texts.t(m["lang"], "filter.all_months") in m["filter"]
+        assert "só de" not in m["filter"] and " only" not in m["filter"].replace("payments only", "")
         assert "asked_month" not in known(chat)
 
 
@@ -392,7 +394,8 @@ def test_ordinary_words_are_sent_as_typed(chat, text):
 def test_a_name_nobody_has_is_masked_and_the_rest_is_answered(chat, text, hidden):
     chat.claude.plan = {"op": "ask", "filter": {"direction": "out"}, "facts": ["total"]}
     m = chat.say(text)
-    assert m["status"] == "answer" and "Não encontrei “" in m["text"]
+    assert m["status"] == "answer"
+    assert texts.t(m["lang"], "said.lost", names="|").split("|")[0] in m["text"]
     chat.say("e no total?")
     sent = json.dumps([chat.claude.bodies, chat.claude.facts], ensure_ascii=False).lower()
     assert not [w for w in hidden if w in sent]

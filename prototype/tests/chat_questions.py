@@ -157,3 +157,75 @@ STRANGERS = [
     ("gastei quanto com Vroomka e em mercado?", ["vroomka"]),
     ("quanto mandei pra zumbrelo?", ["zumbrelo"]),
 ]
+
+# The same questions as somebody would type them in the other language.
+TWINS = {
+    "como estao minhas financas?": "how are my finances?",
+    "me da um resumo geral da minha situaçao": "give me a general summary of my situation",
+    "to indo bem com dinheiro ou nao?": "am i doing ok with money or not?",
+    "how are my finances doing?": "como vão minhas finanças?",
+    "oq mudou no ultimo mes?": "what changed in the last month?",
+    "tem algo estranho nos meus gastos": "is there anything odd in my spending",
+    "quanto sobrou por mes?": "how much was left over each month?",
+    "ganho mais do q gasto?": "do i earn more than i spend?",
+    "receita menos despesa de cada mes": "income minus spending for each month",
+    "how much did I save in June?": "quanto economizei em junho?",
+    "qual minha taxa de poupança": "what's my savings rate",
+    "teve mes que fiquei no vermelho?": "was there a month i was in the red?",
+    "quanto entra e quanto sai por mes em media": "how much comes in and goes out a month on average",
+    "custos esporadicos? que nao terei nos prox meses?": "sporadic costs? ones i won't have in the next months?",
+    "quais gastos foram so uma vez": "which costs happened only once",
+    "what were my biggest one-off expenses?": "quais foram meus maiores gastos pontuais?",
+    "qual meu custo fixo mensal": "what are my fixed costs a month",
+    "quanto gasto por mes tirando o q é pontual": "how much do i spend a month without the one-offs",
+    "quando acabam minhas parcelas?": "when do my installments end?",
+    "which installments end soon and how much will that free up": (
+        "quais parcelas acabam logo e quanto isso vai liberar"
+    ),
+    "quais assinaturas eu pago?": "which subscriptions do i pay?",
+    "list my subscriptions pls": "lista minhas assinaturas pfv",
+    "quanto paguei de juros e tarifa pro banco": "how much did i pay in interest and bank fees",
+    "iof ta quanto?": "how much is the iof?",
+    "o que ta acima do normal?": "what is above normal?",
+    MOST: "what do i spend the most money on?",
+    "where does my money go": "pra onde vai meu dinheiro",
+    "pra quem eu mais mando dinheiro?": "who do i send the most money to?",
+    "maior compra q eu fiz": "the biggest purchase i made",
+    "quanto gastei c restaurante em março": "how much did i spend on restaurants in march",
+    "e em abril?": "and in april?",
+    "educaçao ta subindo?": "is education going up?",
+    "vai continuar 5200 de escola ano q vem?": "will the 5200 for school go on next year?",
+    "how much of my spending is on groceries?": "quanto dos meus gastos é com mercado?",
+    "quanto eu recebi no total": "how much did i receive in total",
+    "de onde vem minha renda?": "where does my income come from?",
+    "quanto recebi e quanto mandei em transferencia pra pessoas?": (
+        "how much did i receive and send in transfers with people?"
+    ),
+    "recebi reembolso ou só gastei com saude?": "did i get refunds or only spend on health?",
+    "o que falta explicar?": "what is still unexplained?",
+    "pq tem dinheiro sem categoria": "why is there money with no category",
+    "o que eu ja corrigi ate agora?": "what have i corrected so far? list my corrections",
+    "como cortar custos? tem algum jeito? ali em transferencias pessoais?": (
+        "how can i cut costs? is there a way? there in the transfers with people?"
+    ),
+    "ok, sobre corte de custos, da pra cortar alguma coisa?": (
+        "ok, about cutting costs, is there anything i can cut?"
+    ),
+    "where can I cut back?": "onde posso cortar?",
+    "quanto gastei com mercado e qual meu saldo na conta?": (
+        "how much did i spend on groceries and what is my account balance?"
+    ),
+    "quanto vou gastar mes que vem?": "how much will i spend next month?",
+    "quanto eu tenho no banco agora": "how much do i have in the bank now",
+    "gasto mais no fim de semana?": "do i spend more at the weekend?",
+    "devo investir em açoes?": "should i invest in shares?",
+    "vale a pena comprar um carro?": "is it worth buying a car?",
+    "qual a capital da frança?": "what is the capital of france?",
+    "me conta uma piada": "tell me a joke",
+}
+
+
+def twin(item: dict[str, Any]) -> dict[str, Any]:
+    """A question of the set in the other language, wanting the same facts."""
+    more = {"after": TWINS[item["after"]]} if "after" in item else {}
+    return dict(item, text=TWINS[item["text"]], **more)

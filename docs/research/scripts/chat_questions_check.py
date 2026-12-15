@@ -2,10 +2,10 @@
 """The question set of the conversation, with the real model, on a throwaway copy of one person.
 
   python3 docs/research/scripts/chat_questions_check.py [--user 1]    # only counts the calls
-  python3 docs/research/scripts/chat_questions_check.py --yes [--words] [--only 1 24 42]
+  python3 docs/research/scripts/chat_questions_check.py --yes [--words] [--twins] [--only 1 24 42]
 
 It prints how many model calls the run needs and stops there unless --yes is given. One call plans
-each question. --words also makes the calls that word each answer (one more, two at worst).
+each question. --twins asks each question in the other language. --words also makes the calls that word each answer (one more, two at worst).
 Each plan is scored twice: the facts the model chose by itself, and those used after the code's own
 corrections (intent.py). A question passes if every needed fact, the direction, the category and the
 period are right. Calls count in the shared budget of the runs root.
@@ -30,7 +30,7 @@ import intent  # noqa: E402
 import llm  # noqa: E402
 import picture  # noqa: E402
 import ui  # noqa: E402
-from chat_questions import QUESTIONS  # noqa: E402
+from chat_questions import QUESTIONS, twin  # noqa: E402
 
 Item = dict[str, Any]
 
@@ -96,11 +96,14 @@ def main() -> None:
     ap.add_argument("--user", type=int, default=1)
     ap.add_argument("--cut", default="2026-08")
     ap.add_argument("--only", nargs="+", type=int, help="numbers of the questions, from 1")
+    ap.add_argument("--twins", action="store_true", help="each question in the other language")
     ap.add_argument("--words", action="store_true", help="also word each answer with the model")
     ap.add_argument("--limit", type=int, default=300, help="ceiling of the shared budget")
     ap.add_argument("--yes", action="store_true", help="make the calls")
     a = ap.parse_args()
     items = [x for n, x in enumerate(QUESTIONS, 1) if not a.only or n in a.only]
+    if a.twins:
+        items = [twin(x) for x in items]
     befores = sum(1 for x in items if "after" in x)
     plans = len(items) + befores
     print("%d questions, %d of them after another one" % (len(items), befores))

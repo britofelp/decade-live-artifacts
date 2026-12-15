@@ -91,7 +91,7 @@ class Questions(Chat):
         self.assertEqual((m["status"], m["by"], m["text"], m["rows"]), ("answer", "model", GOOD, 5))
         self.assertEqual((len(self.claude.bodies), len(self.claude.facts)), (1, 1))
         self.assertEqual([x["cents"] for x in m["months"]], [90000, 520000, 530000, 525000, 521000])
-        self.assertEqual(self.number(m, "Média de 5"), ["R$ 4.372,00"])
+        self.assertEqual(self.number(m, "Média por mês, em 5"), ["R$ 4.372,00"])
         self.assertEqual(self.number(m, "Média recente"), ["R$ 5.240,00"])  # April and May with February and March
         self.assertEqual(self.number(m, "Projeção"), ["R$ 5.240,00 × 12 = R$ 62.880,00"])
         self.assertIn("categoria Educação", m["filter"])

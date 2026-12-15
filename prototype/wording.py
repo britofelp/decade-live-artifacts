@@ -60,7 +60,10 @@ ACTIVE = (
     r"|contain|provide|records?|(cover|include|show|contain|provide|state|report|list)s"
     r"|(say|tell|give|state|report|list)s?)\b"
 )
-LACKS = re.compile("%s[^.]{0,80}?(%s|%s)" % (NOT, PASSIVE, ACTIVE))
+LACKS = re.compile(
+    r"%s[^.]{0,80}?(%s|%s)|\b(data|statements?) (lacks?|is missing|misses)\b"
+    % (NOT, PASSIVE, ACTIVE)
+)
 # Everything the data really lacks (picture.MISSING), in the words people use for it.
 TRULY = [
     r"\bsaldos?( (atua(l|is)|bancarios?|em conta|d[ea]s? contas?( \w+)?|no banco))?(?! d[oe]"

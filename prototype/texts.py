@@ -173,7 +173,7 @@ WORDS = {
     "income pay paid month months year last this that these those than more less not if it "
     "show money account "
     "accounts card bill rent groceries salary savings average between since until about over "
-    "next per",
+    "next per tell give list",
 }
 _WORDS = {lang: set(ws.split()) for lang, ws in WORDS.items()}
 

@@ -15,6 +15,7 @@ import names  # noqa: E402
 import picture  # noqa: E402
 import questions  # noqa: E402
 import test_chat as tc  # noqa: E402
+import texts  # noqa: E402
 import ui_data as ud  # noqa: E402
 import wording  # noqa: E402
 from test_judgment import CPF, CUTS, PERSON  # noqa: E402
@@ -210,7 +211,7 @@ def test_there_means_the_category_asked_before(chat):
 def test_how_to_spend_less_alone_gets_the_places_to_look(chat, text, reply):
     chat.claude.plan = reply
     m = chat.say(text)
-    assert questions.PURPOSE in m["limits"]  # transfers are in the average shown
+    assert texts.say("said.purpose") in m["limits"]  # transfers are in the average shown
     assert (m["status"], set(facts(chat)["costs"])) == ("answer", PLACES)
     assert CHOICE in m["text"] and m["suggest"] is None
     names = " ".join(x["name"] for x in m["numbers"])

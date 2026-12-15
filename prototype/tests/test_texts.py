@@ -31,7 +31,7 @@ def read(name):
 
 
 PAGES = {name: read(name) for name in ("home.html", "ui.html", "explore.html")}
-SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "ui.py", "ui_data.py", "corrections.py", "chat.py")}}
+SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "ui.py", "ui_data.py", "corrections.py", "chat.py", "questions.py", "picture.py")}}
 
 
 # ---------------------------------------------------------------- the two files
@@ -98,7 +98,7 @@ def uses():
         found |= set(re.findall(r'"([a-z]+(?:\.[\w-]+)+)"', source)) if name != "ui.py" else set()
         found |= set(re.findall(r'(?:say|many|\w\[n\] =) ?\("([a-z_.]+)"[,)]', source))
         # "cat." + code, "lead.%s%s" % ... and t("app.by." + code)
-        for start in re.findall(r'"([a-z]+\.(?:[a-z_.]*))"\s*\+|"([a-z]+\.[a-z_.]*(?:%s)+)"\s*%', source):
+        for start in re.findall(r'"([a-z]+\.(?:[a-z_.]*))"\s*\+|"([a-z]+\.[a-z_.]*%s[a-z_.%]*)"\s*%', source):
             found.add(start[1].replace("%s", "*") if start[1] else start[0] + "*")
         found |= set(re.findall(r"`([a-z]+\.[^`\s]*\$\{[^`]*)`", source))
     return {re.sub(r"\$\{[^}]*(?:\{[^}]*\}[^}]*)*\}", "*", u) for u in found}
