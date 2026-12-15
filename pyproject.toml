@@ -1,0 +1,24 @@
+[project]
+name = "cashflow"
+version = "0.1.0"
+description = "Live cashflow analysis from Open Finance data"
+requires-python = ">=3.9"
+dependencies = []  # standard library only
+
+[dependency-groups]
+dev = [
+    "coverage==7.10.7",
+    "mypy==1.19.1",
+    "pytest==8.4.2",
+    "pytest-cov==7.1.0",
+    "pytest-xdist==3.8.0",
+    "ruff==0.17.7",
+]
+
+[tool.uv]
+package = false  # run from the repo root with python3; nothing to build or install
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["prototype/tests"]
+addopts = ["--strict-markers", "--strict-config"]
