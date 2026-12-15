@@ -22,6 +22,19 @@ def spread_parts(cents, month, n):
     return [(_add_months(month, i), q + (1 if i < r else 0)) for i in range(n)]
 
 
+def placed(e, spreads):
+    """-> ([(month, cents)], id of the spread correction or None): the months a row counts in."""
+    sp = [c for c in spreads if jd.matches(c["params"], e)]
+    if not sp:
+        return [(e["month"], e["cents"])], None
+    p = sp[-1]["params"]
+    # --start anchors only rows already there when the correction was given; a later matching row is
+    # anchored at its own month, and no part ever lands before the row's month
+    later_row = e["month"] > sp[-1]["cut"][:7]
+    start = e["month"] if later_row or not p.get("start") else max(p["start"], e["month"])
+    return spread_parts(e["cents"], start, p["months"]), sp[-1]["id"]
+
+
 def analyse(conn, rows, led):
     cut = led["cut"]
     cors = dec.corrections(conn, cut)
@@ -32,16 +45,9 @@ def analyse(conn, rows, led):
         if e["key"] in cancelled:
             gone[e["direction"]] += e["cents"]
             continue
-        sp = [c for c in spreads if jd.matches(c["params"], e)]
-        parts = [(e["month"], e["cents"])]
-        if sp:
-            p = sp[-1]["params"]
-            # --start anchors only rows already there when the correction was given; a later matching row is
-            # anchored at its own month, and no part ever lands before the row's month
-            later_row = e["month"] > sp[-1]["cut"][:7]
-            start = e["month"] if later_row or not p.get("start") else max(p["start"], e["month"])
-            parts = spread_parts(e["cents"], start, p["months"])
-            parts_of[e["key"]] = sp[-1]["id"]
+        parts, by = placed(e, spreads)
+        if by:
+            parts_of[e["key"]] = by
         for m, c in parts:
             if m > cut[:7]:
                 later[e["direction"]] += c

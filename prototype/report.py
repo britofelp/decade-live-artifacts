@@ -397,6 +397,35 @@ def open_plans(rows, inst, months):
     return out
 
 
+def commitments(conn, live, cm):
+    """What is paid regularly, as of month cm -> ([(kind, name, label, months paid, typical month in cents, cents in cm,
+    decision ids, last month paid, decision key)], open card instalment plans). The rule is stated in the report."""
+    prev = _add_months(cm, -1)
+    inst = _instalments(conn, live)
+    last6 = [_add_months(cm, -i) for i in range(5, -1, -1)]
+    groups, recs = {}, []
+    for e in live:
+        if (e["direction"] == "out" and e["label"] not in jd.INTERNAL and e["key"] not in inst and e["month"] in last6
+                and not e["dkey"].startswith(("row:", "label:"))):
+            groups.setdefault(e["dkey"], []).append(e)
+    join_loan_releases(groups)
+    for k in sorted(groups):
+        g = groups[k]
+        months = {}
+        for e in g:
+            months[e["month"]] = months.get(e["month"], 0) + e["cents"]
+        if len(months) < 3 or not ({cm, prev} & set(months)):
+            continue
+        is_loan = g[0]["label"] == "loan_payment"
+        if not is_loan and max(months.values()) > 1.2 * min(months.values()):
+            continue
+        recs.append(("loan or financing" if is_loan else "fixed debit or subscription", g[0]["name"], g[0]["label"],
+                     len(months), int(statistics.median(months.values())), months.get(cm, 0),
+                     sorted({e["decision"] for e in g if e["decision"]}), max(months), k))
+    recs.sort(key=lambda r: (r[0], -r[4], r[1]))
+    return recs, open_plans(live, inst, (cm, prev))
+
+
 def _at(conn, cut, user):
     led = build(conn, cut)
     led["user"] = user
@@ -589,36 +618,15 @@ def compute(conn, user, n, cut, out_root):
         ("table", ["Category", "Total", "Share of inflow by category %", "In %s" % cm, "Trace"], trows)], notes))
 
     # recurring commitments
-    inst = _instalments(base, live)
+    recs, plans = commitments(base, live, cm)
     last6 = [_add_months(cm, -i) for i in range(5, -1, -1)]
-    plans = open_plans(live, inst, (cm, prev))
-    groups = {}
-    for e in live:
-        if (e["direction"] == "out" and e["label"] not in internal and e["key"] not in inst and e["month"] in last6
-                and not e["dkey"].startswith(("row:", "label:"))):
-            groups.setdefault(e["dkey"], []).append(e)
-    join_loan_releases(groups)
-    notes, recs, loans, fixed = [], [], [], []
-    for k in sorted(groups):
-        g = groups[k]
-        months = {}
-        for e in g:
-            months[e["month"]] = months.get(e["month"], 0) + e["cents"]
-        if len(months) < 3 or not ({cm, prev} & set(months)):
-            continue
-        med = int(statistics.median(months.values()))
-        is_loan = g[0]["label"] == "loan_payment"
-        if not is_loan and max(months.values()) > 1.2 * min(months.values()):
-            continue
-        ids = sorted({e["decision"] for e in g if e["decision"]})
-        (loans if is_loan else fixed).append(med)
-        recs.append(("loan or financing" if is_loan else "fixed debit or subscription", g[0]["name"], g[0]["label"],
-                     len(months), med, months.get(cm, 0), ids, max(months)))
-    recs.sort(key=lambda r: (r[0], -r[4], r[1]))
+    loans = [r[4] for r in recs if r[0] == "loan or financing"]
+    fixed = [r[4] for r in recs if r[0] != "loan or financing"]
+    notes = []
     rec_rows = [[kind, name, label, "%d of 6" % nm, brl(med), brl(now),
                  R.t(notes, "decision %s; %s" % (", ".join("#%d" % i for i in ids) or "none",
                                                 R.cmd("--cut", cut, "--trace --label", label, "--month", last)))]
-                for kind, name, label, nm, med, now, ids, last in recs]
+                for kind, name, label, nm, med, now, ids, last, _ in recs]
     plan_rows = []
     for i, tot_n, e in sorted(plans, key=lambda p: (-(p[1] - p[0]) * p[2]["cents"], p[2]["key"]))[:15]:
         plan_rows.append(["card instalment", e["name"], e["label"], "%d of %d" % (i, tot_n), brl(e["cents"]),
