@@ -1,0 +1,175 @@
+"""Runs cases against an engine and writes what happened.
+
+    python3 benchmark/run.py --engine perfect --case all --runs 3 --model none
+    python3 benchmark/run.py --engine <name> --case b04-messy-four-months --model claude --max-calls 50 --max-cost 2
+
+Results go to runs/benchmark/<engine>/<model>/run-<n>/ (git-ignored). Each finished step is kept, so the same
+command continues where it stopped. Cases that open with the same steps share them: every step has its own copy of
+the engine's folder, and a later step starts from a copy of the one before, so nothing said in one case can reach
+another.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import time
+import traceback
+from typing import Any
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+from benchmark import adapters, report, scoring
+from benchmark.cases import Json, load_all, load_key
+from benchmark.contract import VERSION, LimitReached, Step, problems
+from benchmark.data import DataMissing, export_for
+
+
+def write(path: str, value: Any) -> None:
+    """Whole file or nothing, so an interrupted run never leaves half a result."""
+    with open(path + ".tmp", "w", encoding="utf-8") as handle:
+        json.dump(value, handle, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(path + ".tmp", path)
+
+
+def read(path: str) -> Any:
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def opening(case: Json, upto: int, fake: bool) -> str:
+    """The same opening gives the same name: user and every step so far, as the engine sees them."""
+    seen = [[s["do"], s["cut"], s.get("text"), s.get("answer_shape")] for s in case["steps"][: upto + 1]]
+    parts = [VERSION, case["user"], seen, [case["id"]] if fake else []]  # a fake's answers depend on the case
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
+
+
+class Runner:
+    def __init__(self, engine: Any, model: str, out: str, max_calls: int | None, max_cost: float | None) -> None:
+        self.engine, self.model, self.out = engine, model, out
+        self.max_calls, self.max_cost = max_calls, max_cost
+        self.fake = bool(getattr(engine, "needs_answers", False))
+        self.calls, self.cost = 0, 0.0  # spent by this command; finished steps of an earlier one are free
+
+    def left(self) -> tuple[int | None, float | None]:
+        return (None if self.max_calls is None else self.max_calls - self.calls,
+                None if self.max_cost is None else self.max_cost - self.cost)
+
+    def one_step(self, case: Json, key: Json | None, number: int, run: int, base: str, export: str) -> Json:
+        """{"status": "ok" | "not_run" | "error", "output" or "why"}. Only "ok" and "error" are kept on disk."""
+        step = case["steps"][number]
+        folder = os.path.join(base, "steps", opening(case, number, self.fake))
+        done = os.path.join(folder, "step.json")
+        if os.path.exists(done):
+            return dict(read(done), opening=os.path.basename(folder))
+        calls_left, cost_left = self.left()
+        if (calls_left is not None and calls_left <= 0) or (cost_left is not None and cost_left <= 0):
+            return {"status": "not_run", "why": "call or cost limit reached"}
+        shutil.rmtree(folder, ignore_errors=True)
+        work = os.path.join(folder, "work")
+        if number:
+            shutil.copytree(os.path.join(base, "steps", opening(case, number - 1, self.fake), "work"), work)
+        else:
+            os.makedirs(work)
+        if self.fake:
+            self.engine.answers(case, key, step["id"])
+        request_id = scoring.request_ids(case).get(step["id"])
+        told = Step(do=step["do"], cut=step["cut"], export_dir=export, workdir=work, run=run, model=self.model,
+                    request_id=request_id, text=step.get("text"), answer_shape=step.get("answer_shape"),
+                    calls_left=calls_left, cost_left=cost_left)
+        started = time.monotonic()
+        try:
+            output = self.engine.step(told)
+        except LimitReached as reason:
+            shutil.rmtree(folder, ignore_errors=True)
+            return {"status": "not_run", "why": "engine stopped at the limit: %s" % reason}
+        except Exception as error:  # noqa: BLE001 - an engine may fail in any way; the failure is the result
+            result = {"status": "error", "why": "%s: %s" % (type(error).__name__, error),
+                      "where": traceback.format_exc(limit=-3)}
+            write(done, result)
+            return result
+        bad = problems(output, step["do"])
+        if not bad:
+            output["usage"].setdefault("seconds", None)
+            if output["usage"]["seconds"] is None:
+                output["usage"]["seconds"] = round(time.monotonic() - started, 3)
+        if isinstance(output.get("usage"), dict):
+            self.calls += output["usage"].get("calls") or 0
+            self.cost += output["usage"].get("cost_usd") or 0.0
+        result = ({"status": "error", "why": "breaks the contract: " + "; ".join(bad), "output": output} if bad
+                  else {"status": "ok", "do": step["do"], "output": output})
+        write(done, result)
+        return dict(result, opening=os.path.basename(folder))
+
+    def one_case(self, case: Json, run: int) -> Json:
+        base = os.path.join(self.out, "run-%d" % run)
+        os.makedirs(os.path.join(base, "results"), exist_ok=True)
+        key = load_key(case["user"])
+        about = {name: case[name] for name in ("bucket", "user", "part", "properties")}
+        result: Json = {"case": case["id"], "run": run, "engine": self.engine.name, "model": self.model, **about}
+        outputs: Json = {}
+        steps: Json = {}
+        status, why = "ok", None
+        try:
+            export = export_for(case["user"])
+        except DataMissing as missing:
+            status, why = "not_run", str(missing)
+        else:
+            for number, step in enumerate(case["steps"]):
+                got = self.one_step(case, key, number, run, base, export)
+                if got["status"] != "ok":
+                    status, why = got["status"], "%s: %s" % (step["id"], got["why"])
+                    break
+                outputs[step["id"]] = got["output"]
+                steps[got["opening"]] = {"do": step["do"], "usage": got["output"]["usage"]}
+        measures = scoring.score(case, key, outputs)
+        result.update(status=status, why=why, steps=steps,
+                      measures={name: dict(counts) for name, counts in measures.items()})
+        write(os.path.join(base, "results", case["id"] + ".json"), result)
+        return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--engine", required=True)
+    parser.add_argument("--case", default="all", help="a case id, several with commas, or all")
+    parser.add_argument("--runs", type=int, default=3, help="an engine without a model runs once")
+    parser.add_argument("--model", default="none", help="none, claude, or fake:<fixture>")
+    parser.add_argument("--max-calls", type=int, help="stop when this command has made this many model calls")
+    parser.add_argument("--max-cost", type=float, help="stop when this command has spent this many US dollars")
+    parser.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "runs", "benchmark"))
+    args = parser.parse_args(argv)
+    if args.model not in ("none", "claude") and not args.model.startswith("fake:"):
+        parser.error("--model is none, claude or fake:<fixture>")
+    cases = load_all()
+    if args.case != "all":
+        wanted = args.case.split(",")
+        missing = set(wanted) - {c["id"] for c in cases}
+        if missing:
+            parser.error("no such case: " + ", ".join(sorted(missing)))
+        cases = [c for c in cases if c["id"] in wanted]
+    engine = adapters.load(args.engine)
+    model_folder = re.sub(r"[^A-Za-z0-9.-]+", "-", args.model)
+    out = os.path.join(args.out, args.engine, model_folder)
+    runner = Runner(engine, args.model, out, args.max_calls, args.max_cost)
+    runs = args.runs if engine.uses_model else 1
+    results = []
+    for run in range(1, runs + 1):
+        for case in cases:
+            result = runner.one_case(case, run)
+            results.append(result)
+            print("run %d  %-38s %s%s" % (run, case["id"], result["status"],
+                                          "  " + result["why"] if result["why"] else ""), flush=True)
+    summary = report.summarise(results)
+    write(os.path.join(out, "summary.json"), summary)
+    print(report.text(summary))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

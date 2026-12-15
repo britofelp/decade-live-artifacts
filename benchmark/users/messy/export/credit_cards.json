@@ -1,0 +1,2610 @@
+[
+ {
+  "id": "messy-card-1",
+  "transactions": [
+   {
+    "transactionId": "c0010",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "117.49",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "117.49",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-02T15:10:00.000Z",
+    "billPostDate": "2026-01-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0014",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "48.61",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "48.61",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-04T15:14:00.000Z",
+    "billPostDate": "2026-01-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0017",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "COMPRA",
+    "amount": {
+     "amount": "58.13",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "58.13",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-05T15:17:00.000Z",
+    "billPostDate": "2026-01-06",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0019",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "UBR*TRIP",
+    "amount": {
+     "amount": "26.94",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "26.94",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-06T15:19:00.000Z",
+    "billPostDate": "2026-01-07",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0011",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "128.35",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "128.35",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T15:11:00.000Z",
+    "billPostDate": "2026-01-09",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0117",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "987.60",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "987.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T15:57:00.000Z",
+    "billPostDate": "2026-01-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0024",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFE ESQUINA",
+    "amount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-09T15:24:00.000Z",
+    "billPostDate": "2026-01-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0025",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFE ESQUINA",
+    "amount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-09T15:25:00.000Z",
+    "billPostDate": "2026-01-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0021",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "FARM 22",
+    "amount": {
+     "amount": "87.36",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "87.36",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-10T15:21:00.000Z",
+    "billPostDate": "2026-01-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0015",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "22.26",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "22.26",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-12T15:15:00.000Z",
+    "billPostDate": "2026-01-13",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0101",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LOJA VIRTUAL BX",
+    "amount": {
+     "amount": "189.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "189.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-14T15:41:00.000Z",
+    "billPostDate": "2026-01-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5732
+   },
+   {
+    "transactionId": "c0012",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "159.95",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "159.95",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-15T15:12:00.000Z",
+    "billPostDate": "2026-01-16",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0018",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "COMPRA",
+    "amount": {
+     "amount": "48.79",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "48.79",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-17T15:18:00.000Z",
+    "billPostDate": "2026-01-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0020",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "UBR*TRIP",
+    "amount": {
+     "amount": "36.69",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "36.69",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-19T15:20:00.000Z",
+    "billPostDate": "2026-01-20",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0016",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "37.05",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "37.05",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-20T15:16:00.000Z",
+    "billPostDate": "2026-01-21",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0013",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "174.61",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "174.61",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-22T15:13:00.000Z",
+    "billPostDate": "2026-01-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0022",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MAGAZINE TUDO",
+    "amount": {
+     "amount": "159.29",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "159.29",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-23T15:22:00.000Z",
+    "billPostDate": "2026-01-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5311
+   },
+   {
+    "transactionId": "c0023",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*SRV",
+    "amount": {
+     "amount": "107.97",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "107.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-25T15:23:00.000Z",
+    "billPostDate": "2026-01-26",
+    "identificationNumber": "0000",
+    "payeeMCC": 7299
+   },
+   {
+    "transactionId": "c0109",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "HOTEL BEIRA MAR",
+    "amount": {
+     "amount": "488.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "488.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-30T15:49:00.000Z",
+    "billPostDate": "2026-02-02",
+    "identificationNumber": "0000",
+    "payeeMCC": 7011
+   },
+   {
+    "transactionId": "c0035",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "149.39",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "149.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-02T15:35:00.000Z",
+    "billPostDate": "2026-02-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0039",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "39.62",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.62",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-04T15:39:00.000Z",
+    "billPostDate": "2026-02-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0042",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "COMPRA",
+    "amount": {
+     "amount": "172.45",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "172.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-05T15:42:00.000Z",
+    "billPostDate": "2026-02-06",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0044",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "UBR*TRIP",
+    "amount": {
+     "amount": "34.36",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "34.36",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-06T15:44:00.000Z",
+    "billPostDate": "2026-02-07",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0036",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "69.36",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "69.36",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T15:36:00.000Z",
+    "billPostDate": "2026-02-09",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0119",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "1422.39",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "1422.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T15:59:00.000Z",
+    "billPostDate": "2026-02-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0049",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFE ESQUINA",
+    "amount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-09T15:49:00.000Z",
+    "billPostDate": "2026-02-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0050",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFE ESQUINA",
+    "amount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-09T15:50:00.000Z",
+    "billPostDate": "2026-02-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0046",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "FARM 22",
+    "amount": {
+     "amount": "86.78",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "86.78",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:46:00.000Z",
+    "billPostDate": "2026-02-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0107",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "ELETRO PONTO",
+    "amount": {
+     "amount": "649.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "649.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-11T15:47:00.000Z",
+    "billPostDate": "2026-02-12",
+    "identificationNumber": "0000",
+    "payeeMCC": 5732
+   },
+   {
+    "transactionId": "c0040",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "43.75",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "43.75",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-12T15:40:00.000Z",
+    "billPostDate": "2026-02-13",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0103",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LOJA VIRTUAL BX",
+    "amount": {
+     "amount": "73.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "73.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-14T15:43:00.000Z",
+    "billPostDate": "2026-02-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5732
+   },
+   {
+    "transactionId": "c0037",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "78.89",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "78.89",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-15T15:37:00.000Z",
+    "billPostDate": "2026-02-16",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0043",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "COMPRA",
+    "amount": {
+     "amount": "82.11",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "82.11",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:43:00.000Z",
+    "billPostDate": "2026-02-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0045",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "UBR*TRIP",
+    "amount": {
+     "amount": "15.39",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "15.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-19T15:45:00.000Z",
+    "billPostDate": "2026-02-20",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0041",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "44.17",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "44.17",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-20T15:41:00.000Z",
+    "billPostDate": "2026-02-21",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0038",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "118.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "118.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-22T15:38:00.000Z",
+    "billPostDate": "2026-02-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0047",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MAGAZINE TUDO",
+    "amount": {
+     "amount": "253.93",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "253.93",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-23T15:47:00.000Z",
+    "billPostDate": "2026-02-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5311
+   },
+   {
+    "transactionId": "c0048",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*SRV",
+    "amount": {
+     "amount": "39.68",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.68",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-25T15:48:00.000Z",
+    "billPostDate": "2026-02-26",
+    "identificationNumber": "0000",
+    "payeeMCC": 7299
+   },
+   {
+    "transactionId": "c0060",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "102.04",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "102.04",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-02T15:00:00.000Z",
+    "billPostDate": "2026-03-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0064",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "44.40",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "44.40",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-04T15:04:00.000Z",
+    "billPostDate": "2026-03-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0067",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "COMPRA",
+    "amount": {
+     "amount": "168.20",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "168.20",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-05T15:07:00.000Z",
+    "billPostDate": "2026-03-06",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0069",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "UBR*TRIP",
+    "amount": {
+     "amount": "43.01",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "43.01",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-06T15:09:00.000Z",
+    "billPostDate": "2026-03-07",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0061",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "168.49",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "168.49",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T15:01:00.000Z",
+    "billPostDate": "2026-03-09",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0121",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "2872.38",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "2872.38",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T15:01:00.000Z",
+    "billPostDate": "2026-03-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0074",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFE ESQUINA",
+    "amount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-09T15:14:00.000Z",
+    "billPostDate": "2026-03-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0075",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFE ESQUINA",
+    "amount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-09T15:15:00.000Z",
+    "billPostDate": "2026-03-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0071",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "FARM 22",
+    "amount": {
+     "amount": "52.79",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "52.79",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-10T15:11:00.000Z",
+    "billPostDate": "2026-03-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0065",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "19.43",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "19.43",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-12T15:05:00.000Z",
+    "billPostDate": "2026-03-13",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0108",
+    "creditDebitType": "CREDITO",
+    "transactionType": "ESTORNO",
+    "paymentType": "A_VISTA",
+    "transactionName": "ELETRO PONTO",
+    "amount": {
+     "amount": "649.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "649.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-12T15:48:00.000Z",
+    "billPostDate": "2026-03-13",
+    "identificationNumber": "0000",
+    "payeeMCC": 5732
+   },
+   {
+    "transactionId": "c0105",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LOJA VIRTUAL BX",
+    "amount": {
+     "amount": "264.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "264.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-14T15:45:00.000Z",
+    "billPostDate": "2026-03-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5732
+   },
+   {
+    "transactionId": "c0062",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "226.88",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "226.88",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-15T15:02:00.000Z",
+    "billPostDate": "2026-03-16",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0068",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "COMPRA",
+    "amount": {
+     "amount": "191.51",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "191.51",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-17T15:08:00.000Z",
+    "billPostDate": "2026-03-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0070",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "UBR*TRIP",
+    "amount": {
+     "amount": "34.78",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "34.78",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-19T15:10:00.000Z",
+    "billPostDate": "2026-03-20",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0066",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "43.82",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "43.82",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-20T15:06:00.000Z",
+    "billPostDate": "2026-03-21",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0063",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "238.72",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "238.72",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-22T15:03:00.000Z",
+    "billPostDate": "2026-03-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0072",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MAGAZINE TUDO",
+    "amount": {
+     "amount": "172.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "172.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-23T15:12:00.000Z",
+    "billPostDate": "2026-03-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5311
+   },
+   {
+    "transactionId": "c0073",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*SRV",
+    "amount": {
+     "amount": "51.86",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "51.86",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-25T15:13:00.000Z",
+    "billPostDate": "2026-03-26",
+    "identificationNumber": "0000",
+    "payeeMCC": 7299
+   },
+   {
+    "transactionId": "c0085",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "146.58",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "146.58",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-02T15:25:00.000Z",
+    "billPostDate": "2026-04-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0089",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "26.52",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "26.52",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-04T15:29:00.000Z",
+    "billPostDate": "2026-04-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0092",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "COMPRA",
+    "amount": {
+     "amount": "85.49",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "85.49",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-05T15:32:00.000Z",
+    "billPostDate": "2026-04-06",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0094",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "UBR*TRIP",
+    "amount": {
+     "amount": "14.10",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "14.10",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-06T15:34:00.000Z",
+    "billPostDate": "2026-04-07",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0123",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "1192.43",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "1192.43",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T15:03:00.000Z",
+    "billPostDate": "2026-04-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0086",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "176.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "176.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T15:26:00.000Z",
+    "billPostDate": "2026-04-09",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0099",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFE ESQUINA",
+    "amount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-09T15:39:00.000Z",
+    "billPostDate": "2026-04-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0100",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFE ESQUINA",
+    "amount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "9.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-09T15:40:00.000Z",
+    "billPostDate": "2026-04-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0096",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "FARM 22",
+    "amount": {
+     "amount": "61.68",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "61.68",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-10T15:36:00.000Z",
+    "billPostDate": "2026-04-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0090",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "25.46",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "25.46",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-12T15:30:00.000Z",
+    "billPostDate": "2026-04-13",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0087",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "165.61",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "165.61",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-15T15:27:00.000Z",
+    "billPostDate": "2026-04-16",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0093",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "COMPRA",
+    "amount": {
+     "amount": "20.68",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "20.68",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-17T15:33:00.000Z",
+    "billPostDate": "2026-04-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0095",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "UBR*TRIP",
+    "amount": {
+     "amount": "36.47",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "36.47",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-19T15:35:00.000Z",
+    "billPostDate": "2026-04-20",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0091",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*JX88",
+    "amount": {
+     "amount": "66.44",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "66.44",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-20T15:31:00.000Z",
+    "billPostDate": "2026-04-21",
+    "identificationNumber": "0000",
+    "payeeMCC": 5814
+   },
+   {
+    "transactionId": "c0088",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERC*0071",
+    "amount": {
+     "amount": "131.25",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "131.25",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-22T15:28:00.000Z",
+    "billPostDate": "2026-04-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0097",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MAGAZINE TUDO",
+    "amount": {
+     "amount": "205.07",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "205.07",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-23T15:37:00.000Z",
+    "billPostDate": "2026-04-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5311
+   },
+   {
+    "transactionId": "c0098",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAG*SRV",
+    "amount": {
+     "amount": "108.60",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "108.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-25T15:38:00.000Z",
+    "billPostDate": "2026-04-26",
+    "identificationNumber": "0000",
+    "payeeMCC": 7299
+   }
+  ],
+  "transactions_current": [],
+  "bills": [
+   {
+    "bill": {
+     "billId": "messy-bill-2025-12",
+     "dueDate": "2026-01-08",
+     "billClosingDate": "2025-12-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "987.60",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "98.76",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-01-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "987.60",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": []
+   },
+   {
+    "bill": {
+     "billId": "messy-bill-2026-01",
+     "dueDate": "2026-02-08",
+     "billClosingDate": "2026-01-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "1422.39",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "142.23",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-02-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "1422.39",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0010",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "117.49",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "117.49",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-02T15:10:00.000Z",
+      "billPostDate": "2026-01-03",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0011",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "128.35",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "128.35",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-08T15:11:00.000Z",
+      "billPostDate": "2026-01-09",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0012",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "159.95",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "159.95",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-15T15:12:00.000Z",
+      "billPostDate": "2026-01-16",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0013",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "174.61",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "174.61",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-22T15:13:00.000Z",
+      "billPostDate": "2026-01-23",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0014",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*JX88",
+      "amount": {
+       "amount": "48.61",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "48.61",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-04T15:14:00.000Z",
+      "billPostDate": "2026-01-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0015",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*JX88",
+      "amount": {
+       "amount": "22.26",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "22.26",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-12T15:15:00.000Z",
+      "billPostDate": "2026-01-13",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0016",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*JX88",
+      "amount": {
+       "amount": "37.05",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "37.05",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-20T15:16:00.000Z",
+      "billPostDate": "2026-01-21",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0017",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "COMPRA",
+      "amount": {
+       "amount": "58.13",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "58.13",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-05T15:17:00.000Z",
+      "billPostDate": "2026-01-06",
+      "identificationNumber": "0000",
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0018",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "COMPRA",
+      "amount": {
+       "amount": "48.79",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "48.79",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-17T15:18:00.000Z",
+      "billPostDate": "2026-01-18",
+      "identificationNumber": "0000",
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0019",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "UBR*TRIP",
+      "amount": {
+       "amount": "26.94",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "26.94",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-06T15:19:00.000Z",
+      "billPostDate": "2026-01-07",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0020",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "UBR*TRIP",
+      "amount": {
+       "amount": "36.69",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "36.69",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-19T15:20:00.000Z",
+      "billPostDate": "2026-01-20",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0021",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "FARM 22",
+      "amount": {
+       "amount": "87.36",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "87.36",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-10T15:21:00.000Z",
+      "billPostDate": "2026-01-11",
+      "identificationNumber": "0000",
+      "payeeMCC": 5912,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0022",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MAGAZINE TUDO",
+      "amount": {
+       "amount": "159.29",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "159.29",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-23T15:22:00.000Z",
+      "billPostDate": "2026-01-24",
+      "identificationNumber": "0000",
+      "payeeMCC": 5311,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0023",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*SRV",
+      "amount": {
+       "amount": "107.97",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "107.97",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-25T15:23:00.000Z",
+      "billPostDate": "2026-01-26",
+      "identificationNumber": "0000",
+      "payeeMCC": 7299,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0024",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CAFE ESQUINA",
+      "amount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-09T15:24:00.000Z",
+      "billPostDate": "2026-01-10",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0025",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CAFE ESQUINA",
+      "amount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-09T15:25:00.000Z",
+      "billPostDate": "2026-01-10",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-01"
+     },
+     {
+      "transactionId": "t0102",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LOJA VIRTUAL BX",
+      "amount": {
+       "amount": "189.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "189.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-14T15:41:00.000Z",
+      "billPostDate": "2026-01-15",
+      "identificationNumber": "0000",
+      "payeeMCC": 5732,
+      "billId": "messy-bill-2026-01"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "messy-bill-2026-02",
+     "dueDate": "2026-03-08",
+     "billClosingDate": "2026-02-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "2872.38",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "287.23",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-03-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "2872.38",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0035",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "149.39",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "149.39",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-02T15:35:00.000Z",
+      "billPostDate": "2026-02-03",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0036",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "69.36",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "69.36",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-08T15:36:00.000Z",
+      "billPostDate": "2026-02-09",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0037",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "78.89",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "78.89",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-15T15:37:00.000Z",
+      "billPostDate": "2026-02-16",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0038",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "118.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "118.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-22T15:38:00.000Z",
+      "billPostDate": "2026-02-23",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0039",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*JX88",
+      "amount": {
+       "amount": "39.62",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.62",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-04T15:39:00.000Z",
+      "billPostDate": "2026-02-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0040",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*JX88",
+      "amount": {
+       "amount": "43.75",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "43.75",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-12T15:40:00.000Z",
+      "billPostDate": "2026-02-13",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0041",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*JX88",
+      "amount": {
+       "amount": "44.17",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "44.17",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-20T15:41:00.000Z",
+      "billPostDate": "2026-02-21",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0042",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "COMPRA",
+      "amount": {
+       "amount": "172.45",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "172.45",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-05T15:42:00.000Z",
+      "billPostDate": "2026-02-06",
+      "identificationNumber": "0000",
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0043",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "COMPRA",
+      "amount": {
+       "amount": "82.11",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "82.11",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-17T15:43:00.000Z",
+      "billPostDate": "2026-02-18",
+      "identificationNumber": "0000",
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0044",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "UBR*TRIP",
+      "amount": {
+       "amount": "34.36",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "34.36",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-06T15:44:00.000Z",
+      "billPostDate": "2026-02-07",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0045",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "UBR*TRIP",
+      "amount": {
+       "amount": "15.39",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "15.39",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-19T15:45:00.000Z",
+      "billPostDate": "2026-02-20",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0046",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "FARM 22",
+      "amount": {
+       "amount": "86.78",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "86.78",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-10T15:46:00.000Z",
+      "billPostDate": "2026-02-11",
+      "identificationNumber": "0000",
+      "payeeMCC": 5912,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0047",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MAGAZINE TUDO",
+      "amount": {
+       "amount": "253.93",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "253.93",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-23T15:47:00.000Z",
+      "billPostDate": "2026-02-24",
+      "identificationNumber": "0000",
+      "payeeMCC": 5311,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0048",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*SRV",
+      "amount": {
+       "amount": "39.68",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.68",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-25T15:48:00.000Z",
+      "billPostDate": "2026-02-26",
+      "identificationNumber": "0000",
+      "payeeMCC": 7299,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0049",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CAFE ESQUINA",
+      "amount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-09T15:49:00.000Z",
+      "billPostDate": "2026-02-10",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0050",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CAFE ESQUINA",
+      "amount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-09T15:50:00.000Z",
+      "billPostDate": "2026-02-10",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "t0104",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LOJA VIRTUAL BX",
+      "amount": {
+       "amount": "73.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "73.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-14T15:43:00.000Z",
+      "billPostDate": "2026-02-15",
+      "identificationNumber": "0000",
+      "payeeMCC": 5732,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0107",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "ELETRO PONTO",
+      "amount": {
+       "amount": "649.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "649.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-11T15:47:00.000Z",
+      "billPostDate": "2026-02-12",
+      "identificationNumber": "0000",
+      "payeeMCC": 5732,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0109",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "HOTEL BEIRA MAR",
+      "amount": {
+       "amount": "488.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "488.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-30T15:49:00.000Z",
+      "billPostDate": "2026-02-02",
+      "identificationNumber": "0000",
+      "payeeMCC": 7011,
+      "billId": "messy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0112",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "OTICA BOA VISTA",
+      "amount": {
+       "amount": "415.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "415.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-19T15:52:00.000Z",
+      "billPostDate": "2026-02-20",
+      "identificationNumber": "0000",
+      "payeeMCC": 5976,
+      "billId": "messy-bill-2026-02"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "messy-bill-2026-03",
+     "dueDate": "2026-04-08",
+     "billClosingDate": "2026-03-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "1192.43",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "119.24",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-04-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "1192.43",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0060",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "102.04",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "102.04",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-02T15:00:00.000Z",
+      "billPostDate": "2026-03-03",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0061",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "168.49",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "168.49",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-08T15:01:00.000Z",
+      "billPostDate": "2026-03-09",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0062",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "226.88",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "226.88",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-15T15:02:00.000Z",
+      "billPostDate": "2026-03-16",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0063",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERC*0071",
+      "amount": {
+       "amount": "238.72",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "238.72",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-22T15:03:00.000Z",
+      "billPostDate": "2026-03-23",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0064",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*JX88",
+      "amount": {
+       "amount": "44.40",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "44.40",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-04T15:04:00.000Z",
+      "billPostDate": "2026-03-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0065",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*JX88",
+      "amount": {
+       "amount": "19.43",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "19.43",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-12T15:05:00.000Z",
+      "billPostDate": "2026-03-13",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0066",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*JX88",
+      "amount": {
+       "amount": "43.82",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "43.82",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-20T15:06:00.000Z",
+      "billPostDate": "2026-03-21",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0067",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "COMPRA",
+      "amount": {
+       "amount": "168.20",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "168.20",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-05T15:07:00.000Z",
+      "billPostDate": "2026-03-06",
+      "identificationNumber": "0000",
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0068",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "COMPRA",
+      "amount": {
+       "amount": "191.51",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "191.51",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-17T15:08:00.000Z",
+      "billPostDate": "2026-03-18",
+      "identificationNumber": "0000",
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0069",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "UBR*TRIP",
+      "amount": {
+       "amount": "43.01",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "43.01",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-06T15:09:00.000Z",
+      "billPostDate": "2026-03-07",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0070",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "UBR*TRIP",
+      "amount": {
+       "amount": "34.78",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "34.78",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-19T15:10:00.000Z",
+      "billPostDate": "2026-03-20",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0071",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "FARM 22",
+      "amount": {
+       "amount": "52.79",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "52.79",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-10T15:11:00.000Z",
+      "billPostDate": "2026-03-11",
+      "identificationNumber": "0000",
+      "payeeMCC": 5912,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0072",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MAGAZINE TUDO",
+      "amount": {
+       "amount": "172.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "172.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-23T15:12:00.000Z",
+      "billPostDate": "2026-03-24",
+      "identificationNumber": "0000",
+      "payeeMCC": 5311,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0073",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PAG*SRV",
+      "amount": {
+       "amount": "51.86",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "51.86",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-25T15:13:00.000Z",
+      "billPostDate": "2026-03-26",
+      "identificationNumber": "0000",
+      "payeeMCC": 7299,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0074",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CAFE ESQUINA",
+      "amount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-09T15:14:00.000Z",
+      "billPostDate": "2026-03-10",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0075",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CAFE ESQUINA",
+      "amount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "9.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-09T15:15:00.000Z",
+      "billPostDate": "2026-03-10",
+      "identificationNumber": "0000",
+      "payeeMCC": 5814,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "t0106",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LOJA VIRTUAL BX",
+      "amount": {
+       "amount": "264.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "264.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-14T15:45:00.000Z",
+      "billPostDate": "2026-03-15",
+      "identificationNumber": "0000",
+      "payeeMCC": 5732,
+      "billId": "messy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0108",
+      "creditDebitType": "CREDITO",
+      "transactionType": "ESTORNO",
+      "paymentType": "A_VISTA",
+      "transactionName": "ELETRO PONTO",
+      "amount": {
+       "amount": "649.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "649.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-12T15:48:00.000Z",
+      "billPostDate": "2026-03-13",
+      "identificationNumber": "0000",
+      "payeeMCC": 5732,
+      "billId": "messy-bill-2026-03"
+     }
+    ]
+   }
+  ],
+  "list_metadata": {
+   "creditCardNetwork": "VISA",
+   "productType": "GOLD",
+   "name": "CARTAO"
+  }
+ }
+]

@@ -1,0 +1,154 @@
+{
+ "id": "a15-u3-own-account-moves",
+ "title": "Many moves between own accounts",
+ "part": "provided",
+ "bucket": "sad",
+ "user": "u3",
+ "properties": [
+  "P4"
+ ],
+ "why": "Both directions, transfers and TEDs. Read as income they would swamp the real income.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "labels",
+   "at": "m1",
+   "labels": [
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|0922ea3b1fea79aa5b2c2ef0207a65936b5362e6164cce48609440e4cdd0142a",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|1c25e01f48fa80fd3a0a88bb795f731c202dc0fb1cab12cd4bba1f62f7cbcef2",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|3dce849c62fc31b7d384a55954075b275bbeeea19159ce23f547375e43e4da2d",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|473ceeec099adea69a5878fe4e90c16f95860d0e68d0b1d7b69cae080c9a2170",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|49be2b09f61f2b1818ac16c8e2f2cb0e5083c733b818ad5d79a9a6a7d6b749f3",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|560bb2bcabaece75c8e9f4e14d9c3107e93a58be7082ed3b02b9f018e8ea8629",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|6af7e39c16fda6b06567343db316088a806b069a167c0db355d607fbada44eb9",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|793152fe-79ab-5d87-11e7-97d3f447445f",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|7f843ff3699d761ebe30583b7565c2caad435b22232166a334a97adfc6519627",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|8164df133f4184b249cdc43a6687beca0578c24c4d2d0c48336eedf906e15c19",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|acd7d268508d23d55316f993de777781b13fc91b02e654414de901ba91075f68",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|b4a2bb7c-75a8-3433-9b35-a0ba4d1bad7a",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|d4437644f4e3280080f1972cce5af073ef64d400fbfabe0243d41c87d5edc50b",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|d7097dbca35c932ebdd20dae952c7afa48807b78949013d330a8aa43aee5200f",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|e2ec292a508411e265f5a2b1c614e607b6a9e0df649642633b01d471be0fa205",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|e39827ea392f20807391058e7901ce01253171892e1562888fa80622cfcc0f90",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|f58bf346-8fec-89d6-9ff0-b193b5e81f69",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|fdd62fc8-0e09-d368-b657-f46eaf6097a8",
+     "accept": [
+      "own_transfer",
+      "investment_move"
+     ]
+    }
+   ]
+  }
+ ],
+ "unsure": "Some may be moves to the holder's broker, so an investment move is accepted too."
+}

@@ -1,0 +1,159 @@
+{
+ "id": "b11-tricky-instalments",
+ "title": "Each instalment belongs to its own month",
+ "part": "invented",
+ "bucket": "edge",
+ "user": "tricky",
+ "properties": [
+  "P4"
+ ],
+ "why": "The bank shows all ten instalments on the day of the purchase. Only the posted ones count.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m4",
+   "groups": [
+    {
+     "what": "instalment",
+     "rows": [
+      "card|tricky-card-1|c0109"
+     ],
+     "month": "2026-01",
+     "direction": "out",
+     "cents": 119900
+    },
+    {
+     "what": "instalment",
+     "rows": [
+      "card|tricky-card-1|c0110"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 119900
+    },
+    {
+     "what": "instalment",
+     "rows": [
+      "card|tricky-card-1|c0112"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 34500
+    },
+    {
+     "what": "instalment",
+     "rows": [
+      "card|tricky-card-1|c0111"
+     ],
+     "month": "2026-03",
+     "direction": "out",
+     "cents": 119900
+    },
+    {
+     "what": "instalment",
+     "rows": [
+      "card|tricky-card-1|c0113"
+     ],
+     "month": "2026-03",
+     "direction": "out",
+     "cents": 34500
+    },
+    {
+     "what": "instalment",
+     "rows": [
+      "card|tricky-card-1|c0114"
+     ],
+     "month": "2026-04",
+     "direction": "out",
+     "cents": 34500
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|tricky-card-1|c0115"
+     ],
+     "month": "2026-05",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|tricky-card-1|c0116"
+     ],
+     "month": "2026-06",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|tricky-card-1|c0117"
+     ],
+     "month": "2026-07",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|tricky-card-1|c0118"
+     ],
+     "month": "2026-08",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|tricky-card-1|c0119"
+     ],
+     "month": "2026-09",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|tricky-card-1|c0120"
+     ],
+     "month": "2026-10",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|tricky-card-1|c0121"
+     ],
+     "month": "2026-11",
+     "direction": "out",
+     "cents": 0
+    }
+   ]
+  }
+ ]
+}

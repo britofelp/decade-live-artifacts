@@ -110,6 +110,12 @@ def decision_key(kind, key, direction, tx_type, descriptor, cp_id, mcc):
     return "merchant:%s|%s|%s" % (pv.short_hash(text), mcc or "-", tail)
 
 
+def party_key(dkey):
+    """The payee and direction behind a decision key, whatever the payment type (or, on a card, the merchant code)."""
+    part = dkey.split("|")
+    return part[0] + "|" + part[-1] if dkey.startswith(("id:", "desc:", "merchant:")) else dkey
+
+
 ROW_COLS = ("key", "kind", "date", "month", "direction", "cents", "tx_type", "descriptor", "cp_id", "cp_person", "mcc",
             "fx_check", "raw_id")
 
@@ -287,11 +293,65 @@ def ask(conn, client, tier, keyed, deny, cut):
 
 
 # ------------------------------------------------------------------------------------------ user corrections
+OPEN = ("unknown", "transfer_person")  # labels that do not say what the money was for
+
+
+def scoped(params):
+    """Does this relabel cover less than every row it matches? "open": only rows with no stated purpose when it is
+    applied; "over": also the rows those earlier corrections decide. Both together: either."""
+    return "open" in params or "over" in params
+
+
+def machine_label(conn, key, g, at, cut, holders, deny):
+    """What the rule or model says of a decision key, whatever the person said: as it stood at `at`, or the first answer
+    for a key decided later. A later change of mind by a rule does not take rows out of an answer already given."""
+    said = [d for d in dec.chain(conn, key) if d["cut"] <= cut and d["source"] != "user"]
+    if said:
+        return ([d for d in said if d["cut"] <= at] or said[:1])[-1]["label"]
+    hit = rule(g, holders, deny)  # the person spoke before any rule was asked
+    return hit[0] if hit else "unknown"
+
+
+def winners(conn, rows, cut, extra=None):
+    """{row key: the relabel that decides it}. Corrections apply in the order given, so the latest one covering a row
+    wins, whether it names rows, a range of amounts or a payee. extra: params of one more, tried but not stored."""
+    cors = [c for c in dec.corrections(conn, cut) if c["kind"] == "reclassify"]
+    cors += [{"id": None, "cut": cut, "params": extra}] if extra else []
+    groups, win, said = {}, {}, {}
+    if any("open" in c["params"] for c in cors):
+        holders, deny = holder_ids(conn), pv.deny_words(conn)
+        for e in rows:
+            groups.setdefault(e["dkey"], []).append(e)
+
+    def is_open(e, c):
+        if e["key"] in win:
+            return win[e["key"]]["params"]["label"] in OPEN
+        k = (e["dkey"], c["cut"])
+        if k not in said:
+            said[k] = machine_label(conn, k[0], groups[k[0]], k[1], cut, holders, deny)
+        return said[k] in OPEN
+    for c in cors:
+        p = c["params"]
+        for e in rows:
+            if matches(p, e) and (not scoped(p) or e["key"] in win and win[e["key"]]["id"] in p.get("over", ())
+                                  or p.get("open") and is_open(e, c)):
+                win[e["key"]] = c
+    return win
+
+
+def covers(conn, rows, cut, params):
+    """The rows a relabel given now would decide."""
+    win = winners(conn, rows, cut, dict(params, label=params.get("label", "")))
+    return [e for e in rows if e["key"] in win and win[e["key"]]["id"] is None]
+
+
 def matches(params, e):
-    """Does a reclassify / spread / track target cover this row? All given conditions must hold."""
+    """Does a reclassify / spread / track target fit this row? All given conditions must hold (see scoped, winners)."""
     if "tx" in params:
         return e["key"] in params["tx"]
     if "key" in params and e["dkey"] != params["key"]:
+        return False
+    if "party" in params and party_key(e["dkey"]) != params["party"]:
         return False
     if "words" in params and not set(params["words"]) <= set(pv.tokens(e["descriptor"])):
         return False
@@ -310,6 +370,8 @@ def apply_user(conn, rows, cut):
     want = {}
     for c in cors:  # later corrections win
         p = c["params"]
+        if scoped(p):  # needs the labels of the rules and the model: see settle_user
+            continue
         per_row = any(k in p for k in ("tx", "min_cents", "max_cents"))
         for e in rows:
             if matches(p, e):
@@ -321,6 +383,19 @@ def apply_user(conn, rows, cut):
         c, cur = want[key]["c"], dec.active(conn, key, cut)
         if not cur or (cur["correction"] or 0) < c["id"]:
             dec.record(conn, key, c["params"]["label"], "high", "user correction #%d" % c["id"], want[key]["rows"],
+                       "user", cut, cur and cur["id"], None, c["id"])
+
+
+def settle_user(conn, rows, cut):
+    """Record, row by row, the corrections a payee decision cannot express: scoped ones, and a payee correction given after
+    one about some of its rows."""
+    win = winners(conn, rows, cut)
+    for e in rows:
+        c = win.get(e["key"])
+        cur = c and dec.active(conn, "tx:" + e["key"], cut)
+        now = cur or c and dec.active(conn, e["dkey"], cut)
+        if c and (not now or now["correction"] != c["id"]):
+            dec.record(conn, "tx:" + e["key"], c["params"]["label"], "high", "user correction #%d" % c["id"], [e["key"]],
                        "user", cut, cur and cur["id"], None, c["id"])
 
 
@@ -368,6 +443,7 @@ def resolve(conn, cut, client=None):
                     model = conn.execute("SELECT model_id FROM llm_calls WHERE id=?", (call,)).fetchone()[0]
                     dec.record(conn, key, label, conf, why, [e["key"] for e in g], model, cut, None, call)
             todo = unsure
+    settle_user(conn, rows, cut)
     conn.commit()
     for e, name in zip(rows, names):
         d = dec.active(conn, "tx:" + e["key"], cut) or dec.active(conn, e["dkey"], cut)

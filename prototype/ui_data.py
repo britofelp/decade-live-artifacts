@@ -1,7 +1,7 @@
 """Page data for the web UI (ui.py): one user at one cut, as plain dicts. No HTTP here and no model call anywhere.
 
 Every total starts from analyse()'s rows (ledger + decision log) and is checked against analyse()'s own totals; what is
-paid regularly comes from report.commitments, the questions from report.top_unknown. Amounts are integer cents. Text
+paid regularly comes from report.commitments; the questions group by payee what the report asks by decision key. Amounts are integer cents. Text
 for the reader is in Brazilian Portuguese. People are the store's pseudonyms; decision keys, ledger keys (they hold
 bank ids) and raw descriptors stay on the server: the page gets opaque refs.
 
@@ -18,7 +18,6 @@ from decimal import Decimal
 import corrections
 import decisions as dec
 import judgment as jd
-import names
 import privacy as pv
 import report
 from analysis import _add_months, placed, raw_id
@@ -36,7 +35,7 @@ LABELS = {
     "services": "Serviços", "insurance": "Seguros", "taxes_fees": "Impostos e tarifas", "cash": "Dinheiro em espécie",
     "unknown": "Sem categoria",
 }
-OPEN = ("unknown", "transfer_person")  # labels that do not say what the money was for
+OPEN = jd.OPEN
 MONTHS = ("janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro").split()
 ACCENTS = {"comercio": "comércio", "servicos": "serviços", "servico": "serviço", "eletronicos": "eletrônicos",
            "saude": "saúde", "farmacia": "farmácia", "credito": "crédito", "debito": "débito", "cartao": "cartão",
@@ -151,6 +150,69 @@ def as_of(conn, cut):
     return mem
 
 
+OWN = {"llm_calls": "*", "corrections": "*", "correction_proposals": "id, cut, text, proposal, llm_call"}  # a proposal's status moves
+
+
+def table(conn, t, cols="*"):
+    ok = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (t,)).fetchone()
+    return conn.execute("SELECT %s FROM %s ORDER BY id" % (cols, t)).fetchall() if ok else []
+
+
+def own_ids(ui, *others, tables=tuple(OWN)):
+    """{table: ids} of the rows the person added in the UI's copy: those the other stores do not hold as they are."""
+    out = {}
+    for t in tables:
+        base = set().union(*[table(o, t, OWN[t]) for o in others])
+        out[t] = [r[0] for r in table(ui, t, OWN[t]) if r not in base]
+    return out
+
+
+def append(ui, new, own):
+    """Append the person's own rows to another store, in order and with their months. They keep their numbers unless the
+    other store already used them; then every mention of a number moves with it."""
+    corrections._proposals(new)
+    moved = {}
+    for t in OWN:
+        step = max(0, _last(new, t) + 1 - own[t][0]) if own[t] else 0
+        moved[t] = {i: i + step for i in own[t]}
+        for r in table(ui, t):
+            if r[0] not in moved[t]:
+                continue
+            r = [moved[t][r[0]]] + list(r[1:])
+            at = {"corrections": 3, "correction_proposals": 4}.get(t)  # params and args may name earlier corrections
+            p = json.loads(r[at]) if at and r[at] else {}
+            if p.get("over"):
+                r[at] = json.dumps(dict(p, over=sorted(moved["corrections"].get(i, i) for i in p["over"])), sort_keys=True)
+            if t == "correction_proposals":
+                r[-1] = moved["llm_calls"].get(r[-1], r[-1])
+            new.execute("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * len(r))), r)
+
+
+def bring(ui, new):
+    """new: a fresh in-memory copy of the main store. -> None if it has nothing the UI's store lacks; "new" after the
+    person's own rows were appended to it; or the text to show when the main store was rebuilt and this would be a guess."""
+    rows = table
+    taken = {t: (set(rows(ui, t, cols)), set(rows(new, t, cols))) for t, cols in (
+        ("raw_responses", "id, cut, sha256"), ("pseudonyms", "*"), ("decisions", "*"))}
+    base = {t: set(rows(new, t, cols)) for t, cols in OWN.items()}
+    own = own_ids(ui, new)
+    if not all(a <= b for a, b in taken.values()):
+        if own["corrections"]:
+            return ("Os dados de origem foram refeitos depois que esta página fez a cópia dela, então os meses novos não entraram. "
+                    "Você ainda vê a cópia anterior, com as suas mudanças. Para usar os dados novos, use “Voltar ao original”: "
+                    "as suas mudanças ficam guardadas.")
+        redo = True  # nothing of the person's to lose; a proposal made on the old data can no longer be confirmed
+    elif all(a == b for a, b in taken.values()) and all(base[t] <= set(rows(ui, t, cols)) for t, cols in OWN.items()):
+        return None
+    else:
+        redo = False
+    append(ui, new, own)
+    if redo:
+        new.execute("UPDATE correction_proposals SET status='discarded' WHERE status='proposed'")
+    new.commit()
+    return "new"
+
+
 class View:
     """One user at one cut: ledger, analysis, and every row placed in its month(s). late_names: {decision key: name} at
     the newest cut; a name masked there is masked here too, even if this cut did not yet know it was a person."""
@@ -164,14 +226,18 @@ class View:
             late = (late_names or {}).get(e["dkey"], "")
             if masked(late) and not masked(e["name"]):
                 e["name"] = late
+        for e in self.rows:
+            e["party"] = jd.party_key(e["dkey"])
+        self.deny = pv.deny_words(self.conn)
         self.later = store.execute("SELECT COUNT(*) FROM corrections WHERE cut>?", (cut,)).fetchone()[0]
         self.cors = dec.corrections(self.conn, cut)
         # what the person typed; a request sent as text is shown as it was sent, with its names already replaced
         corrections._proposals(self.conn)
-        sent = {(t, c): json.loads(p)["request"] for t, c, p in self.conn.execute(
-            "SELECT p.text, p.cut, l.prompt FROM correction_proposals p JOIN llm_calls l ON l.id=p.llm_call")}
+        sent = {(t, c): json.loads(a or "{}").get("shown") or json.loads(p)["request"] for t, c, a, p in self.conn.execute(
+            "SELECT p.text, p.cut, p.args, l.prompt FROM correction_proposals p JOIN llm_calls l ON l.id=p.llm_call")}
         self.texts = {i: scrub(sent.get((t, c), t)) for i, t, c in self.conn.execute("SELECT id, text, cut FROM corrections")}
         self.by_ref = {ref(e["key"]): e for e in self.rows}
+        self.by = decided(self.conn, self.rows)  # {ledger key: the correction that decides it}
         gone = {r["row"] for r in self.an["rows"] if r["cancelled_by"]}
         self.gone = {k: 1 for k in gone}
         self.spreads = spreads = [c for c in self.cors if c["kind"] == "spread"]
@@ -236,13 +302,15 @@ class View:
             jd.matches(q, e) for q in p["any"])}, ("", "9999")
 
     def parts_of(self, s):
-        """(row, month, cents) behind a scope. Views and themes may hold moves between own accounts; nothing else does."""
+        """(row, month, cents) behind a scope. Views and themes may hold moves between own accounts; nothing else does.
+        A theme counts each row in the month it was booked, as analyse() does; everything else follows the spreads."""
         mine = self._custom(s)
         if not mine:
             pick = self.scope(s)[2]
             return [x for x in self.parts if pick(x[0])]
         _, keys, (lo, hi) = mine
-        return [(e, m, c) for e in self.live if e["key"] in keys for m, c in placed(e, self.spreads)[0]
+        spreads = () if s.startswith("theme:") else self.spreads
+        return [(e, m, c) for e in self.live if e["key"] in keys for m, c in placed(e, spreads)[0]
                 if m <= self.cm and lo <= m <= hi]
 
     # -------------------------------------------------------------------------------- scopes: which rows a figure adds
@@ -273,11 +341,12 @@ class View:
             d, _, lab = rest.partition(":")
             if d in one and any(e["label"] == lab and e["direction"] == d for e in self.rows):
                 return self.label(lab), one, lambda e: e["label"] == lab and e["direction"] == d
-        if kind == "key":
-            g = [e for e in self.rows if ref(e["dkey"]) == rest]
+        if kind in ("key", "ask", "answer"):  # a payee by one means of payment; the rows of a question; of an answer
+            g = [e for e in self.rows if (ref(e["dkey"]) == rest if kind == "key" else str(self.by.get(e["key"])) == rest
+                                          if kind == "answer" else e["label"] in OPEN and ref(e["party"]) == rest)]
             if g:
-                k = g[0]["dkey"]
-                return name_pt(g[0]["name"], k), one, lambda e: e["dkey"] == k
+                keys = {e["key"] for e in g}
+                return name_pt(shown_name(g), g[0]["dkey"]), one, lambda e: e["key"] in keys
         raise KeyError(s)
 
     def series(self, s):
@@ -433,7 +502,7 @@ def subscriptions(v):
     for kind, name, lab, n, med, _, _, _, k in v.recs:
         keys.add(k)
         if kind != "loan or financing" and lab != "transfer_person":
-            items.append({"name": name_pt(name, k), "label": v.label(lab), "cents": med, "months": n, "fixed": True,
+            items.append({"name": name_pt(name, k), "label": v.label(lab), "cents": med, "months": n, "fixed": True, "kind": k.startswith("label:"),
                           "scope": "key:" + ref(k)})
     last6 = [_add_months(v.cm, -i) for i in range(6)]
     by = {}
@@ -444,10 +513,11 @@ def subscriptions(v):
             g[e["month"]] = g.get(e["month"], 0) + e["cents"]
     for k, (g, e) in sorted(by.items()):
         if len(g) >= 3 and {last6[0], last6[1]} & set(g) and statistics.median(g.values()) > 0:
-            items.append({"name": name_pt(e["name"], k), "label": v.label(e["label"]), "months": len(g), "fixed": False,
+            items.append({"name": name_pt(e["name"], k), "label": v.label(e["label"]), "months": len(g), "fixed": False, "kind": k.startswith("label:"),
                           "cents": int(statistics.median(g.values())), "scope": "key:" + ref(k)})
     items.sort(key=lambda i: (-i["cents"], i["name"]))
-    return {"items": items, "total": sum(i["cents"] for i in items), "fixed": sum(i["cents"] for i in items if i["fixed"])}
+    return {"items": items, "total": sum(i["cents"] for i in items), "fixed": sum(i["cents"] for i in items if i["fixed"]),
+            "classes": sum(i["cents"] for i in items if i["kind"])}  # generic card descriptors: a kind of shop, not one
 
 
 def recurring(v):
@@ -463,56 +533,79 @@ def recurring(v):
             "from": v.window[0], "to": v.window[-1]}
 
 
-def groups(v, rows):
+def shown_name(g):
+    """The name of one payee's rows: masked if any of them is."""
+    return next((e["name"] for e in g if masked(e["name"])), g[0]["name"])
+
+
+def asks(v):
+    """Open rows, one group per payee and direction whatever the payment type -> (groups without a category, groups with a
+    person whose purpose is not stated), largest first. An answer covers these rows, and later ones that are open."""
     by = {}
-    for e in rows:
-        by.setdefault(e["dkey"], []).append(e)
-    return by
+    for e in v.rows:
+        if e["label"] in OPEN:
+            by.setdefault(e["party"], []).append(e)
+    out = ([], [])
+    for k, g in by.items():
+        val = [sum(e["cents"] for e in g if e["label"] == lab) for lab in OPEN]
+        out[val[1] >= val[0]].append((-sum(val), k, g))
+    return [[(k, g) for _, k, g in sorted(x, key=lambda x: x[:2])] for x in out]
+
+
+def settled(v, g):
+    """What the payees of these rows have besides: rows with a category that an answer here leaves alone."""
+    keys, parties = {e["key"] for e in g}, {e["party"] for e in g if not e["dkey"].startswith(("label:", "row:"))}
+    by = {}
+    for e in v.rows:
+        if e["party"] in parties and e["key"] not in keys and e["label"] not in OPEN:
+            by.setdefault(e["label"], []).append(e)
+    if not by:
+        return ""
+    n = sum(map(len, by.values()))
+    return "%s deste favorecido já %s categoria e não %s: %s." % (
+        ("Outra transação" if n == 1 else "Outras %s" % plural(n, "transação", "transações")), "tem" if n == 1 else "têm",
+        "muda" if n == 1 else "mudam", join([v.label(k) for k in sorted(by, key=lambda k: (-len(by[k]), k))], " e "))
 
 
 def questions(v):
     """Open questions (the unknowns worth most, then the largest transfers with a person) and the answers in force."""
     unk_v = sum(e["cents"] for e in v.rows if e["label"] == "unknown") or 1
     ppl_v = sum(e["cents"] for e in v.rows if e["label"] == "transfer_person") or 1
-    picked = [g for _, g, _ in report.top_unknown(v.rows)]
-    ppl = groups(v, [e for e in v.rows if e["label"] == "transfer_person"])
-    picked += sorted(ppl.values(), key=lambda g: (-sum(e["cents"] for e in g), g[0]["dkey"]))[:5]
+    unk, ppl = asks(v)
     out = []
-    for g in picked:
-        e, total = g[0], sum(x["cents"] for x in g)
-        person, generic = e["label"] == "transfer_person", e["dkey"].startswith(("label:", "row:"))
+    for k, g, person in [x + (False,) for x in unk[:5]] + [x + (True,) for x in ppl[:5]]:
+        e, total = dict(g[0], name=shown_name(g)), sum(x["cents"] for x in g)
+        generic = e["dkey"].startswith(("label:", "row:"))
+        share = sum(x["cents"] for x in g if x["label"] == OPEN[person]) / (ppl_v if person else unk_v)
+        types = sorted({row_json(v, x, 0)["type"].split(" ·")[0] for x in g})
         months = len({x["month"] for x in g})
         name = name_pt(e["name"], e["dkey"])
         vague = not masked(e["name"]) and all(t in pv.VOCAB for t in pv.tokens(e["name"]))
         verb = "em" if vague else "recebidos de" if e["direction"] == "in" else "enviados para" if e["kind"] != "card" else "gastos em"
         if person:
-            why = "O banco informa a pessoa, mas não o motivo. Vale %s do dinheiro trocado com pessoas." % pct_pt(total / ppl_v)
+            why = "O banco informa a pessoa, mas não o motivo. Vale %s do dinheiro trocado com pessoas." % pct_pt(share)
         elif masked(e["name"]):
             why = ("O nome pode ser de uma pessoa, por isso não foi enviado ao modelo, e os outros campos não bastaram. "
-                   "Vale %s do que está sem categoria." % pct_pt(total / unk_v))
+                   "Vale %s do que está sem categoria." % pct_pt(share))
         elif vague:
-            why = "A descrição é genérica e não diz quem recebeu. Vale %s do que está sem categoria." % pct_pt(total / unk_v)
+            why = "A descrição é genérica e não diz quem recebeu. Vale %s do que está sem categoria." % pct_pt(share)
         else:
             why = ("A descrição mostra quem é, mas não para que serviu. Vale %s do que está sem categoria."
-                   % pct_pt(total / unk_v))
-        out.append({"ref": ref(e["dkey"]), "title": "%s %s %s" % (brl_pt(total), verb, "“%s”" % name if vague else name), "why": why, "dir": e["direction"],
-                    "facts": "%s%s em %s" % (row_json(v, e, 0)["type"].split(" ·")[0] + " · ", plural(len(g), "transação", "transações"), plural(months, "mês", "meses")),
-                    "cents": total, "rows": len(g), "generic": generic, "person": person, "scope": "key:" + ref(e["dkey"])})
-    answered, seen = [], set()
+                   % pct_pt(share))
+        out.append({"ref": ref(k), "title": "%s %s %s" % (brl_pt(total), verb, "“%s”" % name if vague else name), "why": why, "dir": e["direction"],
+                    "facts": "%s%s em %s" % (" e ".join(types) + " · ", plural(len(g), "transação", "transações"), plural(months, "mês", "meses")),
+                    "cents": total, "rows": len(g), "generic": generic, "person": person, "settled": settled(v, g), "scope": "ask:" + ref(k)})
+    answered = []
     for c in reversed(v.cors):
         if c["kind"] != "reclassify":
             continue
-        g = [e for e in v.rows if jd.matches(c["params"], e)]
-        mine = [e for e in g if e["key"] not in seen]
-        seen |= {e["key"] for e in g}
+        mine = [e for e in v.rows if v.by.get(e["key"]) == c["id"]]  # the rows it decides now, not all it could
         if mine:
-            e = mine[0]
-            answered.append({"id": c["id"], "ref": ref(e["dkey"]), "name": name_pt(e["name"], e["dkey"]), "dir": e["direction"],
+            e, p = dict(mine[0], name=shown_name(mine)), c["params"]
+            answered.append({"id": c["id"], "ref": ref("answer:%d" % c["id"]), "name": name_pt(e["name"], e["dkey"]), "dir": e["direction"],
                              "label": v.label(c["params"]["label"]), "text": v.texts.get(c["id"]) or "", "cut": c["cut"],
-                             "rows": len(mine), "cents": sum(x["cents"] for x in mine), "scope": "key:" + ref(e["dkey"]),
-                             "only_rows": "tx" in c["params"],
-                             "limits": " e ".join(w + brl_pt(c["params"][k]) for k, w in (
-                                 ("min_cents", "a partir de "), ("max_cents", "até ")) if c["params"].get(k)),
+                             "rows": len(mine), "cents": sum(x["cents"] for x in mine), "scope": "answer:%d" % c["id"],
+                             "settled": settled(v, mine), "only_rows": "tx" in p, "limits": limits(v, p, mine),
                              "internal": c["params"]["label"] in jd.INTERNAL})
     return {"open": out, "answered": answered, "later": v.later,
             "options": {d: sorted([LABELS[k] for k, (_, ok) in jd.CATEGORIES.items() if d in ok.split() and k not in OPEN]
@@ -525,7 +618,7 @@ def insights(v):
     inn, exp = v.series("in"), v.series("out")
     period = "nos últimos %s completos" % plural(len(v.window), "mês", "meses") if v.complete else "até aqui"
     if u["cents"]:
-        top = report.top_unknown(v.rows, 1)
+        top = asks(v)[0][:1]
         span = "Entre %s e %s" % (month_pt(v.months[0]), month_pt(v.months[-1])) if len(v.months) > 1 else \
             "Em " + month_pt(v.months[0])
         t = "%s, %s está sem categoria e %s foi ou veio de pessoas sem motivo informado, sem contar movimentos " \
@@ -533,7 +626,8 @@ def insights(v):
         if top:
             total = sum(e["cents"] for e in v.rows if e["label"] == "unknown")
             t += " Uma única resposta, sobre %s, explicaria %s da parte sem categoria." % (
-                name_pt(top[0][0]), pct_pt(sum(e["cents"] for e in top[0][1]) / total))
+                name_pt(shown_name(top[0][1]), top[0][1][0]["dkey"]),
+                pct_pt(sum(e["cents"] for e in top[0][1] if e["label"] == "unknown") / total))
         out.append({"title": "%s do dinheiro ainda não tem explicação" % pct_pt(u["both"]), "text": t, "scope": "open"})
     total = sum(exp[m] for m in v.window)
     cats = {}
@@ -627,8 +721,17 @@ def known_label(v, text, direction):
     return lab
 
 
-def can_create(text):
-    """Letters only: digits would be dropped from the name, and the person would get a category they did not write."""
+def has_name(v, text):
+    return corrections.names.holds_name(v.conn, v.rows, v.deny, v.cut, text)
+
+
+def can_create(v, text):
+    """Letters only: digits would be dropped from the name, and the person would get a category they did not write. And
+    nothing the local check reads as a name."""
+    return _short(text) and not has_name(v, text)
+
+
+def _short(text):
     return bool(corrections.LABEL.match(slug(text))) and len(text) <= 60 and not re.search(r"[^\w\s-]|\d|_", text)
 
 
@@ -641,30 +744,63 @@ def clean_answer(text):
     return text
 
 
-def target(v, r):
-    """The payee behind a question -> (a row, what a correction must match): only this payee, never another."""
-    g = [e for e in v.rows if ref(e["dkey"]) == r]
+def decided(conn, rows):
+    """{ledger key: the correction that decides its label}, for rows resolved on this copy."""
+    made = dict(conn.execute("SELECT id, correction FROM decisions WHERE correction IS NOT NULL"))
+    return {e["key"]: made[e["decision"]] for e in rows if e["decision"] in made}
+
+
+def later(store, since, keys):
+    """The corrections that decide any of these rows at a month from `since` on. A new answer given while an earlier month
+    is on screen is still the latest word, so it stands in for them there too."""
+    keys, out = set(keys), set()
+    for cut in sorted({since} | {c["cut"] for c in dec.corrections(store, "9999") if c["cut"] >= since and c["kind"] == "reclassify"}):
+        ws = as_of(store, cut)
+        try:
+            _, rows, _ = report._at(ws, cut, "")
+            out |= {c for k, c in decided(ws, rows).items() if k in keys}
+        finally:
+            ws.close()
+    return out
+
+
+def target(store, v, r):
+    """What a question or an answer on the page stands for -> (a row, what a correction must cover): for a question, the
+    payee's rows that are open; for an answer, the rows it decides. Later rows follow the same rule."""
+    g = [e for e in v.rows if ref(e["party"]) == r and e["label"] in OPEN]
+    old = None
     if not g:
-        raise Refused("Esta pergunta não existe neste mês.")
-    if g[0]["dkey"].startswith(("label:", "row:")):  # not a payee: the answer covers these rows only
-        rows = [e for e in g if e["label"] in OPEN] or [e for e in g if e["source"] == "user"]
-        return g[0], {"tx": sorted(e["key"] for e in rows)}
-    return g[0], {"key": g[0]["dkey"]}
+        mine = {i for e in v.rows for i in [v.by.get(e["key"])] if i and r in (ref(e["party"]), ref("answer:%d" % i))}
+        if len(mine) != 1:
+            raise Refused("Esta pergunta não existe neste mês, ou já foi respondida.")
+        old = mine.pop()
+        g = [e for e in v.rows if v.by.get(e["key"]) == old]
+    p = next((c["params"] for c in v.cors if c["id"] == old), {})
+    if "tx" in p or g[0]["dkey"].startswith(("label:", "row:")):  # not a payee: the answer covers these rows only
+        return g[0], {"tx": sorted(e["key"] for e in g)}
+    over = {old} if old else set()
+    if v.later:
+        over |= later(store, v.cut, [e["key"] for e in g])
+    out = {"over": sorted(over)} if over else {}
+    if len({e["party"] for e in g}) == 1:
+        out["party"] = g[0]["party"]
+    return g[0], out if old else dict(out, open=True)
 
 
 def answer(store, v, r, text, create=False):
     """Store an answer that is a category name as a typed `reclassify` given at the view's cut. -> (label, is it new), or
     None if the words name no category and the person did not ask for a new one."""
     text = clean_answer(text)
-    e, about = target(v, r)
+    e, about = target(store, v, r)
     lab = known_label(v, text, e["direction"])
     if not lab and not create:
         return None
     if not lab:
-        if not can_create(text):
+        if not _short(text):
             raise Refused("Use um nome curto de categoria, só com letras e até 30 caracteres. Por exemplo: aluguel.")
-        if any(t not in names.COMMON and (t in pv.NAMES or t in pv.deny_words(v.conn)) for t in pv.tokens(text)):
-            raise Refused("Este nome de categoria parece conter o nome de uma pessoa. Escreva o motivo, por exemplo: aluguel.")
+        if has_name(v, text):
+            raise Refused("Este nome de categoria parece conter o nome de uma pessoa. Escreva só o motivo, em minúsculas, por "
+                          "exemplo: aluguel.")
         lab = slug(text)
     new = lab not in {x["label"] for x in v.rows} and lab not in jd.CATEGORIES
     # validated and built by the same code as the command line, on the copy that stops at this cut (the code refuses a
@@ -688,8 +824,8 @@ def _last(conn, table):
 
 def token(conn, pid):
     """Ties a proposal's number to what it says, so number 1 of one person can never confirm number 1 of another."""
-    row = conn.execute("SELECT cut, text, args, llm_call FROM correction_proposals WHERE id=?", (pid,)).fetchone()
-    holder = conn.execute("SELECT MIN(sha256) FROM raw_responses").fetchone()[0]
+    row = conn.execute("SELECT cut, text, args FROM correction_proposals WHERE id=?", (pid,)).fetchone()
+    holder = conn.execute("SELECT sha256 FROM raw_responses ORDER BY id LIMIT 1").fetchone()[0]
     return ref("|".join(map(str, (pid, holder) + row))) if row else None
 
 
@@ -697,11 +833,12 @@ def propose(store, cut, text, client, choices=(), about=None):
     """corrections.propose on a copy that stops at the cut; then the model call and the proposal go to the UI's own store,
     even when the reply was refused, so every prompt and its cost stay on record. Returns the engine's reply."""
     corrections._proposals(store)
-    ws = as_of(store, cut)
+    ws, basis = as_of(store, cut), _last(store, "corrections")
     try:
         calls, props = _last(ws, "llm_calls"), _last(ws, "correction_proposals")
         try:
-            r = corrections.propose(ws, cut, text, client, choices, about=about)
+            r = corrections.propose(ws, cut, text, client, choices, about=about, labels=[
+                c["params"]["label"] for c in dec.corrections(store, "9999") if c["kind"] == "reclassify"])
         finally:
             ids = {}
             for row in ws.execute("SELECT * FROM llm_calls WHERE id>? ORDER BY id", (calls,)).fetchall():
@@ -709,6 +846,7 @@ def propose(store, cut, text, client, choices=(), about=None):
             for row in ws.execute("SELECT * FROM correction_proposals WHERE id>? ORDER BY id", (props,)).fetchall():
                 pid = store.execute("INSERT INTO correction_proposals VALUES (NULL%s)" % (",?" * (len(row) - 1)),
                                     row[1:-1] + (ids.get(row[-1]),)).lastrowid
+                _basis(store, pid, basis)
             store.commit()
         if r["status"] == "proposed":
             r = dict(r, id=pid, token=token(store, pid))
@@ -717,18 +855,38 @@ def propose(store, cut, text, client, choices=(), about=None):
         ws.close()
 
 
+def _basis(store, pid, basis, over=None):
+    """Note on a pending proposal the last correction, of any month, that its preview knew about, and what it replaces."""
+    args, = store.execute("SELECT args FROM correction_proposals WHERE id=?", (pid,)).fetchone()
+    if args:
+        store.execute("UPDATE correction_proposals SET args=? WHERE id=?", (
+            json.dumps(dict(json.loads(args), basis=basis, **({"over": sorted(over)} if over else {})), sort_keys=True), pid))
+
+
 def confirm(store, pid, tok):
-    """Confirm on a copy that stops at the proposal's own cut, then append the correction to the UI's store. -> its cut."""
+    """Confirm on a copy that stops at the proposal's own cut, then append the correction to the UI's store.
+    -> (its cut, None), or, if any correction was stored since the preview, (its cut, the new preview): nothing applied."""
     corrections._proposals(store)
-    row = store.execute("SELECT cut, text, status FROM correction_proposals WHERE id=?", (pid,)).fetchone()
+    row = store.execute("SELECT cut, text, status, args FROM correction_proposals WHERE id=?", (pid,)).fetchone()
     if not row or token(store, pid) != tok:
         raise Refused("Esta proposta não é desta pessoa ou não existe mais. Nada foi alterado.")
     if row[2] != "proposed":
         raise Refused("Esta proposta já foi %s. Nada mudou." % {"confirmed": "confirmada", "discarded": "descartada"}.get(
             row[2], "recusada"))
+    args, basis = json.loads(row[3]), _last(store, "corrections")
+    if args.get("basis") != basis and (args.get("open") or args.get("over")):  # the rows asked about may have newer answers
+        _basis(store, pid, args.get("basis"), set(args.get("over") or ()) | later(store, row[0], args.get("keys") or ()))
+        store.commit()
     ws = as_of(store, row[0])
     try:
-        r = corrections.confirm(ws, pid)
+        if args.get("basis") != basis:
+            r = corrections.refresh(ws, pid)
+            if r["status"] != "changed":
+                raise Refused(r["reason"][:1].upper() + r["reason"][1:])
+            _basis(store, pid, basis)
+            store.commit()
+            return row[0], dict(r, token=token(store, pid))
+        r = corrections.confirm(ws, pid, checked=True)
         if r["status"] != "confirmed":
             raise Refused(r["reason"][:1].upper() + r["reason"][1:])
         c = dec.corrections(ws, row[0])[-1]
@@ -736,13 +894,71 @@ def confirm(store, pid, tok):
         ws.close()
     store.execute("UPDATE correction_proposals SET status='confirmed' WHERE id=?", (pid,))  # committed with the next line
     dec.add_correction(store, c["cut"], c["kind"], c["params"], row[1])
-    return row[0]
+    return row[0], None
 
 
 def discard(store, pid, tok):
     corrections._proposals(store)
     if token(store, pid) != tok or corrections.discard(store, pid)["status"] != "discarded":
         raise Refused("Esta proposta não está mais pendente. Nada mudou.")
+
+
+def join(xs, last):
+    return last.join(x for x in (", ".join(xs[:-1]), xs[-1]) if x) if xs else ""
+
+
+def type_pt(t):
+    return TYPES.get(t or "", (t or "outro meio").replace("_", " ").capitalize())
+
+
+def limits(v, p, hit):
+    """"por PIX, a partir de R$ 100,00": what narrows a correction about a payee, or nothing."""
+    while p.get("over") and not p.get("open") and not set(p) & {"type", "min_cents", "max_cents"}:  # a changed answer
+        p = next((c["params"] for c in v.cors if c["id"] == p["over"][0]), {})  # keeps the limits of the first one
+    out = []
+    if "type" in p or "key" in p and any(e["party"] == jd.party_key(p["key"]) and e["dkey"] != p["key"] for e in v.rows):
+        out.append("só " + join(sorted({type_pt(e["tx_type"]) for e in hit}), " e "))
+    return ", ".join(out + [w + brl_pt(p[k]) for k, w in (("min_cents", "a partir de "), ("max_cents", "até ")) if p.get(k)])
+
+
+def filter_pt(v, kind, p):
+    """The stored filter of a view, or the words and codes of a theme, written from the spec and not by the model."""
+    def words(ws):
+        return "“%s”" % " ".join("(nome omitido)" if t not in corrections.names.COMMON and t not in pv.SAFE and (
+            t in pv.NAMES or t in v.deny) else t for t in ws)
+
+    def codes(cs):
+        return "código do cartão " + join(["%s (%s)" % (c, LABELS[jd.MCC[c]]) if c in jd.MCC else c for c in cs], " ou ")
+
+    def payees(pick):
+        seen = sorted({"%s (%s)" % (name_pt(e["name"], e["dkey"]), type_pt(e["tx_type"])) for e in v.rows if pick(e)})
+        return join(seen, " ou ") or "nenhum favorecido até este mês"
+    if kind == "track":
+        by = {"words": [words(q["words"]) for q in p["any"] if "words" in q], "other": []}
+        for q in p["any"]:
+            if "words" not in q:
+                by["other"].append(codes(q["mcc"]) if "mcc" in q else "pagas a " + payees(lambda e: jd.matches(q, e)))
+        return "saídas com " * bool(by["words"]) + ", ou ".join(
+            ([join(by["words"], " ou ") + " na descrição"] if by["words"] else []) + by["other"]) if by["words"] else \
+            "saídas: " + ", ou ".join(by["other"])
+    out = [{"in": "entradas", "out": "saídas"}[p["direction"]]]
+    out.append("%s %s" % ("categorias" if len(p["labels"]) > 1 else "categoria", join([v.label(x) for x in p["labels"]], " ou "))
+               if "labels" in p else "todas as categorias")
+    if "keys" in p:
+        out.append("favorecido " + payees(lambda e: e["dkey"] in p["keys"]))
+    if "words" in p:
+        out.append("descrição com " + join([words(w) for w in p["words"]], " ou "))
+    if "mcc" in p:
+        out.append(codes(p["mcc"]))
+    if "type" in p:
+        out.append("só " + type_pt(p["type"]))
+    lo, hi = p.get("min_cents"), p.get("max_cents")
+    out.append("de %s a %s" % (brl_pt(lo), brl_pt(hi)) if lo is not None and hi is not None else "a partir de " + brl_pt(lo)
+               if lo is not None else "até " + brl_pt(hi) if hi is not None else "qualquer valor")
+    a, b = p.get("from"), p.get("to")
+    out.append("de %s a %s" % (month_pt(a), month_pt(b)) if a and b else "desde " + month_pt(a) if a else "até " + month_pt(b)
+               if b else "todos os meses")
+    return "; ".join(out)
 
 
 def what(v, kind, p, hit):
@@ -755,14 +971,19 @@ def what(v, kind, p, hit):
             seen.append(nm)
     names = ", ".join(seen[:3]) + (" e mais %d" % (len(seen) - 3) if len(seen) > 3 else "")
     if kind == "reclassify":
-        lim = [w + brl_pt(p[k]) for k, w in (("min_cents", "a partir de "), ("max_cents", "até ")) if p.get(k)]
-        return "%s: %s" % (names, v.label(p["label"])), "%s%s, %s. %s" % (
-            n, " (%s)" % " e ".join(lim) if lim else "", total,
+        lim, ways = limits(v, p, hit), {e["direction"] for e in hit}
+        return "%s: %s" % (names, v.label(p["label"])), "%s, %s de dinheiro %s%s. %s" % (
+            n, total, "recebido e enviado" if len(ways) > 1 else "recebido" if "in" in ways else "enviado", ", " + lim if lim else "",
             "Vale só para %s." % ("esta transação" if len(hit) == 1 else "estas transações") if "tx" in p
-            else "Vale também para as próximas do mesmo favorecido.")
+            else "Vale também para as próximas do mesmo favorecido%s%s." % (
+                " que chegarem sem categoria ou sem motivo" if p.get("open") else " que seguiam a resposta anterior" if "over" in p else "",
+                ", com o mesmo limite" if lim else ", por qualquer meio de pagamento" if "party" in p else ""))
     if kind == "spread":
-        return "Distribuir %s em %d meses" % (names, p["months"]), "%s, %s%s. O total não muda; mudam os meses." % (
-            n, total, ", a partir de " + month_pt(p["start"]) if p.get("start") else "")
+        return "Distribuir %s em %d meses" % (names, p["months"]), "%s, %s%s. O valor pago não muda, só os meses em que ele conta.%s" % (
+            n, total, ", a partir de " + month_pt(p["start"]) if p.get("start") else "",
+            " As parcelas depois de %s ainda não entram nos totais." % month_pt(v.cm) if any(
+                m > v.cm for e in hit for m, _ in placed(e, [{"id": 0, "cut": v.cut, "params": p}])[0]) else "") + (
+            " Vale só para %s." % ("esta transação" if len(hit) == 1 else "estas transações") if "tx" in p else "")
     if kind == "cancel":
         return "Anular duas transações de %s" % names, "%s de entrada e o mesmo de saída deixam de contar." % brl_pt(hit[0]["cents"])
     if kind == "track":
@@ -777,7 +998,7 @@ def block(v, kind, p):
         rows = [e for e in v.live if e["direction"] == "out" and any(jd.matches(q, e) for q in p["any"])]
         for e in rows:
             by[e["month"]] = by.get(e["month"], 0) + e["cents"]
-        return {"title": theme_pt(p["theme"]), "about": "Tema acompanhado · saídas por mês", "money": True, "share": None, "left": None,
+        return {"title": theme_pt(p["theme"]), "filter": filter_pt(v, kind, p), "about": "Tema acompanhado · saídas por mês", "money": True, "share": None, "left": None,
                 "groups": [{"name": month_pt(m).capitalize(), "value": c, "share": None} for m, c in sorted(by.items())],
                 "total": sum(by.values()), "rows": len(rows)}
     x, money = v.view(p), p["measure"] != "count"
@@ -785,7 +1006,7 @@ def block(v, kind, p):
     name = {"month": lambda g: month_pt(g).capitalize(), "category": v.label, "payee": name_pt,
             "type": lambda g: TYPES.get(g, g.replace("_", " ").capitalize())}[p["group_by"]]
     left = x["internal_moves_left_out"]
-    return {"title": scrub(p["title"]), "money": money, "rows": len(x["rows"]), "total": val(x["total"]),
+    return {"title": scrub(p["title"]), "filter": filter_pt(v, kind, p), "money": money, "rows": len(x["rows"]), "total": val(x["total"]),
             "about": "%s · %s por %s%s" % ("Entradas" if p["direction"] == "in" else "Saídas", {
                 "sum": "soma", "count": "número de transações", "average": "valor médio por transação"}[p["measure"]], {
                 "month": "mês", "category": "categoria", "payee": "favorecido", "type": "tipo"}[p["group_by"]],
@@ -796,7 +1017,25 @@ def block(v, kind, p):
             "groups": [{"name": name(g["group"]), "value": val(g["value"]), "share": g.get("share")} for g in x["groups"]]}
 
 
-def reply_json(v, r):
+def replaces(v, store, hit):
+    """The person's earlier answers, of any month, that decide some of these rows and would no longer."""
+    ids = {v.by[e["key"]] for e in hit if e["key"] in v.by}
+    if v.later:
+        ids |= later(store, v.cut, [e["key"] for e in hit])
+    return join(["“%s”, de %s" % (v.label(c["params"]["label"]), month_pt(c["cut"][:7])) for c in dec.corrections(store, "9999")
+                 if c["id"] in ids], " e ")
+
+
+def moves(v, hit, label):
+    """The sentence a person must see before rows that already had a category get another."""
+    by = corrections.moved(hit, label)
+    n = sum(x[1] for x in by)
+    return "%s já %s categoria e %s: %s." % (plural(n, "transação", "transações"), "tinha" if n == 1 else "tinham", "muda" if n == 1
+                                            else "mudam", join(["%d de %s, %s" % (k, v.label(x), brl_pt(c)) for x, k, c in by], "; e ")
+                                            ) if n else ""
+
+
+def reply_json(v, r, store):
     """An engine reply as the page gets it: masked names, opaque refs, no ledger key."""
     if r["status"] == "which_one":
         return {"status": "which_one", "question": "Mais de um favorecido corresponde a “%s”. Qual deles?" % r["mention"],
@@ -809,12 +1048,7 @@ def reply_json(v, r):
         t = scrub(r["reason"])
         return {"status": "refused", "code": r["code"], "reason": t[:1].upper() + t[1:] + ("" if t.endswith((".", "?", "!")) else ".")}
     by_key = {e["key"]: e for e in v.rows}
-    hit = [by_key[x["key"]] for x in r["rows"] if x["key"] in by_key]
-    if r["rows_total"] > len(hit):  # the engine lists 200; the same rule over this cut's rows gives them all
-        p = r["params"]
-        keys = set(v.view(p)["rows"]) if r["kind"] == "view" else None
-        hit = [e for e in v.rows if (e["key"] in keys if keys is not None else e["direction"] == "out" and any(
-            jd.matches(q, e) for q in p["any"]) if r["kind"] == "track" else jd.matches(p, e))]
+    hit = [by_key[k] for k in r["keys"] if k in by_key]
     head, text = what(v, r["kind"], r["params"], hit)
     pre, lines = r["preview"], []
     num = lambda x: int(Decimal(x) * 100)  # noqa: E731
@@ -826,7 +1060,9 @@ def reply_json(v, r):
         lines += [{"name": "%s, %s" % (v.label(c["label"]), month_pt(c["month"])), "before": num(c["before"]),
                    "after": num(c["after"])} for c in pre["months"]]
     shown = sorted(hit, key=lambda e: (-e["cents"], e["date"], e["key"]))[:30]
-    return {"status": "proposed", "id": r["id"], "token": r["token"], "kind": r["kind"], "cut": v.cut, "title": head, "text": text,
+    return {"status": "proposed", "id": r["id"], "token": r["token"], "kind": r["kind"], "cut": v.cut,
+            "changed": r["status"] == "changed", "replaces": replaces(v, store, hit) if r["kind"] == "reclassify" else "",
+            "moves": moves(v, hit, r["params"]["label"]) if r["kind"] == "reclassify" else "", "title": head, "text": text,
             "new": r["kind"] == "reclassify" and r["params"]["label"] not in jd.CATEGORIES
             and r["params"]["label"] not in {e["label"] for e in v.rows},
             "lines": lines, "rows_total": len(hit), "rows": [row_json(v, e, e["cents"]) for e in shown],

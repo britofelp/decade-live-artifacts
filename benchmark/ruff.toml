@@ -1,0 +1,8 @@
+extend = "../pyproject.toml"
+
+[lint]
+extend-ignore = ["UP031"]  # this code formats with %, like the rest of the project
+
+[lint.per-file-ignores]
+"tests/*" = ["S101"]  # assert is how pytest tests
+"authoring/*" = ["S101"]  # tools run by hand: a failed assertion should stop them

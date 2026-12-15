@@ -1,0 +1,41 @@
+{
+ "id": "b13-tricky-same-input",
+ "title": "The same input twice on the hard user",
+ "part": "invented",
+ "bucket": "edge",
+ "user": "tricky",
+ "properties": [
+  "P2"
+ ],
+ "why": "Doubtful rows are where a second answer is most likely to differ.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m3-again",
+   "do": "same_again",
+   "cut": "2026-03-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "repeat",
+   "versus": "m3",
+   "at": "m3-again"
+  }
+ ]
+}

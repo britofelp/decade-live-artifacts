@@ -114,6 +114,11 @@ def candidate(name, h):
             "direction": dirs[0] if len(dirs) == 1 else "both"}
 
 
+def holds_name(conn, rows, deny, cut, text):
+    """Would this text be read as naming someone? Used on the name of a new category."""
+    return bool(mentions(text, *payees(conn, rows, deny, cut), deny))
+
+
 def _plain(t):
     return t in pv.SAFE or (t.endswith("s") and (t[:-1] in pv.SAFE or t[:-2] in pv.SAFE) and t not in pv.NAMES)
 
@@ -169,11 +174,11 @@ def mentions(text, hidden, visible, deny):
 
 def resolve(conn, rows, deny, cut, text, choices=()):
     """Replace every mention by its pseudonym.
-    -> {"text", "keys"} | {"which": mention, "nth", "candidates"} | {"nobody": mention}.
+    -> {"text", "keys", "allowed": the keys of everyone it names, or None if it names nobody} | {"which": mention, "nth", "candidates"} | {"nobody": mention}.
     choices answers the questions in the order they were asked; the same name typed again reuses its answer."""
     text = re.sub(r"\bs[aã]o paulo\b", "SP", text, flags=re.I)
     hidden, visible = payees(conn, rows, deny, cut)
-    amounts, keys, out, at = _exact_amounts(text), set(), [], 0
+    amounts, keys, allowed, out, at = _exact_amounts(text), set(), None, [], 0
     answers, given = list(choices), {}
     for nth, (start, end, words, hint) in enumerate(mentions(text, hidden, visible, deny), 1):
         found = {n: h for n, h in hidden.items() if any(words <= s for s in h["sets"])}
@@ -202,10 +207,13 @@ def resolve(conn, rows, deny, cut, text, choices=()):
                 [{"choice": "Holder", "name": "Holder", "total": None, "total_in": None, "total_out": None, "rows": None,
                   "last_date": None, "direction": None}] if holder else [])}
         keys |= hidden[name]["keys"] if name in hidden else set()
+        mine = jd.holder_ids(conn) | pv.HOLDER["ids"] if name == "Holder" else ()
+        allowed = (allowed or set()) | keys | {e["dkey"] for e in rows if pv.digits(e["cp_id"]) in mine
+                                               or name == "Holder" and "Holder" in e["name"]}
         out += [text[at:start], name]
         at = end
     text = "".join(out + [text[at:]])
     if "sao" in deny or "sao" in pv.NAMES:  # some person is called so: the verb would not pass the gate
         text = re.sub(r"\bs[ãa]o\b", "é", text)
     text = re.sub(r"[^\W\d_]+", lambda m: REWORD.get(pv.fold(m.group()), m.group()), text)
-    return {"text": pv.mask_holder(text), "keys": keys}
+    return {"text": pv.mask_holder(text), "keys": keys, "allowed": allowed}

@@ -18,3 +18,9 @@ runs/
 .venv/
 # Aggregates only, read by the page on a fresh clone (docs/build/2026-12-15-increment-5-engines.md)
 !prototype/engine_results.json
+# Benchmark answers: invented users, and cases that hold row ids and totals but no names or personal ids
+!benchmark/case.schema.json
+!benchmark/cases/*.json
+!benchmark/keys/*.json
+!benchmark/users/*/export/*.json
+.ruff_cache/

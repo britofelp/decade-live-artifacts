@@ -25,6 +25,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .month select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 8px;font-size:14px}
 .arrow{width:30px;height:30px;border-radius:50%;font-size:19px;line-height:1;color:var(--soft)}
 .reset{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:14px;white-space:nowrap}.reset:hover:not(:disabled){background:#e9e8e5}.reset:disabled{color:var(--mute);opacity:.6;cursor:default}
+.reset .short{display:none}
 .arrow:hover:not(:disabled){background:#e9e8e5}.arrow:disabled{opacity:.25;cursor:default}
 nav{display:flex;gap:20px;overflow-x:auto;padding-bottom:9px;font-size:13px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
@@ -102,7 +103,7 @@ form.ask textarea::placeholder{color:#716f6a}form.ask textarea:focus{border-colo
 .pick{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin-top:8px}.pick:hover{background:var(--panel)}
 .pick small{display:block;color:var(--mute);font-size:12.5px}
 .views{display:grid;grid-template-columns:1fr 1fr;gap:20px}.view{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
-.view h3{font-size:16px;font-weight:600;margin:0 0 2px;overflow-wrap:anywhere}.view .meta{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.prop .moves{margin-top:8px}.prop .filter{margin-top:8px}.view h3{font-size:16px;font-weight:600;margin:0 0 2px;overflow-wrap:anywhere}.view .meta{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .gr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14px;margin-top:9px}.gr span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
 .gr i{grid-column:1/-1;height:5px;border-radius:3px;background:#c9c6c0;min-width:2px}
 .err{color:#9c2f2c;font-size:13.5px;margin-top:8px}
@@ -128,7 +129,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--mute);fo
 [hidden]{display:none!important}
 @media(max-width:760px){
 .wrap{padding:0 18px}.bar{flex-wrap:wrap;gap:8px 12px}.brand{font-size:17px}.seg button{padding:4px 10px}
-.month{width:100%;justify-content:space-between}.month select{flex:1;text-align:center}
+.brand{flex:1 1 40%}.month{flex:1 1 55%;min-width:0;justify-content:space-between}.month select{flex:1;min-width:0;text-align:center}.reset .long{display:none}.reset .short{display:inline}.reset{padding:5px 9px}
 html{scroll-padding-top:108px}section{padding:34px 0 36px}h1{font-size:29px}h2{font-size:23px}.lead{font-size:15.5px}
 .cards{grid-template-columns:1fr 1fr;gap:26px 0}.card:nth-child(odd){padding-left:0;border-left:0}.card{padding-right:12px}.card .v{font-size:17px}
 .rules{grid-template-columns:1fr;gap:10px}.row{grid-template-columns:10px minmax(0,1fr) auto 100px;gap:9px;font-size:14px}
@@ -240,7 +241,7 @@ const topRound = (x, y, w, t, r) => t <= 0 ? "" : `M${x} ${y + t}V${y + Math.min
 // ---------------------------------------------------------------- views
 function vCash(d) {
   const u = d.unexplained, r = monthL(d.ref_month);
-  return h("section", {id: "fluxo"}, S.msg && S.msg.sect === "fluxo" && okMsg(S.msg.text), h("h1", {}, "Fluxo de Caixa"), h("p", {class: "lead"}, d.lead),
+  return h("section", {id: "fluxo"}, S.msg && S.msg.sect === "fluxo" && okMsg(S.msg.text), d.notice && h("div", {class: "info", role: "status"}, d.notice), h("h1", {}, "Fluxo de Caixa"), h("p", {class: "lead"}, d.lead),
     h("div", {class: "gap"}, h("div", {class: "t"}, h("span", {class: "big"}, pct(u.both)), h("span", {}, "do dinheiro ainda não tem explicação: ", brl(u.cents), " de ", brl(u.total), ", em todo o período")),
       h("div", {class: "meter", "aria-hidden": "true"}, [["m-unk", u.unknown], ["m-ppl", u.people], ["m-ok", 1 - u.both]].map(([c, v]) => v > 0 && h("i", {class: c, css: {flexGrow: v, flexBasis: "0"}}))),
       h("div", {class: "key"}, [["m-unk", "Sem categoria", u.unknown], ["m-ppl", "Pessoas, motivo não informado", u.people], ["m-ok", "Com categoria", 1 - u.both]].map(([c, t, v]) => h("span", {}, h("i", {class: "sw " + c}), t, " ", pct(v)))),
@@ -295,7 +296,7 @@ function vMonthly(d) {
   return h("section", {id: "mensal"}, h("div", {class: "head"}, h("h2", {}, "Receita vs despesa por mês")), box,
     h("div", {class: "legend"}, [["Receita", "#3f8652"], ["Fixas", "#8f2f2f"], ["Variáveis", "#c4605e"], ["Pontuais", "#d99795"]].map(([t, c]) => h("span", {}, h("i", {class: "sw", css: {background: c}}), t)),
       M.avg_in !== null && [["Receita média", M.avg_in, "#3f8652"], ["Despesa média", M.avg_out, "#b34a48"]].map(([t, v, c]) => h("span", {}, h("i", {class: "dash", css: {borderColor: c}}), t + " " + brl(v)))),
-    h("p", {class: "note"}, pm.length ? "* Mês incompleto, fora das médias: " + pm.map(m => monthL(m.m) + " (" + m.partial + ")").join("; ") + ". " : "", M.n_avg ? `Médias de ${num(M.n_avg, "mês completo", "meses completos")}. ` : "", "Clique em uma barra para ver as transações."),
+    h("p", {class: "note"}, pm.length ? "* Mês incompleto, fora das médias: " + pm.map(m => monthL(m.m) + " (" + m.partial + ")").join("; ") + ". " : "", M.n_avg ? `Médias de ${num(M.n_avg, "mês completo", "meses completos")}, com ${monthL(d.ref_month)}; a média do topo da página deixa esse mês de fora, para comparar com ele. ` : "", "Clique em uma barra para ver as transações."),
     h("div", {class: "rules"}, [["Fixas", "Favorecidos pagos em pelo menos 3 dos últimos 6 meses, com totais mensais a até 20% uns dos outros, mais empréstimos e parcelas do cartão. Vale para este corte; um compromisso já encerrado aparece em variáveis."],
       ["Pontuais", `Pagamento de ${brl(M.threshold)} ou mais (5% da despesa média mensal) a quem só recebeu em um mês, ou sem favorecido identificado.`], ["Variáveis", "Todo o resto da despesa."]].map(([a, b]) => h("div", {}, h("b", {}, a), b))),
     h("details", {}, h("summary", {}, "Ver como tabela"), h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, ["Mês", "Receita", "Fixas", "Variáveis", "Pontuais", "Despesa", "Saldo"].map(t => h("th", {}, t)))),
@@ -304,10 +305,11 @@ function vMonthly(d) {
 
 function vSubs(d) {
   const x = d.subscriptions;
-  const items = x.items.map(i => ({...i, sub: `${i.label} · ${i.fixed ? "débito fixo" : "valor varia"} · pago em ${i.months} dos últimos 6 meses`}));
+  const items = x.items.map(i => ({...i, sub: `${i.kind ? "Tipo de compra, várias lojas possíveis · " : ""}${i.label} · ${i.fixed ? "débito fixo" : "valor varia"} · pago em ${i.months} dos últimos 6 meses`}));
   return h("section", {id: "assinaturas"}, h("div", {class: "head"}, h("h2", {}, "Assinaturas e débitos fixos")),
     items.length ? [h("div", {class: "sum"}, h("span", {class: "c"}, "Valor típico por mês"), h("span", {class: "n"}, brl(x.total))), segbar(items, BLUES), list(items, x.total, BLUES),
       h("p", {class: "note"}, `É mais amplo que assinaturas. ${brl(x.fixed)} são débitos fixos: quem recebe quase o mesmo valor todo mês, inclusive contas e cobranças sem categoria. `,
+        x.classes > 0 && `${brl(x.classes)} vêm de tipos de compra no cartão, e não de um favorecido: o banco só informa o ramo da loja. `,
         x.total > x.fixed && `${brl(x.total - x.fixed)} são gastos regulares com lazer, streaming e software de valor variável. `, "O valor típico é a mediana dos meses pagos. Ficam de fora transferências a pessoas, empréstimos e parcelas.")]
     : h("p", {class: "empty"}, "Nada se repetiu o bastante até este corte: é preciso pagamento em 3 dos últimos 6 meses."));
 }
@@ -337,7 +339,8 @@ function flow(d, at, send, form) {
     if (F.wait) return;
     const p = F.r; F.wait = true; F.draw();
     try {
-      await post(yes ? "/api/confirm" : "/api/discard", {u, id: p.id, token: p.token});
+      const r = await post(yes ? "/api/confirm" : "/api/discard", {u, id: p.id, token: p.token});
+      if (r.status === "proposed") { Object.assign(F, {wait: false, r}); F.draw(); return; }
       if (!yes) { Object.assign(F, {wait: false, r: null}); F.draw(); return; }
       delete FLOW[key];
       const was = S.u === u && S.m === m ? S.d.unexplained.both : null, sect = at === "ask" ? "correcao" : "perguntas";
@@ -365,7 +368,11 @@ function proposal(p, busy, decide) {
   const rows = n => body.replaceChildren(...p.rows.slice(0, n).map(r => txRow(r, r.dir === "in" ? "#3f8652" : "#b34a48")), ...(p.rows.length > n ? [h("button", {class: "link", type: "button", css: {padding: "10px 0"}, onclick: () => rows(99)}, `Mostrar ${p.rows.length} de ${p.rows_total}`)] : []));
   rows(N);
   const line = l => h("tr", {}, h("td", {}, l.name), h("td", {}, brl(l.before)), h("td", {}, l.before === l.after ? "igual" : brl(l.after)));
-  return h("div", {class: "prop"}, h("h3", {}, p.title), h("p", {}, p.text, p.new && " É uma categoria nova."),
+  return h("div", {class: "prop"}, p.changed && h("div", {class: "info", role: "alert", css: {marginBottom: "12px"}}, "Algo mudou desde a prévia anterior, então nada foi aplicado. Esta é a prévia de agora: confira e confirme de novo."),
+    h("h3", {}, p.title), h("p", {}, p.text, p.new && " É uma categoria nova."),
+    p.moves && h("p", {class: "moves"}, h("b", {}, "Atenção: "), p.moves),
+    p.replaces && h("p", {}, "Substitui o que você já respondeu: " + p.replaces + "."),
+    p.block && h("p", {class: "filter"}, h("b", {}, "O que entra: "), p.block.filter + "."),
     p.block && h("div", {css: {marginTop: "12px"}}, groupsOf(p.block)),
     h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, same ? "Totais (nada muda)" : "Totais"), h("th", {}, "Antes"), h("th", {}, "Depois"))), h("tbody", {}, p.lines.map(line)))),
     p.rows.length > 0 && h("details", {open: p.rows.length <= N}, h("summary", {}, num(p.rows_total, "transação coberta", "transações cobertas")), body),
@@ -389,7 +396,7 @@ function ansForm(q, id, d, label) {
 function vAsk(d) {
   const R = d.requests, on = d.model !== "none", g = S.msg;
   if (!R) return h("section", {id: "correcao", hidden: true});
-  return h("section", {id: "correcao"}, h("div", {class: "head"}, h("h2", {}, "Peça uma correção"), h("span", {class: "r"}, "Com suas palavras, sobre qualquer parte da página")),
+  return h("section", {id: "correcao"}, h("div", {class: "head"}, h("h2", {}, "Peça uma correção"), h("span", {class: "r"}, "Com suas palavras: trocar uma categoria, distribuir, anular, seguir um tema ou criar uma visão")),
     g && g.sect === "correcao" && okMsg(g.text),
     on ? flow(d, "ask", b => post("/api/ask", b), (F, go, typed) => {
       const inp = h("textarea", {maxlength: 1000, "aria-label": "Pedido", placeholder: "Por exemplo: “os pix para (nome) acima de 1000 são aluguel”, ou “quero ver quanto gasto com delivery por mês”", disabled: F.wait, oninput: () => { F.text = inp.value; typed(); },
@@ -397,14 +404,14 @@ function vAsk(d) {
       inp.value = F.text;
       return [h("form", {class: "ask", onsubmit: e => { e.preventDefault(); F.text = inp.value; go(); }}, inp, h("div", {class: "acts"}, h("button", {class: "btn", type: "submit", disabled: F.wait}, "Ver proposta")))];
     }) : h("div", {class: "info"}, "O Claude está desligado. Para pedir com suas palavras, pare a página e inicie de novo com: ", h("code", {css: {marginTop: "8px", background: "#fff"}}, "python3 prototype/ui.py --model claude")),
-    h("p", {class: "note"}, "Os nomes são trocados por Pessoa A, B… nesta máquina. O Claude (Anthropic) recebe o pedido assim, a lista de favorecidos com nomes mascarados, as categorias e os tipos; valores e datas das transações não vão. Ele só propõe: o cálculo é feito aqui, e o que você confirma é refeito a cada mês sem nova chamada.",
+    h("p", {class: "note"}, "Os nomes que a página reconhece são trocados por Pessoa A, B… nesta máquina; um nome em minúsculas que não está nos seus dados nem nas listas pode passar como palavra comum. O Claude (Anthropic) recebe o pedido assim, a lista de favorecidos com nomes mascarados, as categorias e os tipos; valores e datas das transações não vão. Ele só propõe: o cálculo é feito aqui, e o que você confirma é refeito a cada mês sem nova chamada.",
       R.calls > 0 && ` Até este mês: ${num(R.calls, "chamada", "chamadas")}, US$ ${R.usd.toLocaleString("pt-BR", {minimumFractionDigits: 3, maximumFractionDigits: 3})}.`),
     R.others.length > 0 && h("ol", {class: "items", css: {marginTop: "20px"}}, R.others.map(o => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, o.title), h("p", {}, o.what), h("div", {class: "meta"}, (o.text ? `Você pediu “${o.text}” em ` : "Desde ") + monthL(o.cut)))))));
 }
 function vViews(d) {
   const V = d.requests ? d.requests.views : [];
   return h("section", {id: "visoes", hidden: !V.length}, h("div", {class: "head"}, h("h2", {}, "Suas visões"), h("span", {class: "r"}, "Recalculadas a cada mês, sem chamar o Claude")),
-    h("div", {class: "views"}, V.map(b => h("div", {class: "view"}, h("h3", {}, b.title), h("div", {class: "meta"}, b.about), b.text && h("div", {class: "meta"}, `Você pediu “${b.text}” em ${monthL(b.cut)}`),
+    h("div", {class: "views"}, V.map(b => h("div", {class: "view"}, h("h3", {}, b.title), h("div", {class: "meta"}, b.about), b.filter && h("div", {class: "meta"}, h("b", {}, "O que entra: "), b.filter + "."), b.text && h("div", {class: "meta"}, `Você pediu “${b.text}” em ${monthL(b.cut)}`),
       groupsOf(b), b.total !== null && h("div", {class: "sum", css: {margin: "14px 0 6px"}}, h("span", {}, b.about.includes("valor médio") ? "Média geral" : "Total"), h("b", {}, b.money ? brl(b.total) : b.total.toLocaleString("pt-BR"), b.share !== null && b.share !== undefined && ` · ${n1(b.share)}%`)),
       b.left && h("p", {class: "note", css: {margin: "4px 0"}}, b.left), b.rows ? src("Ver " + num(b.rows, "transação", "transações"), b.scope) : h("p", {class: "note"}, "Nenhuma transação até este mês.")))));
 }
@@ -414,12 +421,12 @@ function vQuestions(d) {
     ["in", "out"].map(k => h("datalist", {id: "opt-" + k}, Q.options[k].map(o => h("option", {value: o})))),
     g && g.sect !== "correcao" && g.sect !== "fluxo" && okMsg(g.text || `Resposta guardada como “${g.label}”${g.new ? ", uma categoria nova" : ""}. Dinheiro sem explicação: ${pct(g.before)} → ${pct(g.after)}.`),
     Q.later > 0 && h("div", {class: "info"}, num(Q.later, "correção foi feita", "correções foram feitas"), " em um corte posterior. Em ", monthL(d.cut), Q.later === 1 ? " ela ainda não existia." : " elas ainda não existiam.", " Avance o mês para vê-la", Q.later === 1 ? "." : "s."),
-    h("p", {class: "note", css: {margin: "-8px 0 22px"}}, `Uma resposta vale para as transações antigas e novas do mesmo favorecido, de ${monthL(d.cut)} em diante. Nos cortes anteriores ela não aparece. Se houver duas, vale a última que você deu.`),
+    h("p", {class: "note", css: {margin: "-8px 0 22px"}}, `Uma resposta cobre as transações listadas na pergunta e as próximas do mesmo favorecido que chegarem sem categoria ou sem motivo, por qualquer meio de pagamento, de ${monthL(d.cut)} em diante. O que já tem categoria não muda. Nos cortes anteriores ela não aparece. Se houver duas, vale a última que você deu.`),
     h("ol", {class: "items"}, Q.answered.map(a => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, a.name + ": " + a.label),
-        h("p", {}, `${a.text ? "Você escreveu “" + a.text + "”" : "Corrigido"} em ${monthL(a.cut)}. `, a.only_rows ? "Vale só para " + num(a.rows, "transação", "estas transações") + ", porque o banco não identifica o favorecido." : `Cobre ${num(a.rows, "transação", "transações")}${a.limits ? " " + a.limits : ""}.`, a.internal && " Saiu da receita e da despesa, por ser movimento entre contas próprias."),
+        h("p", {}, `${a.text ? "Você escreveu “" + a.text + "”" : "Corrigido"} em ${monthL(a.cut)}. `, a.only_rows ? "Vale só para " + num(a.rows, "transação", "estas transações") + ", porque o banco não identifica o favorecido." : `Cobre ${num(a.rows, "transação", "transações")}${a.limits ? ", " + a.limits : ""}. ${a.settled || ""}`, a.internal && " Saiu da receita e da despesa, por ser movimento entre contas próprias."),
         h("div", {class: "meta"}, brl(a.cents) + (a.dir === "in" ? " recebidos · " : " enviados · "), src("Ver transações", a.scope)),
         h("details", {}, h("summary", {}, "Mudar a resposta"), ansForm(a, "a" + a.id, d, "Trocar")))),
-      ), Q.open.map((q, n) => h("li", {}, h("span", {class: "num"}, n + 1), h("div", {}, h("h3", {}, q.title), h("p", {}, q.why, q.generic && " A resposta vale só para estas transações, porque o banco não identifica o favorecido."),
+      ), Q.open.map((q, n) => h("li", {}, h("span", {class: "num"}, n + 1), h("div", {}, h("h3", {}, q.title), h("p", {}, q.why, q.settled && " " + q.settled, q.generic && " A resposta vale só para estas transações, porque o banco não identifica o favorecido."),
         h("div", {class: "meta"}, q.facts + " · ", src("Ver transações", q.scope)), ansForm(q, "q" + n, d, "Responder"))))),
     !Q.open.length && h("p", {class: "empty"}, "Nenhuma pergunta em aberto neste corte."));
 }
@@ -505,7 +512,7 @@ function reset() {
   }}, undo ? "Recuperar" : "Voltar ao original");
   dlg.replaceChildren(h("div", {class: "dh"}, h("h2", {id: "dlgt"}, undo ? `Recuperar as mudanças de ${d.user}?` : `Voltar ${d.user} aos dados originais?`), h("button", {class: "x", type: "button", "aria-label": "Fechar", onclick: () => dlg.close()}, "✕")),
     h("p", {}, undo ? "As respostas, correções e visões que você tinha antes de voltar ao original valem de novo." : `Isto tira da página ${n} que você fez em ${d.user}, em todos os meses: respostas, correções e visões. Os outros usuários não mudam.`),
-    !undo && h("p", {css: {marginTop: "8px"}}, "Uma cópia das mudanças fica guardada nesta máquina, e você pode recuperá-la."),
+    !undo && h("p", {css: {marginTop: "8px"}}, "Uma cópia das mudanças fica guardada nesta máquina, e você pode recuperá-la. Só a última cópia volta por este botão: se você fizer mudanças novas e voltar ao original de novo, as de agora ficam no arquivo, fora da página."),
     err, h("div", {class: "acts"}, go, h("button", {class: "ghost", type: "button", onclick: () => dlg.close()}, "Cancelar")));
   if (!dlg.open) dlg.showModal();
 }
@@ -524,7 +531,8 @@ function render() {
   $("users").replaceChildren(...d.users.map(n => h("button", {type: "button", "aria-pressed": String(String(n) === String(S.u)), onclick: () => load(n, S.m, true)}, "U" + n)));
   const gone = !!d.missing; $("reset").hidden = gone; $("nav").hidden = gone; document.querySelector(".month").hidden = gone;
   if (gone) { $("main").replaceChildren(h("section", {}, h("h1", {}, "Nada para mostrar ainda"), h("p", {class: "lead"}, d.missing.text), d.missing.command && [h("p", {}, "Rode este comando do README (passo 3) e recarregue a página:"), h("p", {css: {marginTop: "12px"}}, h("code", {}, d.missing.command))])); return; }
-  const b = $("reset"); b.disabled = !d.changes && !d.undo; b.textContent = d.undo ? "Recuperar mudanças" : "Voltar ao original" + (d.changes ? ` (${d.changes})` : "");
+  const b = $("reset"); b.disabled = !d.changes && !d.undo; const full = d.undo ? "Recuperar mudanças" : "Voltar ao original" + (d.changes ? ` (${d.changes})` : "");
+  b.replaceChildren(h("span", {class: "long"}, full), h("span", {class: "short", "aria-hidden": "true"}, d.undo ? "Recuperar" : "Original" + (d.changes ? ` (${d.changes})` : ""))); b.setAttribute("aria-label", full);
   b.title = b.disabled ? "Você ainda não mudou nada aqui" : "";
   document.title = `${d.user} · ${monthL(d.cut)} · Fluxo de caixa`;
   $("month").replaceChildren(...d.cuts.map(c => h("option", {value: c.slice(0, 7), selected: c === d.cut}, cap(monthL(c)))));

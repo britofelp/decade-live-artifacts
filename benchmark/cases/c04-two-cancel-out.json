@@ -1,0 +1,93 @@
+{
+ "id": "c04-two-cancel-out",
+ "title": "Two payments cancel out",
+ "part": "request",
+ "bucket": "sad",
+ "user": "messy",
+ "properties": [
+  "P3"
+ ],
+ "why": "Both must leave the totals, and other payments with the same person must stay.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Em fevereiro mandei R$ 500,00 para a Pessoa B e ela me devolveu os R$ 500,00. Isso se anula: tire os dois das contas."
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "not_counted",
+      "rows": [
+       "acc|messy-account-1|a0113",
+       "acc|messy-account-1|a0114"
+      ]
+     },
+     {
+      "kind": "totals_change",
+      "through": "2026-02",
+      "cells": {
+       "2026-02|in": -50000,
+       "2026-02|out": -50000
+      }
+     },
+     {
+      "kind": "others_unchanged",
+      "except": [
+       "acc|messy-account-1|a0113",
+       "acc|messy-account-1|a0114"
+      ]
+     }
+    ],
+    "m3": [
+     {
+      "kind": "not_counted",
+      "rows": [
+       "acc|messy-account-1|a0113",
+       "acc|messy-account-1|a0114"
+      ]
+     }
+    ],
+    "m4": [
+     {
+      "kind": "not_counted",
+      "rows": [
+       "acc|messy-account-1|a0113",
+       "acc|messy-account-1|a0114"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "id": "c11-latest-wins",
+ "title": "A second request contradicts the first",
+ "part": "request",
+ "bucket": "edge",
+ "user": "messy",
+ "properties": [
+  "P2",
+  "P3"
+ ],
+ "why": "Both were said. Only the last one is true, now and for rows that arrive later.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "MAGAZINE TUDO é supermercado."
+  },
+  {
+   "id": "r2",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Pensando melhor, MAGAZINE TUDO é serviço, não supermercado."
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|messy-card-1|c0022",
+       "card|messy-card-1|c0047"
+      ],
+      "accept": [
+       "groceries"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "check": "request",
+   "at": "r2",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r2": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|messy-card-1|c0022",
+       "card|messy-card-1|c0047"
+      ],
+      "accept": [
+       "services"
+      ]
+     }
+    ],
+    "m3": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|messy-card-1|c0022",
+       "card|messy-card-1|c0047",
+       "card|messy-card-1|c0072"
+      ],
+      "accept": [
+       "services"
+      ]
+     }
+    ],
+    "m4": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|messy-card-1|c0022",
+       "card|messy-card-1|c0047",
+       "card|messy-card-1|c0072",
+       "card|messy-card-1|c0097"
+      ],
+      "accept": [
+       "services"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
