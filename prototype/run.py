@@ -7,6 +7,7 @@
   python3 prototype/run.py --user 1 --cold-check --cut 2026-08-31 --model claude
   python3 prototype/run.py --user 1 --correct reclassify --cut 2026-04-30 --payee "<name>" --type PIX --label rent
   python3 prototype/run.py --user 1 --trace --label groceries --month 2026-03     (or --tx <ledger key>)
+  python3 prototype/run.py --user 1 --report --cut 2026-08-31 [--model claude]   # D2 analysis, prose cached (report.py)
 
 Outputs (git-ignored, D-008):
   runs/u<N>/store.sqlite                raw landing store + sync_log + derived ledger tables
@@ -41,6 +42,7 @@ import decisions as dec  # noqa: E402
 import judgment as jd  # noqa: E402
 import metrics  # noqa: E402
 import privacy as pv  # noqa: E402
+import report  # noqa: E402
 from analysis import analyse, trace  # noqa: E402
 from ledger import build  # noqa: E402
 from llm import COST_NOTE, BudgetExceeded, ClaudeCodeClient, FakeClient  # noqa: E402
@@ -288,6 +290,7 @@ def main(argv=None):
     ap.add_argument("--model", default="none", help="none (default, never spends), claude, or fake:<fixture.json>")
     ap.add_argument("--cold-check", action="store_true")
     ap.add_argument("--trace", action="store_true")
+    ap.add_argument("--report", action="store_true", help="write runs/u<N>/report/analysis.md and .html for --cut")
     ap.add_argument("--correct", choices=("reclassify", "spread", "cancel", "track"))
     ap.add_argument("--month")
     ap.add_argument("--label")
@@ -313,8 +316,8 @@ def main(argv=None):
         ap.error("--trace needs --label or --tx")
     if not (args.cut or args.all_cuts or args.trace or args.correct_text or args.confirm):
         ap.error("give --cut DATE or --all-cuts")
-    if (args.warm_check or args.cold_check or args.correct) and not args.cut:
-        ap.error("--warm-check, --cold-check and --correct need --cut")
+    if (args.warm_check or args.cold_check or args.correct or args.report) and not args.cut:
+        ap.error("--warm-check, --cold-check, --correct and --report need --cut")
     if args.cut:
         args.cut = parse_day(args.cut).isoformat()
     user = "U%d" % args.user
@@ -359,6 +362,15 @@ def main(argv=None):
             print(line)
         conn.close()
         return 0
+    if args.report:
+        try:
+            print(report.write(conn, user, args.user, args.cut, out_root, client))
+            return 0
+        except BudgetExceeded as e:
+            print("STOPPED: %s" % e)
+            return 3
+        finally:
+            conn.close()
     if args.cold_check:
         conn.close()
         try:
