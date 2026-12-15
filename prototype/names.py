@@ -134,7 +134,8 @@ def mentions(text, hidden, visible, deny):
         capital = text[s].isupper() and not shout
         month = t == "marco" and "ç" in text[s:ws[n][1]].lower()
         k = None
-        if len(t) < 2 or month or t in JOIN:
+        verb = t == "sao" and not capital  # "pix para Fulano são aluguel"; the place is São Paulo, replaced before
+        if len(t) < 2 or month or verb or t in JOIN:
             pass
         elif t in COMMON:
             if t in hid or t in pv.NAMES or t in deny:
@@ -204,5 +205,7 @@ def resolve(conn, rows, deny, cut, text, choices=()):
         out += [text[at:start], name]
         at = end
     text = "".join(out + [text[at:]])
+    if "sao" in deny or "sao" in pv.NAMES:  # some person is called so: the verb would not pass the gate
+        text = re.sub(r"\bs[ãa]o\b", "é", text)
     text = re.sub(r"[^\W\d_]+", lambda m: REWORD.get(pv.fold(m.group()), m.group()), text)
     return {"text": pv.mask_holder(text), "keys": keys}

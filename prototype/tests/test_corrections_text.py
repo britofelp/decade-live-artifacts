@@ -119,6 +119,15 @@ class About(Text):
 
 
 class Names(Text):
+    def test_the_verb_after_a_name_is_not_part_of_the_name(self):
+        self.cut(CUTS[0])
+        for also in (set(), {"sao"}):  # also when a person of this store is called so
+            with mock.patch.object(pv, "deny_words", lambda conn, real=pv.deny_words: real(conn) | also):
+                r = self.ask("os pix para ursulina fromage são presente", {"op": "refuse", "reason": "x"})
+            self.assertEqual(r["code"], "model_refused", r)
+            self.assertIn("Person", json.loads(self.bodies[0])["request"])
+            self.no_names(self.bodies[0])
+
     def test_named_payee_is_matched_locally_and_the_rule_holds_three_cuts(self):
         self.cut(CUTS[0])
         self.cut(CUTS[1])
