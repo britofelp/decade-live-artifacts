@@ -46,6 +46,7 @@ import explore  # noqa: E402
 import privacy as pv  # noqa: E402
 import questions  # noqa: E402
 import report  # noqa: E402
+import texts  # noqa: E402
 import ui_data as ud  # noqa: E402
 from llm import ClaudeCodeClient, FakeClient  # noqa: E402
 from run import ROOT, find_export  # noqa: E402
@@ -454,22 +455,29 @@ def handler(app):
             port = self.server.server_address[1]
             return self.headers.get("Host") in ("127.0.0.1:%d" % port, "localhost:%d" % port)
 
+        def _say(self, key: str) -> str:
+            """One of the server's own sentences, in the language the page says it is in."""
+            lang = self.headers.get("X-Lang")
+            return texts.t(lang if lang in texts.LANGS else texts.LANGS[0], key)
+
         def _run(self, fn):
             try:
                 self._send(200, fn())
             except Missing as e:
                 self._send(200, {"missing": {"text": e.args[0], "command": e.args[1]}, "users": app.users()})
-            except (ud.Refused, explore.Refused) as e:
+            except explore.Refused as e:
+                self._send(422, {"error": self._say(str(e))})
+            except ud.Refused as e:
                 self._send(422, {"error": str(e)})
             except (KeyError, IndexError):
-                self._send(404, {"error": "Não encontrado."})
+                self._send(404, {"error": self._say("error.not_found")})
             except Exception as e:  # the type only: a message could carry data
                 sys.stderr.write("ui: %s\n" % type(e).__name__)
-                self._send(500, {"error": "Algo deu errado ao calcular esta página."})
+                self._send(500, {"error": self._say("error.internal")})
 
         def do_GET(self):
             if not self._host_ok():
-                return self._send(403, {"error": "Host recusado."})
+                return self._send(403, {"error": self._say("error.host")})
             url = urlsplit(self.path)
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
             u, m = q.get("u", ""), q.get("m")
@@ -481,6 +489,8 @@ def handler(app):
             if url.path in ASSETS:
                 with open(os.path.join(HERE, url.path[1:]), "rb") as f:
                     return self._send(200, f.read(), ASSETS[url.path])
+            if url.path == "/texts.js":
+                return self._send(200, ("const TEXTS = %s;" % json.dumps(texts.TEXTS)).encode("utf-8"), ASSETS["/page.js"])
             if url.path == "/api/home":
                 return self._run(lambda: {"users": app.users(), "model": app.model})
             if url.path == "/api/explore":
@@ -491,18 +501,18 @@ def handler(app):
                 return self._run(lambda: app.detail(u, m, q.get("scope", ""), q.get("month")))
             if url.path == "/api/trace":
                 return self._run(lambda: app.trace(u, m, q.get("row", "")))
-            return self._send(404, {"error": "Não encontrado."})
+            return self._send(404, {"error": self._say("error.not_found")})
 
         def do_POST(self):
             self.close_connection = True
             origin = self.headers.get("Origin")
             if not self._host_ok() or origin != "http://" + self.headers["Host"]:
-                return self._send(403, {"error": "Origem recusada."})
+                return self._send(403, {"error": self._say("error.origin")})
             if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
-                return self._send(415, {"error": "Só JSON."})
+                return self._send(415, {"error": self._say("error.json")})
             size = self.headers.get("Content-Length") or ""
             if not size.isdigit() or int(size) > MAX_BODY:
-                return self._send(413, {"error": "Pedido grande demais."})
+                return self._send(413, {"error": self._say("error.too_big")})
             try:
                 d = json.loads(self.rfile.read(int(size)).decode("utf-8"))
                 path = urlsplit(self.path).path
@@ -511,7 +521,7 @@ def handler(app):
                         "/api/reset": {"u"}, "/api/undo-reset": {"u"}, "/api/route": {"text"},
                         "/api/live/estimate": {"case", "engine"}, "/api/live/run": {"token"}}.get(path)
                 if kind is None:
-                    return self._send(404, {"error": "Não encontrado."})
+                    return self._send(404, {"error": self._say("error.not_found")})
                 assert isinstance(d, dict) and kind <= set(d)
                 assert not path.startswith("/api/live/") or kind == set(d)  # no text and no code for the live test
                 assert all(isinstance(d[k], (str, int)) for k in kind)
@@ -520,7 +530,7 @@ def handler(app):
                 if "id" in kind:
                     assert type(d["id"]) is int
             except (ValueError, KeyError, TypeError, AssertionError):
-                return self._send(400, {"error": "Pedido inválido."})
+                return self._send(400, {"error": self._say("error.invalid")})
             if path == "/api/route":
                 return self._run(lambda: explore.route(str(d["text"])))
             if path == "/api/live/estimate":

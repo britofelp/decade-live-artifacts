@@ -1,4 +1,5 @@
-// Compares every figure on /explore with the saved files, in a real browser, for every user, month and pair of engines.
+// Compares every figure on /explore with the saved files, in a real browser, for every user, month and pair of engines,
+// in Portuguese and in English.
 //
 //   python3 prototype/ui.py --port 8790 &
 //   node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790 [folder with benchmark/ and runs/benchmark] [path to Chrome]
@@ -6,7 +7,8 @@
 // It shares no code with the page or with prototype/engines.py: it reads the JSON files by itself and formats them again.
 // Each figure carries the address it was read from. Checked: (1) the text equals the value in the file; (2) bars are in
 // proportion to their values; (3) no digit on the page is without an address, apart from the names U1, U2, U3;
-// (4) a cell says "Not run" exactly when the file has no measurement. Exit code 1 if anything differs.
+// (4) a cell says "Not run" exactly when the file has no measurement; (5) both languages show the same addresses, and the
+// same value once the text is read back as a number. Exit code 1 if anything differs.
 import {spawn} from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import {fileURLToPath} from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "prototype");
 const url = process.argv[2] || "http://127.0.0.1:8765", home = process.argv[3] || path.join(root, ".."), chrome = process.argv[4] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -71,17 +73,25 @@ function value(from) {
   if (top === "prompt") return "prompt";
 }
 const outcomes = from => from.startsWith("first/") ? (value(from) || []).map(r => r.outcome) : list("/" + from.split("/").slice(1).join("/"));
-const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+let lang = "pt";  // the language being compared
+const pt = (a, b) => lang === "pt" ? a : b;
+const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, pt(".", ","));
 const cents = v => Math.round(Number(v) * 100);
-const brl = c => { const a = String(Math.abs(c)).padStart(3, "0"); return (c < 0 ? "−" : "") + "R$" + group(a.slice(0, -2)) + "." + a.slice(-2); };
-const fixed = (v, n) => { const s = String(Math.round(Number((v * 10 ** n).toFixed(6)))).padStart(n + 1, "0"); return s.slice(0, -n) + "." + s.slice(-n); };
-const want2 = {pct: v => fixed(v, 3).replace(/^(\d+)\.(\d\d)(\d)$/, (_, a, b, c) => `${Number(a + b)}.${c}%`), cents: v => brl(v),
-  month: v => ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+v.slice(5, 7) - 1] + " " + v.slice(0, 4)};
+const brl = c => { const a = String(Math.abs(c)).padStart(3, "0"); return (c < 0 ? "−" : "") + pt("R$ ", "R$") + group(a.slice(0, -2)) + pt(",", ".") + a.slice(-2); };
+const fixed = (v, n) => { const s = String(Math.round(Number((v * 10 ** n).toFixed(6)))).padStart(n + 1, "0"); return s.slice(0, -n) + pt(",", ".") + s.slice(-n); };
+const usd = (v, n) => pt("US$ ", "US$") + fixed(v, n);
+const MONTHS = {pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]};
+const OUTCOME = {absorbed: ["atendido", "absorbed"], partly: ["em parte", "partly"], refused: ["recusado", "refused"], "accepted but wrong": ["aceito, mas errado", "accepted but wrong"], "not run": ["não rodou", "not run"], done: ["feito", "done"], asked: ["perguntou", "asked"]};
+const want2 = {pct: v => fixed(v, 3).replace(/^(\d+)([.,])(\d\d)(\d)$/, (_, a, s, b, c) => `${Number(a + b)}${s}${c}%`), cents: v => brl(v),
+  month: v => MONTHS[lang][+v.slice(5, 7) - 1] + pt("/", " ") + v.slice(0, 4), date: v => pt(`${v.slice(8, 10)}/${v.slice(5, 7)}/${v.slice(0, 4)}`, `${+v.slice(8, 10)} ${MONTHS.en[+v.slice(5, 7) - 1]} ${v.slice(0, 4)}`),
+  outcome: v => pt(...OUTCOME[v]), of: v => { const [a, b] = v.split(" of "); return group(a) + pt(" de ", " of ") + group(b); }};
+// A figure as a plain number, whatever the language. Anything that is not a figure (a date, a recorded sentence) is null.
+const plain = (s, l) => { const x = s.replace(/^(menos de|under) /, "").replace(/US\$|R\$| |%|\+| segundos| seconds/g, "").replace("−", "-"); return /^-?[\d.,]+$/.test(x) ? Number(l === "pt" ? x.replace(/\./g, "").replace(",", ".") : x.replace(/,/g, "")) : null; };
 function want(from, as) {
   if (as === "gap") { const g = from.split("|").map(p => p ? cents(value(p)) : 0); return (g[0] > g[1] ? "+" : "") + brl(g[0] - g[1]); }
   if (as === "share") { const [a, b] = from.split("benchmark/").filter(Boolean).map(p => value("benchmark/" + p.replace(/\|$/, ""))); return want2.pct((a || 0) / b); }
   if (as === "zero") return group(String(value(from) || 0));
-  if (as === "cell") { const [m, d] = from.split("/").pop().split("|"); return want2.month(m) + " " + d; }
+  if (as === "cell") { const [m, d] = from.split("/").pop().split("|"); return want2.month(m) + " " + pt({in: "entradas", out: "saídas"}[d], d); }
   if (as === "key") { const k = from.split("/").pop(); return /^\d{4}-/.test(k) ? want2.month(k) : k; }
   if (as.startsWith("bucket:")) return String(cases.filter(c => c.bucket === as.slice(7)).length);
   if (as === "len" && from.startsWith("benchmark/")) return String(value(from).length);
@@ -90,7 +100,7 @@ function want(from, as) {
   const v = value(from);
   if (v === undefined || v === null) return undefined;
   if (as in want2) return want2[as](v);
-  return {usd: () => v === 0 ? "US$0" : v < .001 ? "under US$0.001" : "US$" + fixed(v, 3), usd2: () => "US$" + fixed(v, 2), int: () => group(String(v)), brl: () => brl(cents(v)), text: () => String(v), secs: () => Math.round(v) + " seconds"}[as]();
+  return {usd: () => v === 0 ? pt("US$\u00a00", "US$0") : v < .001 ? pt("menos de ", "under ") + usd(.001, 3) : usd(v, 3), usd2: () => v > 0 && v < .01 ? pt("menos de ", "under ") + usd(.01, 2) : v === 0 ? pt("US$\u00a00", "US$0") : usd(v, 2), int: () => group(String(v)), brl: () => brl(cents(v)), text: () => String(v), secs: () => group(String(Math.round(v))) + "\u00a0" + pt("segundos", "seconds")}[as]();
 }
 
 // ---- the page, in every state its filters allow
@@ -102,14 +112,15 @@ let id = 0; const wait = {}, errors = [];
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) wait[m.id](m.result); else if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.text); else if (m.method === "Log.entryAdded" && m.params.entry.level === "error") errors.push(m.params.entry.text); };
 const call = (method, params = {}) => new Promise(r => { wait[++id] = r; ws.send(JSON.stringify({id, method, params})); });
 await call("Runtime.enable"); await call("Log.enable"); await call("Page.enable"); await call("Page.navigate", {url: url + "/explore"}); await sleep(2500);
-const got = JSON.parse((await call("Runtime.evaluate", {returnByValue: true, awaitPromise: true, expression: `(${async () => {
+const read = async l => JSON.parse((await call("Runtime.evaluate", {returnByValue: true, awaitPromise: true, expression: `(${async l => {
+  document.querySelector(`.side [data-lang] button[value=${l}]`).click();
   const seen = new Map(), bars = [], loose = new Set(), cells = []; let states = 0;
   const look = () => { states++;
     for (const el of document.querySelectorAll("main [data-from]")) seen.set([el.dataset.from, el.dataset.as, el.textContent].join("\u0001"), 1);
     for (const t of document.querySelectorAll("main table")) { const b = [...t.querySelectorAll("[data-bar]")].map(x => [x.dataset.bar, x.dataset.as, parseFloat(x.style.width)]); if (b.length) bars.push(b); }
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (/\d/.test(n.data) && !p.closest("[data-from], script, style, #live-test")) loose.add(n.data); }
     const user = document.querySelector("#scorecard [aria-pressed=true]").textContent;
-    document.querySelector("#scorecard table").querySelectorAll("tbody tr").forEach((r, i) => [...r.cells].slice(1).forEach((c, j) => cells.push([user, i, j, c.textContent.startsWith("Not run")]))); };
+    document.querySelector("#scorecard table").querySelectorAll("tbody tr").forEach((r, i) => [...r.cells].slice(1).forEach((c, j) => cells.push([user, i, j, /^(Not run|Não rodou)/.test(c.textContent)]))); };
   const press = (where, n) => document.querySelectorAll(where + " .filters .seg")[n[0]].querySelectorAll("button")[n[1]].click();
   const set = (i, v) => { const s = document.querySelector(`[data-side="${i}"]`); s.value = v; s.dispatchEvent(new Event("change")); };
   const E = [...document.querySelectorAll("[data-side='0'] option")].map(o => o.value);
@@ -117,21 +128,30 @@ const got = JSON.parse((await call("Runtime.evaluate", {returnByValue: true, awa
   for (const b of document.querySelectorAll("#benchmark .filters .seg button")) { document.querySelector(`#benchmark [data-k="${b.dataset.k}"]`).click(); look(); }
   const openings = []; for (const [e, x] of Object.entries(D.benchmark.engines)) for (const [c, runs] of Object.entries(x.cases)) for (const [n, r] of Object.entries(runs)) for (const [s, a] of Object.entries(r.answers)) openings.push([[e, c, n, s].join("/"), a.opening]);
   return JSON.stringify({openings, engines: Object.keys(D.benchmark.engines), states, seen: [...seen.keys()].map(k => k.split("\u0001")), bars, loose: [...loose], cells, E});
-}})()`})).result.value);
+}})("${l}")`})).result.value);
+const both = {pt: await read("pt"), en: await read("en")}; let got = both.pt;
 child.kill(); await sleep(300); fs.rmSync(profile, {recursive: true, force: true});
 
 // ---- compare
 bad.push(...errors.map(e => "page error: " + e));
 for (const [k, o] of got.openings) openings.set(k, o);
-for (const [from, as, text] of got.seen) {
-  if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
-  const w = want(from, as); if (w !== text) bad.push(`${from} (${as}): page "${text}", file "${w}"`);
+const address = g => new Map(g.seen.map(([from, as, text]) => [from + " (" + as + ")", text])), [P, N] = [address(both.pt), address(both.en)];
+for (const k of new Set([...P.keys(), ...N.keys()])) {
+  if (!P.has(k) || !N.has(k)) { bad.push("shown in one language only: " + k); continue; }
+  const a = P.get(k), b = N.get(k);
+  if (/\((text)\)$/.test(k) ? a !== b : plain(a, "pt") !== plain(b, "en")) bad.push(`${k}: "${a}" in Portuguese, "${b}" in English`);
 }
-let nbars = 0;
-for (const b of got.bars) { const v = b.map(([f, as]) => as.startsWith("count:") ? Number(want(f, as)) : Math.abs(Number(value(f)))), hi = Math.max(...v); b.forEach(([f, , w], i) => { nbars++; if (Math.abs(w - 100 * v[i] / hi) > .05) bad.push(`bar ${f}: ${w}%, should be ${100 * v[i] / hi}%`); }); }
-for (const t of got.loose) if (/\d/.test(t.replace(/\bU[123]\b/g, ""))) bad.push("digit with no address: " + t);
-for (const [u, e, c, none] of got.cells) if (none !== (flat.get(`/engines/${got.E[e]}/${u}/${cuts[c]}/status`) !== "measured")) bad.push(`"Not run" is wrong for ${got.E[e]} ${u} ${cuts[c]}`);
-for (const e of [...benchRun.keys()].filter(e => got.E.includes(e))) if (!got.engines.includes(e)) bad.push("has benchmark results but is not on the page: " + e);
-console.log(`${cases.length} benchmark cases, ${got.engines.length} engines with benchmark results\n${got.states} states, ${got.seen.length} different figures and texts, ${nbars} bars, ${got.cells.length} cells checked for "Not run", ${bad.length} problems`);
+let nbars = 0, figures = 0;
+for (lang of ["pt", "en"]) { got = both[lang];
+  for (const [from, as, text] of got.seen) { figures++;
+    if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
+    const w = want(from, as); if (w !== text) bad.push(`${lang} ${from} (${as}): page "${text}", file "${w}"`);
+  }
+  for (const b of got.bars) { const v = b.map(([f, as]) => as.startsWith("count:") ? Number(want(f, as)) : Math.abs(Number(value(f)))), hi = Math.max(...v); b.forEach(([f, , w], i) => { nbars++; if (Math.abs(w - 100 * v[i] / hi) > .05) bad.push(`bar ${f}: ${w}%, should be ${100 * v[i] / hi}%`); }); }
+  for (const t of got.loose) if (/\d/.test(t.replace(/\bU[123]\b/g, ""))) bad.push("digit with no address: " + t);
+  for (const [u, e, c, none] of got.cells) if (none !== (flat.get(`/engines/${got.E[e]}/${u}/${cuts[c]}/status`) !== "measured")) bad.push(`"Not run" is wrong for ${got.E[e]} ${u} ${cuts[c]}`);
+  for (const e of [...benchRun.keys()].filter(e => got.E.includes(e))) if (!got.engines.includes(e)) bad.push("has benchmark results but is not on the page: " + e);
+}
+console.log(`${cases.length} benchmark cases, ${got.engines.length} engines with benchmark results\n${both.pt.states} + ${both.en.states} states in two languages, ${figures} different figures and texts, ${nbars} bars, ${both.pt.cells.length + both.en.cells.length} cells checked for "Not run", ${bad.length} problems`);
 for (const b of new Set(bad)) console.log("  " + b);
 process.exit(bad.length ? 1 : 0);

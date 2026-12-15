@@ -22,3 +22,5 @@ runs/
 .coverage
 coverage.md
 !prototype/engine_first_prompt.json
+# What the pages say, in two languages
+!prototype/texts/*.json
