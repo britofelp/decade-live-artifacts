@@ -16,7 +16,9 @@ All of it works in views and questions, in both languages. The benchmark measure
 
 ## How it works
 - **Days** (`prototype/dates.py`). Code reads the range from the words and the model's dates are ignored. A card purchase counts on the day it was made if the bank gives it, otherwise on the posting day; the answer says how many rows used each. A year that is not given is the latest one in the data, and the answer says so. Monthly totals still follow D-003, so a range can differ from a month. A saved view of fixed days changes only if rows for those days arrive late, and says when that happened.
-- **Asking back** (`prototype/asking.py`). The model says which payees, payments, categories or meanings a request fits. Code keeps those that exist and shows at most four and "something else". The choice binds the reply to the original request. There is no second question in a row.
+- **Asking back** (`prototype/asking.py`). The model says which payees, payments, categories or meanings a request fits. Code keeps those that exist and shows at most four and "something else". The choice binds the reply to the original request. The model may not ask twice in a row.
+- **A change that does not say which payment** (`prototype/pointing.py`), such as "fix that payment". Code asks, with no model call: first which one, then what it should be if that is still missing. The choices are the payments of the answer before, or else the largest ones nobody has explained, one of each payee first. An answer can be picked or typed, and an amount finds the payment. The same question is never asked twice in a row. It also steps in when the model turns such a request down.
+- **Language.** A reply is in the language of the message. If that is not clear, it is in the language selected on the page, which every request carries in the `X-Lang` header; the body is not read for it. Short messages typed without accents are now recognised.
 - **A view of the answer before** (`prototype/followup.py`). Code reads the stored plan of that answer; no model call. One-off payments use the answer's own rule (`prototype/oneoff.py`), worked out again at every cut, so that view can shrink.
 - **What the chat can do** (`prototype/helping.py`). The reply is built from the definitions requests are checked against. A test fails if an operation, filter or fact has no entry, and another runs every example. An example only fills the box.
 - **Refusals** carry none of the model's words, and say what to do next.
@@ -33,8 +35,9 @@ All of it works in views and questions, in both languages. The benchmark measure
 ## Checks
 - `prototype/tests/`: `test_dates.py`, `test_days.py`, `test_asking.py`, `test_followup.py`, `test_helping.py`, `test_reworded.py`, `test_previews.py`, and 24 turns in both languages in `chat_questions.py`.
 - 35 real Haiku calls on a throwaway copy of U1, each reply read. They showed four faults, now corrected: a journey given by its days was counted in one category only; a text gave the month for a range of days; an amount was written in the other language's format; and one payee with two means of payment was asked about twice.
+- `test_pointing.py`: 22 vague changes and 10 other vague requests, with a fake model that turns everything down. None ends in a bare refusal. 12 more real Haiku calls on a copy of U1 showed three that still went wrong: two statements of what a payment was, and "clean up my categories". They are corrected, and were checked again with the fake model only.
 - `python3 docs/research/scripts/chat_questions_check.py --talk en` counts the calls of these turns; `--yes` makes them.
 
 ## Limits
-- Not done: weekends, the share of one income, picking a payment by amount or date, matching a refund to its purchase, leaving something out of a sum.
+- Not done: weekends, the share of one income, picking a payment by amount or date in one message (a change that names only an amount is now asked about), matching a refund to its purchase, leaving something out of a sum.
 - The committed `analyses/u1.md` is older than a counting fix already merged, so a new U1 report differs from it. This increment does not change any of the three reports.

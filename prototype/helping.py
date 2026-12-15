@@ -111,7 +111,9 @@ WORDS: list[tuple[str, str]] = [
         r"(?:(?:o que|oq|q|que|what|quem|who) (?:e|is|s|are) (?:isso|is[st]o|isto|this|voce|vc|you"
         r"|esse chat|este chat|esta pagina|essa pagina)(?: (?:aqui|here|chat|page|app))?|help"
         r"|ajuda|socorro|me ajuda|help me|como (?:isso |is[st]o )?funciona(?: isso| is[st]o)?"
-        r"|how does (?:this|it) work|como (?:eu )?(?:uso|usar)(?: is[st]o| isso)?)",
+        r"|how does (?:this|it) work|(?:eu )?(?:nao|n) entendi(?: nada| isso)?"
+        r"|i (?:don t|dont|do not)"
+        r" (?:understand|get it)(?: this| that)?|como (?:eu )?(?:uso|usar)(?: is[st]o| isso)?)",
     ),
 ]
 _TIDY = re.compile(r"[^\w% ]+")
@@ -139,8 +141,10 @@ def tongue(text: str) -> str | None:
     """The language of a greeting or thanks, which are too short for texts.language_of."""
     if topic_of(text) not in (*SMALL, "general"):
         return None
-    english = r"\b(hi+|hey+|hello|good|thanks?|thx|ty|you|help|this|it)\b"
-    portuguese = r"\b(oi+|ola|opa|e?ai|eae|iae|fala|bo[am]|tudo|ajuda|vlw|valeu|obg|\w*brigad\w+)\b"
+    english = r"\b(hi+|hey+|hello|good|thanks?|thx|ty|you|help|this|it|understand)\b"
+    portuguese = (
+        r"\b(oi+|ola|opa|e?ai|eae|iae|fala|bo[am]|tudo|ajuda|entendi|vlw|valeu|obg|\w*brigad\w+)\b"
+    )
     t = intent.fold(text)
     return "en" if re.search(english, t) else "pt" if re.search(portuguese, t) else None
 

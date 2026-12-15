@@ -47,7 +47,7 @@ def pick(chat, m, n=0):
     return chat.app.chat(7, CUTS[4], None, m["n"], m["candidates"][n]["choice"])["chat"][-1]
 
 
-@pytest.mark.parametrize("text", ["aquele pagamento é moradia", "that payment is housing"])
+@pytest.mark.parametrize("text", ["a da escola é moradia", "the school one is housing"])
 def test_one_question_with_real_choices_and_then_the_normal_preview(chat, text):
     chat.claude.plan = payees(reclassify)
     m = chat.say(text)
@@ -74,7 +74,7 @@ def test_the_choice_holds_whatever_the_model_then_says(chat):
         if "chosen" not in b
         else reclassify(next(i["ref"] for i in b["refs"] if i["ref"] != b["chosen"]["ref"] and i["ref"] in ("K1", "K8")))
     )
-    m = pick(chat, chat.say("aquele pagamento é moradia"))
+    m = pick(chat, chat.say("a da escola é moradia"))
     assert m["status"] == "refused"
 
 
@@ -138,7 +138,7 @@ def test_a_clear_request_is_not_asked_about(chat):
 
 def test_the_question_is_not_part_of_the_conversation_sent_later(chat):
     chat.claude.plan = payees(reclassify)
-    chat.say("aquele pagamento é moradia")
+    chat.say("a da escola é moradia")
     chat.claude.plan = tc.ASK
     chat.say("quanto foi a educação?")
     assert "earlier" not in chat.claude.bodies[-1]
@@ -164,5 +164,5 @@ def test_two_refs_of_one_payee_are_not_asked_about(chat):
     with pytest.MonkeyPatch.context() as m:
         m.setattr(asking, "options", lambda *a: [{"key": a[1]["K8"]}])
         chat.claude.plan = payees(reclassify)
-        got = chat.say("aquele pagamento é moradia")
+        got = chat.say("a da escola é moradia")
     assert got["status"] == "proposed" and len(chat.claude.bodies) == 2

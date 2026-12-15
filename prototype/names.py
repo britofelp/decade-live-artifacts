@@ -21,6 +21,7 @@ import privacy as pv
 from util import brl, cents
 
 COMMON = set("""
+mim comigo
 eu ele ela eles elas meu minha meus minhas seu sua seus suas nosso nossa dele dela esse essa esses essas este esta estes estas
 isso isto aquele aquela aqueles aquelas aquilo um uma uns umas os as ao aos nos nas num numa pelo pela pelos pelas pro pra pras pros
 que quem qual quais quando quanto quanta quantos quantas onde como porque pois mas ou se sao foi era eram ser sera seria fica ficar

@@ -51,6 +51,8 @@ TOPICS = [
         "overview",
         r"\bfinanc(as|es)\b|\bfinancial (health|situation)\b|\bresumo\b|\bvisao geral\b"
         r"|\boverview\b|\bsummary\b|\bhow am i doing\b|\bwhat (has )?changed\b"
+        r"|\bresum[ae]\b|\bsum (it|this|that) up\b|\bsummari[sz]e\b"
+        r"|\bcomo (eu )?(estou|to|ando)( de (grana|dinheiro))?\W*$"
         r"|\bminha situacao\b|\b(indo|estou|to) (bem|mal)\b|\bo que mudou\b|\boq mudou\b",
     ),
     (

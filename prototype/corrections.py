@@ -390,9 +390,9 @@ def _only_chosen(prop, refs, allowed):
     _need(used or prop.get("op") not in ("track", "view", "ask"), say("request.left_out"))
 
 
-def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=None, mine=()):
+def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=None, mine=(), one=False):
     """Model proposal -> argparse-like namespace for _plan(). Raises CorrectionError on anything off. mine: the rows about covers.
-    allowed: the decision keys of whoever the request names; made: {ref: category the person made}."""
+    allowed: the decision keys of whoever the request names; made: {ref: category the person made}; one: it is about one payment."""
     import helping  # it describes the operations defined here
 
     _need(isinstance(prop, dict), say("request.not_object"))
@@ -436,7 +436,7 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
                    mcc=",".join(_mccs(prop["mcc"])) if prop.get("mcc") else None)
     _need(ref, say("request.which_payee"))
     key = refs[ref]
-    _need(about or not key.startswith("label:"), say("request.generic_item"))
+    _need(about or one or not key.startswith("label:"), say("request.generic_item"))
     target = {"tx": [e["key"] for e in rows if e["dkey"] == key]} if key.startswith("row:") else {"key": key}
     target = dict(about or target)
     if op == "spread":
@@ -658,6 +658,7 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         return _refused("privacy", say("request.list_unsafe"))
     try:
         import helping  # it describes the operations defined here
+        import pointing
 
         tell = ASK + helping.PROMPT + (asking.NO_MORE if again else asking.PROMPT) + (asking.CHOSEN if chosen else "") + (EARLIER if earlier else "") + (SAVED if saved else "")
         r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else tell if questions else "") + (MADE if made else ""), body)
@@ -723,7 +724,7 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         if nobody and got["allowed"] is None and isinstance(prop, dict) and prop.get("op") != "refuse":  # it would act on somebody else
             store(r["text"], None, "refused")
             return _refused("no_match", nobody + " " + say("request.nothing_changed"), 1)
-        a = _to_args(prop, refs, rows, deny, cut, text, about, got["allowed"], made, mine)
+        a = _to_args(prop, refs, rows, deny, cut, text, about, got["allowed"], made, mine, bool(chosen and "tx" in chosen))
         if span and span.guessed and a.correct == "view":
             a.view["guessed"] = True
         if chosen and "tx" in chosen and a.correct in ("reclassify", "spread"):  # the one payment picked
@@ -731,7 +732,7 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         out = _preview(mem, rows, led, before, a, last)
     except (CorrectionError, ValueError, TypeError) as e:
         pid = store(r["text"], None, "refused")
-        if op == "ask" or op == "refuse" and ("?" in text or SPEND_LESS.search(text)):
+        if op == "ask" or op == "refuse" and ("?" in text or SPEND_LESS.search(text) or str(e) == say("refuse.other") and not pointing.ACTS.search(intent.fold(text))):
             return dict(asked, id=pid, why="outside", reason=str(e))
         if nobody and got["allowed"] is None:
             return _refused("no_match", nobody + " " + say("request.nothing_changed"), 1)

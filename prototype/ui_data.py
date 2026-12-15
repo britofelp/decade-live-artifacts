@@ -256,8 +256,8 @@ class View:
         corrections._proposals(self.conn)
         self.asked = {i: asked_of(json.loads(a)) for i, a in self.conn.execute(  # {number of a question: the filters of its answer}
             "SELECT id, args FROM correction_proposals WHERE status='question'")}
-        sent = {(t, c): json.loads(a or "{}").get("shown") or json.loads(p)["request"] for t, c, a, p in self.conn.execute(
-            "SELECT p.text, p.cut, p.args, l.prompt FROM correction_proposals p JOIN llm_calls l ON l.id=p.llm_call")}
+        sent = {(t, c): json.loads(a or "{}").get("shown") or (json.loads(p)["request"] if p else t) for t, c, a, p in self.conn.execute(
+            "SELECT p.text, p.cut, p.args, l.prompt FROM correction_proposals p LEFT JOIN llm_calls l ON l.id=p.llm_call")}
         self._typed = {i: sent.get((t, c), t) for i, t, c in self.conn.execute("SELECT id, text, cut FROM corrections")}
         self.by_ref = {ref(e["key"]): e for e in self.rows}
         self.by = decided(self.conn, self.rows)  # {ledger key: the correction that decides it}

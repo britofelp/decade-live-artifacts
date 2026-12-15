@@ -165,7 +165,10 @@ WORDS = {
     "mostra são sao sobre entre até ate desde último ultimo últimos ultimos média media "
     "dinheiro conta contas "
     "cartão cartao fatura aluguel mercado salário salario receita despesa poupança poupanca "
-    "ele ela",
+    "ele ela arruma arrume arrumar corrige corrija corrigir muda mude mudar troca troque trocar "
+    "altera altere divide divida aquele aquela aqueles aquelas aquilo essas esses estas estes isto "
+    "disso disto dessa desse nisso ta tá errado errada pagamento pagamentos transferencia "
+    "transferencias compra compras categoria categorias coisa tudo",
     "en": "the a an of in on at to for from by with and or is are was were be what which who "
     "when where how much "
     "many my i me you did do does can could should will would have has had spend spent "
@@ -173,9 +176,12 @@ WORDS = {
     "income pay paid month months year last this that these those than more less not if it "
     "show money account "
     "accounts card bill rent groceries salary savings average between since until about over "
-    "next per tell give list",
+    "next per tell give list fix change wrong payment payments transfer transfers purchase "
+    "category categories something everything them",
 }
 _WORDS = {lang: set(ws.split()) for lang, ws in WORDS.items()}
+
+PT_END = re.compile(r"\w{3}(cao|coes|encias?)$")  # typed without its accents
 
 
 def language_of(text: str, margin: int = 1) -> str | None:
@@ -184,5 +190,6 @@ def language_of(text: str, margin: int = 1) -> str | None:
     words = re.findall(r"[^\W\d_]+", text.lower())
     score = {lang: sum(w in _WORDS[lang] for w in words) for lang in LANGS}
     score["pt"] += sum(bool(re.search(r"[ãõçáâàéêíóôú]", w)) for w in words)
+    score["pt"] += sum(w not in _WORDS["pt"] and bool(PT_END.search(w)) for w in words)
     best, other = sorted(LANGS, key=lambda lang: -score[lang])
     return best if score[best] - score[other] >= margin else None

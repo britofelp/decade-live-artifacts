@@ -25,7 +25,7 @@ The **benchmark** section shows the real results of 2026-12-15. The **live test*
 - **The exploration opens no database.** It works on a fresh clone with no store and no export.
 
 ### Where a figure on `/explore` comes from
-Each figure carries the address it was read from. `docs/research/scripts/inc7_explore_check.mjs` opens the page in a real browser, in every combination of user, month and pair of engines, reads the JSON files with its own reader and compares. It also fails on any digit that has no address, on a bar out of proportion, and on "Not run" in the wrong place. The live test is left out of the digit check.
+Each figure carries the address it was read from. `docs/research/scripts/inc7_explore_check.mjs` opens the page in a real browser, in every combination of user, month and pair of engines, reads the JSON files with its own reader and compares. It also fails on any digit that has no address, on bars out of proportion, and on "Not run" in the wrong place. The live test is left out of the digit check.
 
 Result on 2026-12-15: 225 states, 2,625 different figures and texts, 12,858 bars, 3,375 cells checked for "Not run", 0 problems [doc: ../research/scripts/inc7_explore_check.mjs]. Changing one formatter on purpose made it fail, for the engine results and for the benchmark.
 
@@ -66,7 +66,7 @@ Connected on 2026-12-15, as the owner approved: saved results, and one live test
 - **What it shows:** expected, answered, and the code's score, labelled as one live run that is not part of the benchmark. The record goes to `runs/live/`, marked unofficial, and no figure of the page reads it.
 - **If the tab closes,** the run finishes, is saved and frees the model.
 
-Two real tests on 2026-12-15, on a copy of the budget, both moving one shop to another category. Each was right, and still right two months later:
+Two real tests on 2026-12-15, on a copy of the budget, both moving one payee to another category. Each was right, and still right two months later:
 
 | Engine | Calls | Cost | Model time |
 |---|---|---|---|

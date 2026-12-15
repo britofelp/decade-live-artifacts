@@ -47,6 +47,7 @@ import explore  # noqa: E402
 import followup  # noqa: E402
 import helping  # noqa: E402
 import live  # noqa: E402
+import pointing  # noqa: E402
 import privacy as pv  # noqa: E402
 import questions  # noqa: E402
 import report  # noqa: E402
@@ -352,8 +353,14 @@ class App:
                         r = helping.reply(v, topic) if topic else followup.reply(store, v, cut, text, chat.turns(store))
                         if r:
                             return r
-                    r = ud.propose(store, cut, text, client, choices, about, questions=not ref, turns=() if ref else chat.turns(store),
-                                   chosen=chosen, again=not ref and (bool(choices) or bool(chosen) or chat.just_asked(store)))
+                    turns = [] if ref else chat.turns(store)
+                    before, by_model = chat.asked_before(store)
+                    fix = None if ref else pointing.reply(store, v, text, choices, chosen, turns, before)  # "fix that transfer": which one?
+                    if fix and fix["status"] != "chosen":
+                        return fix
+                    chosen = fix["option"] if fix else chosen
+                    r = ud.propose(store, cut, text, client, choices, about, questions=not ref, turns=turns,
+                                   chosen=chosen, again=not ref and (bool(choices) or bool(chosen) or by_model))
                     if r["status"] in ("question", "no_answer"):
                         again, v = self._view(n, cut)  # another request may have dropped it during the call
                         again.close()
@@ -362,10 +369,15 @@ class App:
                     store.close()
                 store, v = self._view(n, cut)  # another request may have dropped the view during the call
                 try:
-                    if r["status"] == "unclear":
-                        return asking.question(v, r)
                     if r["status"] == "help":
                         return helping.reply(v, r["topic"], r["id"])
+                    lost = r.get("code") == "model_refused" and r["reason"] == texts.say("refuse.other") or r["status"] == "unclear" and not r["options"]
+                    if lost and not ref:
+                        fix = pointing.reply(store, v, text, choices, chosen, turns, before, sure=False)
+                        if fix and fix["status"] != "chosen":
+                            return fix
+                    if r["status"] == "unclear":
+                        return asking.question(v, r)
                     return ud.reply_json(v, r, store)
                 finally:
                     store.close()
@@ -375,7 +387,7 @@ class App:
     def chat(self, u, cut, text, after=None, choice=None):
         """One message of the conversation, stored with its reply. after, choice: the answer to a "which one?"; that
         request goes on where it stopped, about the month it was typed in. -> the conversation"""
-        choices, n, chosen = [], self._user(u), None
+        choices, n, chosen, typed = [], self._user(u), None, text
         if after is not None:
             cut, text, choices, offered = self._with(u, cut, lambda s, v: chat.waiting(s, after))
             if choice not in offered:
@@ -383,6 +395,8 @@ class App:
             choices = choices + [choice]
             chosen = self._with(u, cut, lambda s, v: chat.picked(s, after, choice))
         text = " ".join(str(text or "").split())
+        if after is None and text:  # typed under "which one?" or "what should it be?" instead of picking
+            cut, text, choices, chosen = self._with(u, cut, lambda s, v: chat.goes_on(s, v, text))
         if not text:
             raise ud.Refused(texts.say("chat.empty"))
         if len(text) > 1000:
@@ -391,7 +405,7 @@ class App:
         with texts.use(lang):  # the reply is in the language of the message, whatever the page is in
             try:
                 if choice == asking.OTHER:  # they say it again in their own words, and are not asked a second time
-                    r = {"status": "no_answer", "reason": texts.say("unclear.other"), "reworded": True}
+                    r = {"status": "no_answer", "reason": texts.say(self._with(u, cut, lambda s, v: chat.in_own_words(s, after))), "reworded": True}
                 else:
                     r = self.ask(u, cut, text, [c for c in choices if not c.startswith("=")], chosen=chosen)
             except ud.Refused as e:
@@ -405,7 +419,7 @@ class App:
         with self.lock:
             store, v = self._view(n, cut)
             try:
-                chat.add(store, v, text, r, choices, after)
+                chat.add(store, v, text, r, choices, after, typed)
                 return {"chat": chat.thread(store)}
             finally:
                 store.close()

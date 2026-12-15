@@ -27,15 +27,16 @@ def changes(conn):
     return conn.execute("SELECT COUNT(*) FROM corrections WHERE kind NOT IN ('view', 'track')").fetchone()[0]
 
 
-def add(conn, v, raw, r, choices=(), after=None):
-    """Store one request and its reply. after: the "which one?" message this answers."""
+def add(conn, v, raw, r, choices=(), after=None, typed=None):
+    """Store one request and its reply. after: the "which one?" message this answers. raw: the whole request, when what was
+    typed only goes on with the one before it."""
     init(conn)
     args = None
     if r.get("id"):
         args, = conn.execute("SELECT args FROM correction_proposals WHERE id=?", (r["id"],)).fetchone() or (None,)
     shown = json.loads(args or "{}").get("shown")
     sugg = (r.get("suggest") or {}).pop("id", None)
-    me = {"text": raw}  # their own words; what a prompt gets is `shown`, where every name is masked
+    me = {"text": " ".join(str(typed or raw).split())}  # their own words; what a prompt gets is `shown`, where every name is masked
     if after:
         prev, = conn.execute("SELECT body FROM chat_messages WHERE id=?", (after,)).fetchone()
         prev = dict(json.loads(prev), picked=choices[-1])
@@ -78,12 +79,50 @@ def picked(conn, mid, choice):
     return json.loads(args)["options"][int(choice[1:]) - 1]
 
 
-def just_asked(conn):
-    """Whether the last reply asked what the person means: the next one may not ask again."""
+def _open(conn):
+    """The questions asked in a row up to now, newest first: [(message, its body, the request, its proposal's args)]."""
     init(conn)
-    row = conn.execute("SELECT body FROM chat_messages WHERE who='page' ORDER BY id DESC LIMIT 1").fetchone()
-    b = json.loads(row[0]) if row else {}
-    return b.get("status") == "which_one" or bool(b.get("reworded"))
+    corrections._proposals(conn)
+    out = []
+    for i, cut, raw, body, made, args in conn.execute(
+            "SELECT m.id, m.cut, m.raw, m.body, p.proposal, p.args FROM chat_messages m LEFT JOIN correction_proposals p ON p.id=m.proposal"
+            " WHERE m.who='page' ORDER BY m.id DESC LIMIT 12").fetchall():
+        b = json.loads(body)
+        if b.get("status") == "which_one":
+            out.append({"id": i, "cut": cut, "raw": raw, "body": b, "args": json.loads(args or "{}"), "by_code": "asked_by" in (made or "")})
+        elif not b.get("reworded"):
+            break
+    return out
+
+
+def asked_before(conn):
+    """-> ({what the questions just asked by code were about: the choices}, whether the last one was the model's): the same
+    question is never asked twice in a row."""
+    was = _open(conn)
+    return {q["args"]["about"]: q["args"]["options"] for q in was[::-1] if q["by_code"]}, bool(was) and not was[0]["by_code"]
+
+
+def in_own_words(conn, mid):
+    """The key of the reply to "something else"."""
+    q = next((q for q in _open(conn) if q["id"] == mid), None)
+    about = q["args"]["about"] if q and q["by_code"] else ""
+    return "unclear.other_" + about if about in ("row", "becomes") else "unclear.other"
+
+
+def goes_on(conn, v, text):
+    """What was typed, with the question it answers if there is one -> (month, request, names chosen, what was picked)."""
+    import pointing  # it reads the answers, which read the corrections, which read this
+
+    was = _open(conn)
+    q = was[0] if was and was[0]["by_code"] else None
+    if not q or q["body"].get("picked") not in (None, asking.OTHER) or not q["raw"]:
+        return v.cut, text, [], None
+    more = pointing.goes_on(v, text, q["args"])
+    if more is None:
+        return v.cut, text, [], None
+    of = q["args"].get("of")
+    picks = [c for c in q["body"].get("choices", ()) if not c.startswith("=")]
+    return q["cut"], "%s: %s" % (q["raw"], text), picks, dict(of, **more) if of else None
 
 
 def renew(conn, pid, r):
@@ -133,9 +172,9 @@ def turns(conn):
     """The last requests that reached the model, oldest first: [{"shown", "cut", "status", "args"}]."""
     init(conn)
     corrections._proposals(conn)
-    rows = conn.execute("SELECT m.shown, m.cut, p.status, p.args FROM chat_messages m JOIN correction_proposals p ON p.id=m.proposal "
+    rows = conn.execute("SELECT m.shown, m.cut, p.status, p.args, p.id FROM chat_messages m JOIN correction_proposals p ON p.id=m.proposal "
                         "WHERE m.who='me' AND m.shown IS NOT NULL AND p.status NOT IN ('unclear', 'help') ORDER BY m.id DESC LIMIT ?", (TURNS,)).fetchall()
-    return [{"shown": s[:TURN_CHARS], "cut": c, "status": st, "args": json.loads(a or "{}")} for s, c, st, a in reversed(rows)]
+    return [{"shown": s[:TURN_CHARS], "cut": c, "status": st, "args": json.loads(a or "{}"), "id": i} for s, c, st, a, i in reversed(rows)]
 
 
 def safe(conn, rows, deny, cut, text):

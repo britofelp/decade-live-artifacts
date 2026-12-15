@@ -163,7 +163,7 @@ INTERNAL = re.compile(
 
 
 @pytest.mark.parametrize("reply", REPLIES, ids=lambda r: json.dumps(r)[:40])
-@pytest.mark.parametrize("text", ["arruma aquele trem ali", "qual é daquele negócio ali?", "fix that thing up"])
+@pytest.mark.parametrize("text", ["muda a cor da página", "qual é daquele negócio ali?", "change the colour of the page"])
 def test_a_refusal_says_what_to_do_next_and_nothing_internal(chat, text, reply):
     chat.claude.plan = reply
     m = chat.say(text)
