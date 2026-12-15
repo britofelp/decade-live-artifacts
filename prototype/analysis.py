@@ -8,25 +8,133 @@ view (correction kind `view`) is a declarative spec re-executed here at every cu
 rows and never changes a total.
 """
 
+from __future__ import annotations
+
 import json
+import sqlite3
+from collections.abc import Collection, Iterable, Sequence
+from typing import Any, Callable, TypedDict, cast
 
 import decisions as dec
 import judgment as jd
+from judgment import Row
+from ledger import Ledger
 from util import brl
 
 
-def _add_months(m, n):
+class Category(TypedDict):
+    direction: str
+    label: str
+    internal_move: bool
+    total: str
+    months: dict[str, str]
+
+
+class Share(TypedDict):
+    rows: int
+    value: str
+    rows_share: float
+    value_share: float
+
+
+class _Group(TypedDict):
+    group: str
+    value: int | str | None  # a count, an amount, or None for the average of nothing
+    rows: int
+
+
+class Group(_Group, total=False):
+    share: float | None
+
+
+class LeftOut(TypedDict):
+    rows: int
+    value: str
+
+
+class _View(TypedDict):
+    title: str
+    group_by: str
+    measure: str
+    direction: str
+    groups: list[Group]
+    total: int | str | None
+    rows: list[str]
+    internal_moves_left_out: LeftOut
+
+
+class View(_View, total=False):
+    """A stored view. The share fields exist only if it asks for shares; analyse() adds the rest."""
+
+    share_of: str
+    total_share: float | None
+    correction: int
+    since_cut: str
+
+
+class Theme(TypedDict):
+    theme: str
+    correction: int
+    since_cut: str
+    rows: int
+    total: str
+    months: dict[str, str]
+
+
+class CorrectionRef(TypedDict):
+    id: int
+    kind: str
+    cut: str
+
+
+class AnalysisRow(TypedDict):
+    row: str
+    key: str
+    label: str
+    decision: int | None
+    source: str
+    month: str
+    direction: str
+    cents: int
+    cancelled_by: int | None
+    spread_by: int | None
+
+
+class _Analysis(TypedDict):
+    cut: str
+    user: str | None
+    months: list[str]
+    categories: list[Category]
+    totals: dict[str, str]
+    reconciles_with_ledger: bool
+    spread_into_later_months: dict[str, str]
+    cancelled: dict[str, str]
+    unknown: Share
+    unknown_never_asked: Share
+    purpose_not_stated: Share
+    themes: list[Theme]
+    corrections: list[CorrectionRef]
+    rows: list[AnalysisRow]
+
+
+class Analysis(_Analysis, total=False):
+    """analysis.json. views is absent when the person has none."""
+
+    views: list[View]
+
+
+def _add_months(m: str, n: int) -> str:
     y, k = divmod(int(m[:4]) * 12 + int(m[5:]) - 1 + n, 12)
     return "%04d-%02d" % (y, k + 1)
 
 
-def spread_parts(cents, month, n):
+def spread_parts(cents: int, month: str, n: int) -> list[tuple[str, int]]:
     """Equal cents per month; the first months carry the remainder, so the parts always add up."""
     q, r = divmod(cents, n)
     return [(_add_months(month, i), q + (1 if i < r else 0)) for i in range(n)]
 
 
-def placed(e, spreads):
+def placed(e: Row, spreads: Sequence[dec.Correction]) -> tuple[list[tuple[str, int]], int | None]:
     """-> ([(month, cents)], id of the spread correction or None): the months a row counts in."""
     sp = [c for c in spreads if jd.matches(c["params"], e)]
     if not sp:
@@ -39,7 +147,14 @@ def placed(e, spreads):
     return spread_parts(e["cents"], start, p["months"]), sp[-1]["id"]
 
 
-def view(p, rows, cancelled, spreads, cut, months):
+def view(
+    p: dec.Params,
+    rows: Sequence[Row],
+    cancelled: Collection[str],
+    spreads: Sequence[dec.Correction],
+    cut: str,
+    months: Iterable[str],
+) -> View:
     """Evaluate one stored view. Same treatment as the category tables: cancelled rows are out, a
     spread row counts in the months it is spread over, parts after the cut are out. Internal moves
     are out, as in the totals "excluding internal moves", unless the filter names a category, payee
@@ -48,9 +163,15 @@ def view(p, rows, cancelled, spreads, cut, months):
     each month shown, and once in any other group and in the total.
     """
     base = {k: p[k] for k in ("mcc", "type", "direction", "min_cents", "max_cents") if k in p}
-    inside = lambda m: p.get("from", "") <= m <= min(p.get("to", cut[:7]), cut[:7])  # noqa: E731
+
+    def inside(m: str) -> bool:
+        return bool(p.get("from", "") <= m <= min(p.get("to", cut[:7]), cut[:7]))
+
     keep = any(k in p for k in ("labels", "keys", "words")) and not p.get("share_of")
-    groups, hit, left, whole = {}, [], {"rows": 0, "cents": 0}, {}
+    groups: dict[str, list[int]] = {}  # name: [cents, rows]
+    hit: list[tuple[str, int]] = []
+    left = {"rows": 0, "cents": 0}
+    whole: dict[str | None, int] = {}
     if p["group_by"] == "month":
         groups = {m: [0, 0] for m in months if inside(m)}
     for e in rows:
@@ -87,7 +208,7 @@ def view(p, rows, cancelled, spreads, cut, months):
             cell[0] += c
             cell[1] += 1
 
-    def value(c, n):
+    def value(c: int, n: int) -> int | str | None:
         return (
             n
             if p["measure"] == "count"
@@ -98,7 +219,7 @@ def view(p, rows, cancelled, spreads, cut, months):
             else None
         )
 
-    def share(c, g=None):
+    def share(c: int, g: str | None = None) -> float | None:
         w = whole.get(g, 0) if g in whole or p["group_by"] == "month" and g else sum(whole.values())
         return round(100.0 * c / w, 1) if w else None
 
@@ -107,7 +228,7 @@ def view(p, rows, cancelled, spreads, cut, months):
         if p["group_by"] == "month"
         else sorted(groups, key=lambda g: (-groups[g][0], g))
     )
-    out = {
+    out: dict[str, Any] = {
         "title": p["title"],
         "group_by": p["group_by"],
         "measure": p["measure"],
@@ -125,15 +246,17 @@ def view(p, rows, cancelled, spreads, cut, months):
     }
     if p.get("share_of"):
         out.update(share_of=p["share_of"], total_share=share(sum(c for _, c in hit)))
-    return out
+    return cast("View", out)
 
 
-def analyse(conn, rows, led):
+def analyse(conn: sqlite3.Connection, rows: Sequence[Row], led: Ledger) -> Analysis:
     cut = led["cut"]
     cors = dec.corrections(conn, cut)
     cancelled = {k: c["id"] for c in cors if c["kind"] == "cancel" for k in c["params"]["tx"]}
     spreads = [c for c in cors if c["kind"] == "spread"]
-    cells, later, gone, parts_of = {}, {"in": 0, "out": 0}, {"in": 0, "out": 0}, {}
+    cells: dict[tuple[str, str], dict[str, int]] = {}  # (direction, label): {month: cents}
+    later, gone = {"in": 0, "out": 0}, {"in": 0, "out": 0}
+    parts_of = {}
     for e in rows:
         if e["key"] in cancelled:
             gone[e["direction"]] += e["cents"]
@@ -153,13 +276,13 @@ def analyse(conn, rows, led):
         d: sum(sum(v.values()) for (x, _), v in cells.items() if x == d) for d in ("in", "out")
     }
     ok = all(
-        brl(shown[d] + later[d] + gone[d]) == led["totals"][n]
-        for d, n in (("in", "inflow"), ("out", "outflow"))
+        brl(shown[d] + later[d] + gone[d]) == booked
+        for d, booked in (("in", led["totals"]["inflow"]), ("out", led["totals"]["outflow"]))
     )
     if not ok:
         raise AssertionError("category totals do not reconcile with the ledger")
 
-    def share(pick):
+    def share(pick: Callable[[Row], bool]) -> Share:
         n, v = sum(1 for e in rows if pick(e)), sum(e["cents"] for e in rows if pick(e))
         total = sum(e["cents"] for e in rows)
         return {
@@ -169,51 +292,54 @@ def analyse(conn, rows, led):
             "value_share": round(v / total, 4) if total else 0.0,
         }
 
-    themes = []
-    for c in cors:
-        if c["kind"] == "track":
+    themes: list[Theme] = []
+    for cor in cors:
+        if cor["kind"] == "track":
             hit = [
                 e
                 for e in rows
                 if e["key"] not in cancelled
                 and e["direction"] == "out"
-                and any(jd.matches(p, e) for p in c["params"]["any"])
+                and any(jd.matches(p, e) for p in cor["params"]["any"])
             ]
-            by = {}
+            monthly: dict[str, int] = {}
             for e in hit:
-                by[e["month"]] = by.get(e["month"], 0) + e["cents"]
+                monthly[e["month"]] = monthly.get(e["month"], 0) + e["cents"]
             themes.append(
                 {
-                    "theme": c["params"]["theme"],
-                    "correction": c["id"],
-                    "since_cut": c["cut"],
+                    "theme": cor["params"]["theme"],
+                    "correction": cor["id"],
+                    "since_cut": cor["cut"],
                     "rows": len(hit),
-                    "total": brl(sum(by.values())),
-                    "months": {m: brl(v) for m, v in sorted(by.items())},
+                    "total": brl(sum(monthly.values())),
+                    "months": {m: brl(v) for m, v in sorted(monthly.items())},
                 }
             )
     views = [
-        dict(
-            view(c["params"], rows, cancelled, spreads, cut, months),
-            correction=c["id"],
-            since_cut=c["cut"],
+        cast(
+            "View",
+            dict(
+                view(c["params"], rows, cancelled, spreads, cut, months),
+                correction=c["id"],
+                since_cut=c["cut"],
+            ),
         )
         for c in cors
         if c["kind"] == "view"
     ]
-    out = {
+    out: Analysis = {
         "cut": cut,
         "user": led.get("user"),
         "months": months,
         "categories": [
             {
                 "direction": d,
-                "label": l,
-                "internal_move": l in jd.INTERNAL,
+                "label": label,
+                "internal_move": label in jd.INTERNAL,
                 "total": brl(sum(v.values())),
                 "months": {m: brl(x) for m, x in sorted(v.items())},
             }
-            for (d, l), v in sorted(cells.items())
+            for (d, label), v in sorted(cells.items())
         ],
         "totals": {
             "inflow": brl(shown["in"]),
@@ -221,15 +347,15 @@ def analyse(conn, rows, led):
             "inflow_without_internal_moves": brl(
                 sum(
                     sum(v.values())
-                    for (d, l), v in cells.items()
-                    if d == "in" and l not in jd.INTERNAL
+                    for (d, label), v in cells.items()
+                    if d == "in" and label not in jd.INTERNAL
                 )
             ),
             "outflow_without_internal_moves": brl(
                 sum(
                     sum(v.values())
-                    for (d, l), v in cells.items()
-                    if d == "out" and l not in jd.INTERNAL
+                    for (d, label), v in cells.items()
+                    if d == "out" and label not in jd.INTERNAL
                 )
             ),
         },
@@ -262,7 +388,7 @@ def analyse(conn, rows, led):
     return out
 
 
-def raw_id(conn, e, cut):
+def raw_id(conn: sqlite3.Connection, e: Row, cut: str) -> int | None:
     """The raw response behind a row. Account and card rows carry it; for a loan payment it is the
     first response that lists it, for an exchange the last detail response up to the cut (the one
     the ledger reads)."""
@@ -270,11 +396,12 @@ def raw_id(conn, e, cut):
         return e["raw_id"]
     part = e["key"].split("|")
     if e["kind"] == "fx_op":
-        return conn.execute(
+        last: int | None = conn.execute(
             "SELECT MAX(id) FROM raw_responses WHERE endpoint='exchanges.detail' AND resource=? "
             "AND http_status=200 AND cut<=?",
             (part[1], cut),
         ).fetchone()[0]
+        return last
     for i, body in conn.execute(
         "SELECT id, body FROM raw_responses WHERE endpoint=? AND resource=? AND http_status=200 "
         "AND cut<=? ORDER BY id",
@@ -284,11 +411,11 @@ def raw_id(conn, e, cut):
             if [
                 str(r.get(k)) for k in ("paymentId", "instalmentId", "paidDate", "paidAmount")
             ] == part[3:]:
-                return i
+                return cast("int", i)
     return None
 
 
-def uncounted(conn, key):
+def uncounted(conn: sqlite3.Connection, key: str) -> list[str]:
     """Why a ledger row is in no total: its status or role, and the row it was paired with."""
     out = []
     for date, cents, status, role in conn.execute(
@@ -307,19 +434,29 @@ def uncounted(conn, key):
     return out
 
 
-def trace(conn, rows, an, label=None, month=None, tx=None, limit=20, view=None):
+def trace(
+    conn: sqlite3.Connection,
+    rows: Sequence[Row],
+    an: Analysis,
+    label: str | None = None,
+    month: str | None = None,
+    tx: str | None = None,
+    limit: int = 20,
+    view: int | None = None,
+) -> list[str]:
     """Printed lines: category total -> rows -> decision chain -> model call -> raw Open Finance
     response id."""
-    out, cut = [], an["cut"]
+    out: list[str] = []
+    cut = an["cut"]
     if tx:
         picked = [e for e in rows if e["key"] == tx]
         if not picked:
             out += uncounted(conn, tx)
     elif view:
-        v = [x for x in an.get("views", ()) if x["correction"] == view]
-        if not v:
+        found = [x for x in an.get("views", ()) if x["correction"] == view]
+        if not found:
             return ["no view with correction id %d at cut %s" % (view, cut)]
-        v = v[0]
+        v = found[0]
         out.append(
             "VIEW #%d %s: %s of %s by %s, total %s (given at cut %s; the request is in "
             "corrections.text, in this store only)"
@@ -357,10 +494,8 @@ def trace(conn, rows, an, label=None, month=None, tx=None, limit=20, view=None):
             "total, see flag)"
             % (
                 len(picked),
-                *[
-                    brl(sum(e["cents"] for e in picked if e["direction"] == d))
-                    for d in ("in", "out")
-                ],
+                brl(sum(e["cents"] for e in picked if e["direction"] == "in")),
+                brl(sum(e["cents"] for e in picked if e["direction"] == "out")),
             )
         )
     info = {r["row"]: r for r in an["rows"]}

@@ -28,17 +28,11 @@ extend-exclude = [
     "docs",
     "spikes",
     # Not yet formatted or linted. Remove each file as it is cleaned up; new files are checked from the start.
-    "prototype/analysis.py",
     "prototype/chat.py",
     "prototype/corrections.py",
-    "prototype/decisions.py",
     "prototype/engines.py",
-    "prototype/judgment.py",
     "prototype/names.py",
-    "prototype/privacy.py",
     "prototype/questions.py",
-    "prototype/report.py",
-    "prototype/run.py",
     "prototype/sandbox.py",
     "prototype/ui.py",
     "prototype/ui_data.py",
@@ -60,6 +54,7 @@ select = [
 ignore = ["UP031"]  # this code formats with %; S608 still flags SQL built that way
 
 [tool.ruff.lint.per-file-ignores]
+"prototype/privacy.py" = ["SIM905"]  # word lists stay readable as text
 "prototype/tests/*" = ["S101"]  # assert is how pytest tests
 
 [tool.mypy]
@@ -68,22 +63,16 @@ strict = true
 files = ["prototype"]
 exclude = ["^prototype/tests/"]
 mypy_path = "prototype"
-untyped_calls_exclude = ["decisions", "run"]  # called by views and rebuild; go away once typed
+untyped_calls_exclude = ["corrections"]  # called by run; goes away once corrections is typed
 
 # Not yet typed: only what can be checked without annotations. Remove each module as it is typed.
 [[tool.mypy.overrides]]
 module = [
-    "analysis",
     "chat",
     "corrections",
-    "decisions",
     "engines",
-    "judgment",
     "names",
-    "privacy",
     "questions",
-    "report",
-    "run",
     "sandbox",
     "ui",
     "ui_data",
@@ -97,10 +86,6 @@ allow_any_generics = true
 [[tool.mypy.overrides]]
 module = ["corrections"]
 disable_error_code = ["misc"]  # `e` is both an exception and a loop variable in propose()
-
-[[tool.mypy.overrides]]
-module = ["privacy"]
-disable_error_code = ["var-annotated"]  # HOLDER
 
 [[tool.mypy.overrides]]
 module = ["sandbox"]

@@ -5,6 +5,7 @@ Read in this order: brief → decisions → open questions → latest doc per ph
 ## Deliverables
 - `../README.md`: what the system does, how to run it, what was measured, how it would be evaluated (D1, D4)
 - `video-script.md`: script for the video, with timings and what to show (D3)
+- `architecture.md`: how it works in ten minutes: the parts, what each run does, the database, tracing a figure, what Claude sees
 
 ## Foundations
 - `00-case-brief.md`: the case, condensed, with requirement IDs (P1–P4, R1–R5, D1–D4)

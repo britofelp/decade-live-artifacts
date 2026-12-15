@@ -21,11 +21,16 @@ replaced by "Holder" (mask_holder) before a decision key, a prompt, HTML or an a
 from it.
 """
 
+from __future__ import annotations
+
 import hashlib
 import json
 import os
 import re
+import sqlite3
 import unicodedata
+from collections.abc import Collection, Iterable
+from typing import TypedDict
 
 VOCAB = set(
     """
@@ -129,7 +134,14 @@ FACILITATORS = {
 CPF_LIKE = re.compile(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}|\d{9,}")
 
 
-HOLDER = {"tokens": set(), "ids": set()}
+class Holder(TypedDict):
+    """Words of the holder's names, and the holder's ids. In memory only."""
+
+    tokens: set[str]
+    ids: set[str]
+
+
+HOLDER: Holder = {"tokens": set(), "ids": set()}
 _HOLDER_NAME_FIELDS = {"civilName", "socialName", "brandName", "name", "employerName"}
 _HOLDER_ID_FIELDS = {
     "cpfNumber",
@@ -141,7 +153,7 @@ _HOLDER_ID_FIELDS = {
 }
 
 
-def load_holder(path):
+def load_holder(path: str | None) -> Holder:
     """Build the holder denylist from customer_data.json, in memory only. A missing file leaves it
     empty."""
     HOLDER["tokens"], HOLDER["ids"] = set(), set()
@@ -150,7 +162,7 @@ def load_holder(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
 
-    def walk(x, field=None):
+    def walk(x: object, field: str | None = None) -> None:
         if isinstance(x, dict):
             for k, v in x.items():
                 walk(v, k)
@@ -166,7 +178,7 @@ def load_holder(path):
     return HOLDER
 
 
-def _holder_word(w):
+def _holder_word(w: str) -> bool:
     if HOLDER["ids"] and any(i in digits(w) for i in HOLDER["ids"]):
         return True
     return any(
@@ -176,12 +188,12 @@ def _holder_word(w):
     )
 
 
-def mask_holder(descriptor):
+def mask_holder(descriptor: str | None) -> str | None:
     """Replace every holder name token or id in a descriptor by "Holder" (consecutive ones
     collapse)."""
     if descriptor is None or not (HOLDER["tokens"] or HOLDER["ids"]):
         return descriptor
-    out = []
+    out: list[str] = []
     for w in str(descriptor).split():
         w = "Holder" if _holder_word(w) else w
         if not (w == "Holder" and out and out[-1] == "Holder"):
@@ -189,7 +201,7 @@ def mask_holder(descriptor):
     return " ".join(out)
 
 
-def fold(s):
+def fold(s: str | None) -> str:
     s = (
         unicodedata.normalize("NFKD", str(s or ""))
         .encode("ascii", "ignore")
@@ -199,31 +211,31 @@ def fold(s):
     return re.sub(r"\bs\s*[./]?\s*a\b\.?", "sa", s)
 
 
-def tokens(descriptor):
+def tokens(descriptor: str | None) -> list[str]:
     """Accent-free lower-case words; any chunk holding a digit is dropped whole."""
     s = re.sub(r"\S*\d\S*", " ", fold(descriptor))
     return re.findall(r"[a-z]+", s)
 
 
-def digits(s):
+def digits(s: str | None) -> str:
     return re.sub(r"\D", "", str(s or ""))
 
 
-def short_hash(s):
+def short_hash(s: str) -> str:
     return hashlib.sha256(("decade|" + s).encode("utf-8")).hexdigest()[:12]
 
 
-def unknown_words(toks):
+def unknown_words(toks: Iterable[str]) -> list[str]:
     return [t for t in toks if t not in SAFE and len(t) > 1]
 
 
-def is_person_row(kind, cp_id, cp_person):
+def is_person_row(kind: str, cp_id: str | None, cp_person: str | None) -> bool:
     return kind == "account" and (len(digits(cp_id)) == 11 or cp_person == "PESSOA_NATURAL")
 
 
-def deny_words(conn):
+def deny_words(conn: sqlite3.Connection) -> set[str]:
     """Words seen on person rows of this store: runtime only, so no name ever sits in code."""
-    out = set()
+    out: set[str] = set()
     for d, i, p in conn.execute(
         "SELECT descriptor, cp_id, cp_person FROM ledger_entries WHERE kind='account'"
     ):
@@ -232,7 +244,7 @@ def deny_words(conn):
     return out | HOLDER["tokens"]
 
 
-def looks_like_name(tok, deny):
+def looks_like_name(tok: str, deny: Collection[str]) -> bool:
     """Also catches glued names: a listed name at either end of a longer word (4-letter names only
     at the start)."""
     return (
@@ -244,7 +256,13 @@ def looks_like_name(tok, deny):
     )
 
 
-def classify(kind, descriptor, cp_id, cp_person, deny):
+def classify(
+    kind: str,
+    descriptor: str | None,
+    cp_id: str | None,
+    cp_person: str | None,
+    deny: Collection[str],
+) -> tuple[str, str]:
     """-> (class, descriptor safe to send). See the module docstring."""
     toks = tokens(descriptor)
     unknown = unknown_words(toks)
@@ -271,7 +289,7 @@ class PrivacyError(Exception):
     pass
 
 
-def assert_clean(text, deny, values=None):
+def assert_clean(text: str, deny: Collection[str], values: str | None = None) -> None:
     """Last gate before a prompt is sent: no CPF-like number anywhere, no denied or listed name in
     the data values (values; the whole text if not given: JSON keys and enums like "out" may collide
     with a deny word). Raises."""

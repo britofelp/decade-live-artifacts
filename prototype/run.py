@@ -34,14 +34,18 @@ the model client. Cold check: runs cut k twice from an empty store and reports h
 differ.
 """
 
+from __future__ import annotations
+
 import argparse
 import datetime
 import hashlib
 import json
 import os
 import shutil
+import sqlite3
 import sys
 import time
+from typing import Any, TypedDict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -52,12 +56,19 @@ import judgment as jd  # noqa: E402
 import metrics  # noqa: E402
 import privacy as pv  # noqa: E402
 import report  # noqa: E402
-from analysis import analyse, trace  # noqa: E402
-from ledger import build  # noqa: E402
-from llm import COST_NOTE, BudgetExceeded, ClaudeCodeClient, FakeClient  # noqa: E402
+from analysis import Share, analyse, trace  # noqa: E402
+from ledger import DuplicateCounts, Restatement, Totals, build  # noqa: E402
+from llm import (  # noqa: E402
+    COST_NOTE,
+    BudgetExceeded,
+    ClaudeCodeClient,
+    Client,
+    FakeClient,
+    Stats,
+)
 from ofb_mock.server import Transmitter, start  # noqa: E402
-from sync import http_get, open_store, sync_cut  # noqa: E402
-from telemetry import Recorder  # noqa: E402
+from sync import SyncSummary, http_get, open_store, sync_cut  # noqa: E402
+from telemetry import Recorder, RunRecord  # noqa: E402
 from util import canonical, month_end, month_ends, parse_day  # noqa: E402
 from views import render  # noqa: E402
 
@@ -72,7 +83,43 @@ STATE = {
 }  # what exists when cut k starts
 
 
-def find_export(data_root, n):
+class CutRecord(TypedDict):
+    """One line of ledger.jsonl."""
+
+    user: str
+    cut: str
+    mode: str
+    transactions_total: int
+    new_since_previous_cut: int
+    pending: int
+    replaced: int
+    matured: int
+    mirrors: dict[str, int]
+    totals: Totals
+    restated_closed_months: list[Restatement]
+    fx_missing_brl: int
+    bill_only_fx_check: dict[str, int]
+    card_cross_id_duplicates: DuplicateCounts
+    model_calls: dict[str, int]
+    tokens_in: int
+    tokens_out: int
+    cost_usd: float
+    cost_note: str
+    keys_total: int
+    new_keys: int
+    new_keys_to_model: int
+    unknown: Share
+    purpose_not_stated: Share
+    wall_time_s: float
+    sync: SyncSummary
+    calls_vs_caps: dict[str, dict[str, int | None]]
+    ledger_sha256: str
+    analysis_sha256: str
+    html_sha256: str
+    telemetry: RunRecord
+
+
+def find_export(data_root: str, n: int) -> str:
     """openfinance-<n>/connection_raw_snapshot/<type>/<uuid>/<uuid>/ (paths hold ':', walked with
     listdir)."""
     cur = os.path.join(data_root, "openfinance-%d" % n, "connection_raw_snapshot")
@@ -84,22 +131,31 @@ def find_export(data_root, n):
     return cur
 
 
-def set_as_of(base, cut):
+def set_as_of(base: str, cut: str) -> None:
     st, body, _ = http_get_put(base + "/__mock/as-of?date=" + cut)
     if st != 200:
         raise SystemExit("mock refused the as-of date")
 
 
-def http_get_put(url):
+def http_get_put(url: str) -> tuple[int, bytes, dict[str, str]]:
     import urllib.request
 
-    req = urllib.request.Request(url, method="PUT")
+    req = urllib.request.Request(url, method="PUT")  # noqa: S310 - the local mock only
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(req, timeout=10) as r:
         return r.status, r.read(), dict(r.headers)
 
 
-def run_cut(conn, base, user, cut, out_root, mode, jsonl_path, client=None):
+def run_cut(
+    conn: sqlite3.Connection,
+    base: str,
+    user: str,
+    cut: str,
+    out_root: str,
+    mode: str,
+    jsonl_path: str,
+    client: Client | None = None,
+) -> tuple[CutRecord, bytes, bytes]:
     """Sync + rebuild + write outputs for one cut. Returns (record, ledger_bytes, html_bytes)."""
     t0 = time.perf_counter()
     # goes to ledger.jsonl only, never to a compared output
@@ -124,11 +180,15 @@ def run_cut(conn, base, user, cut, out_root, mode, jsonl_path, client=None):
         analysis_bytes = canonical(an)
         html_bytes = render(conn, user, cut, led, an, rows).encode("utf-8")
         s.rows = len(rows)
-    spent = {"calls": {}, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
-    if client:  # measured by the client wrapper, the only way to reach a model
+    spent: Stats = {"calls": {}, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
+    if client and before:  # measured by the client wrapper, the only way to reach a model
         now = client.snapshot()
-        spent = {k: now[k] - before[k] for k in ("tokens_in", "tokens_out", "cost_usd")}
-        spent["calls"] = {m: n - before["calls"].get(m, 0) for m, n in now["calls"].items()}
+        spent = {
+            "calls": {m: n - before["calls"].get(m, 0) for m, n in now["calls"].items()},
+            "tokens_in": now["tokens_in"] - before["tokens_in"],
+            "tokens_out": now["tokens_out"] - before["tokens_out"],
+            "cost_usd": now["cost_usd"] - before["cost_usd"],
+        }
     keys = {e["dkey"] for e in rows}
     model_keys = {
         r[0] for r in conn.execute("SELECT key FROM decisions WHERE llm_call IS NOT NULL")
@@ -150,7 +210,7 @@ def run_cut(conn, base, user, cut, out_root, mode, jsonl_path, client=None):
     ):
         caps[ep] = {"cap": cap, "max_used_in_month": used}
     c = led["counts"]
-    rec = {
+    rec: CutRecord = {
         "user": user,
         "cut": cut,
         "mode": mode,
@@ -200,18 +260,18 @@ def run_cut(conn, base, user, cut, out_root, mode, jsonl_path, client=None):
     return rec, ledger_bytes, html_bytes
 
 
-def cuts_for(base):
+def cuts_for(base: str) -> list[str]:
     st, body, _ = http_get(base + "/__mock/window")
     w = json.loads(body)
     return [d.isoformat() for d in month_ends(parse_day(w["first"]), parse_day(w["last"]))]
 
 
-def prev_cut(cut):
+def prev_cut(cut: str) -> str:
     d = parse_day(cut)
     return month_end(d.replace(day=1) - datetime.timedelta(days=1)).isoformat()
 
 
-def print_rec(r):
+def print_rec(r: CutRecord) -> None:
     print(
         "cut %s  mode %-11s tx %5d  new %5d  pending %3d  replaced %3d  matured %3d  mirrors %s  "
         "calls %d (+%d pages)"
@@ -237,7 +297,7 @@ def print_rec(r):
     )
 
 
-def print_answer(r):
+def print_answer(r: dict[str, Any]) -> None:
     """The answer of corrections.propose / confirm / discard, for the terminal."""
     if r["status"] == "refused":
         print("refused, nothing stored: %s" % r["reason"])
@@ -268,7 +328,15 @@ def print_answer(r):
         print(r.get("summary") or "proposal #%d %s" % (r["id"], r["status"]))
 
 
-def warm_check(args, export, out_root, user, main_conn, main_base, client=None):
+def warm_check(
+    args: argparse.Namespace,
+    export: str,
+    out_root: str,
+    user: str,
+    main_conn: sqlite3.Connection,
+    main_base: str,
+    client: Client | None = None,
+) -> int:
     k = args.cut
     p = prev_cut(k)
     cuts = cuts_for(main_base)
@@ -298,8 +366,8 @@ def warm_check(args, export, out_root, user, main_conn, main_base, client=None):
     dec.init(conn)
     dec.init(main_conn)
     for table, cond in STATE.items():
-        for row in main_conn.execute("SELECT * FROM %s WHERE %s ORDER BY id" % (table, cond), (k,)):
-            conn.execute("INSERT INTO %s VALUES (%s)" % (table, ",".join("?" * len(row))), row)
+        for row in main_conn.execute("SELECT * FROM %s WHERE %s ORDER BY id" % (table, cond), (k,)):  # noqa: S608 - names from STATE
+            conn.execute("INSERT INTO %s VALUES (%s)" % (table, ",".join("?" * len(row))), row)  # noqa: S608 - names from STATE
     conn.commit()
     srv, base = start(Transmitter(export))
     try:
@@ -367,7 +435,9 @@ def warm_check(args, export, out_root, user, main_conn, main_base, client=None):
     return 0 if ok else 1
 
 
-def cold_check(args, export, out_root, user, client):
+def cold_check(
+    args: argparse.Namespace, export: str, out_root: str, user: str, client: Client | None
+) -> int:
     """Cut k twice, each from an empty store. Measures the label variation that stored decisions
     protect against."""
     k = args.cut
@@ -432,13 +502,13 @@ def cold_check(args, export, out_root, user, client):
     return 0
 
 
-def metrics_if_any(out_root):
+def metrics_if_any(out_root: str) -> int:
     if os.path.exists(os.path.join(out_root, "ledger.jsonl")):
         metrics.write(out_root)
     return 0
 
 
-def check_order(conn, cut):
+def check_order(conn: sqlite3.Connection, cut: str) -> None:
     """Cuts run forward in time. Re-running a cut already done is fine; a never-run cut in the past
     is not."""
     done = {r[0] for r in conn.execute("SELECT DISTINCT cut FROM sync_log")}
@@ -448,7 +518,7 @@ def check_order(conn, cut):
         )
 
 
-def main(argv=None, client=None):
+def main(argv: list[str] | None = None, client: Client | None = None) -> int:
     """client: use this one instead of the one --model names (rebuild.py counts and limits calls
     this way)."""
     ap = argparse.ArgumentParser(

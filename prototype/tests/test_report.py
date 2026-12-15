@@ -401,3 +401,12 @@ def test_largest_first_and_a_hidden_name_gives_no_key():
                    ("pix zorblat ltda", 1, "id:bb|PIX|out"), ("Person B", 1, ("2026-08", 9)),
                    ("pix", 1, ("2026-08", 7))]
     assert len(report.top_unknown(rows, 2)) == 2
+
+
+def test_the_database_refuses_changes_to_stored_paragraphs(conn):
+    report.prose(conn, Stub(["Five are unknown: 5."]), "U", "haiku", {"rows_labelled_unknown": 5}, "fallback")
+    assert cached(conn) == 1
+    for sql in ("UPDATE prose_cache SET text='x'", "DELETE FROM prose_cache"):
+        with pytest.raises(sqlite3.DatabaseError, match="prose_cache is append-only"):
+            conn.execute(sql)
+    assert cached(conn) == 1

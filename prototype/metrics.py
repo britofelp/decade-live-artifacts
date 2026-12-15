@@ -5,9 +5,10 @@ from __future__ import annotations
 import glob
 import json
 import os
+from collections.abc import Mapping
 from typing import Any, TypedDict
 
-Output = dict[str, Any]  # a run's own JSON output, read back; analysis.py owns its shape
+Output = Mapping[str, Any]  # a run's own JSON output, read back; analysis.py owns its shape
 
 
 class Flip(TypedDict):
@@ -78,7 +79,7 @@ def write(out_root: str) -> Output:
         for line in f:
             r = json.loads(line)
             first.setdefault(r["cut"], r)
-    m: Output = {
+    m: dict[str, Any] = {
         "cost_vs_change": [
             {
                 k: r[k]
