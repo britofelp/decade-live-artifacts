@@ -249,6 +249,15 @@ def render(
                     "ok" if not bad else "%d failed" % bad,
                 )
             )
+    undated = []
+    if "no_date" in led["counts"]:
+        undated = [
+            (
+                "rows the bank sent without a date (kept, in no month or total)",
+                led["counts"]["no_date"],
+                led["totals"]["excluded"]["no_date"],
+            )
+        ]
     return "\n".join(
         [
             "<!DOCTYPE html>",
@@ -295,6 +304,7 @@ def render(
                         led["counts"]["fx_missing_brl"],
                         "unknown",
                     ),
+                    *undated,
                     (
                         "card rows dropped as the same event under two ids (CC copy kept)",
                         led["counts"]["card_cross_id_duplicates"]["pairs"],

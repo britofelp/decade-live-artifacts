@@ -26,8 +26,9 @@ Rules (assumptions are marked [A]):
     fields (future instalments, D-012). Window params fromTransactionDate/toTransactionDate
     (fromBookingDate/ toBookingDate accepted as aliases).
   * bills: visible when max(dueDate, every payments[].paymentDate) <= C [A], so a bill is never
-    served with a payment from the future; fromDueDate/toDueDate filter on dueDate. Bill objects are
-    export `bill` objects (payments included); /bills/{billId}/transactions serves that bill's rows
+    served with a payment from the future; fromDueDate/toDueDate filter on dueDate, and a bill
+    without one passes every window [A]: none could ever reach it. Bill objects are export `bill`
+    objects (payments included); /bills/{billId}/transactions serves that bill's rows
     with transaction date <= C.
   * loans / financings: contract visible when contractDate <= C; /payments serves the export's
     payments.data object with releases[] filtered to paidDate <= C (its scalar balance fields are
@@ -52,7 +53,7 @@ import sys
 import threading
 from collections.abc import Mapping, Sequence
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, TypedDict, cast
+from typing import Any, TypedDict
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -63,6 +64,9 @@ CAP_FULL, CAP_SHORT, CAP_BALANCE, CAP_DEFAULT = 8, 240, 420, 30
 SHORT_WINDOW_DAYS = 7
 CURRENT_DAYS = 7
 PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX = 25, 1000
+POLL_S = (
+    0.005  # how often the server checks for shutdown(); the default, 0.5, is paid on every stop
+)
 
 ACC = "/open-banking/accounts/v2/accounts"
 CARD = "/open-banking/credit-cards-accounts/v2/accounts"
@@ -405,14 +409,14 @@ class Transmitter:
             for b in self._get(self.cards, ids[0]).get("bills") or []:
                 bill = b.get("bill") or {}
                 vis = bill_visible_date(bill)
-                due = cast(
-                    datetime.date, _d(bill.get("dueDate"))
-                )  # every bill in the exports has one
+                due = _d(bill.get("dueDate"))
                 if vis is None or vis > C:
                     continue
-                if (flo is not None and due < flo) or (fhi is not None and due > fhi):
-                    continue
-                out.append(bill)
+                in_window = due is None or (
+                    (flo is None or due >= flo) and (fhi is None or due <= fhi)
+                )
+                if in_window:
+                    out.append(bill)
             return out
         if name == "cards.bill-transactions":
             for b in self._get(self.cards, ids[0]).get("bills") or []:
@@ -492,7 +496,7 @@ def start(transmitter: Transmitter, port: int = 0) -> tuple[ThreadingHTTPServer,
     """Start on 127.0.0.1 in a daemon thread. Returns (server, base_url); call server.shutdown() to
     stop."""
     srv = ThreadingHTTPServer(("127.0.0.1", port), _handler_for(transmitter))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=srv.serve_forever, args=(POLL_S,), daemon=True).start()
     return srv, "http://127.0.0.1:%d" % srv.server_address[1]
 
 

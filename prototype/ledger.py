@@ -47,6 +47,11 @@ Rules (Q-008 count-once, D-003 / D-012 pending):
   `duplicate_cross_id` link. Rows with more than one candidate are folded greedily by the same order
   and counted as ambiguous. Two rows whose descriptors differ are paired only if both carry the same
   counterparty id and the same MCC.
+- No date: a posted unit of any kind that the bank sends without a date stays in the ledger with no
+  month, role `no_date`, not counted: no month or total can take it. `counts.no_date` and
+  `totals.excluded.no_date` report it, and exist only when there is one. A bill payment keeps its
+  role and is in the count only, since it is never an outflow. Undated units match nothing. If a
+  later response carries the date, the unit is counted then.
 - Restatements: the previous cut is recomputed from raw; closed months whose totals differ are
   listed with causes.
 """
@@ -146,7 +151,7 @@ class DuplicateCounts(TypedDict):
     kept_posted_bt_over_pending_cc: int
 
 
-class Counts(TypedDict):
+class _Counts(TypedDict):
     fx_missing_brl: int
     bill_only_fx_check: dict[str, int]
     card_cross_id_duplicates: DuplicateCounts
@@ -165,6 +170,10 @@ class Counts(TypedDict):
     loan_releases: int
     loan_releases_counted_unmatched: int
     mirrors: dict[str, int]
+
+
+class Counts(_Counts, total=False):
+    no_date: int  # only when there is one
 
 
 class Restatement(TypedDict):
@@ -535,7 +544,7 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
                     "replaced_by_id": False,
                 }
             )
-    pays = [p for p in pays if p["date"] is not None and p["cents"] is not None]
+    pays = [p for p in pays if p["cents"] is not None]
 
     # ------------------------------------------------------------ FX operations and loan releases
     fx_entries: list[Entry] = []
@@ -545,7 +554,7 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
             continue
         v, _ = money(d.get("localCurrencyOperationValue"))
         od = date_of(d.get("operationDate"))
-        if v is None or od is None:
+        if v is None:
             continue
         fx_entries.append(
             {
@@ -568,7 +577,7 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
     for release in sorted(rels):
         row = rels[release]["row"]
         c, d = cents(row.get("paidAmount")), date_of(row.get("paidDate"))
-        if c is None or d is None:
+        if c is None:
             continue
         rel_entries.append(
             {
@@ -648,22 +657,24 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
         and e["cents"] is not None
         and (e["tx_date"] or e["date"]) is not None
     ]
+    dated_pays = [p for p in pays if p["date"] is not None]
     for debit, pay, dc, dd in greedy(
-        [e for e in acc_posted if e["direction"] == "out"], pays, lambda a, p: True, _day
+        [e for e in acc_posted if e["direction"] == "out"], dated_pays, lambda a, p: True, _day
     ):
         debit["role"] = "mirror_bill_payment"
         links.append(("mirror_bill_payment", debit["key"], pay["key"], dd, dc))
     for credit, pay, dc, dd in greedy(
         card_credit,
-        pays,
+        dated_pays,
         lambda c, p: c["res"] == p["res"],
         _purchase_day,
     ):
         credit["role"] = "mirror_card_payment"
         links.append(("mirror_card_payment", credit["key"], pay["key"], dd, dc))
+    dated_fx = [e for e in fx_entries if e["date"] is not None]
     free = [e for e in acc_posted if e["role"] == "normal"]
     for op, fx_row, dc, dd in greedy(
-        fx_entries, free, lambda f, a: f["direction"] == a["direction"], _day
+        dated_fx, free, lambda f, a: f["direction"] == a["direction"], _day
     ):
         fx_row["role"] = "mirror_fx"
         links.append(("mirror_fx", fx_row["key"], op["key"], dd, dc))
@@ -672,13 +683,18 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
         for e in acc_posted
         if e["role"] == "normal" and e["direction"] == "out" and e["tx_type"] == "OPERACAO_CREDITO"
     ]
-    for rel, debit, dc, dd in greedy(rel_entries, free, lambda r, a: True, _day):
+    dated_releases = [e for e in rel_entries if e["date"] is not None]
+    for rel, debit, dc, dd in greedy(dated_releases, free, lambda r, a: True, _day):
         rel["role"] = "mirror_loan_release"
         debit["role"] = "loan_payment"
         links.append(("mirror_loan_release", rel["key"], debit["key"], dd, dc))
 
     # ------------------------------------------------------------ totals
     allents = entries + pays + fx_entries + rel_entries
+    undated = [e for e in allents if e["status"] == "posted" and e["date"] is None]
+    for e in undated:
+        if e["role"] == "normal":
+            e["role"] = "no_date"
     for e in allents:
         e["counted"] = (
             e["status"] == "posted"
@@ -728,6 +744,8 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
             ),
         },
     }
+    if undated:  # absent otherwise, so output that has none is byte-identical
+        counts["no_date"] = len(undated)
     excluded = {
         "mirror_bill_payment": 0,
         "mirror_card_payment": 0,
@@ -736,6 +754,8 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
         "pending": 0,
         "duplicate_cross_id": 0,
     }
+    if undated:
+        excluded["no_date"] = 0
     for e in allents:
         if e["cents"] is None:
             continue
