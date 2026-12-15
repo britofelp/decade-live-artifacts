@@ -4,6 +4,7 @@ Written from the counting rules in benchmark/README.md, not from prototype/ledge
 a bank would have shown by `cut` and which of those rows count. Differences from the ledger on purpose: matching
 is a maximum matching (augmenting paths), not greedy, so an agreement between the two is not the same code twice.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -36,7 +37,10 @@ def load(export: str) -> dict[str, Any]:
 
 def maximum_matching(left: list[Row], right: list[Row], fits: Any) -> dict[str, str]:
     """Most pairs possible, nearest date tried first. Returns left id -> right id."""
-    options = {a["id"]: sorted((abs((a["day"] - b["day"]).days), b["id"]) for b in right if fits(a, b)) for a in left}
+    options = {
+        a["id"]: sorted((abs((a["day"] - b["day"]).days), b["id"]) for b in right if fits(a, b))
+        for a in left
+    }
     taken: dict[str, str] = {}
 
     def place(a: str, seen: set) -> bool:
@@ -78,24 +82,42 @@ class Book:
                 if day <= self.cut:
                     pending = raw["completedAuthorisedPaymentType"] == PROCESSING
                     self.rows["acc|%s|%s" % (account["id"], raw["transactionId"])] = {
-                        "day": day, "cents": to_cents(raw["transactionAmount"]["amount"]),
-                        "direction": "in" if raw["creditDebitType"] == "CREDITO" else "out", "kind": "account",
-                        "why_not": "pending" if pending else None, "raw": raw, "bought": day}
+                        "day": day,
+                        "cents": to_cents(raw["transactionAmount"]["amount"]),
+                        "direction": "in" if raw["creditDebitType"] == "CREDITO" else "out",
+                        "kind": "account",
+                        "why_not": "pending" if pending else None,
+                        "raw": raw,
+                        "bought": day,
+                    }
 
     def _cards(self, cards: list[Any]) -> None:
         for card in cards:
-            listed = {r["transactionId"]: r for r in card["transactions"] or []
-                      if (to_day(r["transactionDateTime"]) or self.cut) <= self.cut}
+            listed = {
+                r["transactionId"]: r
+                for r in card["transactions"] or []
+                if (to_day(r["transactionDateTime"]) or self.cut) <= self.cut
+            }
             billed: dict[str, Any] = {}
             for entry in card["bills"] or []:
                 bill = entry["bill"]
-                shown = [d for d in [to_day(bill["dueDate"])] + [to_day(p["paymentDate"])
-                                                                for p in bill.get("payments") or []] if d]
+                shown = [
+                    d
+                    for d in [to_day(bill["dueDate"])]
+                    + [to_day(p["paymentDate"]) for p in bill.get("payments") or []]
+                    if d
+                ]
                 if not shown or max(shown) > self.cut:
                     continue
                 for number, pay in enumerate(bill.get("payments") or []):
-                    self.payments.append({"id": "%s|%s|%d" % (card["id"], bill["billId"], number), "card": card["id"],
-                                          "cents": to_cents(pay["amount"]), "day": to_day(pay["paymentDate"])})
+                    self.payments.append(
+                        {
+                            "id": "%s|%s|%d" % (card["id"], bill["billId"], number),
+                            "card": card["id"],
+                            "cents": to_cents(pay["amount"]),
+                            "day": to_day(pay["paymentDate"]),
+                        }
+                    )
                 for raw in entry["transactions"] or []:
                     if (to_day(raw["transactionDateTime"]) or self.cut) <= self.cut:
                         billed[raw["transactionId"]] = raw
@@ -104,13 +126,22 @@ class Book:
                 dated = billed.get(tid, raw) if self.dates == "billed" else raw
                 posted = to_day(dated["billPostDate"])
                 bought = to_day(raw["transactionDateTime"])
-                amount = raw["amount"] if raw["amount"]["currency"] == "BRL" else raw["brazilianAmount"]
+                amount = (
+                    raw["amount"] if raw["amount"]["currency"] == "BRL" else raw["brazilianAmount"]
+                )
                 late = posted is None and str(dated["billPostDate"] or "").startswith("0001")
                 why = "pending" if late or (posted is not None and posted > self.cut) else None
                 self.rows["card|%s|%s" % (card["id"], tid)] = {
-                    "day": posted or bought, "bought": bought, "cents": to_cents(amount["amount"]), "kind": "card",
-                    "direction": "in" if raw["creditDebitType"] == "CREDITO" else "out", "why_not": why, "raw": raw,
-                    "card": card["id"], "lists": (tid in listed, tid in billed)}
+                    "day": posted or bought,
+                    "bought": bought,
+                    "cents": to_cents(amount["amount"]),
+                    "kind": "card",
+                    "direction": "in" if raw["creditDebitType"] == "CREDITO" else "out",
+                    "why_not": why,
+                    "raw": raw,
+                    "card": card["id"],
+                    "lists": (tid in listed, tid in billed),
+                }
         self._same_purchase_two_ids()
 
     def _same_purchase_two_ids(self) -> None:
@@ -120,9 +151,16 @@ class Book:
         for key, row in sorted(self.rows.items()):
             if row["kind"] == "card" and row["lists"] != (True, True):
                 raw = row["raw"]
-                sign = (row["card"], row["direction"], raw["amount"]["amount"], raw["amount"]["currency"],
-                        row["bought"], raw["transactionName"], raw.get("transactionType"),
-                        raw.get("chargeIdentificator"))
+                sign = (
+                    row["card"],
+                    row["direction"],
+                    raw["amount"]["amount"],
+                    raw["amount"]["currency"],
+                    row["bought"],
+                    raw["transactionName"],
+                    raw.get("transactionType"),
+                    raw.get("chargeIdentificator"),
+                )
                 sides.setdefault(sign, ([], []))[0 if row["lists"][0] else 1].append(key)
         self.twins: dict[str, str] = {}
         for listed, billed in sides.values():
@@ -137,52 +175,87 @@ class Book:
 
     def _moves(self, data: dict[str, Any]) -> None:
         def pick(kind: str, direction: str) -> list[Row]:
-            return [dict(r, id=k) for k, r in sorted(self.rows.items())
-                    if r["kind"] == kind and r["direction"] == direction and r["why_not"] is None]
+            return [
+                dict(r, id=k)
+                for k, r in sorted(self.rows.items())
+                if r["kind"] == kind and r["direction"] == direction and r["why_not"] is None
+            ]
 
         self.bill_pairs = maximum_matching(pick("account", "out"), self.payments, near)
         for key in self.bill_pairs:
             self.rows[key]["why_not"] = "card bill"
         credits = [dict(r, day=r["bought"] or r["day"]) for r in pick("card", "in")]
-        for key in maximum_matching(credits, self.payments, lambda a, b: a["card"] == b["card"] and near(a, b)):
+        for key in maximum_matching(
+            credits, self.payments, lambda a, b: a["card"] == b["card"] and near(a, b)
+        ):
             self.rows[key]["why_not"] = "card bill"
         operations = []
         for op in data["exchanges"]:
             detail = op["detail"]["data"]
             day = to_day(detail["operationDate"])
             if day and day <= self.cut:
-                operations.append({"id": "fx|" + op["id"], "day": day,
-                                   "cents": to_cents(detail["localCurrencyOperationValue"]["amount"]),
-                                   "direction": "out" if detail["operationType"] == "VENDA" else "in"})
+                operations.append(
+                    {
+                        "id": "fx|" + op["id"],
+                        "day": day,
+                        "cents": to_cents(detail["localCurrencyOperationValue"]["amount"]),
+                        "direction": "out" if detail["operationType"] == "VENDA" else "in",
+                    }
+                )
         free = pick("account", "out") + pick("account", "in")
-        self.fx_pairs = maximum_matching(operations, free, lambda a, b: a["direction"] == b["direction"] and near(a, b))
+        self.fx_pairs = maximum_matching(
+            operations, free, lambda a, b: a["direction"] == b["direction"] and near(a, b)
+        )
         for op in operations:
-            self.rows[str(op["id"])] = {**op, "kind": "fx", "why_not": None, "raw": {}, "bought": op["day"]}
+            self.rows[str(op["id"])] = {
+                **op,
+                "kind": "fx",
+                "why_not": None,
+                "raw": {},
+                "bought": op["day"],
+            }
         for key in self.fx_pairs.values():
             self.rows[key]["why_not"] = "exchange"
         releases: list[Row] = []
         for kind in ("loans", "financings"):
             for contract in data["credit_operations"].get(kind) or []:
                 about = (contract.get("identification") or {}).get("data") or {}
-                for rel in ((contract.get("payments") or {}).get("data") or {}).get("releases") or []:
+                for rel in ((contract.get("payments") or {}).get("data") or {}).get(
+                    "releases"
+                ) or []:
                     day = to_day(rel["paidDate"])
                     if day and day <= self.cut:
-                        releases.append({"id": "rel|%s|%s|%d" % (contract["id"], day.isoformat(), len(releases)), "day": day,
-                                         "cents": to_cents(rel["paidAmount"]), "direction": "out",
-                                         "overdraft": about.get("productSubType") == "CHEQUE_ESPECIAL"})
+                        releases.append(
+                            {
+                                "id": "rel|%s|%s|%d"
+                                % (contract["id"], day.isoformat(), len(releases)),
+                                "day": day,
+                                "cents": to_cents(rel["paidAmount"]),
+                                "direction": "out",
+                                "overdraft": about.get("productSubType") == "CHEQUE_ESPECIAL",
+                            }
+                        )
 
         def same_charge(release: Row, debit: Row) -> bool:
             """An instalment is debited as a credit operation, an overdraft charge as interest or IOF."""
             kind = debit["raw"]["type"]
             if release["overdraft"]:
                 name = debit["raw"]["transactionName"].upper()
-                return near(release, debit) and (kind == "ENCARGOS_JUROS_CHEQUE_ESPECIAL" or "IOF" in name)
+                return near(release, debit) and (
+                    kind == "ENCARGOS_JUROS_CHEQUE_ESPECIAL" or "IOF" in name
+                )
             return near(release, debit) and kind == "OPERACAO_CREDITO"
 
         self.loan_pairs = maximum_matching(releases, pick("account", "out"), same_charge)
         for rel in releases:
             if rel["id"] not in self.loan_pairs:
-                self.rows[rel["id"]] = {**rel, "kind": "release", "why_not": None, "raw": {}, "bought": rel["day"]}
+                self.rows[rel["id"]] = {
+                    **rel,
+                    "kind": "release",
+                    "why_not": None,
+                    "raw": {},
+                    "bought": rel["day"],
+                }
 
     def counted(self) -> dict[str, Row]:
         return {k: r for k, r in self.rows.items() if r["why_not"] is None}
@@ -192,6 +265,9 @@ class Book:
         for row in self.counted().values():
             month = row["day"].isoformat()[:7]
             money_in, money_out = out.get(month, (0, 0))
-            out[month] = ((money_in + row["cents"], money_out) if row["direction"] == "in"
-                          else (money_in, money_out + row["cents"]))
+            out[month] = (
+                (money_in + row["cents"], money_out)
+                if row["direction"] == "in"
+                else (money_in, money_out + row["cents"])
+            )
         return dict(sorted(out.items()))

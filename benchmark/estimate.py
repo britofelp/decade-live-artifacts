@@ -17,7 +17,11 @@ from benchmark.cases import load_all
 from benchmark.data import export_for
 from benchmark.run import opening
 
-ROW_IN, ROW_OUT, PROMPT = 45, 15, 2000  # tokens to show a row, to label it, and for instructions in each call
+ROW_IN, ROW_OUT, PROMPT = (
+    45,
+    15,
+    2000,
+)  # tokens to show a row, to label it, and for instructions in each call
 ROWS_A_CALL, PAYEES_A_CALL = 150, 40
 CODE_IN, CODE_OUT = 10000, 5000  # tokens for one call that writes or repairs code
 
@@ -33,8 +37,17 @@ def steps() -> list[tuple[str, str, int, int]]:
                 data[user] = load(export_for(user))
             if (user, step["cut"]) not in books:
                 rows = Book(data[user], step["cut"]).counted().values()
-                books[user, step["cut"]] = (len(rows), {
-                    (r["raw"].get("transactionName"), r["raw"].get("partieCnpjCpf"), r["direction"]) for r in rows})
+                books[user, step["cut"]] = (
+                    len(rows),
+                    {
+                        (
+                            r["raw"].get("transactionName"),
+                            r["raw"].get("partieCnpjCpf"),
+                            r["direction"],
+                        )
+                        for r in rows
+                    },
+                )
             rows_now, payees = books[user, step["cut"]]
             name = opening(case, number, False)
             if name not in seen:
@@ -46,8 +59,16 @@ def steps() -> list[tuple[str, str, int, int]]:
 
 def estimate(plan: list[tuple[str, str, int, int]]) -> dict[str, tuple[int, int, int]]:
     """Type of engine -> calls, tokens in, tokens out, for one run."""
-    made: dict[str, list[int]] = {n: [0, 0, 0] for n in (
-        "regenerates everything", "resolves each payee once", "model writes code", "rules only", "own pipeline")}
+    made: dict[str, list[int]] = {
+        n: [0, 0, 0]
+        for n in (
+            "regenerates everything",
+            "resolves each payee once",
+            "model writes code",
+            "rules only",
+            "own pipeline",
+        )
+    }
 
     def add(name: str, calls: int, tokens_in: int, tokens_out: int) -> None:
         for place, value in enumerate((calls, tokens_in, tokens_out)):
@@ -59,8 +80,12 @@ def estimate(plan: list[tuple[str, str, int, int]]) -> dict[str, tuple[int, int,
         calls = math.ceil(new / PAYEES_A_CALL)
         add("resolves each payee once", calls, calls * PROMPT + new * ROW_IN, new * ROW_OUT)
         second = math.ceil(calls / 2)  # assume half the batches need a second look
-        add("own pipeline", calls + second, (calls + second) * PROMPT + int(new * 1.5) * ROW_IN,
-            int(new * 1.5) * ROW_OUT)
+        add(
+            "own pipeline",
+            calls + second,
+            (calls + second) * PROMPT + int(new * 1.5) * ROW_IN,
+            int(new * 1.5) * ROW_OUT,
+        )
         if do == "request":
             add("resolves each payee once", 1, PROMPT, 300)
             add("own pipeline", 2, 2 * PROMPT, 600)
@@ -72,9 +97,13 @@ def estimate(plan: list[tuple[str, str, int, int]]) -> dict[str, tuple[int, int,
 if __name__ == "__main__":
     plan = steps()
     kinds = [do for _, do, _, _ in plan]
-    print("steps in one full run: %d (%s)" % (
-        len(plan), ", ".join("%s %d" % (k, kinds.count(k)) for k in dict.fromkeys(kinds))))
+    print(
+        "steps in one full run: %d (%s)"
+        % (len(plan), ", ".join("%s %d" % (k, kinds.count(k)) for k in dict.fromkeys(kinds)))
+    )
     for name, (calls, tokens_in, tokens_out) in estimate(plan).items():
         runs = 1 if name == "rules only" else 3
-        print("%-26s %d run(s): %5d calls, %6.2f M tokens in, %5.2f M out" % (
-            name, runs, calls * runs, tokens_in * runs / 1e6, tokens_out * runs / 1e6))
+        print(
+            "%-26s %d run(s): %5d calls, %6.2f M tokens in, %5.2f M out"
+            % (name, runs, calls * runs, tokens_in * runs / 1e6, tokens_out * runs / 1e6)
+        )

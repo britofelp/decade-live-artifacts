@@ -23,24 +23,31 @@ from typing import Any, Protocol
 VERSION = 1
 Output = dict[str, Any]
 CATEGORIES = {
-    "salary": "payroll", "investment_yield": "interest, dividends, yield received",
+    "salary": "payroll",
+    "investment_yield": "interest, dividends, yield received",
     "refund_cashback": "refund, chargeback or cashback",
     "other_income": "other money in from a company with a clear purpose",
     "transfer_person": "transfer with a person; purpose not stated",
     "own_transfer": "between the holder's own accounts",
     "investment_move": "money put into or taken out of investments",
     "card_bill": "card bill payment that matched no bill in the data",
-    "fx_remittance": "currency exchange operation", "loan_payment": "loan or financing instalment",
-    "housing": "rent, condominium, home repair", "utilities_telecom": "power, water, gas, phone, internet",
-    "groceries": "supermarket, bakery, convenience food", "restaurants": "restaurants, bars, delivery",
+    "fx_remittance": "currency exchange operation",
+    "loan_payment": "loan or financing instalment",
+    "housing": "rent, condominium, home repair",
+    "utilities_telecom": "power, water, gas, phone, internet",
+    "groceries": "supermarket, bakery, convenience food",
+    "restaurants": "restaurants, bars, delivery",
     "transport": "taxi, apps, fuel, parking, tolls, public transport, vehicle costs",
-    "travel": "airlines, hotels, agencies, car rental", "health": "pharmacy, doctors, hospitals",
+    "travel": "airlines, hotels, agencies, car rental",
+    "health": "pharmacy, doctors, hospitals",
     "education": "schools, courses",
     "shopping": "goods: clothes, electronics, home, gifts, books, pet shops",
     "leisure_subscriptions": "entertainment, sport, streaming, software, digital goods",
-    "services": "personal and professional services", "insurance": "insurance premiums",
+    "services": "personal and professional services",
+    "insurance": "insurance premiums",
     "taxes_fees": "taxes, bank fees, interest charged, card fees, IOF",
-    "cash": "cash withdrawal or deposit", "unknown": "not determinable from the evidence",
+    "cash": "cash withdrawal or deposit",
+    "unknown": "not determinable from the evidence",
 }
 PURPOSE_NOT_STATED = "transfer_person"
 SAYS_UNKNOWN = ("unknown", PURPOSE_NOT_STATED)
@@ -127,15 +134,26 @@ def problems(output: Output, do: str) -> list[str]:
     if output.get("rows") is None and output.get("category_months") is None:
         bad.append("rows or category_months: one is required")
     trace = output.get("trace")
-    if trace is not None and not (isinstance(trace, dict) and all(
-            isinstance(line, dict) and isinstance(line.get("id"), str) and type(line.get("cents")) is int
-            for lines in trace.values() for line in lines)):
+    if trace is not None and not (
+        isinstance(trace, dict)
+        and all(
+            isinstance(line, dict)
+            and isinstance(line.get("id"), str)
+            and type(line.get("cents")) is int
+            for lines in trace.values()
+            for line in lines
+        )
+    ):
         bad.append("trace: each total needs a list of id and cents")
     request = output.get("request")
     if do == "request" and not (isinstance(request, dict) and request.get("outcome") in OUTCOMES):
         bad.append("request: outcome must be one of " + ", ".join(OUTCOMES))
     for view in output.get("views") or []:
-        if not isinstance(view, dict) or not isinstance(view.get("request_id"), str) or not isinstance(view.get("values"), dict):
+        if (
+            not isinstance(view, dict)
+            or not isinstance(view.get("request_id"), str)
+            or not isinstance(view.get("values"), dict)
+        ):
             bad.append("views: need request_id and values")
             break
     if not isinstance(output.get("usage"), dict):

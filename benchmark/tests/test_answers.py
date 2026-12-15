@@ -26,9 +26,16 @@ def test_at_least_ten_requests_cover_every_bucket() -> None:
     assert {c["bucket"] for c in asked} == {"happy", "sad", "edge"}
 
 
-@pytest.mark.parametrize("break_it", [
-    lambda c: c.pop("why"), lambda c: c.update(bucket="medium"), lambda c: c.update(extra=1),
-    lambda c: c.update(tolerance_cents="1"), lambda c: c.update(steps=[])])
+@pytest.mark.parametrize(
+    "break_it",
+    [
+        lambda c: c.pop("why"),
+        lambda c: c.update(bucket="medium"),
+        lambda c: c.update(extra=1),
+        lambda c: c.update(tolerance_cents="1"),
+        lambda c: c.update(steps=[]),
+    ],
+)
 def test_schema_rejects_a_malformed_case(break_it) -> None:
     case = copy.deepcopy(CASES[0])
     break_it(case)

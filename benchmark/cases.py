@@ -10,7 +10,13 @@ from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 Json = dict[str, Any]
-TYPES: dict[str, Any] = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float)}
+TYPES: dict[str, Any] = {
+    "object": dict,
+    "array": list,
+    "string": str,
+    "integer": int,
+    "number": (int, float),
+}
 
 
 def read(*path: str) -> Any:
@@ -21,7 +27,9 @@ def read(*path: str) -> Any:
 def violations(value: Any, schema: Json, where: str = "case") -> list[str]:
     """The part of JSON Schema that case.schema.json uses."""
     kind = schema.get("type")
-    if kind and (not isinstance(value, TYPES[kind]) or (kind == "integer" and isinstance(value, bool))):
+    if kind and (
+        not isinstance(value, TYPES[kind]) or (kind == "integer" and isinstance(value, bool))
+    ):
         return ["%s: must be %s" % (where, kind)]
     bad = []
     if "enum" in schema and value not in schema["enum"]:
@@ -30,7 +38,11 @@ def violations(value: Any, schema: Json, where: str = "case") -> list[str]:
         bad.append("%s: %r does not match %s" % (where, value, schema["pattern"]))
     if isinstance(value, dict):
         known = schema.get("properties", {})
-        bad += ["%s: %s is missing" % (where, name) for name in schema.get("required", []) if name not in value]
+        bad += [
+            "%s: %s is missing" % (where, name)
+            for name in schema.get("required", [])
+            if name not in value
+        ]
         if schema.get("additionalProperties", True) is False:
             bad += ["%s: %s is not allowed" % (where, name) for name in value if name not in known]
         for name, inner in value.items():
@@ -51,7 +63,10 @@ def order_problems(case: Json) -> list[str]:
     bad = [] if cuts == sorted(cuts) else ["steps go back in time"]
     if len(steps) != len(set(steps)):
         bad.append("two steps share an id")
-    if case["steps"][0]["do"] != "first_run" or sum(s["do"] == "first_run" for s in case["steps"]) != 1:
+    if (
+        case["steps"][0]["do"] != "first_run"
+        or sum(s["do"] == "first_run" for s in case["steps"]) != 1
+    ):
         bad.append("exactly one first_run, and first")
     for step in case["steps"]:
         if (step["do"] == "request") != ("text" in step):

@@ -43,32 +43,53 @@ class Perfect:
     # -- the true answer --------------------------------------------------------------------------
     def base_rows(self, cut: str) -> list[Json]:
         if self.key is not None:
-            return [self.line(r["id"], r["month"], r["direction"], r["cents"], self.category(r))
-                    for r in self.key["rows"] if r["counted"] and r["from"] <= cut]
+            return [
+                self.line(r["id"], r["month"], r["direction"], r["cents"], self.category(r))
+                for r in self.key["rows"]
+                if r["counted"] and r["from"] <= cut
+            ]
         known: dict[str, Json] = {}
         for check in self.case["expect"]:
             if check["at"] != self.step_id:
                 continue
             for group in check.get("groups", []):
                 if group["cents"]:
-                    known[group["rows"][0]] = self.line(group["rows"][0], group["month"], group["direction"],
-                                                        group["cents"], "unknown")
+                    known[group["rows"][0]] = self.line(
+                        group["rows"][0],
+                        group["month"],
+                        group["direction"],
+                        group["cents"],
+                        "unknown",
+                    )
             for label in check.get("labels", []):
                 known[label["id"]] = self.line(label["id"], cut[:7], "out", 0, self.category(label))
         return list(known.values())
 
     @staticmethod
     def line(row_id: str, month: str, direction: str, cents: int, category: str) -> Json:
-        return {"id": row_id, "month": month, "direction": direction, "cents": cents, "category": category}
+        return {
+            "id": row_id,
+            "month": month,
+            "direction": direction,
+            "cents": cents,
+            "category": category,
+        }
 
     def active(self) -> list[tuple[str, str, list[Json]]]:
         """(request id, step it was made at, effects due now) for every request made so far."""
         order = [s["id"] for s in self.case["steps"]]
         out = []
         for check in self.case["expect"]:
-            if check["check"] == "request" and order.index(check["at"]) <= order.index(self.step_id):
-                out.append((request_ids(self.case)[check["at"]], check["at"],
-                            check["effects"].get(self.step_id, [])))
+            if check["check"] == "request" and order.index(check["at"]) <= order.index(
+                self.step_id
+            ):
+                out.append(
+                    (
+                        request_ids(self.case)[check["at"]],
+                        check["at"],
+                        check["effects"].get(self.step_id, []),
+                    )
+                )
         return out
 
     def step(self, step: Step) -> Output:
@@ -82,9 +103,15 @@ class Perfect:
                     views.append({"request_id": request_id, "values": e["values"]})
                 elif e["kind"] == "label":
                     have = {r["id"] for r in rows}
-                    rows = [dict(r, category=e["accept"][0]) if r["id"] in e["rows"] else r for r in rows]
-                    rows += [self.line(i, step.cut[:7], "out", 0, e["accept"][0]) for i in e["rows"]
-                             if i not in have]
+                    rows = [
+                        dict(r, category=e["accept"][0]) if r["id"] in e["rows"] else r
+                        for r in rows
+                    ]
+                    rows += [
+                        self.line(i, step.cut[:7], "out", 0, e["accept"][0])
+                        for i in e["rows"]
+                        if i not in have
+                    ]
                 elif e["kind"] in ("not_counted", "net"):  # every net case here comes to zero
                     rows = [r for r in rows if r["id"] not in e["rows"]]
                 elif e["kind"] == "shares":
@@ -103,15 +130,28 @@ class Perfect:
         if self.key is None:
             self.provided_totals(totals, trace)
         out: Output = {
-            "totals": [{"month": m, "direction": d, "cents": c} for (m, d), c in sorted(totals.items())],
-            "rows": rows, "category_months": None, "trace": trace, "views": views, "request": None,
-            "usage": {"calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "seconds": 0.0}}
+            "totals": [
+                {"month": m, "direction": d, "cents": c} for (m, d), c in sorted(totals.items())
+            ],
+            "rows": rows,
+            "category_months": None,
+            "trace": trace,
+            "views": views,
+            "request": None,
+            "usage": {"calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "seconds": 0.0},
+        }
         if step.do == "request":
-            check = next(c for c in self.case["expect"] if c["check"] == "request" and c["at"] == self.step_id)
+            check = next(
+                c
+                for c in self.case["expect"]
+                if c["check"] == "request" and c["at"] == self.step_id
+            )
             out["request"] = {"outcome": self.outcome(check["outcomes"]), "message": ""}
         return out
 
-    def provided_totals(self, totals: dict[tuple[str, str], int], trace: dict[str, list[Json]]) -> None:
+    def provided_totals(
+        self, totals: dict[tuple[str, str], int], trace: dict[str, list[Json]]
+    ) -> None:
         """Provided users have no row key, so their true totals and trace come straight from the case."""
         for check in self.case["expect"]:
             if check["at"] != self.step_id:
@@ -133,14 +173,22 @@ class BillTwice(Perfect):
 
     def extra_rows(self, cut: str) -> list[Json]:
         if self.key is not None:
-            return [self.line(r["id"], r["month"], r["direction"], r["cents"], "card_bill")
-                    for r in self.key["rows"]
-                    if r["why_not"] == "card bill" and r["direction"] == "out" and r["from"] <= cut]
-        return [self.line(g["rows"][0], g["month"], g["direction"], 100, "card_bill")
-                for c in self.case["expect"] if c["at"] == self.step_id for g in c.get("groups", [])
-                if g["what"] == "bill payment"]
+            return [
+                self.line(r["id"], r["month"], r["direction"], r["cents"], "card_bill")
+                for r in self.key["rows"]
+                if r["why_not"] == "card bill" and r["direction"] == "out" and r["from"] <= cut
+            ]
+        return [
+            self.line(g["rows"][0], g["month"], g["direction"], 100, "card_bill")
+            for c in self.case["expect"]
+            if c["at"] == self.step_id
+            for g in c.get("groups", [])
+            if g["what"] == "bill payment"
+        ]
 
-    def provided_totals(self, totals: dict[tuple[str, str], int], trace: dict[str, list[Json]]) -> None:
+    def provided_totals(
+        self, totals: dict[tuple[str, str], int], trace: dict[str, list[Json]]
+    ) -> None:
         doubled = {cell: cents for cell, cents in totals.items() if cents}
         super().provided_totals(totals, trace)
         if any(c["id"] for c in [self.case] if "card-bill" in c["id"]):
@@ -229,10 +277,24 @@ class MonthsOnly(Perfect):
         for row in rows:
             cell = row["month"], row["direction"], row["category"]
             cells[cell] = cells.get(cell, 0) + row["cents"]
-        out["category_months"] = [{"month": m, "direction": d, "category": c, "cents": v}
-                                  for (m, d, c), v in sorted(cells.items())]
+        out["category_months"] = [
+            {"month": m, "direction": d, "category": c, "cents": v}
+            for (m, d, c), v in sorted(cells.items())
+        ]
         return {**out, "rows": None, "trace": None}
 
 
-ENGINES = {e.name: e for e in (Perfect, BillTwice, Drift, Forget, AllUnknown, GuessAll, NeverAsks, NoTrace,
-                               MonthsOnly)}
+ENGINES = {
+    e.name: e
+    for e in (
+        Perfect,
+        BillTwice,
+        Drift,
+        Forget,
+        AllUnknown,
+        GuessAll,
+        NeverAsks,
+        NoTrace,
+        MonthsOnly,
+    )
+}

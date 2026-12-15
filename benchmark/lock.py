@@ -34,8 +34,13 @@ def answers() -> dict[str, str]:
 
 def provided() -> dict[str, str]:
     """Raises DataMissing when the provided exports are not there."""
-    return {"provided/%s/%s.json" % (user, name): digest(os.path.join(provided_export(user), name + ".json"))
-            for user in ("u1", "u2", "u3") for name in EXPORTS}
+    return {
+        "provided/%s/%s.json" % (user, name): digest(
+            os.path.join(provided_export(user), name + ".json")
+        )
+        for user in ("u1", "u2", "u3")
+        for name in EXPORTS
+    }
 
 
 def locked() -> dict[str, str]:

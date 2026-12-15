@@ -19,11 +19,15 @@ def data_root() -> str:
 
 def provided_export(user: str) -> str:
     """u1 -> the folder that holds accounts.json and the rest."""
-    pattern = os.path.join(data_root(), "openfinance-" + user[1:], "connection_raw_snapshot", "*", "*", "*")
+    pattern = os.path.join(
+        data_root(), "openfinance-" + user[1:], "connection_raw_snapshot", "*", "*", "*"
+    )
     found = sorted(f for f in glob.glob(pattern) if os.path.isdir(f))
     if not found:
-        raise DataMissing("no export for %s under %s. Set %s to the folder that holds openfinance-1, -2 and -3"
-                          % (user, data_root(), SETTING))
+        raise DataMissing(
+            "no export for %s under %s. Set %s to the folder that holds openfinance-1, -2 and -3"
+            % (user, data_root(), SETTING)
+        )
     return found[0]
 
 
