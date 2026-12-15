@@ -1,4 +1,4 @@
-"""One model client interface, two implementations (D-004, D-013). Assumes D-001 (proposed).
+"""One model client interface, two implementations (D-004, D-013). Follows D-001 (accepted 2026-12-14).
 
 Every call, including a failed one or a retry, goes through Client.call and is counted there, so "0 calls" is a
 measurement. tokens_in = input + cache creation + cache read tokens. cost_usd = total_cost_usd as reported by Claude

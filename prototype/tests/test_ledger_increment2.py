@@ -1,4 +1,5 @@
-"""Part A rules: foreign rows without BRL, bill-only FX check, pending same-id, loan mirrors, restatements."""
+"""Ledger rules: foreign rows without BRL, bill-only FX check, pending same-id, loan mirrors, restatements, cross-id
+CC/BT duplicates."""
 import json
 import os
 import sys
@@ -82,13 +83,48 @@ class Rules(unittest.TestCase):
         self.assertEqual([(x["month"], x["outflow_change"], x["causes"]) for x in r],
                          [("2026-01", "-300.00", {"became mirror_bill_payment": 1})])
 
-    def test_duplicate_under_two_ids_is_disclosed_not_removed(self):
-        self.put(C1, "cards.transactions", "k", [card("a", "10.00")])
-        self.put(C1, "cards.bill-transactions", "k/b1", [card("b", "10.00")])
+    def test_cross_id_duplicate_is_collapsed_cc_wins(self):
+        self.put(C1, "cards.transactions", "k", [card("a", "10.00", billId="b1")])
+        self.put(C1, "cards.bill-transactions", "k/b1", [card("b", "10.00", billId="b1")])
         led = build(self.conn, C1)
-        self.assertEqual(led["counts"]["suspected_card_duplicates"], {"rows": 1, "value": "10.00"})
+        self.assertEqual(led["counts"]["card_cross_id_duplicates"],
+                         {"pairs": 1, "posted_value_removed": "10.00", "ambiguous_rows": 0})
+        self.assertEqual(led["totals"]["outflow"], "10.00")
+        self.assertEqual(led["totals"]["excluded"]["duplicate_cross_id"], "10.00")
+        links = self.conn.execute("SELECT kind, from_key, to_key FROM ledger_links").fetchall()
+        self.assertEqual(links, [("duplicate_cross_id", "card|k|b", "card|k|a")])
+        status = dict(self.conn.execute("SELECT key, status FROM ledger_entries").fetchall())
+        self.assertEqual((status["card|k|a"], status["card|k|b"]), ("posted", "duplicate"))
+
+    def test_identical_same_day_purchases_without_counterpart_are_kept(self):
+        self.put(C1, "cards.transactions", "k", [card("a", "10.00"), card("b", "10.00")])
+        self.put(C1, "cards.bill-transactions", "k/b1", [card("c", "10.00"), card("d", "10.00"), card("e", "10.00")])
+        led = build(self.conn, C1)
+        dup = led["counts"]["card_cross_id_duplicates"]
+        self.assertEqual(dup["pairs"], 2)  # one-to-one: two CC rows pair with two BT rows, the third BT row stays
+        self.assertEqual(dup["ambiguous_rows"], 5)
+        self.assertEqual(led["totals"]["outflow"], "30.00")
+
+    def test_two_identical_purchases_in_one_list_are_both_kept(self):
+        self.put(C1, "cards.transactions", "k", [card("a", "10.00"), card("b", "10.00")])
+        led = build(self.conn, C1)
+        self.assertEqual(led["counts"]["card_cross_id_duplicates"]["pairs"], 0)
         self.assertEqual(led["totals"]["outflow"], "20.00")
 
+    def test_instalments_are_not_merged(self):
+        self.put(C1, "cards.transactions", "k", [card("a", "10.00", post="2026-01-15", chargeIdentificator="1/3",
+                                                     chargeNumber=1)])
+        self.put(C1, "cards.bill-transactions", "k/b2", [card("b", "10.00", post="2026-01-15",
+                                                              chargeIdentificator="2/3", chargeNumber=2)])
+        self.put(C1, "cards.bill-transactions", "k/b3", [card("c", "10.00", post="2026-01-20")])  # no instalment
+        led = build(self.conn, C1)
+        self.assertEqual(led["counts"]["card_cross_id_duplicates"]["pairs"], 0)
+        self.assertEqual(led["totals"]["outflow"], "30.00")
+
+    def test_different_bills_are_not_merged(self):
+        self.put(C1, "cards.transactions", "k", [card("a", "10.00", billId="b1")])
+        self.put(C1, "cards.bill-transactions", "k/b2", [card("b", "10.00", billId="b2")])
+        self.assertEqual(build(self.conn, C1)["counts"]["card_cross_id_duplicates"]["pairs"], 0)
 
 if __name__ == "__main__":
     unittest.main()

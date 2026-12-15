@@ -1,4 +1,4 @@
-"""Judgment layer: decision keys, rules, the Haiku -> Sonnet cascade, replay. Assumes D-001 (proposed).
+"""Judgment layer: decision keys, rules, the Haiku -> Sonnet cascade, replay. Follows D-001 (accepted 2026-12-14).
 
 Key, from the row alone (never from order or other rows), for every counted (posted, non-mirror) row:
   id:<hash>|type|dir           structured counterparty id present (account rows)

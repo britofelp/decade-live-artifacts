@@ -29,8 +29,13 @@ Rules (Q-008 count-once, D-003 / D-012 pending):
   and flagged, never counted as BRL. Bill-only (BT) foreign rows are checked against the median implied rate of the
   CC rows in the same currency (fx_check): `ok` (0.8-1.25 of it), `tax_sized` (2.5%-7.5%: the size of the IOF tax on
   the purchase beside it), `odd`, or `no_reference`. The check flags; it does not change totals.
-- Suspected duplicates (disclosed, NOT removed): a CC-only and a BT-only row with equal card, purchase date, amount,
-  BRL value, direction, descriptor and instalment but different ids. The union by id (Q-008) counts both.
+- Cross-id duplicates (second dedupe pass, after the union by id): a CC-only row and a BT-only row with different
+  ids are the same event when they share card, direction, amount in cents and currency, purchase date,
+  chargeIdentificator and chargeNumber (each both null or equal) and, when both sides carry it, the same bill (billId
+  if both have one, else the billPostDate month). Matching is one-to-one and greedy in a fixed order (bill confirmed
+  before unconfirmed, then by keys), so two identical same-day purchases are never folded onto one row. The CC copy
+  wins; the BT row gets status `duplicate` (excluded) and a `duplicate_cross_id` link. Rows with more than one
+  candidate are counted as ambiguous.
 - Restatements: the previous cut is recomputed from raw; closed months whose totals differ are listed with causes.
 """
 import datetime
@@ -211,7 +216,7 @@ def compute(conn, cut):
         date_pending = is_sentinel(bpd_raw) or (bpd is not None and bpd > cut_d)
         pend = src_pending or date_pending
         by_id = (not pend) and any(v[2] == "cur" for v in vs)
-        a, cur = money(row.get("amount"))
+        a, cur = raw_c, _ = money(row.get("amount"))
         check = None
         if cur != "BRL":
             b, _ = money(row.get("brazilianAmount"))
@@ -229,11 +234,39 @@ def compute(conn, cut):
                         "matured": matured, "replaced_by_id": by_id, "pending_by_source": src_pending,
                         "fx_check": check, **_row_fields(row, vs)})
         srcs = {v[2] for v in vs}
-        if not pend and a is not None and len(srcs & {"cc", "bt"}) == 1:
-            sig = (cid, tx_d, json.dumps(row.get("amount"), sort_keys=True), a, row.get("creditDebitType"),
-                   row.get("transactionName"), str(row.get("chargeIdentificator")))
-            twins.setdefault(sig, {"cc": [], "bt": []})["cc" if "cc" in srcs else "bt"].append(a)
-    dups = [c for t in twins.values() for c in t["cc"][:len(t["bt"])]]
+        if raw_c is not None and tx_d is not None and len(srcs & {"cc", "bt"}) == 1:
+            sig = (cid, row.get("creditDebitType"), raw_c, cur, tx_d,
+                   *(None if row.get(f) is None else str(row.get(f)) for f in ("chargeIdentificator", "chargeNumber")))
+            bill = (row.get("billId"), None if is_sentinel(bpd_raw) or bpd is None else bpd.strftime("%Y-%m"))
+            twins.setdefault(sig, {"cc": [], "bt": []})["cc" if "cc" in srcs else "bt"].append((entries[-1], bill))
+
+    # ---------------------------------------------------------------- cross-id CC/BT duplicates
+    def same_bill(x, y):
+        """0: same bill confirmed, 1: not checkable (a side lacks bill data), None: different bills."""
+        if x[0] is not None and y[0] is not None:
+            return 0 if x[0] == y[0] else None
+        if x[1] is not None and y[1] is not None:
+            return 0 if x[1] == y[1] else None
+        return 1
+
+    edges, cand = [], {}
+    for sig in sorted(twins, key=lambda k: json.dumps(k, default=str)):
+        for c, cb in twins[sig]["cc"]:
+            for b, bb in twins[sig]["bt"]:
+                conf = same_bill(cb, bb)
+                if conf is not None:
+                    edges.append((conf, c["key"], b["key"], c, b))
+                    cand[c["key"]] = cand.get(c["key"], 0) + 1
+                    cand[b["key"]] = cand.get(b["key"], 0) + 1
+    edges.sort(key=lambda e: e[:3])
+    used, dup_cents = set(), []
+    for conf, ck, bk, c, b in edges:
+        if ck in used or bk in used:
+            continue
+        used.update((ck, bk))
+        dup_cents.append(b["cents"] if b["status"] == "posted" and b["cents"] is not None else 0)
+        b["status"] = "duplicate"
+        links.append(("duplicate_cross_id", bk, ck, 0, 0))
 
     # ---------------------------------------------------------------- bill payments
     pays = []
@@ -338,7 +371,8 @@ def compute(conn, cut):
     counts.update({
         "fx_missing_brl": sum(1 for e in tx if e["role"] == "fx_no_brl"),
         "bill_only_fx_check": {k: checks.count(k) for k in ("ok", "tax_sized", "odd", "no_reference")},
-        "suspected_card_duplicates": {"rows": len(dups), "value": brl(sum(dups))},
+        "card_cross_id_duplicates": {"pairs": len(dup_cents), "posted_value_removed": brl(sum(dup_cents)),
+                                     "ambiguous_rows": sum(1 for v in cand.values() if v > 1)},
         "transactions_total": len(tx),
         "account_transactions": sum(1 for e in tx if e["kind"] == "account"),
         "card_transactions": sum(1 for e in tx if e["kind"] == "card"),
@@ -361,12 +395,14 @@ def compute(conn, cut):
         },
     })
     excluded = {"mirror_bill_payment": 0, "mirror_card_payment": 0, "mirror_fx": 0, "mirror_loan_release": 0,
-                "pending": 0}
+                "pending": 0, "duplicate_cross_id": 0}
     for e in allents:
         if e["cents"] is None:
             continue
         if e["status"] == "pending":
             excluded["pending"] += e["cents"]
+        elif e["status"] == "duplicate":
+            excluded["duplicate_cross_id"] += e["cents"]
         elif e["role"] in excluded:
             excluded[e["role"]] += e["cents"]
     inflow = sum(v[0] for v in months.values())
@@ -404,8 +440,9 @@ def restatements(prev, cur):
             x, y = part(old.get(k)), part(new.get(k))
             if x == y or m not in (x and x[0], y and y[0]):
                 continue
+            now = new.get(k) and (new[k]["role"] if new[k]["status"] == "posted" else new[k]["status"])
             why = ("row seen later" if k not in old else "pending row posted" if old[k]["status"] == "pending"
-                   else "became " + new[k]["role"] if k in new and x and not y else "row values changed")
+                   else "became " + now if k in new and x and not y else "row values changed")
             causes[why] = causes.get(why, 0) + 1
         out.append({"month": m, "inflow_before": a["inflow"], "inflow_after": b["inflow"],
                     "outflow_before": a["outflow"], "outflow_after": b["outflow"],

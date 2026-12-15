@@ -115,8 +115,11 @@ def render(conn, user, cut, led, an, rows):
         "<h2>Data warnings</h2>",
         _table(("What", "Count", "Value"), [
             ("foreign rows without a BRL value (excluded)", led["counts"]["fx_missing_brl"], "unknown"),
-            ("card rows suspected to be counted twice under two ids (still counted)",
-             led["counts"]["suspected_card_duplicates"]["rows"], led["counts"]["suspected_card_duplicates"]["value"]),
+            ("card rows dropped as the same event under two ids (CC copy kept)",
+             led["counts"]["card_cross_id_duplicates"]["pairs"],
+             led["counts"]["card_cross_id_duplicates"]["posted_value_removed"]),
+            ("card rows with more than one cross-id candidate", led["counts"]["card_cross_id_duplicates"]["ambiguous_rows"],
+             ""),
         ] + [("bill-only foreign rows, BRL check: " + k, v, "") for k, v in led["counts"]["bill_only_fx_check"].items()]),
         "<h2>Mirrors, pending, replaced</h2>",
         _table(("What", "Count"), misc),

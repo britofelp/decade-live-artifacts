@@ -1,4 +1,4 @@
-"""Append-only decision log, model-call log, corrections and pseudonyms. Assumes D-001 (proposed).
+"""Append-only decision log, model-call log, corrections and pseudonyms. Follows D-001 (accepted 2026-12-14).
 
 Enforced by SQLite triggers, not by convention: no UPDATE or DELETE; a second decision on a key must name the latest
 one in `supersedes`; only a user decision may supersede a user decision.

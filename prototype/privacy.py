@@ -1,4 +1,4 @@
-"""What may leave the machine, and how people are named in outputs (D-006, D-008). Assumes D-001 (proposed).
+"""What may leave the machine, and how people are named in outputs (D-006, D-008). Follows D-001 (accepted 2026-12-14).
 
 Policy: a word leaves only if it is known to be safe. Tokens with digits are always dropped (CPF-like numbers,
 dates, document ids). Descriptor classes:

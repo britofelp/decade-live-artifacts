@@ -121,7 +121,7 @@ def run_cut(conn, base, user, cut, out_root, mode, jsonl_path, client=None):
         "pending": c["pending"], "replaced": c["replaced_by_id"] + c["replaced_linked"], "matured": c["matured"],
         "mirrors": c["mirrors"], "totals": led["totals"],
         "restated_closed_months": led["restated_closed_months"], "fx_missing_brl": c["fx_missing_brl"],
-        "bill_only_fx_check": c["bill_only_fx_check"], "suspected_card_duplicates": c["suspected_card_duplicates"],
+        "bill_only_fx_check": c["bill_only_fx_check"], "card_cross_id_duplicates": c["card_cross_id_duplicates"],
         "model_calls": {m: spent["calls"].get(m, 0) for m in ("haiku", "sonnet", "opus")},
         "tokens_in": spent["tokens_in"], "tokens_out": spent["tokens_out"], "cost_usd": round(spent["cost_usd"], 6),
         "cost_note": COST_NOTE, "keys_total": len(keys), "new_keys": len(keys - known),

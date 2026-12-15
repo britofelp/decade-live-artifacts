@@ -1,4 +1,4 @@
-"""Corrections (R4) as typed operations, appended once and honoured by every later cut. Assumes D-001 (proposed).
+"""Corrections (R4) as typed operations, appended once and honoured by every later cut. Follows D-001 (accepted 2026-12-14).
 
 reclassify  rows of a payee (name words), key, MCC or transaction -> a label; a new label is allowed (say, rent).
             With --min-amount/--max-amount it applies row by row, so other transfers to the same person keep theirs.
