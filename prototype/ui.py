@@ -8,7 +8,10 @@
 On first use runs/u<N>/store.sqlite is copied to runs/ui/u<N>/store.sqlite without the demonstration corrections
 (report.without). Only that copy is ever written to: an answer typed on the page never reaches the main store.
 Requests in free text go through corrections.propose on a copy of that store that stops at the month shown; the call, the
-prompt and the proposal are then kept in the UI's store with that month. Nothing applies before Confirmar.
+prompt and the proposal are then kept in the UI's store with that month. They apply only after Confirmar, and only as
+previewed: if something changed since, the page shows a new preview. An answer that is a category name applies at once.
+Months added to the main store later are brought into the copy when the page is loaded; the person's corrections keep
+their months (App._sync).
 The button at the top puts one person back to the original: the changed copy is kept beside it as snapshot-<n>.sqlite, so
 the reset can be undone, and a new copy is made from the main store.
 The page data is in ui_data.py, the page itself in ui.html.
@@ -71,6 +74,7 @@ class App:
         self.client, self.model, self.asking = client, model, threading.Lock()
         self.lock = threading.Lock()  # one request at a time: the holder's denylist is a module global
         self.views, self.late, self.holder_of = collections.OrderedDict(), {}, None
+        self.synced, self.notice = {}, {}  # per user: the main store's file stamp last compared, and what came of it
 
     def users(self):
         found = {int(m.group(1)) for m in (re.match(r"^u(\d+)$", d) for d in (
@@ -83,8 +87,12 @@ class App:
     def reset(self):
         for n in self.users():
             shutil.rmtree(os.path.dirname(self._path(n)), ignore_errors=True)
-        self.views.clear()
-        self.late.clear()
+            self._drop(n)
+
+    def _drop(self, n):
+        """Forget what was computed for this person: the store changed."""
+        for k in [k for k in self.views if k[0] == n]:
+            self.views.pop(k).conn.close()
 
     def _snapshots(self, n):
         """Changed copies kept by earlier resets, oldest first."""
@@ -121,9 +129,9 @@ class App:
                 else:
                     last = int(re.search(r"(\d+)\.sqlite$", kept[-1]).group(1)) if kept else 0
                     os.replace(path, os.path.join(os.path.dirname(path), "snapshot-%d.sqlite" % (last + 1)))
-                for k in [k for k in self.views if k[0] == n]:
-                    self.views.pop(k).conn.close()
-                self.late.pop(n, None)
+                self._drop(n)
+                for d in (self.late, self.synced, self.notice):
+                    d.pop(n, None)
                 return {"status": "restored" if undo else "reset", "changes": changes}
         finally:
             self.asking.release()
@@ -142,16 +150,50 @@ class App:
                 mem = report.without(src, report.demo_ids(src))
             finally:
                 src.close()
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            tmp = sqlite3.connect(path + ".tmp")
-            mem.backup(tmp)
-            mem.close()
-            dec.init(tmp)  # puts back the triggers that keep the log append-only
-            tmp.commit()
-            tmp.close()
-            os.replace(path + ".tmp", path)
+            self._save(mem, path)
         self._holder(n)
         return sqlite3.connect(path)
+
+    def _sync(self, n):
+        """Bring months the main store gained since the copy was made. The copy is built again from the main store and the
+        person's own corrections, model calls and proposals are appended to it, in order and with their months. Only if
+        all the copy took from the main store is still there as it was; otherwise the copy stays and the page says so."""
+        main, path = os.path.join(self.runs_root, "u%d" % n, "store.sqlite"), self._path(n)
+        if not os.path.exists(main) or not os.path.exists(path):
+            return
+        stamp = [(s.st_mtime_ns, s.st_size) for s in (os.stat(main + x) for x in ("", "-wal") if os.path.exists(main + x))]
+        if self.synced.get(n) == stamp:
+            return
+        src, ui = sqlite3.connect("file:%s?mode=ro" % quote(main), uri=True), sqlite3.connect(path)
+        try:
+            if not src.execute("SELECT 1 FROM sqlite_master WHERE name='decisions'").fetchone() or not ud.cuts_of(src):
+                return
+            new = report.without(src, report.demo_ids(src))
+            self.notice[n] = ud.bring(ui, new)
+            if self.notice[n] == "new":
+                self.notice[n] = None
+                self._save(new, path)
+                self._drop(n)
+                self.late.pop(n, None)
+            self.synced[n] = stamp
+        except sqlite3.OperationalError:  # a run is writing: next page load
+            pass
+        finally:
+            src.close()
+            ui.close()
+
+    @staticmethod
+    def _save(mem, path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if os.path.exists(path + ".tmp"):
+            os.remove(path + ".tmp")
+        tmp = sqlite3.connect(path + ".tmp")
+        mem.backup(tmp)
+        mem.close()
+        dec.init(tmp)  # puts back the triggers that keep the log append-only
+        tmp.commit()
+        tmp.close()
+        os.replace(path + ".tmp", path)
 
     def _holder(self, n):
         if self.holder_of != n:
@@ -193,6 +235,9 @@ class App:
                 store.close()
 
     def page(self, u, cut):
+        with self.lock:
+            if not self.asking.locked():  # a call under way will write to the copy it read
+                self._sync(self._user(u))
         return self._with(u, cut, lambda s, v: self._page(v))
 
     def detail(self, u, cut, scope, month):
@@ -208,13 +253,12 @@ class App:
             changes = self._changes(store)
         finally:
             store.close()
-        return dict(ud.page(v), users=self.users(), model=self.model, changes=changes,
+        return dict(ud.page(v), users=self.users(), model=self.model, changes=changes, notice=self.notice.get(n),
                     undo=not changes and bool(self._snapshots(n)))
 
     def _fresh(self, n, cut):
         """The view again after something was stored for this person."""
-        for k in [k for k in self.views if k[0] == n]:
-            self.views.pop(k).conn.close()
+        self._drop(n)
         store, v = self._view(n, cut)
         store.close()
         return v
@@ -239,7 +283,8 @@ class App:
                    "uma categoria. Para responder com uma frase, inicie a página com --model claude."}
         else:
             out = self.ask(u, cut, text, choices, ref)
-        return dict(out, create=text if out["status"] == "refused" and ud.can_create(text) else None)
+        new = out["status"] == "refused" and self._with(u, cut, lambda s, v: ud.can_create(v, text))
+        return dict(out, create=text if new else None)
 
     def ask(self, u, cut, text, choices=(), ref=None):
         """One request in free text -> proposal, question or refusal. With ref it can only be about that question's payee."""
@@ -255,13 +300,16 @@ class App:
                 finally:
                     store.close()
                 store, v = self._view(n, cut)  # another request may have dropped the view during the call
-                store.close()
-                return ud.reply_json(v, r)
+                try:
+                    return ud.reply_json(v, r, store)
+                finally:
+                    store.close()
         finally:
             self.asking.release()
 
     def decide(self, u, pid, tok, yes):
-        """Confirm or discard a proposal of this person. It applies at the month it was made for, whatever is on screen."""
+        """Confirm or discard a proposal of this person. It applies at the month it was made for, whatever is on screen.
+        If another change was stored since its preview, nothing applies and the new preview is returned instead."""
         with self.lock:
             n = self._user(u)
             store = self._store(n)
@@ -269,11 +317,14 @@ class App:
                 if not yes:
                     ud.discard(store, pid, tok)
                     return {"status": "discarded"}
-                cut = ud.confirm(store, pid, tok)
+                cut, again = ud.confirm(store, pid, tok)
+                if again:
+                    s, v = self._view(n, cut)
+                    s.close()
+                    return ud.reply_json(v, again, store)
             finally:
                 store.close()
-            for k in [k for k in self.views if k[0] == n]:
-                self.views.pop(k).conn.close()
+            self._drop(n)
             return {"status": "confirmed", "cut": cut}
 
 

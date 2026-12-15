@@ -24,9 +24,11 @@ from test_judgment import CNPJ, CPF, CUTS, MEI, PERSON, Env  # noqa: E402
 
 
 class Ui(Env):
+    ran = CUTS  # cuts the main store holds when the page is first opened
+
     def setUp(self):
         super().setUp()
-        for c in CUTS:
+        for c in self.ran:
             self.cut(c)
         self.store = os.path.join(self.tmp.name, "u7", "store.sqlite")
         with closing(sqlite3.connect(self.store)) as c:
@@ -113,7 +115,7 @@ class Answers(Ui):
         self.assertLess(r["after"], r["before"])
         self.assertEqual(len(r["page"]["questions"]["answered"]), 1)
         self.app.page(7, CUTS[-1])
-        key = [e["dkey"] for e in self.app.views[(7, CUTS[-1])].rows if ud.ref(e["dkey"]) == q["ref"]][0]
+        key = [e["dkey"] for e in self.app.views[(7, CUTS[-1])].rows if ud.ref(jd.party_key(e["dkey"])) == q["ref"]][0]
         for c in CUTS[2:]:
             p = self.app.page(7, c)
             rows = [e for e in self.app.views[(7, c)].rows if e["dkey"] == key]
@@ -216,7 +218,7 @@ class Requests(Ui):
 
     def rows(self, cut, ref):
         self.app.page(7, cut)
-        return [e for e in self.app.views[(7, cut)].rows if ud.ref(e["dkey"]) == ref]
+        return [e for e in self.app.views[(7, cut)].rows if ud.ref(jd.party_key(e["dkey"])) == ref]
 
     def yes(self, p):
         return self.app.decide(7, p["id"], p["token"], True)
@@ -244,7 +246,7 @@ class Requests(Ui):
         for c in CUTS[2:]:
             mine = self.rows(c, q["ref"])
             self.assertTrue(mine and all(e["label"] == "housing" for e in mine))
-            self.assertEqual({ud.ref(e["dkey"]) for e in self.app.views[(7, c)].rows if e["source"] == "user"}, {q["ref"]})
+            self.assertEqual({ud.ref(jd.party_key(e["dkey"])) for e in self.app.views[(7, c)].rows if e["source"] == "user"}, {q["ref"]})
             self.assertEqual(self.app.page(7, c)["questions"]["answered"][0]["text"], "é meu aluguel")
         self.assertTrue(all(e["source"] != "user" for e in self.rows(CUTS[1], q["ref"])))
         self.assertEqual(len(self.claude.bodies), 1)
@@ -261,7 +263,7 @@ class Requests(Ui):
             self.assertNotIn(w.lower(), self.claude.bodies[0].lower())
         self.yes(p)
         self.app.page(7, CUTS[2])
-        self.assertEqual({ud.ref(e["dkey"]) for e in self.app.views[(7, CUTS[2])].rows if e["source"] == "user"}, {ref})
+        self.assertEqual({ud.ref(jd.party_key(e["dkey"])) for e in self.app.views[(7, CUTS[2])].rows if e["source"] == "user"}, {ref})
 
     def test_replies_that_do_not_answer_the_question_are_refused_and_kept_on_record(self):
         ref = self.question(CUTS[2], person=True)["ref"]
