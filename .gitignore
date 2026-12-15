@@ -27,3 +27,4 @@ runs/
 # Test and lint caches
 .coverage
 coverage.md
+!prototype/engine_first_prompt.json

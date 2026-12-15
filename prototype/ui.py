@@ -1,4 +1,5 @@
-"""Web UI: one page per user and cut, served on this machine only. Standard library; opening it never calls a model.
+"""Web UI, served on this machine only: / the opening, /app one person at one month, /explore the engines compared.
+Standard library; opening a page never calls a model.
 
   python3 prototype/ui.py                 # http://127.0.0.1:8765
   python3 prototype/ui.py --port 9000
@@ -14,7 +15,9 @@ Months added to the main store later are brought into the copy when the page is 
 their months (App._sync).
 The button at the top puts one person back to the original: the changed copy is kept beside it as snapshot-<n>.sqlite, so
 the reset can be undone, and a new copy is made from the main store.
-The page data is in ui_data.py, the page itself in ui.html.
+The product's data is in ui_data.py and its page in ui.html; the opening is home.html; the exploration is explore.py and
+explore.html, and reads saved results only, never a person's copy. page.css and page.js are shared by the three.
+Addresses from before the opening existed (/?u=1&m=2026-04) forward to /app.
 
 Safety: bound to 127.0.0.1; every request needs a localhost Host header (DNS rebinding); a POST also needs the page's own
 Origin and a JSON body. The holder's details are read from the export into memory, as in run.py, so names are masked the
@@ -31,7 +34,7 @@ import shutil
 import sqlite3
 import sys
 import threading
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,6 +42,7 @@ sys.path.insert(0, HERE)
 import chat  # noqa: E402
 import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
+import explore  # noqa: E402
 import privacy as pv  # noqa: E402
 import questions  # noqa: E402
 import report  # noqa: E402
@@ -48,6 +52,8 @@ from run import ROOT, find_export  # noqa: E402
 
 MAX_BODY = 8192
 MAX_VIEWS = 8  # each holds a copy of the store in memory
+PAGES = {"/": "home.html", "/app": "ui.html", "/explore": "explore.html"}
+ASSETS = {"/page.css": "text/css; charset=utf-8", "/page.js": "text/javascript; charset=utf-8"}
 
 
 class Missing(Exception):
@@ -77,6 +83,7 @@ class App:
         self.client, self.model, self.asking = client, model, threading.Lock()
         self.lock = threading.Lock()  # one request at a time: the holder's denylist is a module global
         self.views, self.late, self.holder_of = collections.OrderedDict(), {}, None
+        self.live = explore.LiveTest(client, model, self.asking, os.path.join(runs_root, "live"))
         self.synced, self.notice = {}, {}  # per user: the main store's file stamp last compared, and what came of it
 
     def users(self):
@@ -422,7 +429,7 @@ def handler(app):
         def log_message(self, *a):
             pass
 
-        def _send(self, code, body, ctype="application/json; charset=utf-8", csp="default-src 'none'"):
+        def _send(self, code, body, ctype="application/json; charset=utf-8", csp="default-src 'none'", location=None):
             b = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
             for k, v in (("Content-Type", ctype), ("Content-Length", str(len(b))), ("Cache-Control", "no-store"),
@@ -430,8 +437,18 @@ def handler(app):
                          ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
                          ("Cross-Origin-Resource-Policy", "same-origin")):
                 self.send_header(k, v)
+            if location:
+                self.send_header("Location", location)
             self.end_headers()
             self.wfile.write(b)
+
+        def _page(self, name: str) -> None:
+            nonce = secrets.token_urlsafe(16)
+            with open(os.path.join(HERE, name), encoding="utf-8") as f:
+                html = f.read().replace("{{nonce}}", nonce)
+            self._send(200, html.encode("utf-8"), "text/html; charset=utf-8",
+                       "default-src 'none'; script-src 'nonce-%s'; style-src 'nonce-%s'; connect-src 'self'; "
+                       "img-src data:" % (nonce, nonce))
 
         def _host_ok(self):
             port = self.server.server_address[1]
@@ -442,7 +459,7 @@ def handler(app):
                 self._send(200, fn())
             except Missing as e:
                 self._send(200, {"missing": {"text": e.args[0], "command": e.args[1]}, "users": app.users()})
-            except ud.Refused as e:
+            except (ud.Refused, explore.Refused) as e:
                 self._send(422, {"error": str(e)})
             except (KeyError, IndexError):
                 self._send(404, {"error": "Não encontrado."})
@@ -456,13 +473,18 @@ def handler(app):
             url = urlsplit(self.path)
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
             u, m = q.get("u", ""), q.get("m")
-            if url.path == "/":
-                nonce = secrets.token_urlsafe(16)
-                with open(os.path.join(HERE, "ui.html"), encoding="utf-8") as f:
-                    html = f.read().replace("{{nonce}}", nonce)
-                return self._send(200, html.encode("utf-8"), "text/html; charset=utf-8",
-                                  "default-src 'none'; script-src 'nonce-%s'; style-src 'nonce-%s'; connect-src 'self'; "
-                                  "img-src data:" % (nonce, nonce))
+            old = {k: v for k, v, ok in (("u", u, r"\d{1,4}"), ("m", m or "", r"\d{4}-\d{2}")) if re.fullmatch(ok, v, re.ASCII)}
+            if url.path == "/" and old:
+                return self._send(302, b"", "text/plain; charset=utf-8", location="/app?" + urlencode(old))
+            if url.path in PAGES:
+                return self._page(PAGES[url.path])
+            if url.path in ASSETS:
+                with open(os.path.join(HERE, url.path[1:]), "rb") as f:
+                    return self._send(200, f.read(), ASSETS[url.path])
+            if url.path == "/api/home":
+                return self._run(lambda: {"users": app.users(), "model": app.model})
+            if url.path == "/api/explore":
+                return self._run(lambda: dict(explore.page(), live=app.live.status()))
             if url.path == "/api/page":
                 return self._run(lambda: app.page(u or app.users()[0], m))
             if url.path == "/api/detail":
@@ -486,10 +508,12 @@ def handler(app):
                 path = urlsplit(self.path).path
                 kind = {"/api/answer": {"u", "m", "ref", "text"}, "/api/chat": {"u", "m", "text"}, "/api/pick": {"u", "m", "after", "choice"}, "/api/clear-chat": {"u"},
                         "/api/confirm": {"u", "id", "token"}, "/api/discard": {"u", "id", "token"},
-                        "/api/reset": {"u"}, "/api/undo-reset": {"u"}}.get(path)
+                        "/api/reset": {"u"}, "/api/undo-reset": {"u"}, "/api/route": {"text"},
+                        "/api/live/estimate": {"case", "engine"}, "/api/live/run": {"token"}}.get(path)
                 if kind is None:
                     return self._send(404, {"error": "Não encontrado."})
                 assert isinstance(d, dict) and kind <= set(d)
+                assert not path.startswith("/api/live/") or kind == set(d)  # no text and no code for the live test
                 assert all(isinstance(d[k], (str, int)) for k in kind)
                 choices = d.get("choices", [])
                 assert isinstance(choices, list) and len(choices) <= 10 and all(isinstance(c, str) for c in choices)
@@ -497,6 +521,12 @@ def handler(app):
                     assert type(d["id"]) is int
             except (ValueError, KeyError, TypeError, AssertionError):
                 return self._send(400, {"error": "Pedido inválido."})
+            if path == "/api/route":
+                return self._run(lambda: explore.route(str(d["text"])))
+            if path == "/api/live/estimate":
+                return self._run(lambda: app.live.estimate(str(d["case"]), str(d["engine"])))
+            if path == "/api/live/run":
+                return self._run(lambda: app.live.run(str(d["token"])))
             if path == "/api/answer":
                 return self._run(lambda: app.answer(d["u"], str(d["m"]), str(d["ref"]), str(d["text"]), d.get("create") is True,
                                                     choices))
@@ -531,7 +561,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     client = None
     if a.model == "claude":
-        client = ClaudeCodeClient(os.path.join(a.runs_root, "model_budget.json"))  # shared limit: 300 calls, US$5
+        client = ClaudeCodeClient(os.path.join(a.runs_root, "model_budget.json"))  # shared limit: 900 calls, US$12
     elif a.model.startswith("fake:"):
         client = FakeClient(a.model[5:])
     elif a.model != "none":

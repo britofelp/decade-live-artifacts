@@ -41,6 +41,7 @@ _none yet_
 - `evaluation.md`: five engines on 42 cases with locked answers. Ours loses on requests, and is level with `resolve_once` on categories. No overall score. Status: draft
 - `../benchmark/README.md`: the same five engines against 42 cases whose answers were locked first; how to run it, what each engine cannot give, and what a real run costs. No real run yet
 - `build/2026-12-15-telemetry-wiring.md`: timing and token records: the migration of old stores, the call sites, and what the page does when a copy fails. Status: draft
+- `build/2026-12-15-increment-7-pages.md`: three pages: an opening chat, the product at `/app`, and the engines compared at `/explore` with every figure checked against the files. The benchmark section and the live test wait for real runs. Status: draft
 
 ## Verification (`verification/`)
 - `verification/2026-12-15-submission.md`: the final submission, PASS WITH ISSUES pending fixes (6 majors; 5 fixed and not yet confirmed, the video still to be recorded)

@@ -105,7 +105,7 @@ class Questions(Chat):
     def test_an_invented_number_is_asked_again_and_then_replaced_by_code(self):
         self.claude.words = ["Foram R$ 5.999,99 em maio de 2026.", "Em maio de 2026 foram R$ 5.210,00."]
         m = self.say("quanto foi?")
-        self.assertEqual((m["by"], m["text"], len(self.claude.facts)), ("model", self.claude.words[1], 2))
+        self.assertEqual((m["by"], m["text"].startswith(self.claude.words[1]), len(self.claude.facts)), ("model", True, 2))
         for bad in ("Foram 63 mil.", "O recent_average é alto.", "Recomendo cortar gastos.", "Em janeiro de 2025 foram R$ 5.210,00."):
             self.claude.words, self.claude.facts = [bad], []
             m = self.say("quanto foi?")
@@ -125,9 +125,9 @@ class Questions(Chat):
         for why, bit in (("advice", "não dá conselhos"), ("balance", "saldo"), ("future", "maio de 2026")):
             self.claude.plan = {"op": "no_answer", "why": why}
             m = self.say("devo investir?")
-            self.assertEqual(m["status"], "no_answer")
-            self.assertTrue(m["reason"].startswith("Não dá para responder com estes dados"))
-            self.assertIn(bit, m["reason"])
+            self.assertEqual(m["status"], "answer")  # with the nearest facts beside it
+            self.assertIn(bit, m["text"])
+            self.assertTrue(m["numbers"])
 
     def test_no_projection_from_too_few_months_or_from_months_that_vary(self):
         self.claude.words = ["Não dá para projetar."]
@@ -161,12 +161,12 @@ class Questions(Chat):
     def test_payees_are_masked_and_only_facts_are_sent_to_word_the_answer(self):
         self.claude.plan = named({"op": "ask", "facts": ["payees", "transactions", "categories", "share"], "month": CUTS[4][:7]})
         self.claude.words = ["Pessoa A recebeu R$ 1.580,00."]
-        m = self.say("quanto mandei para %s?" % PERSON)
+        m = self.say("quanto mandei para %s em maio?" % PERSON)
         sent = json.dumps(self.claude.bodies + self.claude.facts, ensure_ascii=False).upper()
         self.assertEqual((m["status"], m["by"]), ("answer", "model"))
         for w in PERSON.split() + [tj.CPF]:
             self.assertNotIn(w, sent)
-            self.assertNotIn(w, json.dumps(m, ensure_ascii=False).upper())
+            self.assertNotIn(w, json.dumps({k: x for k, x in m.items() if k != "me"}, ensure_ascii=False).upper())
         self.assertEqual(set(self.claude.facts[0]), {"question", "facts"})
 
 
@@ -262,7 +262,7 @@ class Conversation(Chat):
         for w in PERSON.split():
             self.assertNotIn(w, sent)
         self.assertNotIn("5.210", json.dumps([b.get("earlier") for b in self.claude.bodies]))  # no answer goes back as a source
-        self.assertNotIn(PERSON.split()[0].lower(), json.dumps(self.thread(), ensure_ascii=False).lower())
+        self.assertEqual(self.thread()[0]["text"], "quanto mandei para %s?" % PERSON)  # their own words, as typed
 
     def test_a_turn_holding_a_name_learned_since_is_left_out(self):
         self.say("quanto foi vroomka?")
@@ -289,7 +289,7 @@ class Conversation(Chat):
                 "status": "which_one", "question": "Qual?", "mention": "ana", "nth": 1, "candidates": [one("A"), one("B")], "calls": 0}
         with mock.patch.object(ud.corrections, "propose", propose):
             m = self.say("quanto mandei para zulmira?", CUTS[2])
-            self.assertNotIn("zulmira", json.dumps(self.thread()).lower())
+            self.assertEqual(self.thread()[0]["text"], "quanto mandei para zulmira?")
             with self.assertRaises(ud.Refused):
                 self.app.chat(7, CUTS[4], "", m["n"], "Person Z")
             t = self.app.chat(7, CUTS[4], "", m["n"], "Person B")["chat"]

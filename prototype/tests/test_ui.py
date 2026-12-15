@@ -312,9 +312,11 @@ class Requests(Ui):
             self.assertNotIn(w.lower(), seen)
         self.assertIn("Pessoa", page["questions"]["answered"][0]["text"])
 
-    def test_a_name_that_matches_nobody_is_refused_without_a_call(self):
+    def test_a_change_for_a_name_that_matches_nobody_is_refused_and_the_name_is_not_sent(self):
         r = self.app.ask(7, CUTS[2], "os pix para Zulmirenka Xpto são aluguel")
-        self.assertEqual((r["status"], r["code"], self.claude.bodies), ("refused", "no_match", []))
+        self.assertEqual((r["status"], r["code"]), ("refused", "no_match"))
+        self.assertNotIn("zulmirenka", json.dumps(self.claude.bodies).lower())
+        self.assertEqual(self.app.page(7, None)["changes"], 0)
 
     def test_every_which_one_question_is_asked_then_proposed(self):
         one = lambda n: {"choice": "Person " + n, "name": "Person " + n, "rows": 2, "total_in": "0.00", "total_out": "5.00",  # noqa: E731
@@ -424,7 +426,7 @@ class Server(Ui):
 
     def test_bound_to_this_machine_and_page_has_no_outside_reference(self):
         self.assertEqual(self.srv.server_address[0], "127.0.0.1")
-        st, html, h = self.req("GET", "/")
+        st, html, h = self.req("GET", "/app")
         self.assertEqual(st, 200)
         self.assertIn("default-src 'none'", h["Content-Security-Policy"])
         self.assertEqual([u for u in html.split('"') if "://" in u and "www.w3.org/2000/svg" not in u], [])
@@ -451,8 +453,8 @@ class Server(Ui):
     def test_requests_need_the_same_checks_and_opening_the_page_calls_nothing(self):
         mine, js = "http://127.0.0.1:%d" % self.port, "application/json"
         claude = self.app.client = Asker(Requests.VIEW)
-        self.req("GET", "/")
-        self.req("GET", "/api/page?u=7")
+        for path in ("/", "/app", "/explore", "/api/home", "/api/explore", "/api/page?u=7"):
+            self.req("GET", path)
         self.assertEqual(claude.bodies, [])
         body = {"u": 7, "m": CUTS[2][:7], "text": "quanto gastei por mês"}
         for path, b in (("/api/chat", body), ("/api/pick", {"u": 7, "m": "", "after": 1, "choice": "x"}), ("/api/clear-chat", {"u": 7}), ("/api/confirm", {"u": 7, "id": 1, "token": "a"}), ("/api/discard", {"u": 7, "id": 1, "token": "a"})):

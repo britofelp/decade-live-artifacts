@@ -78,8 +78,10 @@ module = [
     "corrections",
     "decisions",
     "engines",
+    "intent",
     "judgment",
     "names",
+    "picture",
     "privacy",
     "questions",
     "report",
@@ -87,6 +89,7 @@ module = [
     "sandbox",
     "ui",
     "ui_data",
+    "wording",
 ]
 allow_untyped_calls = true
 allow_untyped_defs = true

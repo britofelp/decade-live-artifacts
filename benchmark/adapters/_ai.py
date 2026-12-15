@@ -186,8 +186,6 @@ def masked(step: Step, conn: Any, rows: list[Json], deny: set[str]) -> str | Non
         got = names.resolve(conn, rows, deny, step.cut, text)
         if "which" in got:
             hold(got["which"], "(%s)" % " ou ".join(c["name"] for c in got["candidates"]))
-        elif "nobody" in got:
-            hold(got["nobody"], "(nome que nenhum favorecido tem)")
         else:
             break
     else:
