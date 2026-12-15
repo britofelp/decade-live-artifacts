@@ -1,11 +1,14 @@
-"""Web UI: one page per user and cut, served on this machine only. Standard library, no model call, no outside request.
+"""Web UI: one page per user and cut, served on this machine only. Standard library; opening it never calls a model.
 
   python3 prototype/ui.py                 # http://127.0.0.1:8765
   python3 prototype/ui.py --port 9000
+  python3 prototype/ui.py --model claude  # the two boxes that take free text may call Claude, only on submit
   python3 prototype/ui.py --reset         # throw the UI's copies (and the answers in them) away and start again
 
 On first use runs/u<N>/store.sqlite is copied to runs/ui/u<N>/store.sqlite without the demonstration corrections
 (report.without). Only that copy is ever written to: an answer typed on the page never reaches the main store.
+Requests in free text go through corrections.propose on a copy of that store that stops at the month shown; the call, the
+prompt and the proposal are then kept in the UI's store with that month. Nothing applies before Confirmar.
 The page data is in ui_data.py, the page itself in ui.html.
 
 Safety: bound to 127.0.0.1; every request needs a localhost Host header (DNS rebinding); a POST also needs the page's own
@@ -32,9 +35,10 @@ import decisions as dec  # noqa: E402
 import privacy as pv  # noqa: E402
 import report  # noqa: E402
 import ui_data as ud  # noqa: E402
+from llm import ClaudeCodeClient, FakeClient  # noqa: E402
 from run import ROOT, find_export  # noqa: E402
 
-MAX_BODY = 4096
+MAX_BODY = 8192
 MAX_VIEWS = 8  # each holds a copy of the store in memory
 
 
@@ -42,9 +46,27 @@ class Missing(Exception):
     """This user cannot be shown yet; (what is missing, the command to run)."""
 
 
+class _Waiting:
+    """The model client as the engine sees it. While a call is out, other requests for the page may be served; the holder's
+    words are loaded again before the engine goes on, since another person may have been shown meanwhile."""
+
+    def __init__(self, app, n):
+        self.app, self.n = app, n
+
+    def call(self, *a):
+        self.app.lock.release()
+        try:
+            return self.app.client.call(*a)
+        finally:
+            self.app.lock.acquire()
+            self.app._holder(self.n)
+
+
 class App:
-    def __init__(self, runs_root, data_root, export_dir=None):
+    def __init__(self, runs_root, data_root, export_dir=None, ui_root=None, client=None, model="none"):
         self.runs_root, self.data_root, self.export_dir = runs_root, data_root, export_dir
+        self.ui_root = ui_root or os.path.join(runs_root, "ui")
+        self.client, self.model, self.asking = client, model, threading.Lock()
         self.lock = threading.Lock()  # one request at a time: the holder's denylist is a module global
         self.views, self.late, self.holder_of = collections.OrderedDict(), {}, None
 
@@ -54,10 +76,11 @@ class App:
         return sorted(found if self.export_dir else found | {1, 2, 3})
 
     def _path(self, n):
-        return os.path.join(self.runs_root, "ui", "u%d" % n, "store.sqlite")
+        return os.path.join(self.ui_root, "u%d" % n, "store.sqlite")
 
     def reset(self):
-        shutil.rmtree(os.path.join(self.runs_root, "ui"), ignore_errors=True)
+        for n in self.users():
+            shutil.rmtree(os.path.dirname(self._path(n)), ignore_errors=True)
         self.views.clear()
         self.late.clear()
 
@@ -83,6 +106,10 @@ class App:
             tmp.commit()
             tmp.close()
             os.replace(path + ".tmp", path)
+        self._holder(n)
+        return sqlite3.connect(path)
+
+    def _holder(self, n):
         if self.holder_of != n:
             try:
                 export = self.export_dir or find_export(self.data_root, n)
@@ -91,7 +118,6 @@ class App:
                               "do titular, então a página não é mostrada. O passo 2 do README diz onde colocá-los." % n, "")
             pv.load_holder(os.path.join(export, "customer_data.json"))
             self.holder_of = n
-        return sqlite3.connect(path)
 
     def _view(self, n, cut):
         """(store, view); the caller holds the lock and closes the store. cut may be a month; none or unknown: newest."""
@@ -123,7 +149,7 @@ class App:
                 store.close()
 
     def page(self, u, cut):
-        return dict(self._with(u, cut, lambda s, v: ud.page(v)), users=self.users())
+        return self._with(u, cut, lambda s, v: self._page(v))
 
     def detail(self, u, cut, scope, month):
         return self._with(u, cut, lambda s, v: ud.detail(v, scope, month))
@@ -131,18 +157,73 @@ class App:
     def trace(self, u, cut, row):
         return self._with(u, cut, lambda s, v: ud.trace(v, row))
 
-    def answer(self, u, cut, ref, text):
+    def _page(self, v):
+        return dict(ud.page(v), users=self.users(), model=self.model)
+
+    def _fresh(self, n, cut):
+        """The view again after something was stored for this person."""
+        for k in [k for k in self.views if k[0] == n]:
+            self.views.pop(k).conn.close()
+        store, v = self._view(n, cut)
+        store.close()
+        return v
+
+    def answer(self, u, cut, ref, text, create=False, choices=()):
+        """A category name applies at once. Anything else is a proposal about that payee, or, with the model off, a refusal
+        that offers to create a category with exactly that name."""
         def go(store, v):
             before = ud.unexplained(v)["both"]
-            label, new = ud.answer(store, v, ref, text)
-            for k in [k for k in self.views if k[0] == self._user(u)]:
+            done = ud.answer(store, v, ref, text, create)
+            if not done:
+                return None
+            v2 = self._fresh(self._user(u), v.cut)
+            return {"status": "applied", "page": self._page(v2), "ref": ref, "label": v2.label(done[0]), "new": done[1],
+                    "before": before, "after": ud.unexplained(v2)["both"]}
+        out = self._with(u, cut, go)
+        if out:
+            return out
+        text = ud.clean_answer(text)
+        if self.client is None:
+            out = {"status": "refused", "code": "no_model", "reason": "O Claude está desligado, então aqui só vale o nome curto de "
+                   "uma categoria. Para responder com uma frase, inicie a página com --model claude."}
+        else:
+            out = self.ask(u, cut, text, choices, ref)
+        return dict(out, create=text if out["status"] == "refused" and ud.can_create(text) else None)
+
+    def ask(self, u, cut, text, choices=(), ref=None):
+        """One request in free text -> proposal, question or refusal. With ref it can only be about that question's payee."""
+        if not self.asking.acquire(blocking=False):
+            return {"status": "refused", "code": "busy", "reason": "Já há um pedido em andamento. Espere a resposta dele."}
+        try:
+            with self.lock:
+                n = self._user(u)
+                store, v = self._view(n, cut)
+                try:
+                    cut, about = v.cut, ud.target(v, ref)[1] if ref else None
+                    r = ud.propose(store, cut, text, _Waiting(self, n) if self.client else None, choices, about)
+                finally:
+                    store.close()
+                store, v = self._view(n, cut)  # another request may have dropped the view during the call
+                store.close()
+                return ud.reply_json(v, r)
+        finally:
+            self.asking.release()
+
+    def decide(self, u, pid, tok, yes):
+        """Confirm or discard a proposal of this person. It applies at the month it was made for, whatever is on screen."""
+        with self.lock:
+            n = self._user(u)
+            store = self._store(n)
+            try:
+                if not yes:
+                    ud.discard(store, pid, tok)
+                    return {"status": "discarded"}
+                cut = ud.confirm(store, pid, tok)
+            finally:
+                store.close()
+            for k in [k for k in self.views if k[0] == n]:
                 self.views.pop(k).conn.close()
-            s2, v2 = self._view(self._user(u), v.cut)
-            s2.close()
-            after = ud.page(v2)
-            return {"page": dict(after, users=self.users()), "ref": ref, "label": v2.label(label), "new": new,
-                    "before": before, "after": after["unexplained"]["both"]}
-        return self._with(u, cut, go)
+            return {"status": "confirmed", "cut": cut}
 
 
 def handler(app):
@@ -214,13 +295,25 @@ def handler(app):
                 return self._send(413, {"error": "Pedido grande demais."})
             try:
                 d = json.loads(self.rfile.read(int(size)).decode("utf-8"))
-                args = [d[k] for k in ("u", "m", "ref", "text")]
-                assert all(isinstance(a, (str, int)) for a in args)
+                path = urlsplit(self.path).path
+                kind = {"/api/answer": {"u", "m", "ref", "text"}, "/api/ask": {"u", "m", "text"},
+                        "/api/confirm": {"u", "id", "token"}, "/api/discard": {"u", "id", "token"}}.get(path)
+                if kind is None:
+                    return self._send(404, {"error": "Não encontrado."})
+                assert isinstance(d, dict) and kind <= set(d)
+                assert all(isinstance(d[k], (str, int)) for k in kind)
+                choices = d.get("choices", [])
+                assert isinstance(choices, list) and len(choices) <= 10 and all(isinstance(c, str) for c in choices)
+                if "id" in kind:
+                    assert type(d["id"]) is int
             except (ValueError, KeyError, TypeError, AssertionError):
                 return self._send(400, {"error": "Pedido inválido."})
-            if urlsplit(self.path).path != "/api/answer":
-                return self._send(404, {"error": "Não encontrado."})
-            return self._run(lambda: app.answer(args[0], str(args[1]), str(args[2]), str(args[3])))
+            if path == "/api/answer":
+                return self._run(lambda: app.answer(d["u"], str(d["m"]), str(d["ref"]), str(d["text"]), d.get("create") is True,
+                                                    choices))
+            if path == "/api/ask":
+                return self._run(lambda: app.ask(d["u"], str(d["m"]), str(d["text"]), choices))
+            return self._run(lambda: app.decide(d["u"], d["id"], str(d["token"]), path == "/api/confirm"))
     return Handler
 
 
@@ -231,14 +324,24 @@ def serve(app, port):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Web UI over the stores in runs/ (a copy is used; no model call)")
+    ap = argparse.ArgumentParser(description="Web UI over the stores in runs/ (a copy is used)")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--reset", action="store_true", help="recreate the UI's copies; answers given on the page are lost")
     ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--export-dir", help="override the export directory (synthetic fixtures)")
+    ap.add_argument("--ui-root", help="where the page keeps its copies and answers (default: ui/ in the runs root)")
+    ap.add_argument("--model", default="none", help="none (default, free), claude, or fake:<fixture.json>; used only by the two "
+                    "boxes that take free text, on submit")
     a = ap.parse_args(argv)
-    app = App(a.runs_root, a.data_root, a.export_dir)
+    client = None
+    if a.model == "claude":
+        client = ClaudeCodeClient(os.path.join(a.runs_root, "model_budget.json"))  # shared limit: 300 calls, US$5
+    elif a.model.startswith("fake:"):
+        client = FakeClient(a.model[5:])
+    elif a.model != "none":
+        ap.error("--model is none, claude or fake:<fixture>")
+    app = App(a.runs_root, a.data_root, a.export_dir, a.ui_root, client, a.model.split(":")[0])
     if a.reset:
         app.reset()
     try:

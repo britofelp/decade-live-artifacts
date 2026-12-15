@@ -10,6 +10,7 @@ import threading
 import unittest
 from contextlib import closing
 from decimal import Decimal
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -107,7 +108,7 @@ class Data(Ui):
 class Answers(Ui):
     def test_answer_holds_later_is_absent_earlier_and_never_touches_the_main_store(self):
         q = self.question(CUTS[2], person=True)
-        r = self.app.answer(7, CUTS[2], q["ref"], "Aluguel da casa")
+        r = self.app.answer(7, CUTS[2], q["ref"], "Aluguel da casa", create=True)
         self.assertTrue(r["new"])
         self.assertLess(r["after"], r["before"])
         self.assertEqual(len(r["page"]["questions"]["answered"]), 1)
@@ -127,7 +128,7 @@ class Answers(Ui):
 
     def test_the_last_answer_wins_even_if_given_at_an_earlier_month(self):
         ref = self.question(CUTS[2], person=True)["ref"]
-        self.app.answer(7, CUTS[3], ref, "Aluguel")
+        self.app.answer(7, CUTS[3], ref, "Aluguel", create=True)
         self.app.answer(7, CUTS[2], ref, "Moradia")
         a = self.app.page(7, CUTS[-1])["questions"]["answered"]
         self.assertEqual([x["label"] for x in a], ["Moradia"])
@@ -141,7 +142,7 @@ class Answers(Ui):
 
     def test_refusals_say_why_and_store_nothing(self):
         ref = [q for q in self.app.page(7, CUTS[-1])["questions"]["open"] if q["dir"] == "out"][0]["ref"]
-        for text, why in (("", "Escreva"), ("Salário", "não combina"), ("unknown", "não diz"), ("x" * 60, "nome curto"),
+        for text, why in (("", "Escreva"), ("Salário", "não combina"), ("unknown", "não diz"), ("x" * 1001, "longa"),
                           ("pago a " + CPF, "documento")):
             with self.assertRaises(ud.Refused) as e:
                 self.app.answer(7, CUTS[-1], ref, text)
@@ -152,6 +153,210 @@ class Answers(Ui):
         self.app.answer(7, CUTS[-1], self.question(CUTS[-1], person=True)["ref"], "Moradia")
         self.app.reset()
         self.assertEqual(self.app.page(7, CUTS[-1])["questions"]["answered"], [])
+
+
+class Asker:
+    """Fake Claude: the reply is computed from the body it was sent; every body is kept."""
+
+    def __init__(self, reply=None):
+        self.reply, self.bodies, self.hold, self.asked = reply, [], None, threading.Event()
+
+    def call(self, tier, system, body):
+        self.bodies.append(body)
+        self.asked.set()
+        if self.hold:
+            self.hold.wait(20)
+        r = self.reply(json.loads(body)) if callable(self.reply) else self.reply
+        return {"ok": True, "text": json.dumps(r), "model_id": "fake", "error": "", "tokens_in": 10, "tokens_out": 5, "cost_usd": 0.01}
+
+
+class Requests(Ui):
+    """Free text on the page: the correction box and the answers to open questions."""
+
+    def setUp(self):
+        super().setUp()
+        self.claude = self.app.client = Asker()
+        self.app.model = "fake"
+
+    def stored(self, sql):
+        with closing(sqlite3.connect(self.app._path(7))) as c:
+            return c.execute(sql).fetchall()
+
+    def rows(self, cut, ref):
+        self.app.page(7, cut)
+        return [e for e in self.app.views[(7, cut)].rows if ud.ref(e["dkey"]) == ref]
+
+    def yes(self, p):
+        return self.app.decide(7, p["id"], p["token"], True)
+
+    def label(self, name, **more):
+        self.claude.reply = lambda b: dict({"op": "reclassify", "ref": b["refs"][0]["ref"], "label": name}, **more)
+
+    def named(self, name="housing"):
+        """A reply about the person the request names, found in the list by pseudonym."""
+        def reply(b):
+            who = [i for i in b["refs"] if i["name"].startswith("Person") and i["name"] in b["request"]]
+            return {"op": "reclassify", "ref": who[0]["ref"], "label": name}
+        self.claude.reply = reply
+
+    VIEW = {"op": "view", "title": "Gastos por mês", "filter": {"direction": "out"}, "group_by": "month", "measure": "sum"}
+
+    def test_a_sentence_is_a_proposal_about_that_payee_only(self):
+        q = self.question(CUTS[2], person=True)
+        self.label("housing")
+        p = self.app.answer(7, CUTS[2], q["ref"], "é meu aluguel")
+        self.assertEqual((p["status"], p["cut"], p["new"]), ("proposed", CUTS[2], False))
+        self.assertEqual(len(json.loads(self.claude.bodies[0])["refs"]), 1)  # the model can name nobody else
+        self.assertEqual(self.app.page(7, CUTS[2])["questions"]["answered"], [])  # nothing before confirming
+        self.yes(p)
+        for c in CUTS[2:]:
+            mine = self.rows(c, q["ref"])
+            self.assertTrue(mine and all(e["label"] == "housing" for e in mine))
+            self.assertEqual({ud.ref(e["dkey"]) for e in self.app.views[(7, c)].rows if e["source"] == "user"}, {q["ref"]})
+            self.assertEqual(self.app.page(7, c)["questions"]["answered"][0]["text"], "é meu aluguel")
+        self.assertTrue(all(e["source"] != "user" for e in self.rows(CUTS[1], q["ref"])))
+        self.assertEqual(len(self.claude.bodies), 1)
+        self.assertEqual(self.sha(), self.before)
+
+    def test_an_answer_that_names_someone_else_still_lands_on_the_question(self):
+        ref = [q for q in self.app.page(7, CUTS[2])["questions"]["open"] if not q["person"] and not q["generic"]][0]["ref"]
+        self.label("obra_da_casa")
+        p = self.app.answer(7, CUTS[2], ref, "paguei para " + PERSON + ", é aluguel")
+        if p["status"] == "which_one":
+            p = self.app.answer(7, CUTS[2], ref, "paguei para " + PERSON + ", é aluguel", choices=[p["candidates"][0]["choice"]])
+        self.assertEqual(p["status"], "proposed", p)
+        for w in PERSON.split():
+            self.assertNotIn(w.lower(), self.claude.bodies[0].lower())
+        self.yes(p)
+        self.app.page(7, CUTS[2])
+        self.assertEqual({ud.ref(e["dkey"]) for e in self.app.views[(7, CUTS[2])].rows if e["source"] == "user"}, {ref})
+
+    def test_replies_that_do_not_answer_the_question_are_refused_and_kept_on_record(self):
+        ref = self.question(CUTS[2], person=True)["ref"]
+        for reply in (self.VIEW, {"op": "reclassify", "ref": "K9", "label": "housing"}, {"op": "refuse", "reason": "não entendi"},
+                      {"op": "reclassify", "ref": "K1", "label": "transfer_person"}):
+            self.claude.reply = reply
+            r = self.app.answer(7, CUTS[2], ref, "sei lá o que é")
+            self.assertEqual(r["status"], "refused", reply)
+        self.assertEqual(self.stored("SELECT status, cut FROM correction_proposals"), [("refused", CUTS[2])] * 4)
+        self.assertEqual(self.stored("SELECT COUNT(*), SUM(cost_usd) FROM llm_calls WHERE model_id='fake' AND fields_sent LIKE '%request%'")[0][0], 4)
+        self.assertEqual(self.stored("SELECT COUNT(*) FROM corrections")[0][0], 0)
+
+    def test_category_names_apply_at_once_without_a_call(self):
+        a, b = [q["ref"] for q in self.app.page(7, CUTS[2])["questions"]["open"] if q["dir"] == "out"][:2]
+        self.assertEqual(self.app.answer(7, CUTS[2], a, "Aulas de violão", create=True)["label"], "Aulas de violão")
+        r = self.app.answer(7, CUTS[2], b, "aulas de violao")  # a name the person created before
+        self.assertEqual((r["status"], r["label"], r["new"]), ("applied", "Aulas de violão", False))
+        self.assertEqual(self.app.answer(7, CUTS[2], b, "moradia")["status"], "applied")
+        self.assertEqual(self.claude.bodies, [])
+
+    def test_without_a_model_a_sentence_creates_nothing_but_the_name_is_offered(self):
+        self.app.client, self.app.model = None, "none"
+        ref = self.question(CUTS[2], person=True)["ref"]
+        r = self.app.answer(7, CUTS[2], ref, "é meu aluguel")
+        self.assertEqual((r["status"], r["code"], r["create"]), ("refused", "no_model", "é meu aluguel"))
+        self.assertIn("--model claude", r["reason"])
+        self.assertIsNone(self.app.answer(7, CUTS[2], ref, "pago todo dia 5 desde 2024")["create"])
+        self.assertEqual(self.stored("SELECT COUNT(*) FROM corrections")[0][0], 0)
+        self.assertEqual(self.app.answer(7, CUTS[2], ref, r["create"], create=True)["label"], "É meu aluguel")
+        with self.assertRaises(ud.Refused):
+            self.app.answer(7, CUTS[2], ref, PERSON.split()[0], create=True)  # a person's name is not a category
+        self.assertEqual(self.app.ask(7, CUTS[2], "gasto por mês")["code"], "no_model")
+
+    def test_a_named_correction_never_stores_or_shows_the_name_it_was_sent_without(self):
+        self.named()
+        text = "os pix para " + PERSON + " são meu aluguel"
+        p = self.app.ask(7, CUTS[2], text)
+        self.assertEqual(p["status"], "proposed", p)
+        self.yes(p)
+        page = self.app.page(7, CUTS[-1])
+        prompts = self.stored("SELECT prompt FROM llm_calls WHERE fields_sent LIKE '%request%'")
+        seen = json.dumps([p, page, prompts, self.claude.bodies], ensure_ascii=False).lower()
+        self.assertEqual(len(prompts), 1)
+        for w in PERSON.split() + [CPF]:
+            self.assertNotIn(w.lower(), seen)
+        self.assertIn("Pessoa", page["questions"]["answered"][0]["text"])
+
+    def test_a_name_that_matches_nobody_is_refused_without_a_call(self):
+        r = self.app.ask(7, CUTS[2], "os pix para Zulmirenka Xpto são aluguel")
+        self.assertEqual((r["status"], r["code"], self.claude.bodies), ("refused", "no_match", []))
+
+    def test_every_which_one_question_is_asked_then_proposed(self):
+        one = lambda n: {"choice": "Person " + n, "name": "Person " + n, "rows": 2, "total_in": "0.00", "total_out": "5.00",  # noqa: E731
+                         "last_date": "2026-03-02", "direction": "out", "total": "5.00"}
+        real, seen = ud.corrections.propose, []
+
+        def propose(conn, cut, text, client, choices=(), about=None):
+            seen.append(list(choices))
+            if len(choices) < 2:
+                return {"status": "which_one", "question": "", "mention": "ana", "nth": len(choices) + 1,
+                        "candidates": [one("A"), one("B")], "calls": 0}
+            return real(conn, cut, "gastos por mês", client)
+        self.claude.reply = self.VIEW
+        with mock.patch.object(ud.corrections, "propose", propose):
+            picked, r = [], self.app.ask(7, CUTS[2], "ana e ana")
+            while r["status"] == "which_one":
+                self.assertEqual([c["name"] for c in r["candidates"]], ["Pessoa A", "Pessoa B"])
+                picked.append(r["candidates"][len(picked)]["choice"])
+                r = self.app.ask(7, CUTS[2], "ana e ana", picked)
+        self.assertEqual((r["status"], seen), ("proposed", [[], ["Person A"], ["Person A", "Person B"]]))
+
+    def test_a_view_is_rerun_in_later_months_survives_a_restart_and_is_absent_earlier(self):
+        self.claude.reply = self.VIEW
+        before = self.app.page(7, CUTS[2])["totals"]
+        p = self.app.ask(7, CUTS[2], "quanto gastei por mês")
+        self.assertTrue(all(x["before"] == x["after"] for x in p["lines"]))
+        self.yes(p)
+        again = ui.App(self.tmp.name, "/nonexistent", self.dir)  # restarted, model off
+        self.addCleanup(lambda: [v.conn.close() for v in again.views.values()])
+        self.assertEqual(again.page(7, CUTS[2])["totals"], before)
+        for c in CUTS[2:]:
+            page = again.page(7, c)
+            v = page["requests"]["views"][0]
+            self.assertEqual((v["title"], v["text"], v["total"]), ("Gastos por mês", "quanto gastei por mês", page["totals"]["out"]))
+            self.assertEqual(len(v["groups"]), len(page["months"]))
+            for m in page["months"]:
+                d = again.detail(7, c, v["scope"], m)
+                self.assertEqual(sum(x["cents"] for x in d["rows"]), d["cents"])
+            self.assertEqual(sum(x["cents"] for x in d["months"]), v["total"])
+        self.assertEqual(again.page(7, CUTS[1])["requests"], {"others": [], "views": [], "calls": 0, "usd": 0})
+        self.assertEqual(len(self.claude.bodies), 1)
+
+    def test_confirm_after_switching_month_lands_where_it_was_asked(self):
+        ref = self.question(CUTS[2], person=True)["ref"]
+        self.label("housing")
+        p = self.app.answer(7, CUTS[2], ref, "é meu aluguel")
+        self.app.page(7, CUTS[-1])
+        self.app.page(7, CUTS[0])
+        self.assertEqual(self.yes(p)["cut"], CUTS[2])
+        self.assertEqual(self.stored("SELECT cut FROM corrections"), [(CUTS[2],)])
+        self.assertTrue(all(e["source"] != "user" for e in self.rows(CUTS[1], ref)))
+
+    def test_a_proposal_is_confirmed_once_and_only_by_its_own_person(self):
+        self.claude.reply = self.VIEW
+        p = self.app.ask(7, CUTS[2], "quanto gastei por mês")
+        with self.assertRaises(ud.Refused):
+            self.app.decide(7, p["id"], "x" * 12, True)
+        self.yes(p)
+        with self.assertRaises(ud.Refused):
+            self.yes(p)
+        q = self.app.ask(7, CUTS[2], "quanto gastei por mês")
+        self.app.decide(7, q["id"], q["token"], False)
+        with self.assertRaises(ud.Refused):
+            self.yes(q)
+        self.assertEqual(self.stored("SELECT status FROM correction_proposals"), [("confirmed",), ("discarded",)])
+        self.assertEqual(self.stored("SELECT COUNT(*) FROM corrections")[0][0], 1)
+
+    def test_a_second_submit_waits_for_the_first_and_the_page_still_answers(self):
+        self.claude.reply, self.claude.hold, got = self.VIEW, threading.Event(), []
+        t = threading.Thread(target=lambda: got.append(self.app.ask(7, CUTS[2], "quanto gastei por mês")))
+        t.start()
+        self.assertTrue(self.claude.asked.wait(20))
+        self.assertEqual(self.app.ask(7, CUTS[2], "quanto gastei por mês")["code"], "busy")
+        self.assertEqual(self.app.page(7, CUTS[0])["cut"], CUTS[0])
+        self.claude.hold.set()
+        t.join(20)
+        self.assertEqual((got[0]["status"], len(self.claude.bodies)), ("proposed", 1))
 
 
 class Server(Ui):
@@ -205,6 +410,27 @@ class Server(Ui):
         self.assertEqual(self.app.page(7, None)["questions"]["answered"], [])
         st, out, _ = self.req("POST", "/api/answer", body, Content_Type=js, Origin=mine)
         self.assertEqual((st, json.loads(out)["label"]), (200, "Moradia"))
+
+    def test_requests_need_the_same_checks_and_opening_the_page_calls_nothing(self):
+        mine, js = "http://127.0.0.1:%d" % self.port, "application/json"
+        claude = self.app.client = Asker(Requests.VIEW)
+        self.req("GET", "/")
+        self.req("GET", "/api/page?u=7")
+        self.assertEqual(claude.bodies, [])
+        body = {"u": 7, "m": CUTS[2][:7], "text": "quanto gastei por mês"}
+        for path, b in (("/api/ask", body), ("/api/confirm", {"u": 7, "id": 1, "token": "a"}), ("/api/discard", {"u": 7, "id": 1, "token": "a"})):
+            self.assertEqual(self.req("POST", path, b, Content_Type=js)[0], 403)
+            self.assertEqual(self.req("POST", path, b, Content_Type=js, Origin="http://evil.example")[0], 403)
+            self.assertEqual(self.req("POST", path, b, Content_Type=js, Origin=mine, Host="evil.example")[0], 403)
+            self.assertEqual(self.req("POST", path, b, Content_Type="text/plain", Origin=mine)[0], 415)
+        self.assertEqual(self.req("POST", "/api/ask", dict(body, choices="x"), Content_Type=js, Origin=mine)[0], 400)
+        self.assertEqual(self.req("GET", "/api/ask")[0], 404)
+        self.assertEqual(claude.bodies, [])
+        p = json.loads(self.req("POST", "/api/ask", body, Content_Type=js, Origin=mine)[1])
+        st, out, _ = self.req("POST", "/api/confirm", {"u": 7, "id": p["id"], "token": p["token"]}, Content_Type=js, Origin=mine)
+        self.assertEqual((st, json.loads(out)["cut"]), (200, CUTS[2]))
+        self.assertEqual(self.req("POST", "/api/confirm", {"u": 7, "id": p["id"], "token": p["token"]}, Content_Type=js, Origin=mine)[0], 422)
+        self.assertEqual(self.sha(), self.before)
 
     def test_errors_do_not_leak(self):
         self.assertEqual(self.req("GET", "/api/trace?u=7&row=nope")[0], 404)
