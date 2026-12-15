@@ -1,19 +1,27 @@
-"""Judgment layer: decision keys, rules, the Haiku -> Sonnet cascade, replay. Follows D-001 (accepted 2026-12-14).
+"""Judgment layer: decision keys, rules, the Haiku -> Sonnet cascade, replay. Follows D-001
+(accepted 2026-12-14).
 
-Key, from the row alone (never from order or other rows), for every counted (posted, non-mirror) row:
+Key, from the row alone (never from order or other rows), for every counted (posted, non-mirror)
+row:
   id:<hash>|type|dir           structured counterparty id present (account rows)
   desc:<hash>|type|dir         account row without id: words of the descriptor, digits dropped
   merchant:<hash>|mcc|type|dir card row with a merchant descriptor
-  label:<text>|mcc|type|dir    card row whose descriptor is a generic category label. A class, NOT a payee: it can
-                               carry a category, but a correction on it is refused (it would hit unrelated payees)
-  row:<hash>                   nothing identifies the payee ("Pix", no id; generic label without MCC): never merged
+  label:<text>|mcc|type|dir    card row whose descriptor is a generic category label. A class, NOT a
+  payee: it can
+                               carry a category, but a correction on it is refused (it would hit
+                               unrelated payees)
+  row:<hash>                   nothing identifies the payee ("Pix", no id; generic label without
+  MCC): never merged
   fx|dir, loan_release         FX operations and unmatched loan releases
-  tx:<ledger key>              a user decision on one transaction; outranks the decision on the row's key
-Order for a key: user correction, stored decision, rule, Haiku in batches, Sonnet for items Haiku is unsure of,
-else `unknown` with a reason. A stored decision is replayed; it is superseded only by the user, or by new evidence
-that the counterparty is the account holder (the bank labels a transfer with that id "mesmo titular").
-Transfers to or from a person are `transfer_person`: the rule never asserts rent, loan or family.
+  tx:<ledger key>              a user decision on one transaction; outranks the decision on the
+  row's key
+Order for a key: user correction, stored decision, rule, Haiku in batches, Sonnet for items Haiku is
+unsure of, else `unknown` with a reason. A stored decision is replayed; it is superseded only by the
+user, or by new evidence that the counterparty is the account holder (the bank labels a transfer
+with that id "mesmo titular"). Transfers to or from a person are `transfer_person`: the rule never
+asserts rent, loan or family.
 """
+
 import json
 import statistics
 
@@ -47,7 +55,13 @@ CATEGORIES = {  # label: (meaning, directions allowed)
     "cash": ("cash withdrawal or deposit", "in out"),
     "unknown": ("not determinable from the evidence", "in out"),
 }
-INTERNAL = ("own_transfer", "investment_move", "card_bill", "fx_remittance")  # moves, not income or spending
+# moves, not income or spending
+INTERNAL = (
+    "own_transfer",
+    "investment_move",
+    "card_bill",
+    "fx_remittance",
+)
 TRANSFER_TYPES = ("PIX", "TED", "DOC", "TRANSFERENCIA_MESMA_INSTITUICAO", "DEPOSITO")
 VAGUE_CARD = {"", "outros", "comercio", "compra", "pagamento", "servico", "servicos"}
 BATCH = 40
@@ -57,17 +71,23 @@ INCOME_TYPES = {"FOLHA_PAGAMENTO": "salary", "PORTABILIDADE_SALARIO": "salary"}
 def _mcc_table():
     t = {}
     for label, spec in {
-        "groceries": "5411 5422 5441 5451 5462 5499", "restaurants": "5811-5814",
-        "transport": "4111 4112 4121 4131 4784 5511 5521 5531-5533 5541 5542 5571 7523 7531 7534 7535 7538 7542 7549",
+        "groceries": "5411 5422 5441 5451 5462 5499",
+        "restaurants": "5811-5814",
+        "transport": "4111 4112 4121 4131 4784 5511 5521 5531-5533 5541 5542 5571 7523 7531 7534 "
+        "7535 7538 7542 7549",
         "travel": "3000-3350 3351-3441 3501-3999 4411 4511 4582 4722 7011 7012 7512 7513",
         "utilities_telecom": "4812 4814 4816 4899 4900",
         "health": "4119 5047 5122 5912 5975 5976 8011 8021 8031 8041-8043 8049 8050 8062 8071 8099",
         "education": "8211 8220 8241 8244 8249 8299 8351",
-        "shopping": "5200 5211 5231 5251 5261 5300 5309-5311 5331 5399 5611 5621 5631 5641 5651 5655 5661 5681 5691 5697-5699 "
-                    "5712-5714 5718 5719 5722 5732-5735 5921 5931 5932 5937 5940-5950 5970-5973 5977 5978 5992-5995",
-        "leisure_subscriptions": "5815-5818 5968 7372 7829 7832 7841 7911 7922 7929 7932 7933 7941 7991-7999",
-        "services": "742 7210 7211 7216 7217 7221 7230 7251 7296-7298", "insurance": "5960 6300",
-        "taxes_fees": "9211 9222 9311", "cash": "6010 6011",
+        "shopping": "5200 5211 5231 5251 5261 5300 5309-5311 5331 5399 5611 5621 5631 5641 5651 "
+        "5655 5661 5681 5691 5697-5699 5712-5714 5718 5719 5722 5732-5735 5921 5931 "
+        "5932 5937 5940-5950 5970-5973 5977 5978 5992-5995",
+        "leisure_subscriptions": "5815-5818 5968 7372 7829 7832 7841 7911 7922 7929 7932 7933 "
+        "7941 7991-7999",
+        "services": "742 7210 7211 7216 7217 7221 7230 7251 7296-7298",
+        "insurance": "5960 6300",
+        "taxes_fees": "9211 9222 9311",
+        "cash": "6010 6011",
     }.items():
         for part in spec.split():
             lo, _, hi = part.partition("-")
@@ -83,7 +103,8 @@ Use exactly one label from this list, and only labels whose direction fits the i
 %s
 Confidence: "high" when the descriptor or MCC settles it, "medium" when it is the most likely reading, "low" when you would be guessing. Use "unknown" when the fields do not say what the money was for: a visible unknown is better than a wrong label. Never infer rent, loan or family from amounts or timing.
 Reply with JSON only, no prose and no code fence: {"items":[{"i":<item number>,"label":"<label>","confidence":"high|medium|low","reason":"<at most 12 words>"}]} with every item exactly once.""" % (
-    "\n".join("- %s (%s): %s" % (k, d.replace(" ", "/"), m) for k, (m, d) in CATEGORIES.items()))
+    "\n".join("- %s (%s): %s" % (k, d.replace(" ", "/"), m) for k, (m, d) in CATEGORIES.items())
+)
 
 
 # ------------------------------------------------------------------------------------------ keys
@@ -111,25 +132,47 @@ def decision_key(kind, key, direction, tx_type, descriptor, cp_id, mcc):
 
 
 def party_key(dkey):
-    """The payee and direction behind a decision key, whatever the payment type (or, on a card, the merchant code)."""
+    """The payee and direction behind a decision key, whatever the payment type (or, on a card, the
+    merchant code)."""
     part = dkey.split("|")
     return part[0] + "|" + part[-1] if dkey.startswith(("id:", "desc:", "merchant:")) else dkey
 
 
-ROW_COLS = ("key", "kind", "date", "month", "direction", "cents", "tx_type", "descriptor", "cp_id", "cp_person", "mcc",
-            "fx_check", "raw_id")
+ROW_COLS = (
+    "key",
+    "kind",
+    "date",
+    "month",
+    "direction",
+    "cents",
+    "tx_type",
+    "descriptor",
+    "cp_id",
+    "cp_person",
+    "mcc",
+    "fx_check",
+    "raw_id",
+)
 
 
 def counted_rows(conn):
-    """Counted ledger rows with their decision key. was: the keys the same purchase or payment had before the bank posted
-    it under another id (ledger_links), so what a person said of one follows it."""
+    """Counted ledger rows with their decision key. was: the keys the same purchase or payment had
+    before the bank posted it under another id (ledger_links), so what a person said of one follows
+    it."""
     out, was = [], {}
-    for old, new in conn.execute("SELECT from_key, to_key FROM ledger_links WHERE kind IN ('duplicate_cross_id', 'pending_replaced')"):
+    for old, new in conn.execute(
+        "SELECT from_key, to_key FROM ledger_links WHERE kind IN ('duplicate_cross_id', "
+        "'pending_replaced')"
+    ):
         was.setdefault(new, []).append(old)
-    for r in conn.execute("SELECT %s FROM ledger_entries WHERE counted=1 ORDER BY date, key" % ", ".join(ROW_COLS)):
+    for r in conn.execute(
+        "SELECT %s FROM ledger_entries WHERE counted=1 ORDER BY date, key" % ", ".join(ROW_COLS)
+    ):
         e = dict(zip(ROW_COLS, r))
         e["descriptor"] = pv.mask_holder(e["descriptor"])
-        e["dkey"] = decision_key(e["kind"], e["key"], e["direction"], e["tx_type"], e["descriptor"], e["cp_id"], e["mcc"])
+        e["dkey"] = decision_key(
+            e["kind"], e["key"], e["direction"], e["tx_type"], e["descriptor"], e["cp_id"], e["mcc"]
+        )
         e["was"] = was.get(e["key"], ())
         out.append(e)
     return out
@@ -144,23 +187,31 @@ def display(conn, e, deny, cut):
     cls, safe = pv.classify(e["kind"], e["descriptor"], e["cp_id"], e["cp_person"], deny)
     if cls in ("person", "withheld"):
         ref = pv.digits(e["cp_id"]) or " ".join(pv.tokens(e["descriptor"]))
-        return dec.pseudonym(conn, "person" if cls == "person" else "business", pv.short_hash(ref), cut)
+        return dec.pseudonym(
+            conn, "person" if cls == "person" else "business", pv.short_hash(ref), cut
+        )
     return safe or "no description"
 
 
-# ------------------------------------------------------------------------------------------ rules (zero calls)
+# ------------------------------------------------------------------------------- rules (zero calls)
 def holder_ids(conn):
-    """Counterparty ids the bank itself marks as the holder's: a transfer descriptor saying 'mesmo titular'."""
+    """Counterparty ids the bank itself marks as the holder's: a transfer descriptor saying 'mesmo
+    titular'."""
     out = set()
-    for d, i in conn.execute("SELECT descriptor, cp_id FROM ledger_entries WHERE kind='account' AND cp_id IS NOT NULL"):
+    for d, i in conn.execute(
+        "SELECT descriptor, cp_id FROM ledger_entries WHERE kind='account' AND cp_id IS NOT NULL"
+    ):
         toks = pv.tokens(d)
-        if pv.digits(i) and any(a in ("mesmo", "mesma") and b.startswith("titular") for a, b in zip(toks, toks[1:])):
+        if pv.digits(i) and any(
+            a in ("mesmo", "mesma") and b.startswith("titular") for a, b in zip(toks, toks[1:])
+        ):
             out.add(pv.digits(i))
     return out
 
 
 def rule(rows, holders, deny):
-    """-> (label, confidence, reason) or None. Plain code over structured fields and bank vocabulary."""
+    """-> (label, confidence, reason) or None. Plain code over structured fields and bank
+    vocabulary."""
     e = rows[0]
     out, typ, mcc = e["direction"] == "out", e["tx_type"] or "", e["mcc"]
     toks = pv.tokens(e["descriptor"])
@@ -181,8 +232,9 @@ def rule(rows, holders, deny):
         if e["dkey"].startswith("row:"):
             return "unknown", "low", "generic label and no MCC: nothing identifies the merchant"
         return None
-    if pv.digits(e["cp_id"]) in holders or any(a in ("mesmo", "mesma") and b.startswith("titular")
-                                               for a, b in zip(toks, toks[1:])):
+    if pv.digits(e["cp_id"]) in holders or any(
+        a in ("mesmo", "mesma") and b.startswith("titular") for a, b in zip(toks, toks[1:])
+    ):
         return "own_transfer", "high", "bank marks this counterparty as the same holder"
     if typ in INCOME_TYPES and not out:
         return INCOME_TYPES[typ], "high", "transaction type " + typ
@@ -190,8 +242,14 @@ def rule(rows, holders, deny):
         return "investment_yield", "high", "transaction type " + typ
     if typ == "RESGATE_APLIC_FINANCEIRA":
         return "investment_move", "high", "transaction type " + typ
-    if typ in ("ENCARGOS_JUROS_CHEQUE_ESPECIAL", "TARIFA_SERVICOS_AVULSOS") or (out and has("iof", "tarifa")):
-        return ("taxes_fees" if out else "refund_cashback"), "high", "bank charge by type or descriptor"
+    if typ in ("ENCARGOS_JUROS_CHEQUE_ESPECIAL", "TARIFA_SERVICOS_AVULSOS") or (
+        out and has("iof", "tarifa")
+    ):
+        return (
+            ("taxes_fees" if out else "refund_cashback"),
+            "high",
+            "bank charge by type or descriptor",
+        )
     if out and has("seguro", "seguros"):
         return "insurance", "high", "descriptor says insurance"
     if typ == "OPERACAO_CREDITO" and out:
@@ -201,10 +259,33 @@ def rule(rows, holders, deny):
     if has("cashback", "estorno", "devolucao", "reembolso") and not out:
         return "refund_cashback", "high", "descriptor says refund or cashback"
     if typ == "OUTROS":
-        if not out and has("dividendos", "dividendo", "juros", "jcp", "rendimento", "rendimentos", "remuneracao", "remuner"):
+        if not out and has(
+            "dividendos",
+            "dividendo",
+            "juros",
+            "jcp",
+            "rendimento",
+            "rendimentos",
+            "remuneracao",
+            "remuner",
+        ):
             return "investment_yield", "high", "descriptor says yield"
-        if has("aplicacao", "resgate", "cdb", "rdb", "lci", "lca", "cor", "corretora", "btc", "caixinha", "cotas", "fidc", "previdencia",
-               "brasilprev"):
+        if has(
+            "aplicacao",
+            "resgate",
+            "cdb",
+            "rdb",
+            "lci",
+            "lca",
+            "cor",
+            "corretora",
+            "btc",
+            "caixinha",
+            "cotas",
+            "fidc",
+            "previdencia",
+            "brasilprev",
+        ):
             return "investment_move", "high", "descriptor says investment or brokerage"
     cls, _ = pv.classify("account", e["descriptor"], e["cp_id"], e["cp_person"], deny)
     if cls == "person" and typ in TRANSFER_TYPES:
@@ -216,9 +297,14 @@ def rule(rows, holders, deny):
     return None
 
 
-# ------------------------------------------------------------------------------------------ model payload
+# ------------------------------------------------------------------------------------ model payload
 def amount_band(c):
-    for lim, name in ((5000, "under 50"), (20000, "50-200"), (100000, "200-1000"), (500000, "1000-5000")):
+    for lim, name in (
+        (5000, "under 50"),
+        (20000, "50-200"),
+        (100000, "200-1000"),
+        (500000, "1000-5000"),
+    ):
         if c < lim:
             return name
     return "over 5000"
@@ -236,9 +322,15 @@ def cadence(rows):
 def payload(conn, i, rows, deny, cut):
     e = rows[0]
     cls, safe = pv.classify(e["kind"], e["descriptor"], e["cp_id"], e["cp_person"], deny)
-    it = {"i": i, "source": e["kind"], "type": e["tx_type"], "direction": e["direction"],
-          "amount_band": amount_band(statistics.median(r["cents"] for r in rows)), "count": len(rows),
-          "cadence": cadence(rows)}
+    it = {
+        "i": i,
+        "source": e["kind"],
+        "type": e["tx_type"],
+        "direction": e["direction"],
+        "amount_band": amount_band(statistics.median(r["cents"] for r in rows)),
+        "count": len(rows),
+        "cadence": cadence(rows),
+    }
     if safe:
         it["descriptor"] = safe
     if cls in ("person", "withheld"):
@@ -249,8 +341,9 @@ def payload(conn, i, rows, deny, cut):
 
 
 def parse_reply(text, items):
-    """Strict check. -> {i: (label, confidence, reason)}; None if the reply as a whole is unusable. An item that is
-    missing, repeated or malformed is left out. One surrounding code fence is tolerated."""
+    """Strict check. -> {i: (label, confidence, reason)}; None if the reply as a whole is unusable.
+    An item that is missing, repeated or malformed is left out. One surrounding code fence is
+    tolerated."""
     t = text.strip()
     if t.startswith("```") and t.endswith("```"):
         t = t.strip("`").strip()
@@ -269,14 +362,20 @@ def parse_reply(text, items):
             continue
         seen.add(g["i"])
         lab, conf, why = g.get("label"), g.get("confidence"), g.get("reason")
-        if (isinstance(lab, str) and lab in CATEGORIES and dirs[g["i"]] in CATEGORIES[lab][1].split()
-                and conf in ("high", "medium", "low") and isinstance(why, str)):
+        if (
+            isinstance(lab, str)
+            and lab in CATEGORIES
+            and dirs[g["i"]] in CATEGORIES[lab][1].split()
+            and conf in ("high", "medium", "low")
+            and isinstance(why, str)
+        ):
             out[g["i"]] = (lab, conf, why[:160])
     return out
 
 
 def ask(conn, client, tier, keyed, deny, cut):
-    """One batch, at most two attempts (one retry on a failed or unusable reply). -> {key: (label, conf, reason, call)}."""
+    """One batch, at most two attempts (one retry on a failed or unusable reply). -> {key: (label,
+    conf, reason, call)}."""
     items = [payload(conn, i + 1, rows, deny, cut) for i, (_, rows) in enumerate(keyed)]
     body = json.dumps(items, ensure_ascii=False)
     pv.assert_clean(body, deny, " ".join(it.get("descriptor", "") for it in items))
@@ -285,11 +384,26 @@ def ask(conn, client, tier, keyed, deny, cut):
     parsed, call = None, None
     for _ in range(2):
         r = client.call(tier, SYSTEM, prompt)
-        call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
-                            " tokens_in, tokens_out, cost_usd, ms, claude_ms, api_ms, tokens_new, tokens_cache_write, tokens_cache_read)"
-                            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                            (cut, tier, r["model_id"], fields, len(items), prompt, r["text"], int(r["ok"]), r["error"],
-                             r["tokens_in"], r["tokens_out"], r["cost_usd"]) + dec.measured(r)).lastrowid
+        call = conn.execute(
+            "INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, "
+            "error, tokens_in, tokens_out, cost_usd, ms, claude_ms, api_ms, tokens_new, "
+            "tokens_cache_write, tokens_cache_read) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                cut,
+                tier,
+                r["model_id"],
+                fields,
+                len(items),
+                prompt,
+                r["text"],
+                int(r["ok"]),
+                r["error"],
+                r["tokens_in"],
+                r["tokens_out"],
+                r["cost_usd"],
+            )
+            + dec.measured(r),
+        ).lastrowid
         conn.commit()
         parsed = parse_reply(r["text"], items) if r["ok"] else None
         if parsed is not None:
@@ -298,20 +412,22 @@ def ask(conn, client, tier, keyed, deny, cut):
     return {k: (parsed or {}).get(i + 1, bad) + (call,) for i, (k, _) in enumerate(keyed)}
 
 
-# ------------------------------------------------------------------------------------------ user corrections
+# --------------------------------------------------------------------------------- user corrections
 OPEN = ("unknown", "transfer_person")  # labels that do not say what the money was for
 
 
 def scoped(params):
-    """Does this relabel cover less than every row it matches? "open": only rows with no stated purpose when it is
-    applied; "over": also the rows those earlier corrections decide; "rows": the ones it covered when it was given, which
-    it keeps whatever is decided later. Any of them is enough. Corrections stored before "rows" existed have none."""
+    """Does this relabel cover less than every row it matches? "open": only rows with no stated
+    purpose when it is applied; "over": also the rows those earlier corrections decide; "rows": the
+    ones it covered when it was given, which it keeps whatever is decided later. Any of them is
+    enough. Corrections stored before "rows" existed have none."""
     return "open" in params or "over" in params
 
 
 def machine_label(conn, key, g, at, cut, holders, deny):
-    """What the rule or model says of a decision key, whatever the person said: as it stood at `at`, or the first answer
-    for a key decided later. A later change of mind by a rule does not take rows out of an answer already given."""
+    """What the rule or model says of a decision key, whatever the person said: as it stood at `at`,
+    or the first answer for a key decided later. A later change of mind by a rule does not take rows
+    out of an answer already given."""
     said = [d for d in dec.chain(conn, key) if d["cut"] <= cut and d["source"] != "user"]
     if said:
         return ([d for d in said if d["cut"] <= at] or said[:1])[-1]["label"]
@@ -320,8 +436,9 @@ def machine_label(conn, key, g, at, cut, holders, deny):
 
 
 def winners(conn, rows, cut, extra=None):
-    """{row key: the relabel that decides it}. Corrections apply in the order given, so the latest one covering a row
-    wins, whether it names rows, a range of amounts or a payee. extra: params of one more, tried but not stored."""
+    """{row key: the relabel that decides it}. Corrections apply in the order given, so the latest
+    one covering a row wins, whether it names rows, a range of amounts or a payee. extra: params of
+    one more, tried but not stored."""
     cors = [c for c in dec.corrections(conn, cut) if c["kind"] == "reclassify"]
     cors += [{"id": None, "cut": cut, "params": extra}] if extra else []
     groups, win, said = {}, {}, {}
@@ -337,11 +454,18 @@ def winners(conn, rows, cut, extra=None):
         if k not in said:
             said[k] = machine_label(conn, k[0], groups[k[0]], k[1], cut, holders, deny)
         return said[k] in OPEN
+
     for c in cors:
         p = c["params"]
         for e in rows:
-            if matches(p, e) and (not scoped(p) or is_one(e, p.get("rows", ())) or e["key"] in win and win[e["key"]]["id"] in p.get("over", ())
-                                  or p.get("open") and is_open(e, c)):
+            if matches(p, e) and (
+                not scoped(p)
+                or is_one(e, p.get("rows", ()))
+                or e["key"] in win
+                and win[e["key"]]["id"] in p.get("over", ())
+                or p.get("open")
+                and is_open(e, c)
+            ):
                 win[e["key"]] = c
     return win
 
@@ -357,7 +481,8 @@ def is_one(e, keys):
 
 
 def matches(params, e):
-    """Does a reclassify / spread / track target fit this row? All given conditions must hold (see scoped, winners)."""
+    """Does a reclassify / spread / track target fit this row? All given conditions must hold (see
+    scoped, winners)."""
     if "tx" in params:
         return is_one(e, params["tx"])
     if "key" in params and e["dkey"] != params["key"]:
@@ -372,11 +497,12 @@ def matches(params, e):
         return False
     if "direction" in params and e["direction"] != params["direction"]:
         return False
-    return params.get("min_cents", 0) <= e["cents"] <= params.get("max_cents", 10 ** 15)
+    return params.get("min_cents", 0) <= e["cents"] <= params.get("max_cents", 10**15)
 
 
 def apply_user(conn, rows, cut):
-    """Turn reclassify corrections into user decisions, including for rows and keys first seen at this cut."""
+    """Turn reclassify corrections into user decisions, including for rows and keys first seen at
+    this cut."""
     cors = [c for c in dec.corrections(conn, cut) if c["kind"] == "reclassify"]
     want = {}
     for c in cors:  # later corrections win
@@ -386,31 +512,54 @@ def apply_user(conn, rows, cut):
         per_row = any(k in p for k in ("tx", "min_cents", "max_cents"))
         for e in rows:
             if matches(p, e):
-                # a class or row key never carries a payee decision, so those rows are corrected one by one
+                # a class or row key never carries a payee decision, so those rows are corrected one
+                # by one
                 one = per_row or e["dkey"].startswith(("label:", "row:"))
                 want.setdefault("tx:" + e["key"] if one else e["dkey"], {"rows": []}).update(c=c)
                 want["tx:" + e["key"] if one else e["dkey"]]["rows"].append(e["key"])
     for key in sorted(want):
         c, cur = want[key]["c"], dec.active(conn, key, cut)
         if not cur or (cur["correction"] or 0) < c["id"]:
-            dec.record(conn, key, c["params"]["label"], "high", "user correction #%d" % c["id"], want[key]["rows"],
-                       "user", cut, cur and cur["id"], None, c["id"])
+            dec.record(
+                conn,
+                key,
+                c["params"]["label"],
+                "high",
+                "user correction #%d" % c["id"],
+                want[key]["rows"],
+                "user",
+                cut,
+                cur and cur["id"],
+                None,
+                c["id"],
+            )
 
 
 def settle_user(conn, rows, cut):
-    """Record, row by row, the corrections a payee decision cannot express: scoped ones, and a payee correction given after
-    one about some of its rows."""
+    """Record, row by row, the corrections a payee decision cannot express: scoped ones, and a payee
+    correction given after one about some of its rows."""
     win = winners(conn, rows, cut)
     for e in rows:
         c = win.get(e["key"])
         cur = c and dec.active(conn, "tx:" + e["key"], cut)
         now = cur or c and dec.active(conn, e["dkey"], cut)
         if c and (not now or now["correction"] != c["id"]):
-            dec.record(conn, "tx:" + e["key"], c["params"]["label"], "high", "user correction #%d" % c["id"], [e["key"]],
-                       "user", cut, cur and cur["id"], None, c["id"])
+            dec.record(
+                conn,
+                "tx:" + e["key"],
+                c["params"]["label"],
+                "high",
+                "user correction #%d" % c["id"],
+                [e["key"]],
+                "user",
+                cut,
+                cur and cur["id"],
+                None,
+                c["id"],
+            )
 
 
-# ------------------------------------------------------------------------------------------ resolve one cut
+# ---------------------------------------------------------------------------------- resolve one cut
 def resolve(conn, cut, client=None):
     """Decide every unseen key, replay the rest. -> rows with label, decision id and masked name."""
     rows = counted_rows(conn)
@@ -426,10 +575,23 @@ def resolve(conn, cut, client=None):
         cur = dec.active(conn, key, cut)
         refs = [e["key"] for e in g]
         if cur:
-            if (cur["source"] != "user" and cur["label"] != "own_transfer" and g[0]["kind"] == "account"
-                    and pv.digits(g[0]["cp_id"]) in holders):
-                dec.record(conn, key, "own_transfer", "high", "new evidence: bank marks this counterparty as the same "
-                           "holder", refs, "rule", cut, cur["id"])
+            if (
+                cur["source"] != "user"
+                and cur["label"] != "own_transfer"
+                and g[0]["kind"] == "account"
+                and pv.digits(g[0]["cp_id"]) in holders
+            ):
+                dec.record(
+                    conn,
+                    key,
+                    "own_transfer",
+                    "high",
+                    "new evidence: bank marks this counterparty as the same holder",
+                    refs,
+                    "rule",
+                    cut,
+                    cur["id"],
+                )
             continue
         hit = rule(g, holders, deny)
         if hit:
@@ -440,7 +602,7 @@ def resolve(conn, cut, client=None):
         for tier, nxt in (("haiku", "sonnet"), ("sonnet", None)):
             unsure = []
             for b in range(0, len(todo), BATCH):
-                batch = todo[b:b + BATCH]
+                batch = todo[b : b + BATCH]
                 res = ask(conn, client, tier, batch, deny, cut)
                 for key, g in batch:
                     label, conf, why, call = res[key]
@@ -451,13 +613,19 @@ def resolve(conn, cut, client=None):
                         continue
                     else:
                         label, why = "unknown", "both models unsure: " + why
-                    model = conn.execute("SELECT model_id FROM llm_calls WHERE id=?", (call,)).fetchone()[0]
-                    dec.record(conn, key, label, conf, why, [e["key"] for e in g], model, cut, None, call)
+                    model = conn.execute(
+                        "SELECT model_id FROM llm_calls WHERE id=?", (call,)
+                    ).fetchone()[0]
+                    dec.record(
+                        conn, key, label, conf, why, [e["key"] for e in g], model, cut, None, call
+                    )
             todo = unsure
     settle_user(conn, rows, cut)
     conn.commit()
     for e, name in zip(rows, names):
         d = dec.active(conn, "tx:" + e["key"], cut) or dec.active(conn, e["dkey"], cut)
         e["name"] = name
-        e["label"], e["decision"], e["source"] = (d["label"], d["id"], d["source"]) if d else ("unknown", None, "none")
+        e["label"], e["decision"], e["source"] = (
+            (d["label"], d["id"], d["source"]) if d else ("unknown", None, "none")
+        )
     return rows

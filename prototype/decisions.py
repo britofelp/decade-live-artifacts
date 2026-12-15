@@ -1,8 +1,10 @@
-"""Append-only decision log, model-call log, corrections and pseudonyms. Follows D-001 (accepted 2026-12-14).
+"""Append-only decision log, model-call log, corrections and pseudonyms. Follows D-001 (accepted
+2026-12-14).
 
-Enforced by SQLite triggers, not by convention: no UPDATE or DELETE; a second decision on a key must name the latest
-one in `supersedes`; only a user decision may supersede a user decision.
+Enforced by SQLite triggers, not by convention: no UPDATE or DELETE; a second decision on a key must
+name the latest one in `supersedes`; only a user decision may supersede a user decision.
 """
+
 import json
 
 TABLES = ("llm_calls", "corrections", "decisions", "pseudonyms")
@@ -30,16 +32,28 @@ CREATE TRIGGER IF NOT EXISTS decisions_chain BEFORE INSERT ON decisions
 CREATE TRIGGER IF NOT EXISTS decisions_user_wins BEFORE INSERT ON decisions
   WHEN NEW.source <> 'user' AND (SELECT source FROM decisions WHERE id = NEW.supersedes) = 'user'
   BEGIN SELECT RAISE(ABORT, 'only the user may supersede a user decision'); END;
-""" + "".join("""
+""" + "".join(
+    """
 CREATE TRIGGER IF NOT EXISTS %s_no_%s BEFORE %s ON %s BEGIN SELECT RAISE(ABORT, '%s is append-only'); END;
-""" % (t, op.lower(), op, t, t) for t in TABLES for op in ("UPDATE", "DELETE"))
+"""
+    % (t, op.lower(), op, t, t)
+    for t in TABLES
+    for op in ("UPDATE", "DELETE")
+)
 COLS = "id, key, label, confidence, reason, evidence, source, cut, supersedes, llm_call, correction"
 
 
-# Added to llm_calls on 2026-12-15 (telemetry.py). Kept out of CREATE TABLE, so old and new stores get them the same way
-# and in the same order: some code copies rows by position. NULL on calls made before, which were not measured.
-CALL_COLUMNS = (("ms", "REAL"), ("claude_ms", "INTEGER"), ("api_ms", "INTEGER"), ("tokens_new", "INTEGER"),
-                ("tokens_cache_write", "INTEGER"), ("tokens_cache_read", "INTEGER"))
+# Added to llm_calls on 2026-12-15 (telemetry.py). Kept out of CREATE TABLE, so old and new stores
+# get them the same way and in the same order: some code copies rows by position. NULL on calls made
+# before, which were not measured.
+CALL_COLUMNS = (
+    ("ms", "REAL"),
+    ("claude_ms", "INTEGER"),
+    ("api_ms", "INTEGER"),
+    ("tokens_new", "INTEGER"),
+    ("tokens_cache_write", "INTEGER"),
+    ("tokens_cache_read", "INTEGER"),
+)
 
 
 def init(conn):
@@ -54,17 +68,20 @@ def _missing(conn):
 
 
 def migrate(conn):
-    """Add the columns an older store lacks; no row changes. Both stores need it before rows are copied between them."""
+    """Add the columns an older store lacks; no row changes. Both stores need it before rows are
+    copied between them."""
     if _missing(conn):
         conn.commit()
-        conn.execute("BEGIN IMMEDIATE")  # another process may be doing the same: look again once it is done
+        # another process may be doing the same: look again once it is done
+        conn.execute("BEGIN IMMEDIATE")
         for name, kind in _missing(conn):
             conn.execute("ALTER TABLE llm_calls ADD COLUMN %s %s" % (name, kind))
         conn.commit()
 
 
 def measured(reply):
-    """The values of CALL_COLUMNS in a reply of llm.Client.call, in order. None for what a client does not report."""
+    """The values of CALL_COLUMNS in a reply of llm.Client.call, in order. None for what a client
+    does not report."""
     return tuple(reply.get(name) for name, _ in CALL_COLUMNS)
 
 
@@ -73,35 +90,66 @@ def _dict(row):
 
 
 def active(conn, key, cut):
-    """Latest decision on the key at or before the cut (later corrections stay invisible to earlier cuts)."""
-    return _dict(conn.execute("SELECT %s FROM decisions WHERE key=? AND cut<=? ORDER BY id DESC LIMIT 1" % COLS,
-                              (key, cut)).fetchone())
+    """Latest decision on the key at or before the cut (later corrections stay invisible to earlier
+    cuts)."""
+    return _dict(
+        conn.execute(
+            "SELECT %s FROM decisions WHERE key=? AND cut<=? ORDER BY id DESC LIMIT 1" % COLS,
+            (key, cut),
+        ).fetchone()
+    )
 
 
 def chain(conn, key):
-    return [_dict(r) for r in conn.execute("SELECT %s FROM decisions WHERE key=? ORDER BY id" % COLS, (key,))]
+    return [
+        _dict(r)
+        for r in conn.execute("SELECT %s FROM decisions WHERE key=? ORDER BY id" % COLS, (key,))
+    ]
 
 
 def all_until(conn, cut):
-    return [_dict(r) for r in conn.execute("SELECT %s FROM decisions WHERE cut<=? ORDER BY id" % COLS, (cut,))]
+    return [
+        _dict(r)
+        for r in conn.execute("SELECT %s FROM decisions WHERE cut<=? ORDER BY id" % COLS, (cut,))
+    ]
 
 
-def record(conn, key, label, confidence, reason, rows, source, cut, supersedes=None, llm_call=None, correction=None):
+def record(
+    conn,
+    key,
+    label,
+    confidence,
+    reason,
+    rows,
+    source,
+    cut,
+    supersedes=None,
+    llm_call=None,
+    correction=None,
+):
     ev = json.dumps({"rows": sorted(rows)[:20], "rows_total": len(rows)}, sort_keys=True)
-    cur = conn.execute("INSERT INTO decisions (key, label, confidence, reason, evidence, source, cut, supersedes,"
-                       " llm_call, correction) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                       (key, label, confidence, reason, ev, source, cut, supersedes, llm_call, correction))
+    cur = conn.execute(
+        "INSERT INTO decisions (key, label, confidence, reason, evidence, source, cut, supersedes,"
+        " llm_call, correction) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (key, label, confidence, reason, ev, source, cut, supersedes, llm_call, correction),
+    )
     return cur.lastrowid
 
 
 def corrections(conn, cut):
-    return [{"id": i, "cut": c, "kind": k, "params": json.loads(p)} for i, c, k, p in
-            conn.execute("SELECT id, cut, kind, params FROM corrections WHERE cut<=? ORDER BY id", (cut,))]
+    return [
+        {"id": i, "cut": c, "kind": k, "params": json.loads(p)}
+        for i, c, k, p in conn.execute(
+            "SELECT id, cut, kind, params FROM corrections WHERE cut<=? ORDER BY id", (cut,)
+        )
+    ]
 
 
 def add_correction(conn, cut, kind, params, text):
-    cur = conn.execute("INSERT INTO corrections (cut, kind, params, text) VALUES (?,?,?,?)",
-                       (cut, kind, json.dumps(params, sort_keys=True), text))
+    cur = conn.execute(
+        "INSERT INTO corrections (cut, kind, params, text) VALUES (?,?,?,?)",
+        (cut, kind, json.dumps(params, sort_keys=True), text),
+    )
     conn.commit()
     return cur.lastrowid
 
@@ -118,6 +166,14 @@ def pseudonym(conn, kind, ref, cut):
     """Stable 'Person A' / 'Business A (name withheld)', numbered in order of first appearance."""
     row = conn.execute("SELECT n FROM pseudonyms WHERE ref=?", (ref,)).fetchone()
     if not row:
-        row = (conn.execute("SELECT COUNT(*) FROM pseudonyms WHERE kind=?", (kind,)).fetchone()[0] + 1,)
-        conn.execute("INSERT INTO pseudonyms (kind, ref, n, cut) VALUES (?,?,?,?)", (kind, ref, row[0], cut))
-    return "Person " + letters(row[0]) if kind == "person" else "Business %s (name withheld)" % letters(row[0])
+        row = (
+            conn.execute("SELECT COUNT(*) FROM pseudonyms WHERE kind=?", (kind,)).fetchone()[0] + 1,
+        )
+        conn.execute(
+            "INSERT INTO pseudonyms (kind, ref, n, cut) VALUES (?,?,?,?)", (kind, ref, row[0], cut)
+        )
+    return (
+        "Person " + letters(row[0])
+        if kind == "person"
+        else "Business %s (name withheld)" % letters(row[0])
+    )
