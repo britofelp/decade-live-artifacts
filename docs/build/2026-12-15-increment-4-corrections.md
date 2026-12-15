@@ -4,7 +4,7 @@
 - Status: draft
 - Question / scope: Can a person type a correction that names someone, or ask for a table of their own within a fixed language of filters and groupings, and have it hold at later cuts with no further model call and no name leaving the machine?
 - Depends on: D-001, D-006, D-008, D-013; `build/2026-12-14-increment-2-judgment.md`. The plan's D-014 and D-015 are not yet in `docs/decisions.md`.
-- Agents: executor (builder: code, tests, this doc); review rounds: 1
+- Agents: executor (builder: code, tests, this doc); review rounds: 2
 
 ## Answer
 Yes, within limits. On a copy of U1 at 2026-04-30, all four example requests of the brief and two view requests ended in a proposal the owner could confirm. Two of them first asked "which one?" [data: docs/research/scripts/inc4_real_requests.py#ask]. Once confirmed, all six held at the next three cuts with 0 model calls [data: docs/research/scripts/inc4_real_requests.py#check]. A script typed and confirmed the requests, not the owner.
@@ -66,16 +66,17 @@ Totals reconcile with the ledger at each cut. The model was off, so payees first
 
 ### Verification
 - The report at 2026-08-31, with the model off, on copies of the three stores is byte-identical to `analyses/u1.md`, `u2.md` and `u3.md`.
-- Tests: `python3 -m unittest discover -s prototype/tests`, 121 passed when this part was built (18 new); 176 pass on 2026-12-15, after the review fixes.
+- Tests: `python3 -m unittest discover -s prototype/tests`, 121 passed when this part was built (18 new); 187 pass on 2026-12-15, after the review fixes.
 
 ### What would still defeat this
-- **An unknown lower-case name.** A name in no list, on no row and not after words like "PIX to" looks like an ordinary word and is sent.
+- **An unknown lower-case name.** A name in no list, on no row and not after words like "PIX to" looks like an ordinary word and is sent. If it is part of a category the person made, it is masked in later requests.
 - **One human seen under two pseudonyms** can only be corrected one at a time.
 - **Nicknames, typos and shortened names** match nobody, so the request stops.
 - **Ordinary words that are also names** count as a name only next to another name, or capitalised mid-sentence.
 - **An unfamiliar word after "PIX to"** (a trade, say) is taken for a name and refused. This is the safe side, but annoying.
 - **A vague request with one plausible match** is proposed, not questioned. The preview and the confirmation are the only protection.
-- **A relabel covers every row of that payee and direction, by any means of payment,** unless the person names a means or an amount. Corrections stored by decision key before this change still cover one means.
+- **A relabel covers every row of that payee and direction, by any means of payment,** unless the person names a means or an amount. The proposal says how many rows already had a category, which one, and for how much. An answer to an open question is narrower: open rows only. Corrections stored by decision key before this change still cover one means.
+- **Latest wins:** among the person's corrections, the latest one covering a row decides it, whether it names rows, an amount range or a payee.
 - **A title or word list from the model can be poor.** The filter is validated for form, not for whether it answers the question.
 
 ## Inconsistencies
@@ -84,7 +85,7 @@ Totals reconcile with the ledger at each cut. The model was off, so payees first
 ## Unresolved
 - Not supported: undoing a spread, cancel, theme or view; splitting one payment; changing how a total is counted; free formulas.
 - The real check covers one user and one wording per request, so it shows the path works, not a success rate.
-- The fixes of round 1 have not been reviewed again.
+- The fixes of round 2 have not been reviewed yet.
 
 ## Review log (round, finding, severity, fix or reason rejected)
 | Round | Finding | Severity | Fix or reason |
@@ -93,4 +94,6 @@ Totals reconcile with the ledger at each cut. The model was off, so payees first
 | 1 | A category made by the person could carry a name into a prompt | major | Name check; sent as an opaque ref |
 | 1 | A proposal could be confirmed after other corrections changed its preview | major | Nothing applied; new preview, no model call |
 | 1 | Money in could be labelled as an expense | major | Direction check on every relabel |
+| 2 | An earlier correction by amount beat a later one for the whole payee | major | The latest correction covering a row wins |
+| 2 | Settled rows moved without the proposal saying so | major | Counted, with category and amount |
 | 1 | "A table nobody planned for" claimed too much | major | Reworded; limits listed |

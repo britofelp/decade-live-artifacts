@@ -8,7 +8,7 @@ requests  U1 at 2026-04-30: a correction that names a person, a view and a sente
           covers at 2026-03, 2026-04 and 2026-07 after a restart with the model off. --model claude makes 3 real calls;
           by default the replies are fixed here, so the counts can be reproduced for free.
 payees    U1 to U3 at the latest cut: payees paid by more than one means, and questions asked per payee and direction. Then one
-          answer, given when the payee had been paid by one means only, and the rows it covers once there are more.
+          answer, given when the payee had been paid by one means only, the open rows it covers once there are more, and the settled ones it leaves.
 classes   the part of "Assinaturas e débitos fixos" that comes from a kind of shop, not from a payee.
 """
 import argparse
@@ -96,8 +96,10 @@ def payees(a):
             app.answer(n, m, ud.ref(k), "Moradia")
             _, v = view(app, n, None)
             g = [e for e in v.rows if e["party"] == k]
-            print("   answered in", m, "| rows now:", len(g), "by", len({e["tx_type"] for e in g}), "means | covered:",
-                  sum(e["label"] == "housing" for e in g))
+            was = {e["key"] for e in by[k]}
+            print("   answered in", m, "| open rows at the latest cut:", len(was), "by", len({e["tx_type"] for e in by[k]}),
+                  "means, covered:", sum(e["label"] == "housing" for e in g if e["key"] in was), "| rows that had a category:",
+                  len(g) - len(was), "changed:", sum(e["label"] == "housing" for e in g if e["key"] not in was))
 
 
 def classes(a):
