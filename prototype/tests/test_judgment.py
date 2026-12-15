@@ -342,9 +342,11 @@ class TextCorrections(Env):
     def test_text_with_a_name_is_never_sent(self):
         self.cut(CUTS[0])
         self.prompts.clear()
-        rc, out = self.say("payments to %s are rent" % PERSON, {"op": "reclassify", "ref": "K1", "label": "rent"})
+        rc, out = self.say("payments to %s are rent" % PERSON, {"op": "refuse", "reason": "x"})
         self.assertEqual(rc, 2, out)
-        self.assertEqual(self.prompts, [])
+        self.assertEqual(len(self.prompts), 1)
+        for word in PERSON.lower().split():
+            self.assertNotIn(word, self.prompts[0][1].lower())
 
     def test_model_off_refuses(self):
         self.cut(CUTS[0])

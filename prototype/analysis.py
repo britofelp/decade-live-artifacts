@@ -2,7 +2,8 @@
 
 Every total is a sum of ledger rows; every row names its decision; a model decision names its call. Corrections that
 restructure (spread, cancel) act here, on the view; the ledger and raw store never change, and the totals reconcile:
-shown + cancelled + spread into months after the cut = ledger.
+shown + cancelled + spread into months after the cut = ledger. A view (correction kind `view`) is a declarative spec
+re-executed here at every cut; it reads the same rows and never changes a total.
 """
 import json
 
@@ -33,6 +34,61 @@ def placed(e, spreads):
     later_row = e["month"] > sp[-1]["cut"][:7]
     start = e["month"] if later_row or not p.get("start") else max(p["start"], e["month"])
     return spread_parts(e["cents"], start, p["months"]), sp[-1]["id"]
+
+
+def view(p, rows, cancelled, spreads, cut, months):
+    """Evaluate one stored view. Same treatment as the category tables: cancelled rows are out, a spread row counts in
+    the months it is spread over, parts after the cut are out. Internal moves are out, as in the totals "excluding
+    internal moves", unless the filter names a category, payee or word; left_out says how much that was.
+    The amount range reads the booked amount of the row; from/to read the month the money is shown in. A row spread over
+    several months counts once in each month shown, and once in any other group and in the total.
+    """
+    base = {k: p[k] for k in ("mcc", "type", "direction", "min_cents", "max_cents") if k in p}
+    inside = lambda m: p.get("from", "") <= m <= min(p.get("to", cut[:7]), cut[:7])  # noqa: E731
+    keep = any(k in p for k in ("labels", "keys", "words")) and not p.get("share_of")
+    groups, hit, left, whole = {}, [], {"rows": 0, "cents": 0}, {}
+    if p["group_by"] == "month":
+        groups = {m: [0, 0] for m in months if inside(m)}
+    for e in rows:
+        if e["key"] in cancelled:
+            continue
+        parts = [(m, c) for m, c in placed(e, spreads)[0] if inside(m)]
+        internal = e["label"] in jd.INTERNAL
+        if not internal and e["direction"] == p.get("share_of"):
+            for m, c in parts:
+                whole[m] = whole.get(m, 0) + c
+        if (not parts or not jd.matches(base, e) or "labels" in p and e["label"] not in p["labels"]
+                or "keys" in p and e["dkey"] not in p["keys"]
+                or "words" in p and not any(jd.matches({"words": w}, e) for w in p["words"])):
+            continue
+        if internal and not keep:
+            left["rows"] += 1
+            left["cents"] += sum(c for _, c in parts)
+            continue
+        hit.append((e["key"], sum(c for _, c in parts)))
+        if p["group_by"] != "month":
+            name = {"category": e["label"], "payee": e["name"], "type": e["tx_type"] or "-"}[p["group_by"]]
+            parts = [(name, sum(c for _, c in parts))]
+        for g, c in parts:
+            cell = groups.setdefault(g, [0, 0])
+            cell[0] += c
+            cell[1] += 1
+
+    def value(c, n):
+        return n if p["measure"] == "count" else brl(c) if p["measure"] == "sum" else brl((2 * c + n) // (2 * n)) if n else None
+
+    def share(c, g=None):
+        w = whole.get(g, 0) if g in whole or p["group_by"] == "month" and g else sum(whole.values())
+        return round(100.0 * c / w, 1) if w else None
+    order = sorted(groups) if p["group_by"] == "month" else sorted(groups, key=lambda g: (-groups[g][0], g))
+    out = {"title": p["title"], "group_by": p["group_by"], "measure": p["measure"], "direction": p["direction"],
+           "groups": [dict({"group": g, "value": value(*groups[g]), "rows": groups[g][1]},
+                           **({"share": share(groups[g][0], g)} if p.get("share_of") else {})) for g in order],
+           "total": value(sum(c for _, c in hit), len(hit)), "rows": [k for k, _ in hit],
+           "internal_moves_left_out": {"rows": left["rows"], "value": brl(left["cents"])}}
+    if p.get("share_of"):
+        out.update(share_of=p["share_of"], total_share=share(sum(c for _, c in hit)))
+    return out
 
 
 def analyse(conn, rows, led):
@@ -77,7 +133,9 @@ def analyse(conn, rows, led):
                 by[e["month"]] = by.get(e["month"], 0) + e["cents"]
             themes.append({"theme": c["params"]["theme"], "correction": c["id"], "since_cut": c["cut"], "rows": len(hit),
                            "total": brl(sum(by.values())), "months": {m: brl(v) for m, v in sorted(by.items())}})
-    return {
+    views = [dict(view(c["params"], rows, cancelled, spreads, cut, months), correction=c["id"], since_cut=c["cut"])
+             for c in cors if c["kind"] == "view"]
+    out = {
         "cut": cut, "user": led.get("user"), "months": months,
         "categories": [{"direction": d, "label": l, "internal_move": l in jd.INTERNAL, "total": brl(sum(v.values())),
                         "months": {m: brl(x) for m, x in sorted(v.items())}} for (d, l), v in sorted(cells.items())],
@@ -98,6 +156,9 @@ def analyse(conn, rows, led):
                   "source": e["source"], "month": e["month"], "direction": e["direction"], "cents": e["cents"],
                   "cancelled_by": cancelled.get(e["key"]), "spread_by": parts_of.get(e["key"])} for e in rows],
     }
+    if views:  # absent without views, so output that has none is byte-identical
+        out["views"] = views
+    return out
 
 
 def raw_id(conn, e, cut):
@@ -117,11 +178,21 @@ def raw_id(conn, e, cut):
     return None
 
 
-def trace(conn, rows, an, label=None, month=None, tx=None, limit=20):
+def trace(conn, rows, an, label=None, month=None, tx=None, limit=20, view=None):
     """Printed lines: category total -> rows -> decision chain -> model call -> raw Open Finance response id."""
     out, cut = [], an["cut"]
     if tx:
         picked = [e for e in rows if e["key"] == tx]
+    elif view:
+        v = [x for x in an.get("views", ()) if x["correction"] == view]
+        if not v:
+            return ["no view with correction id %d at cut %s" % (view, cut)]
+        v = v[0]
+        out.append("VIEW #%d %s: %s of %s by %s, total %s (given at cut %s; the request is in corrections.text, in this "
+                   "store only)" % (view, v["title"], v["measure"], v["direction"], v["group_by"], v["total"], v["since_cut"]))
+        out += ["  %s: %s, %d rows%s" % (g["group"], g["value"], g["rows"], ", %s%%" % g["share"] if "share" in g else "")
+                for g in v["groups"]]
+        picked = [e for e in rows if e["key"] in set(v["rows"])]
     else:
         picked = [e for e in rows if e["label"] == label and (not month or e["month"] == month)]
         for c in an["categories"]:
