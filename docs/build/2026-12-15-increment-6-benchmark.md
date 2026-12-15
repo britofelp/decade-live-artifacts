@@ -40,14 +40,20 @@ Written and committed before the first paid call. The commit that adds this sect
 **Scoring** is plain code and starts after the runs. No model judges an answer.
 
 ## Run log
-**Pilot, 2026-12-15.** Two cases, all engines, every case run finished: 26 calls, US$0.19. Calls were as estimated or one fewer. Cost per engine was 0.85 to 1.37 times the estimate. Projection for the whole design: 280 to 365 calls and US$4.80 to US$6.60, under the limits, so the rest was started.
+**Pilot, 2026-12-15.** Two cases, all engines, every case run finished: 26 calls, US$0.19. Calls were as estimated or one fewer. Cost per engine was 0.85 to 1.37 times the estimate. Projection for the whole design: 280 to 365 calls and US$4.80 to US$6.60, under the limits, so the full design was started.
 
-**Change to the order, made before the rest was started.** One round at a time would take about four hours, since one `regenerate` call takes about a minute and a half. So up to six rounds now run at once, one per user (`docs/research/scripts/inc6_campaign_waves.py`). The drawn order, the phases, the limits and the frozen code stay the same, and all engines of a round still run together. The recorded seconds may be higher than on a quiet machine.
+**Change to the order, made before the full design was started.** One round at a time would take about four hours, since one `regenerate` call takes about a minute and a half. So up to six rounds now run at once, one per user (`docs/research/scripts/inc6_campaign_waves.py`). The drawn order, the phases, the limits and the frozen code stay the same, and all engines of a round still run together. The recorded seconds may be higher than on a quiet machine.
 
 **First pass, 2026-12-15.** All 81 rounds finished in under an hour: 271 calls, US$2.09. No case run failed, no call timed out and nothing was retried for a bad result. Writing the run summary crashed twice in the Sonnet rounds, when two processes wrote it at once; the results had already been saved, and the last rounds were then run one at a time.
 
-**Adapter fault found when the results were read: the sentence above the requests.** The adapter for both AI engines introduced the requests with "each valid from the day it was given". The engines read that as "leave earlier rows alone", and said so in their replies ("a mudança vale a partir de 28/02/2026"). The people asking never said that, and our own engine was never told it. The sentence was ours, written for the adapter, and it cost the AI engines points. It now says "in the order given, all still in force", which sets no start date.
+**Adapter fault found when the results were read: the sentence above the requests.** The adapter for both AI engines introduced the requests with "each valid from the day it was given". The engines read that as "leave earlier rows alone", and said so in their replies (one wrote, in Portuguese, that the change counts from 28 February). The people asking never said that, and our own engine was never told it. The sentence was ours, written for the adapter, and it cost the AI engines points. It now says "in the order given, all still in force", which sets no start date.
 
 What was run again: all 15 cases with a request, for both AI engines, from the request onwards, whether the first result was right or wrong. Nothing else. The first replies and results are kept in `runs/benchmark-replaced/`, and both sets of results are in `docs/evaluation.md`. The other engines never saw the sentence.
 
 **Seen and left as it is: no purchase date.** The rows the AI engines get show the day a card purchase was posted, not the day it was made. Cases c06 and c07 ask about the purchase date, so the AI engines could not answer them. Adding the date would change every prompt and so every result.
+
+**Second pass of those cases, 2026-12-15.** 65 calls, US$0.48. All finished. `regenerate` went from 3 to 10 requests done out of 17, and `ai_code` from 6 to 12. For the whole benchmark: 336 calls and US$2.57, of the 480 and US$8.00 allowed.
+
+**Results:** `docs/evaluation.md`. Still to come: `ours` and `resolve_once` on the request cases with the corrected name lookup, published next to these.
+
+**The shared budget file.** Two writers at once could lose a count or crash on a half-written file; a test with six processes showed it, and the file is now locked while it changes. After every round the runner checked that the shared total had grown by at least its own calls. It had, every time. Other work used the same file during the runs, so this is a lower bound, not proof that nothing was lost.
