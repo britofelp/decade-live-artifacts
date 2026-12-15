@@ -60,6 +60,10 @@ MAX_CALLS, MAX_COST, TIMEOUT = 40, 2.0, 900  # this experiment's own limit, insi
 RESULTS = os.path.join(HERE, "engine_results.json")
 TOL = 1  # centavo
 LEDGER = "since the overdraft fix of 2026-12-15 (7d9a7f4)"  # written into every new result; change it with the counting
+REQUEST_WORDING = (  # what request_text told the two AI engines in this comparison
+    "the AI engines were told that requests are valid from the day they were given, which nobody asked for: in the benchmark, removing "
+    "that raised the requests done from 3 to 10 (regenerate) and from 6 to 12 (ai_code) of 17. Not run again here, so their request "
+    "results may be too low")
 NO_REPLY = "no stored reply, and the model is off"
 DROPPED = "not measured: left out to stay within the limit of %d calls and US$%.2f" % (MAX_CALLS, MAX_COST)
 TRIP = ("2026-04-10", "2026-04-20")
@@ -954,6 +958,7 @@ def collect(a, users):
     total["cost_usd"] = round(total["cost_usd"], 6)
     data = {"about": {"date": datetime.date.today().isoformat(), "command": "python3 prototype/engines.py --collect",
                       "models": sorted(models), "real_calls": total, "same_rows": "all engines read our count-once ledger", "ledger": LEDGER,
+                      "request_wording": REQUEST_WORDING,
                       "ground_truth": "none: no figure here is an accuracy"}, "engines": engines_}
     data = json.loads(json.dumps(data).replace(NO_REPLY, DROPPED))  # every gap in the experiment was a budget choice
     save(data)

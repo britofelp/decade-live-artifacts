@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import sys
 import threading
 
@@ -91,7 +92,7 @@ def bench(tmp_path):
 
 def test_no_benchmark_folder_means_no_cases_and_no_results(tmp_path):
     got = explore.benchmark(str(tmp_path / "no"), str(tmp_path / "nor"))
-    assert got == {"cases": [], "engines": {}, "other": []}
+    assert got == {"cases": [], "engines": {}, "other": [], "beside": {}}
 
 
 def test_cases_show_without_row_ids_before_anything_has_run(bench):
@@ -241,3 +242,20 @@ def test_a_run_that_would_pass_the_shared_limit_is_refused(live, client):
 def test_what_is_left_of_the_shared_limit_is_shown(live):
     live.client = Limited(calls=4, cost=0.5)
     assert live.estimate("c1", "ours")["left"] == {"calls": 6, "cost_usd": 0.5}
+
+
+def test_results_kept_beside_the_main_ones_are_read_apart(bench, tmp_path):
+    bench("ours", "claude", result("a", 1, 2), result("b", 1, 1, bucket="edge"), result("a", 2, 0))
+    folder = next((tmp_path / "runs").glob("*/claude")).parent
+    shutil.copytree(folder / "claude", folder / "claude-sonnet")
+    shutil.copytree(folder, tmp_path / "benchmark-second" / folder.name)
+    alone = bench.read()["engines"]
+    got = bench.read()
+    assert got["engines"] == alone and got["other"] == []
+    beside = got["beside"][folder.name]
+    assert set(beside) == {"sonnet", "after_names_fix"}
+    assert beside["after_names_fix"]["cases"] == alone[folder.name]["cases"]
+
+
+def test_the_old_request_results_carry_their_warning():
+    assert "valid from the day" in explore.page()["results"]["about"]["request_wording"]

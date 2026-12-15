@@ -4745,5 +4745,6 @@
 ["/engines/ours/U3/2026-06-30/corrections/requests/#3/text", "mostre minha taxa de poupança sem contar impostos"],
 ["/engines/ours/U3/2026-06-30/corrections/requests/#3/outcome", "not run"],
 ["/engines/ours/U3/2026-06-30/corrections/requests/#3/detail", "not measured: left out to stay within the limit of 40 calls and US$2.00"],
-["/about/ledger", "before the overdraft fix of 2026-12-15: U1's outflow is R$ 10.12 too high over the whole period"]
+["/about/ledger", "before the overdraft fix of 2026-12-15: U1's outflow is R$ 10.12 too high over the whole period"],
+["/about/request_wording", "the AI engines were told that requests are valid from the day they were given, which nobody asked for: in the benchmark, removing that raised the requests done from 3 to 10 (regenerate) and from 6 to 12 (ai_code) of 17. Not run again here, so their request results may be too low"]
 ]
