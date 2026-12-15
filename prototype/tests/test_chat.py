@@ -142,7 +142,7 @@ class Questions(Chat):
     def test_an_incomplete_month_is_marked_and_left_out(self):
         with mock.patch.object(ud.View, "asked", create=True):
             v = [self.app.page(7, CUTS[4])] and self.app.views[(7, CUTS[4])]
-        v.partial, v.complete = {"2026-05": "faltam dias"}, [m for m in v.complete if m != "2026-05"]
+        v._partial, v.complete = {"2026-05": ("partial.to", "2026-05-11")}, [m for m in v.complete if m != "2026-05"]
         m = self.say("quanto foi?")
         self.assertEqual(self.number(m, "Média recente"), ["R$ 5.250,00"])
         self.assertEqual([x["m"] for x in m["months"] if x["partial"]], ["2026-05"])

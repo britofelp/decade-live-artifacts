@@ -59,7 +59,7 @@ def test_every_question_gets_the_period_and_its_missing_days(chat):
     }
     assert m["numbers"][0] == {"name": "Período", "value": "janeiro de 2026 a maio de 2026"}
     v = chat.app.views[(7, CUTS[4])]
-    v.partial, v.last_day = {"2026-05": "dados só até 11/05"}, "2026-05-11"
+    v._partial, v.last_day = {"2026-05": ("partial.to", "2026-05-11")}, "2026-05-11"
     v.complete = [x for x in v.complete if x != "2026-05"]
     chat.claude.words = ["Os dados vão até 11 de maio de 2026."]
     assert chat.say(MOST)["by"] == "model"

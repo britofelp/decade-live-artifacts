@@ -7,9 +7,12 @@ both and compares them. Only the wording and the formats change with the languag
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
+from collections.abc import Iterator, Sequence
+from contextvars import ContextVar
 from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +37,7 @@ def t(lang: str, key: str, **values: Any) -> str:
 
 def number(lang: str, v: float, digits: int = 0) -> str:
     """Half up, with the minus sign and the separators of the language."""
-    units = int(round(abs(v) * 10**digits, 6) + 0.5)
+    units = int(round(abs(float(v)) * 10**digits, 6) + 0.5)
     s = "{:,.{}f}".format(units / 10**digits, digits)
     if lang == "pt":
         s = s.translate({ord(","): ".", ord("."): ","})
@@ -106,5 +109,70 @@ def day(lang: str, day: str) -> str:
     return "%d %s" % (int(day[8:10]), name.lower() if lang == "pt" else name)
 
 
+def day_month(lang: str, day: str) -> str:
+    """31/01 and 31 Jan"""
+    if lang == "pt":
+        return "%s/%s" % (day[8:10], day[5:7])
+    return "%d %s" % (int(day[8:10]), month_name(lang, day))
+
+
 def seconds(lang: str, v: float) -> str:
     return t(lang, "format.seconds", n=number(lang, v)).replace(" ", NBSP)
+
+
+# ---------------------------------------------------------------- the language of the moment
+# The server sets it for each request, from the page's selector; the chat sets it for one reply, from
+# the question. Outside both, text is in Portuguese, like everything stored before there were two.
+_now: ContextVar[str] = ContextVar("lang", default="pt")
+
+
+def now() -> str:
+    return _now.get()
+
+
+@contextlib.contextmanager
+def use(lang: str | None) -> Iterator[None]:
+    token = _now.set(lang if lang in LANGS else LANGS[0])
+    try:
+        yield
+    finally:
+        _now.reset(token)
+
+
+def say(key: str, **values: Any) -> str:
+    return t(now(), key, **values)
+
+
+def many(key: str, n: int, **values: Any) -> str:
+    """The sentence for one, or for any other number: key.one and key.other, with {n} filled in."""
+    return say(key + (".one" if n == 1 else ".other"), **{"n": number(now(), n), **values})
+
+
+def join(xs: Sequence[str], word: str) -> str:
+    """a, b e c: word is "word.and" or "word.or"."""
+    last = " %s " % say(word)
+    return last.join(x for x in (", ".join(xs[:-1]), xs[-1]) if x) if xs else ""
+
+
+# ---------------------------------------------------------------- which language is this in
+WORDS = {
+    "pt": "a o os as um uma de do da dos das em no na nos nas e é para pra por com que qual quais quanto quanta "
+    "quantos quando como onde quem meu minha meus minhas eu me foi foram gastei gasto gastos recebi paguei "
+    "pago mês mes ano mais menos não nao se isso esse essa este esta tenho tem posso vou devo quero mostre "
+    "mostra são sao sobre entre até ate desde último ultimo últimos ultimos média media dinheiro conta contas "
+    "cartão cartao fatura aluguel mercado salário salario receita despesa poupança poupanca ele ela",
+    "en": "the a an of in on at to for from by with and or is are was were be what which who when where how much "
+    "many my i me you did do does can could should will would have has had spend spent spending earn earned "
+    "income pay paid month months year last this that these those than more less not if it show money account "
+    "accounts card bill rent groceries salary savings average between since until about over next per",
+}
+_WORDS = {lang: set(ws.split()) for lang, ws in WORDS.items()}
+
+
+def language_of(text: str) -> str | None:
+    """The language a text is written in, from its small words, or None when that is not clear."""
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    score = {lang: sum(w in _WORDS[lang] for w in words) for lang in LANGS}
+    score["pt"] += sum(bool(re.search(r"[ãõçáâàéêíóôú]", w)) for w in words)
+    best, other = sorted(LANGS, key=lambda lang: -score[lang])
+    return best if score[best] > score[other] else None

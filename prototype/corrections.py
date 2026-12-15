@@ -33,6 +33,7 @@ import privacy as pv
 from analysis import analyse
 from ledger import build
 from llm import BudgetExceeded
+from texts import say
 from util import brl, cents
 
 
@@ -111,17 +112,16 @@ def _plan(conn, a):
             _need(a.label and re.match(r"^[a-z][a-z_]{1,30}$", a.label), "reclassify needs --label in lower_snake_case")
             p["label"] = a.label
         hit = [e for e in rows if jd.matches(p, e)] if not jd.scoped(p) else jd.covers(conn, rows, last, p)
-        _need(hit or not jd.scoped(p), "nenhum lançamento corresponde a esse filtro")
+        _need(hit or not jd.scoped(p), say("request.no_rows"))
         if jd.scoped(p) and kind == "reclassify":  # these stay with the correction when the rules or the model settle the payee
             p["rows"] = sorted(e["key"] for e in hit)
         if kind == "reclassify" and a.label in jd.CATEGORIES:
             wrong = {e["direction"] for e in hit} - set(jd.CATEGORIES[a.label][1].split())
-            _need(not wrong, "esta categoria é só para dinheiro que %s" % (
-                "sai, e este dinheiro entrou" if "in" in wrong else "entra, e este dinheiro saiu"))
+            _need(not wrong, say("request.only_out" if "in" in wrong else "request.only_in"))
         elif kind == "reclassify" and a.label not in {c["params"]["label"] for c in dec.corrections(conn, "9999")
                                                       if c["kind"] == "reclassify"}:
             _need(not names.holds_name(conn, rows, pv.deny_words(conn), last, a.label.replace("_", " ")),
-                  "o nome da categoria parece conter o nome de uma pessoa")
+                  say("request.label_name"))
         _need(hit or not a.tx, "no counted transaction matches --tx")
     return p, hit
 
@@ -205,66 +205,66 @@ def _ns(cut, text, **kw):
 
 def _list(v, what, ok):
     _need(isinstance(v, list) and v and len(v) <= 60 and all(isinstance(x, str) and ok(x) for x in v),
-          "%s inválido ou vazio" % what)
+          say("request.bad_list", what=what))
     return v
 
 
 def _mccs(v):
-    return sorted({x.lstrip("0") for x in _list(v, "código de categoria do cartão (mcc)",
+    return sorted({x.lstrip("0") for x in _list(v, say("request.field.mcc"),
                                                 lambda x: re.match(r"^\d{3,4}$", x) and x.strip("0"))})
 
 
 def _amount(v, what):
-    _need(isinstance(v, (str, int, float)) and not isinstance(v, bool) and AMOUNT.match(str(v)), "valor inválido em %s" % what)
+    _need(isinstance(v, (str, int, float)) and not isinstance(v, bool) and AMOUNT.match(str(v)), say("request.bad_amount", what=what))
     return cents(str(v))
 
 
 def view_params(prop, refs, rows, deny):
     """Strict check of a proposed view. -> the params stored and re-executed at every cut (analysis.view)."""
     title, f = prop.get("title"), prop.get("filter")
-    _need(isinstance(title, str) and 0 < len(title.strip()) <= 100, "a visão precisa de um título curto")
+    _need(isinstance(title, str) and 0 < len(title.strip()) <= 100, say("request.view_title"))
     try:
         pv.assert_clean(title, deny, " ".join(t for t in pv.tokens(title) if t not in names.COMMON))
     except pv.PrivacyError:
-        raise CorrectionError("o título da visão contém um nome ou documento")
-    _need(isinstance(f, dict) and f, "a visão precisa de um filtro")
+        raise CorrectionError(say("request.view_title_name"))
+    _need(isinstance(f, dict) and f, say("request.view_filter"))
     extra = set(f) - VIEW_FILTER
-    _need(not extra, "campo de filtro desconhecido: %s" % ", ".join(sorted(map(str, extra)))[:80])
-    _need(f.get("direction") in ("in", "out"), "a visão precisa dizer se olha entradas ou saídas")
+    _need(not extra, say("request.filter_field", fields=", ".join(sorted(map(str, extra)))[:80]))
+    _need(f.get("direction") in ("in", "out"), say("request.view_way"))
     p = {"title": title.strip(), "direction": f["direction"]}
     known = set(jd.CATEGORIES) | {e["label"] for e in rows}
     if "labels" in f:
-        bad = [x for x in _list(f["labels"], "categoria", bool) if x not in known]
-        _need(not bad, "categoria desconhecida: %s" % ", ".join(bad)[:80])
+        bad = [x for x in _list(f["labels"], say("request.field.label"), bool) if x not in known]
+        _need(not bad, say("request.unknown_label", labels=", ".join(bad)[:80]))
         p["labels"] = sorted(set(f["labels"]))
     if "refs" in f:
-        p["keys"] = sorted({refs[r] for r in _list(f["refs"], "referência", lambda x: x in refs)})
+        p["keys"] = sorted({refs[r] for r in _list(f["refs"], say("request.field.ref"), lambda x: x in refs)})
     if "words" in f:
-        p["words"] = [pv.tokens(w) for w in _list(f["words"], "palavra do filtro", lambda x: pv.tokens(x))]
+        p["words"] = [pv.tokens(w) for w in _list(f["words"], say("request.field.word"), lambda x: pv.tokens(x))]
     if "mcc" in f:
         p["mcc"] = _mccs(f["mcc"])
     if "type" in f:
-        _need(isinstance(f["type"], str) and f["type"] in {e["tx_type"] for e in rows}, "tipo de transação desconhecido")
+        _need(isinstance(f["type"], str) and f["type"] in {e["tx_type"] for e in rows}, say("request.unknown_type"))
         p["type"] = f["type"]
     for k in ("min", "max"):
         if k + "_amount" in f:
             p[k + "_cents"] = _amount(f[k + "_amount"], k + "_amount")
-    _need(p.get("min_cents", 0) <= p.get("max_cents", 10 ** 15), "faixa de valores vazia")
+    _need(p.get("min_cents", 0) <= p.get("max_cents", 10 ** 15), say("request.empty_range"))
     for k in ("from", "to"):
         if k in f:
-            _need(isinstance(f[k], str) and MONTH.match(f[k]), "mês inválido em %s" % k)
+            _need(isinstance(f[k], str) and MONTH.match(f[k]), say("request.bad_month_in", field=k))
             p[k] = f[k]
-    _need(p.get("from", "") <= p.get("to", "9999"), "período vazio")
+    _need(p.get("from", "") <= p.get("to", "9999"), say("request.empty_period"))
     for k, allowed in (("group_by", ("month", "category", "payee", "type")), ("measure", ("sum", "count", "average"))):
-        _need(prop.get(k) in allowed, "%s desconhecido na visão" % k)
+        _need(prop.get(k) in allowed, say("request.view_unknown", field=k))
         p[k] = prop[k]
     if "share_of" in prop:
-        _need(prop["share_of"] in ("in", "out") and p["measure"] == "sum", "share_of só aceita in ou out, com a medida sum")
-        _need(not set(p.get("labels", ())) & set(jd.INTERNAL), "movimentos internos não entram em participação na renda ou no gasto")
+        _need(prop["share_of"] in ("in", "out") and p["measure"] == "sum", say("request.share_of"))
+        _need(not set(p.get("labels", ())) & set(jd.INTERNAL), say("request.share_internal"))
         p["share_of"] = prop["share_of"]
     if "display" in prop:  # how the page draws it; the rows and totals are those of the monthly view
         _need(prop["display"] == "trend" and p["group_by"] == "month" and p["measure"] == "sum" and "share_of" not in p,
-              "a evolução só existe para somas por mês")
+              say("request.trend_sums"))
         p["display"] = "trend"
     return p
 
@@ -294,22 +294,22 @@ SPEND_LESS = re.compile(r"\b(cort(ar|o|e|es|ando)|economiz(ar|o|ando|e)|reduzi(r
 def question_plan(prop, refs, rows, deny, allowed, made, saved=None):
     """Strict check of what the model wants computed for a question. -> {"view": params of the rows, "facts", "month", "ahead"}"""
     extra = set(prop) - OP_FIELDS["ask"]
-    _need(not extra, "campo desconhecido: %s" % ", ".join(sorted(map(str, extra)))[:80])
+    _need(not extra, say("request.unknown_field", fields=", ".join(sorted(map(str, extra)))[:80]))
     if allowed is not None:
         _only_chosen(prop, refs, allowed)
     f = prop.get("filter", {})
-    _need(isinstance(f, dict), "a pergunta precisa de um filtro")
+    _need(isinstance(f, dict), say("request.ask_filter"))
     if "instalments" in (prop.get("facts") or ()) and "saved" not in f:
         f = dict({"direction": "out"}, **f)  # they are card purchases, so the model may see nothing to narrow
     if isinstance(f.get("labels"), list):
         f = dict(f, labels=[made.get(x, x) if isinstance(x, str) else x for x in f["labels"]])
     facts, also = prop.get("facts"), None
     _need(isinstance(facts, list) and facts and all(isinstance(x, str) and x in FACTS for x in facts),
-          "o modelo pediu um cálculo que esta página não faz. Tente perguntar de outro jeito")
+          say("request.ask_fact"))
     if not f and set(facts) <= WHOLE:
         f = {"direction": "both"}  # these look at everything
     if "saved" in f:
-        _need(len(f) == 1 and f["saved"] in (saved or {}), "visão desconhecida")
+        _need(len(f) == 1 and f["saved"] in (saved or {}), say("request.unknown_view"))
         p = {k: x for k, x in saved[f["saved"]].items() if k not in ("share_of", "display", "ahead")}
         p.update(title="x", group_by="month", measure="sum")
     else:
@@ -326,14 +326,14 @@ def question_plan(prop, refs, rows, deny, allowed, made, saved=None):
         for x in [p] + [also] * bool(also):
             x["keys"] = sorted({e["dkey"] for e in rows if e["dkey"] in allowed and e["direction"] == x["direction"]})
         p, also = (p, also if also and also["keys"] else None) if p["keys"] or not also else (also, None)
-        _need(p["keys"], "não há transações dessa pessoa nessa direção")
+        _need(p["keys"], say("request.no_person_rows"))
     if "instalments" in facts:
         p.pop("type", None)  # every instalment is a card purchase, and the card has more than one type for them
     cannot = prop.get("cannot", [])
-    _need(isinstance(cannot, list) and all(isinstance(x, str) and x in WHY_NOT for x in cannot), "motivo desconhecido para não responder")
+    _need(isinstance(cannot, list) and all(isinstance(x, str) and x in WHY_NOT for x in cannot), say("request.unknown_why"))
     month, ahead = prop.get("month"), prop.get("ahead")
-    _need(month is None or isinstance(month, str) and MONTH.match(month), "mês inválido")
-    _need(ahead is None or type(ahead) is int and 1 <= ahead <= 24, "a projeção vai de 1 a 24 meses")
+    _need(month is None or isinstance(month, str) and MONTH.match(month), say("request.bad_month"))
+    _need(ahead is None or type(ahead) is int and 1 <= ahead <= 24, say("request.ahead"))
     return {"view": p, "facts": [x for x in FACTS if x in facts], "month": month, "ahead": ahead or 12,
             "cannot": [x for x in WHY_NOT if x in cannot], "saved": "saved" in f, "also": also}
 
@@ -369,62 +369,61 @@ def _only_chosen(prop, refs, allowed):
     f = prop.get("filter") if isinstance(prop.get("filter"), dict) else {}
     used = [prop.get("ref")] + [r for x in (prop.get("refs"), f.get("refs")) if isinstance(x, list) for r in x]
     used = [r for r in used if isinstance(r, str) and r in refs]
-    _need(all(refs[r] in allowed for r in used), "a resposta do modelo fala de outro favorecido, e não da pessoa que você indicou")
-    _need(used or prop.get("op") not in ("track", "view", "ask"), "a resposta do modelo deixou de fora a pessoa que você indicou")
+    _need(all(refs[r] in allowed for r in used), say("request.other_payee"))
+    _need(used or prop.get("op") not in ("track", "view", "ask"), say("request.left_out"))
 
 
 def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=None, mine=()):
     """Model proposal -> argparse-like namespace for _plan(). Raises CorrectionError on anything off. mine: the rows about covers.
     allowed: the decision keys of whoever the request names; made: {ref: category the person made}."""
-    _need(isinstance(prop, dict), "a resposta do modelo não é um objeto JSON")
+    _need(isinstance(prop, dict), say("request.not_object"))
     prop, made = dict(prop), made or {}
     if isinstance(prop.get("label"), str):
         prop["label"] = made.get(prop["label"], prop["label"])
     if isinstance(prop.get("filter"), dict) and isinstance(prop["filter"].get("labels"), list):
         prop["filter"] = dict(prop["filter"], labels=[made.get(x, x) if isinstance(x, str) else x for x in prop["filter"]["labels"]])
     op = prop.get("op")
-    _need(op != "refuse", "o modelo não encontrou uma operação que sirva: %s" % str(prop.get("reason", ""))[:200])
-    _need(isinstance(op, str) and op in OP_FIELDS, "operação não suportada")
-    _need(not about or op in ("reclassify", "spread"), "a resposta precisa dizer o que é este pagamento. Para outro tipo de "
-          "pedido, use a caixa de correções")
+    _need(op != "refuse", say("request.none_fits", why=str(prop.get("reason", ""))[:200]))
+    _need(isinstance(op, str) and op in OP_FIELDS, say("request.unsupported"))
+    _need(not about or op in ("reclassify", "spread"), say("request.say_what"))
     extra = set(prop) - OP_FIELDS[op]
-    _need(not extra, "campo desconhecido: %s" % ", ".join(sorted(map(str, extra)))[:80])
+    _need(not extra, say("request.unknown_field", fields=", ".join(sorted(map(str, extra)))[:80]))
     if allowed is not None and not about:
         _only_chosen(prop, refs, allowed)
     ref = prop.get("ref")
-    _need(ref is None or isinstance(ref, str) and ref in refs, "referência desconhecida")
+    _need(ref is None or isinstance(ref, str) and ref in refs, say("request.unknown_ref"))
     if op == "view":
         return _ns(cut, text, correct="view", view=view_params(prop, refs, rows, deny))
     if op == "cancel":
         rs = prop.get("refs")
         _need(isinstance(rs, list) and len(rs) == 2 and all(isinstance(r, str) and r in refs for r in rs),
-              "para anular são precisas duas transações")
+              say("request.cancel_two"))
         amt = _amount(prop.get("amount"), "amount")
         tx = [[e["key"] for e in rows if e["dkey"] == refs[r] and abs(e["cents"] - amt) <= 1] for r in rs]
         _need(all(len(t) == 1 for t in tx),
-              "não dá para saber quais duas: cada lado precisa de exatamente um lançamento desse valor")
+              say("request.cancel_which"))
         return _ns(cut, text, correct="cancel", tx=[tx[0][0], tx[1][0]])
     if op == "track":
-        words = _list(prop["words"], "palavra do tema", lambda w: pv.tokens(w)) if prop.get("words") else []
-        _need(isinstance(prop.get("theme"), str) and LABEL.match(prop["theme"]), "o tema precisa de um nome simples")
-        _need(not any(set(pv.tokens(w)) <= pv.PAYMENT_WORDS for w in words), "palavra genérica demais para um tema")
-        _need(words or prop.get("mcc") or ref, "o tema precisa de palavras, códigos ou um favorecido")
+        words = _list(prop["words"], say("request.field.theme_word"), lambda w: pv.tokens(w)) if prop.get("words") else []
+        _need(isinstance(prop.get("theme"), str) and LABEL.match(prop["theme"]), say("request.theme_name"))
+        _need(not any(set(pv.tokens(w)) <= pv.PAYMENT_WORDS for w in words), say("request.theme_generic"))
+        _need(words or prop.get("mcc") or ref, say("request.theme_empty"))
         if allowed is not None:  # someone was named: words or codes would bring in other people's rows
             return _ns(cut, text, correct="track", theme=prop["theme"], key=refs[ref])
         return _ns(cut, text, correct="track", theme=prop["theme"], key=refs.get(ref), words=",".join(words) or None,
                    mcc=",".join(_mccs(prop["mcc"])) if prop.get("mcc") else None)
-    _need(ref, "falta dizer qual favorecido")
+    _need(ref, say("request.which_payee"))
     key = refs[ref]
-    _need(about or not key.startswith("label:"), "esse item é um rótulo genérico do cartão, não um favorecido")
+    _need(about or not key.startswith("label:"), say("request.generic_item"))
     target = {"tx": [e["key"] for e in rows if e["dkey"] == key]} if key.startswith("row:") else {"key": key}
     target = dict(about or target)
     if op == "spread":
         if about:  # the rows the question lists, and no other
             target = {"tx": [e["key"] for e in mine]}
-        _need(type(prop.get("months")) is int and 2 <= prop["months"] <= 120, "o número de meses precisa ser de 2 a 120")
-        _need(prop.get("start") is None or isinstance(prop["start"], str) and MONTH.match(prop["start"]), "mês inicial inválido")
+        _need(type(prop.get("months")) is int and 2 <= prop["months"] <= 120, say("request.spread_months"))
+        _need(prop.get("start") is None or isinstance(prop["start"], str) and MONTH.match(prop["start"]), say("request.spread_start"))
         return _ns(cut, text, correct="spread", months=prop["months"], start=prop.get("start"), **target)
-    _need(isinstance(prop.get("label"), str) and LABEL.match(prop["label"]), "categoria inválida")
+    _need(isinstance(prop.get("label"), str) and LABEL.match(prop["label"]), say("request.bad_label"))
     lim = {k: brl(_amount(prop[k], k)) for k in ("min_amount", "max_amount") if prop.get(k) is not None}
     if "tx" not in target:  # the payee by any means of payment, unless the person names one
         party = jd.party_key(key)
@@ -433,11 +432,11 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
         typ = typ if not about or typ in have else None
         target = dict(about or {"party": party}, **({"tx_type": typ} if typ else {}))
     if about:
-        _need(prop["label"] not in ("unknown", "transfer_person"), "a categoria proposta não explica este pagamento")
+        _need(prop["label"] not in ("unknown", "transfer_person"), say("request.not_a_purpose"))
         if "tx" in about and lim:  # an amount range is not read together with a list of transactions: apply it here
             lo, hi = cents(lim.pop("min_amount", "0")), cents(lim.pop("max_amount", "999999999"))
             target["tx"] = [e["key"] for e in rows if e["key"] in about["tx"] and lo <= e["cents"] <= hi]
-            _need(target["tx"], "nenhuma destas transações está nessa faixa de valor")
+            _need(target["tx"], say("request.none_in_range"))
     return _ns(cut, text, correct="reclassify", label=prop["label"], **dict(target, **lim))
 
 
@@ -535,9 +534,9 @@ def propose(conn, cut, text, client, choices=(), about=None, labels=(), question
     category months that move, the view or theme it would add. The preview is computed on an in-memory copy."""
     last = conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
     if not last or cut < last:
-        return _refused("cut", "rode um corte primeiro" if not last else "os dados já estão em %s: a correção vale a partir daí" % last)
+        return _refused("cut", say("request.run_first") if not last else say("request.data_ahead", cut=last))
     if not text or not text.strip() or len(text) > 1000:
-        return _refused("text", "escreva o pedido em até 1000 caracteres")
+        return _refused("text", say("request.too_long"))
     mem, led = _copy(conn, last)
     try:
         return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns)
@@ -551,15 +550,14 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
     deny = pv.deny_words(mem)
     mine = jd.covers(mem, rows, last, about) if about else []
     if about and len({jd.party_key(e["dkey"]) for e in mine}) != 1:
-        return _refused("about", "este favorecido não está nos dados deste corte")
+        return _refused("about", say("request.not_here"))
     got = (_resolve_about(mem, rows, deny, last, text, choices, mine[0]["name"]) if about else
            names.resolve(mem, rows, deny, last, text, choices))
-    nobody = "nenhum favorecido dos seus dados corresponde a \"%s\". %%s Se não for um nome, escreva de outro jeito." % (
-        ", ".join(x for x, _ in got["unknown"])) if got.get("unknown") else None
+    nobody = say("request.nobody", names=", ".join(x for x, _ in got["unknown"])) if got.get("unknown") else None
     if nobody and not questions:
-        return _refused("no_match", nobody % "Nada foi enviado ao modelo.")
+        return _refused("no_match", nobody + " " + say("request.nothing_sent"))
     if "which" in got:
-        return {"status": "which_one", "question": "Mais de um favorecido corresponde a \"%s\". Qual deles?" % got["which"],
+        return {"status": "which_one", "question": say("which.question", mention=got["which"]),
                 "mention": got["which"], "nth": got["nth"], "candidates": got["candidates"], "calls": 0}
     basis = _basis(conn)
     made = {"C%d" % n: x for n, x in enumerate(sorted(({e["label"] for e in rows} | set(labels) | {
@@ -569,10 +567,9 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
     try:
         pv.assert_clean(json.dumps(words), deny, words)
     except pv.PrivacyError as e:
-        return _refused("privacy", "o texto ainda contém %s. Nada foi enviado ao modelo; escreva sem isso." % (
-            "um número parecido com CPF" if "CPF" in str(e) else "uma palavra que também é nome de pessoa"))
+        return _refused("privacy", say("request.still_number" if "CPF" in str(e) else "request.still_name"))
     if client is None:
-        return _refused("no_model", "o modelo está desligado (--model claude liga); nada foi enviado")
+        return _refused("no_model", say("request.model_off"))
     groups = {}
     for e in rows:
         g = groups.setdefault(e["dkey"], {"value": 0, "rows": 0, "e": e})
@@ -614,11 +611,11 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         pv.assert_clean(body, deny, " ".join([words] + [t["request"] for t in earlier] + [
             w for x in more.values() for t in x for w in t.get("filter", {}).get("words", ())] + [it["name"] for it in items]))
     except pv.PrivacyError:
-        return _refused("privacy", "a lista de favorecidos não passou no filtro de privacidade. Nada foi enviado ao modelo.")
+        return _refused("privacy", say("request.list_unsafe"))
     try:
         r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else ASK + (EARLIER if earlier else "") + (SAVED if saved else "") if questions else "") + (MADE if made else ""), body)
     except BudgetExceeded as e:
-        return _refused("budget", "limite de uso do modelo atingido: %s" % e)
+        return _refused("budget", say("request.budget", why=e))
     call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
                         " tokens_in, tokens_out, cost_usd, ms, claude_ms, api_ms, tokens_new, tokens_cache_write, tokens_cache_read)"
                         " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -636,22 +633,22 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
              "last": turns[-1]["args"] if turns else {}, "unknown": got["unknown"]}
     op = None
     try:
-        _need(r["ok"], "a chamada ao modelo falhou")
+        _need(r["ok"], say("request.call_failed"))
         m = re.search(r"\{.*\}", r["text"], re.S)
         prop = json.loads(m.group()) if m else None
         op = prop.get("op") if questions and not about and isinstance(prop, dict) else None
         if op == "no_answer":
-            _need(prop.get("why") in WHY_NOT, "a resposta do modelo não diz por que não dá para responder")
+            _need(prop.get("why") in WHY_NOT, say("request.no_why"))
             pid = store(json.dumps(prop, sort_keys=True), json.dumps({"shown": got["text"]}), "no_answer")
             return dict(asked, id=pid, why=prop["why"])
         if op == "ask":
             plan = question_plan(prop, refs, rows, deny, got["allowed"], made, saved)
             pid = store(json.dumps(prop, sort_keys=True), json.dumps(dict(plan, shown=got["text"]), sort_keys=True), "question")
             return {"status": "question", "id": pid, "plan": plan, "shown": got["text"], "words": words, "made": made, "earlier": earlier, "last": asked["last"], "unknown": got["unknown"], "calls": 1}
-        _need(not isinstance(prop, dict) or prop.get("op") != "ask", "operação não suportada")
+        _need(not isinstance(prop, dict) or prop.get("op") != "ask", say("request.unsupported"))
         if nobody and got["allowed"] is None and isinstance(prop, dict) and prop.get("op") != "refuse":  # it would act on somebody else
             store(r["text"], None, "refused")
-            return _refused("no_match", nobody % "Nada mudou.", 1)
+            return _refused("no_match", nobody + " " + say("request.nothing_changed"), 1)
         a = _to_args(prop, refs, rows, deny, cut, text, about, got["allowed"], made, mine)
         out = _preview(mem, rows, led, before, a, last)
     except (CorrectionError, ValueError, TypeError) as e:
@@ -659,9 +656,9 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         if op == "ask" or op == "refuse" and ("?" in text or SPEND_LESS.search(text)):
             return dict(asked, id=pid, why="outside", reason=str(e))
         if nobody and got["allowed"] is None:
-            return _refused("no_match", nobody % "Nada mudou.", 1)
+            return _refused("no_match", nobody + " " + say("request.nothing_changed"), 1)
         return _refused("model_refused" if r["ok"] and '"refuse"' in r["text"] else "invalid",
-                        str(e) if isinstance(e, CorrectionError) else "a resposta do modelo não é JSON válido", 1)
+                        str(e) if isinstance(e, CorrectionError) else say("request.not_json"), 1)
     # shown: the request as typed, names replaced; basis: the last correction this preview knew about
     pid = store(json.dumps(prop, sort_keys=True), json.dumps(dict(vars(a), shown=got["text"], basis=basis, keys=out["keys"] if about else None), sort_keys=True), "proposed")
     return dict(out, status="proposed", id=pid, calls=1)
@@ -682,7 +679,7 @@ def _preview(mem, rows, led, before, a, last):
         ids = {i for i, in mem.execute("SELECT id FROM decisions WHERE correction=?", (cid,))}
         keys = {e["key"] for e in new if e["decision"] in ids}
         hit = [e for e in rows if e["key"] in keys]
-    _need(hit or a.correct == "track", "nenhum lançamento corresponde a esse filtro")
+    _need(hit or a.correct == "track", say("request.no_rows"))
     cats, months = _diff(before, after)
     view = after["views"][-1] if a.correct == "view" else None
     return {"kind": a.correct, "summary": _summary(a.correct, p, hit, view), "params": p,
@@ -708,7 +705,7 @@ def refresh(conn, pid):
         rows = jd.resolve(mem, last, None)
         out = _preview(mem, rows, led, analyse(mem, rows, led), argparse.Namespace(**args), last)
     except CorrectionError as e:
-        return _refused("invalid", "a proposta não vale mais: %s" % e)
+        return _refused("invalid", say("request.stale", why=e))
     finally:
         mem.close()
     conn.execute("UPDATE correction_proposals SET args=? WHERE id=?", (json.dumps(dict(args, basis=_basis(conn)), sort_keys=True), pid))
@@ -723,7 +720,7 @@ def confirm(conn, pid, checked=False):
     checked: the caller has made that comparison itself."""
     args = _pending(conn, pid)
     if args is None:
-        return _refused("not_pending", "não há proposta pendente com o número %s" % pid)
+        return _refused("not_pending", say("request.not_pending", n=pid))
     if not checked and args.get("basis") != _basis(conn):
         return refresh(conn, pid)
     a = argparse.Namespace(**args)
@@ -732,7 +729,7 @@ def confirm(conn, pid, checked=False):
     try:
         p, _ = _plan(mem, a)
     except CorrectionError as e:
-        return _refused("invalid", "a proposta não vale mais: %s" % e)
+        return _refused("invalid", say("request.stale", why=e))
     finally:
         mem.close()
     cid = dec.add_correction(conn, a.cut, a.correct, p, a.text)
@@ -745,7 +742,7 @@ def confirm(conn, pid, checked=False):
 def discard(conn, pid):
     """Drop a pending proposal. Nothing was applied, nothing is. -> {"status": "discarded", "id"} or refused."""
     if _pending(conn, pid) is None:
-        return _refused("not_pending", "não há proposta pendente com o número %s" % pid)
+        return _refused("not_pending", say("request.not_pending", n=pid))
     conn.execute("UPDATE correction_proposals SET status='discarded' WHERE id=?", (pid,))
     conn.commit()
     return {"status": "discarded", "id": pid}

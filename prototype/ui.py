@@ -85,7 +85,7 @@ class App:
         self.lock = threading.Lock()  # one request at a time: the holder's denylist is a module global
         self.views, self.late, self.holder_of = collections.OrderedDict(), {}, None
         self.live = explore.LiveTest(client, model, self.asking, os.path.join(runs_root, "live"))
-        self.synced, self.notice = {}, {}  # per user: the main store's file stamp last compared, and what came of it
+        self.synced, self.notice = {}, {}  # per user: the main store's file stamp last compared, and (key, reason) of what went wrong
 
     def users(self):
         found = {int(m.group(1)) for m in (re.match(r"^u(\d+)$", d) for d in (
@@ -127,7 +127,7 @@ class App:
         """One person back to the original data, or, with undo, back to the copy the last reset set aside. Nothing is
         deleted but an unchanged copy, so neither direction loses a change."""
         if not self.asking.acquire(blocking=False):  # the call would store its proposal in the copy being set aside
-            raise ud.Refused("Há um pedido em andamento. Espere a resposta dele.")
+            raise ud.Refused(texts.say("busy.wait"))
         try:
             with self.lock:
                 n = self._user(u)
@@ -138,11 +138,11 @@ class App:
                 finally:
                     store.close()
                 if undo and changes:
-                    raise ud.Refused("Já há mudanças novas. Volte ao original antes de recuperar as anteriores.")
+                    raise ud.Refused(texts.say("reset.newer"))
                 if undo and not kept:
-                    raise ud.Refused("Não há mudanças anteriores para recuperar.")
+                    raise ud.Refused(texts.say("reset.no_earlier"))
                 if not undo and not changes and not talk:
-                    raise ud.Refused("Não há mudanças para desfazer.")
+                    raise ud.Refused(texts.say("reset.nothing"))
                 if undo:
                     self._keep_calls(n, path, kept[-1])
                     os.replace(kept[-1], path)
@@ -178,11 +178,11 @@ class App:
         cmd = "python3 prototype/run.py --user %d --all-cuts" % n
         if not os.path.exists(path):
             if not os.path.exists(main):
-                raise Missing("Ainda não há dados processados para U%d." % n, cmd)
+                raise Missing(texts.say("missing.user", user=n), cmd)
             src = sqlite3.connect("file:%s?mode=ro" % quote(main), uri=True)
             try:
                 if not src.execute("SELECT 1 FROM sqlite_master WHERE name='sync_log'").fetchone() or not ud.cuts_of(src):
-                    raise Missing("Ainda não há nenhum mês processado para U%d." % n, cmd)
+                    raise Missing(texts.say("missing.months", user=n), cmd)
                 mem = report.without(src, report.demo_ids(src))
             finally:
                 src.close()
@@ -209,9 +209,9 @@ class App:
             new = report.without(src, report.demo_ids(src))
             dec.migrate(ui)
             dec.migrate(new)
-            self.notice[n] = ud.bring(ui, new)
-            if self.notice[n] == "new":
-                self.notice[n] = None
+            told = ud.bring(ui, new)
+            self.notice[n] = None if told in (None, "new") else (told, "")
+            if told == "new":
                 self._save(new, path)
                 self._drop(n)
                 self.late.pop(n, None)
@@ -220,8 +220,7 @@ class App:
             if "locked" in str(e) or "busy" in str(e):  # a run is writing: next page load
                 return
             print("U%d: the new months could not be added: %s" % (n, e), file=sys.stderr)
-            self.notice[n] = ("Não foi possível trazer os meses novos: %s. Você ainda vê a cópia anterior, com as suas mudanças. "
-                              "A página tenta de novo a cada carregamento." % e)
+            self.notice[n] = ("sync.failed", str(e))
         finally:
             src.close()
             ui.close()
@@ -244,8 +243,7 @@ class App:
             try:
                 export = self.export_dir or find_export(self.data_root, n)
             except (OSError, SystemExit):
-                raise Missing("Os dados de origem de U%d não estão em data/openfinance. Sem eles não dá para esconder o nome "
-                              "do titular, então a página não é mostrada. O passo 2 do README diz onde colocá-los." % n, "")
+                raise Missing(texts.say("missing.source", user=n), "")
             pv.load_holder(os.path.join(export, "customer_data.json"))
             self.holder_of = n
 
@@ -300,7 +298,7 @@ class App:
         page = ud.page(v)
         if page["requests"]:
             page["requests"].update(cost)
-        return dict(page, users=self.users(), model=self.model, changes=changes, chat=talk, notice=self.notice.get(n),
+        return dict(page, users=self.users(), model=self.model, changes=changes, chat=talk, notice=texts.say(self.notice[n][0], why=self.notice[n][1]) if self.notice.get(n) else None,
                     undo=not changes and bool(self._snapshots(n)))
 
     def _fresh(self, n, cut):
@@ -326,8 +324,7 @@ class App:
             return out
         text = ud.clean_answer(text)
         if self.client is None:
-            out = {"status": "refused", "code": "no_model", "reason": "O Claude está desligado, então aqui só vale o nome curto de "
-                   "uma categoria. Para responder com uma frase, inicie a página com --model claude."}
+            out = {"status": "refused", "code": "no_model", "reason": texts.say("answer.no_model")}
         else:
             out = self.ask(u, cut, text, choices, ref)
         new = out["status"] == "refused" and self._with(u, cut, lambda s, v: ud.can_create(v, text))
@@ -336,7 +333,7 @@ class App:
     def ask(self, u, cut, text, choices=(), ref=None):
         """One request in free text -> proposal, question or refusal. With ref it can only be about that question's payee."""
         if not self.asking.acquire(blocking=False):
-            return {"status": "refused", "code": "busy", "reason": "Já há um pedido em andamento. Espere a resposta dele."}
+            return {"status": "refused", "code": "busy", "reason": texts.say("busy.already")}
         try:
             with self.lock:
                 n = self._user(u)
@@ -366,20 +363,22 @@ class App:
         if after is not None:
             cut, text, choices, offered = self._with(u, cut, lambda s, v: chat.waiting(s, after))
             if choice not in offered:
-                raise ud.Refused("Escolha um dos nomes da lista.")
+                raise ud.Refused(texts.say("which.pick"))
             choices = choices + [choice]
         text = " ".join(str(text or "").split())
         if not text:
-            raise ud.Refused("Escreva uma pergunta ou o que você quer mudar.")
+            raise ud.Refused(texts.say("chat.empty"))
         if len(text) > 1000:
-            raise ud.Refused("Escreva em até 1000 caracteres.")
-        cut = self._with(u, cut, lambda s, v: v.cut)
-        try:
-            r = self.ask(u, cut, text, choices)
-        except ud.Refused as e:
-            r = {"status": "refused", "reason": str(e)}
+            raise ud.Refused(texts.say("chat.too_long"))
+        cut, lang = self._with(u, cut, lambda s, v: v.cut), texts.language_of(text) or texts.now()
+        with texts.use(lang):  # the reply is in the language of the message, whatever the page is in
+            try:
+                r = self.ask(u, cut, text, choices)
+            except ud.Refused as e:
+                r = {"status": "refused", "reason": str(e)}
+        r["lang"] = lang
         if r.get("code") == "busy":
-            raise ud.Refused(r["reason"])
+            raise ud.Refused(texts.say("busy.already"))
         if r["status"] == "proposed" and "?" in text:
             r["asked"] = True
         with self.lock:
@@ -393,7 +392,7 @@ class App:
     def clear(self, u):
         """Empty the conversation only. Corrections, views and the record of model calls stay."""
         if not self.asking.acquire(blocking=False):
-            raise ud.Refused("Há um pedido em andamento. Espere a resposta dele.")
+            raise ud.Refused(texts.say("busy.wait"))
         try:
             return self._with(u, None, lambda s, v: chat.clear(s) or {"chat": []})
         finally:
@@ -413,7 +412,8 @@ class App:
                 if again:
                     s, v = self._view(n, cut)
                     s.close()
-                    again = ud.reply_json(v, again, store)
+                    with texts.use(chat.lang_of(store, pid)):
+                        again = ud.reply_json(v, again, store)
                     chat.renew(store, pid, again)
                     return again
             finally:
@@ -457,12 +457,14 @@ def handler(app):
 
         def _say(self, key: str) -> str:
             """One of the server's own sentences, in the language the page says it is in."""
-            lang = self.headers.get("X-Lang")
-            return texts.t(lang if lang in texts.LANGS else texts.LANGS[0], key)
+            with texts.use(self.headers.get("X-Lang")):
+                return texts.say(key)
 
         def _run(self, fn):
             try:
-                self._send(200, fn())
+                with texts.use(self.headers.get("X-Lang")):
+                    out = fn()
+                self._send(200, out)
             except Missing as e:
                 self._send(200, {"missing": {"text": e.args[0], "command": e.args[1]}, "users": app.users()})
             except explore.Refused as e:
