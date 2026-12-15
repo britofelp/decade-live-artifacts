@@ -28,6 +28,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 ui-monospace,Men
 .cmp td:nth-child(n+2),.cmp th:nth-child(n+2){width:21%}.cmp .diff{background:#f3efe4}.cmp .diff td:first-child{box-shadow:inset 3px 0 0 #8a6d1a;padding-left:9px}.cmp .grp th{padding-top:18px;font-weight:600;color:var(--ink)}
 .oc{display:inline-flex;gap:5px;align-items:baseline;font-size:13px;text-align:left}.oc i{font-style:normal;font-weight:700}.oc.absorbed i{color:var(--greenink)}.oc.partly i{color:#8a6d1a}.oc.wrong i{color:#9c2f2c}.oc.refused i{color:var(--soft)}
 .ends{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}.ends ul,.box ul{margin:10px 0 0;padding:0;list-style:none}.ends li,.box li{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.ends li small{display:block;color:var(--soft);font-size:13px}
+.pool{table-layout:fixed;font-size:13.5px;min-width:760px;width:100%}.pool th,.pool td{vertical-align:top;white-space:normal;padding:7px 10px 7px 0}.pool th:first-child{width:23%}.pool .grp th{padding-top:18px;font-weight:600}
+.case{border-top:1px solid var(--line);padding:4px 0}.case summary{padding:8px 0}.case summary small{color:var(--mute);margin-left:8px;font-size:12.5px}.case .open{padding:2px 0 18px}.case p{font-size:14px;color:var(--soft);margin:0 0 8px}.case h4{margin:16px 0 4px}.plain{margin:0;padding:0;list-style:none;font-size:14px}.plain li{padding:3px 0}.cmp.did th{width:28%}.cmp.did td{text-align:left;width:72%}.did td small{display:inline;font-size:12px;margin-left:4px}.did td div>small:first-child{margin-left:0}.did td>div+div{margin-top:8px}
 .off{background:var(--panel);border-radius:12px;padding:18px 20px}.off ul{margin:8px 0 0;padding-left:20px;font-size:14.5px;color:var(--soft)}
 td.num2,.num2{font-variant-numeric:tabular-nums}.req td,.req th{text-align:left}
 @media(max-width:760px){.grid2,.ends{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:minmax(0,1fr)}.box{padding:15px 14px}.box table,.cmp{font-size:12.5px}.oc{font-size:12px}.cmp td:nth-child(n+2),.cmp th:nth-child(n+2){width:23%}}
@@ -48,24 +50,24 @@ td.num2,.num2{font-variant-numeric:tabular-nums}.req td,.req th{text-align:left}
 <script nonce="{{nonce}}">
 "use strict";
 // Every figure goes through V(), which reads it from the saved results and leaves its address on the element. The script
-// docs/research/scripts/inc7_explore_check.py reads those addresses back and compares each figure with the files.
+// docs/research/scripts/inc7_explore_check.mjs reads those addresses back and compares each figure with the files.
 let D;
-const P = {u: "U1", cut: null, month: null, pick: ["ours", "ai_code"]};
+const P = {bucket: "all", u: "U1", cut: null, month: null, pick: ["ours", "ai_code"]};
 const NAMES = {rules_only: "Rules only", resolve_once: "AI labels each payee once", ours: "This project", ai_code: "AI writes the code", regenerate: "AI redoes everything"};
 const ORDER = Object.keys(NAMES);  // from fixed rules to AI alone
 const EN = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const mEn = m => EN[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
 const money = v => { const n = Number(v); return (n < 0 ? "−" : "") + "R$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
-const AS = {usd: v => v === 0 ? "US$0" : "US$" + v.toFixed(3), usd2: v => "US$" + v.toFixed(2), int: v => v.toLocaleString("en-US"), pct: v => (Math.round(+(1000 * v).toFixed(6)) / 10).toFixed(1) + "%", brl: money, text: String, month: mEn, len: v => String(v.length), secs: v => Math.round(v) + "\u00a0seconds"};
+const AS = {usd: v => v === 0 ? "US$0" : "US$" + v.toFixed(3), usd2: v => "US$" + v.toFixed(2), int: v => v.toLocaleString("en-US"), pct: v => (Math.round(+(1000 * v).toFixed(6)) / 10).toFixed(1) + "%", brl: money, text: String, month: mEn, len: v => String(v.length), cents: v => money(v / 100), num: String, zero: v => v.toLocaleString("en-US"), secs: v => Math.round(v) + "\u00a0seconds"};
 const get = path => path.split("/").reduce((x, k) => x === null || x === undefined ? undefined : x[k], D);
 function raw(path, as) {
   const v = get(path);
   if (v === undefined || v === null) return null;
-  return as.startsWith("count:") ? v.filter(r => r.outcome === as.slice(6)).length : as === "len" ? v.length : v;
+  return as.startsWith("count:") ? v.filter(r => r.outcome === as.slice(6)).length : as.startsWith("bucket:") ? v.filter(c => c.bucket === as.slice(7)).length : as === "len" ? v.length : v;
 }
 function V(path, as) {
   const v = raw(path, as);
-  return v === null ? h("span", {class: "nr"}, "Not measured") : h("span", {class: "num2", "data-from": path, "data-as": as}, as.startsWith("count:") || as === "len" ? String(v) : AS[as](v));
+  return v === null ? h("span", {class: "nr"}, "Not measured") : h("span", {class: "num2", "data-from": path, "data-as": as}, /^(count:|bucket:|len$)/.test(as) ? String(v) : AS[as](v));
 }
 const E = (e, u, c) => `results/engines/${e}/${u}/${c}`;
 const ran = p => get(p + "/status") === "measured";
@@ -210,9 +212,78 @@ function vSide() {
       h("details", {}, h("summary", {}, "What each one writes to the person (in Portuguese)"), h("div", {class: "grid2", css: {marginTop: "12px"}}, pair.map((e, i) => h("div", {class: "box"}, h("h4", {}, name(e, i)), (get(ps[i] + "/shown/insights") || []).length ? h("ul", {lang: "pt-BR"}, get(ps[i] + "/shown/insights").map((x, n) => h("li", {}, V(`${ps[i]}/shown/insights/${n}`, "text")))) : h("p", {}, "No sentences on file.")))))];
   }));
 }
+// The benchmark keeps counts, not percentages. A counter that is absent beside its total is a zero; without the total,
+// nothing was measured. In shares, the address is "part|total".
+const BUCKET = {all: "All", happy: "Ordinary", sad: "Sad", edge: "Edge"};
+const BMEASURE = [
+  ["Categories, by value", "accuracy", "cents", [["Right", "right_cents"], ["Wrong, and stated as fact", "wrong_cents"], ["Said unknown, though it could be known", "unknown_cents"]]],
+  ["Counting", "totals", "cells", [["Monthly totals right", "right"]]],
+  [null, "counting", "events", [["Named events counted right", "right"]]],
+  [null, "trace", "asked", [["Totals that open into the right rows", "right"]]],
+  ["Stability", "repeat", "items", [["Items the same when the same input runs again", "same"]]],
+  [null, "settled", "items", [["Closed items that changed without a cause", "changed_without_cause"]]],
+  ["Requests", "requests", "asked_of_engine", [["Done in full", "done"], ["Partly done", "partly"], ["Asked, and asking was right", "asked_rightly"], ["Refused, and refusing was right", "refused_rightly"], ["Refused something it should do", "refused"], ["Asked without need", "asked_needlessly"], ["Accepted but wrong", "accepted_but_wrong"]]],
+  [null, "requests", "later_checks", [["Still holding in later months", "held"]]]];
+const CHECK = {totals: "Monthly totals", accuracy: "Categories", labels: "Named rows", counting: "Named events", repeat: "Same input again", settled: "Closed months", trace: "Rows behind a total", requests: "Request"};
+const DONE = {totals: [["right", "cells", "totals right"]], accuracy: [["right_cents", "cents", "right by value"], ["wrong_cents", "cents", "wrong and stated"]], labels: [["right_rows", "rows", "rows right"]], counting: [["right", "events", "events right"]], repeat: [["same", "items", "items the same"]], settled: [["changed_without_cause", "items", "changed without cause"]], trace: [["right", "asked", "right"]],
+  requests: [["done", "asked_of_engine", "done in full"], ["partly", "asked_of_engine", "partly"], ["asked_rightly", "asked_of_engine", "rightly asked back"], ["refused_rightly", "asked_of_engine", "rightly refused"], ["refused", "asked_of_engine", "refused"], ["asked_needlessly", "asked_of_engine", "asked without need"], ["accepted_but_wrong", "asked_of_engine", "accepted but wrong"], ["held", "later_checks", "still holding later"]]};
+function part0(base, top, bottom) {  // "39 of 40", or a share of the money
+  const all = get(`${base}/${bottom}`);
+  if (!all) return get(base + "/not_measurable") ? h("span", {class: "nr"}, "Cannot be measured: the engine gives no rows") : h("span", {class: "nr"}, "Not measured");
+  if (bottom === "cents") return [h("span", {class: "num2", "data-from": `${base}/${top}|${base}/cents`, "data-as": "share"}, AS.pct((get(`${base}/${top}`) || 0) / all)), h("small", {}, "of ", V(base + "/cents", "cents"))];
+  return [h("span", {class: "num2", "data-from": `${base}/${top}`, "data-as": "zero"}, AS.zero(get(`${base}/${top}`) || 0)), " of ", V(`${base}/${bottom}`, "int")];
+}
+function pooled() {
+  const B = "benchmark/engines", eng = e => `${B}/${e}/pooled/${P.bucket}`;
+  const row = (title, cell) => h("tr", {}, h("th", {scope: "row"}, title), ORDER.map(e => h("td", {}, get(eng(e)) ? cell(eng(e), e) : notRun())));
+  return h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": "Benchmark results by engine"}, h("table", {class: "pool"}, h("thead", {}, h("tr", {}, h("th", {}, BUCKET[P.bucket] + (P.bucket === "all" ? " cases" : "")), ORDER.map(e => h("th", {scope: "col"}, NAMES[e])))), h("tbody", {},
+    row("Case runs finished", p => [h("span", {class: "num2", "data-from": p + "/status/ok", "data-as": "zero"}, AS.zero(get(p + "/status/ok") || 0)), ["not_run", "error"].filter(s => get(`${p}/status/${s}`)).map(s => h("small", {}, V(`${p}/status/${s}`, "int"), s === "error" ? " failed" : " not run"))]),
+    row("Runs of each case", (p, e) => [V(`${B}/${e}/runs`, "len"), h("small", {}, get(`${B}/${e}/model`) === "none" ? "no model" : "with Claude")]),
+    row("Model cost, all runs", p => get(p + "/usage/cost_usd") === undefined ? h("span", {class: "nr"}, "Not reported") : [V(p + "/usage/cost_usd", "usd2"), h("small", {}, get(p + "/usage/calls") === undefined ? "calls not reported" : [V(p + "/usage/calls", "int"), " calls"]), get(p + "/usage/cost_usd_not_reported") && h("small", {}, V(p + "/usage/cost_usd_not_reported", "int"), " steps not reported")]),
+    BMEASURE.flatMap(([group, m, bottom, lines]) => [group && h("tr", {class: "grp"}, h("th", {colspan: 6}, group)), ...lines.map(([t, top]) => row(t, p => part0(`${p}/measures/${m}`, top, bottom)))].filter(Boolean)))));
+}
+function expected(c, i) {  // what the case holds an engine to, one line per check
+  const p = `benchmark/cases/${c}/expect/${i}`, e = get(p), n = k => V(`${p}/${k}`, "int"), step = h("span", {}, " (after step ", V(p + "/at", "text"), ")");
+  const line = {totals: () => "Money in and out of each month is right to the centavo.", accuracy: () => "Every row has a right category, or is openly unknown where the data does not say.", repeat: () => "The same input again gives the same analysis.",
+    labels: () => [n("labels"), " named rows are ", e.accept.map(pretty).join(" or "), "."], counting: () => [n("groups"), " named events count once, in the right month: ", e.what.map((x, k) => [k > 0 && ", ", V(`${p}/what/${k}`, "text")]), "."],
+    settled: () => ["Closed months do not change", e.allowed ? [", apart from ", n("allowed"), " rows the new data explains"] : "", "."], trace: () => e.rows ? ["The total opens into its ", n("rows"), " rows, and they add up."] : "Each total opens into its rows, and they add up.",
+    request: () => ["The request is ", e.outcomes.map(o => ({done: "done", refused: "refused, openly", asked: "answered with a question"})[o]).join(" or "), e.kinds.includes("others_unchanged") ? ", and nothing else changes" : "", "."]}[e.check]();
+  return h("li", {}, line, h("small", {css: {color: "var(--mute)"}}, step));
+}
+function numbers(c) {  // the case's own figures beside each engine's, for totals and requested tables
+  const C = get(`benchmark/cases/${c}`), ran = ORDER.filter(e => get(`benchmark/engines/${e}/cases/${C.id}`)), out = [];
+  const ans = (e, step) => { const r = get(`benchmark/engines/${e}/cases/${C.id}`), n = Object.keys(r).sort((a, b) => a - b)[0]; return get(`benchmark/engines/${e}/cases/${C.id}/${n}/answers/${step}`) ? `benchmark/engines/${e}/cases/${C.id}/${n}/answers/${step}` : null; };
+  const table = (head, keys, label, want, got, as) => h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": "Expected and given figures"}, h("table", {class: "pool"}, h("thead", {}, h("tr", {}, h("th", {}, head), h("th", {scope: "col"}, "Expected"), ran.map(e => h("th", {scope: "col"}, NAMES[e])))), h("tbody", {}, keys.map(k => h("tr", {}, h("th", {scope: "row"}, label(k)), h("td", {}, V(`${want}/${k}`, as)), ran.map(e => { const g = got(e); return h("td", {}, g === null ? notRun() : get(`${g}/${k}`) === undefined ? h("span", {class: "nr"}, "Not given") : V(`${g}/${k}`, as)); }))))));
+  const tot = C.expect.map((e, i) => [e, i]).filter(([e]) => e.check === "totals").pop();
+  if (tot) out.push(table("Monthly totals", Object.keys(tot[0].cells), k => { const w = `benchmark/cases/${c}/expect/${tot[1]}/cells/${k}`; return h("span", {"data-from": w, "data-as": "cell"}, mEn(k) + (k.endsWith("in") ? " in" : " out")); }, `benchmark/cases/${c}/expect/${tot[1]}/cells`, e => { const a = ans(e, tot[0].at); return a && a + "/totals"; }, "cents"));
+  C.expect.forEach((e, i) => { if (e.check !== "request") return;
+    const nth = C.steps.filter(s => s.do === "request").findIndex(s => s.id === e.at) + 1, step = Object.keys(e.views).pop();
+    if (ran.length) out.push(h("p", {class: "note", css: {margin: "14px 0 0"}}, "Answer to the request, first run: ", ran.map((x, k) => { const a = ans(x, e.at); return [k > 0 && "; ", NAMES[x], ": ", a ? V(a + "/outcome", "text") : notRun()]; }), "."));
+    if (step) { const shape = C.steps.find(s => s.id === e.at).answer_shape; out.push(table("Figures at the last step", Object.keys(e.views[step]), k => h("span", {"data-from": `benchmark/cases/${c}/expect/${i}/views/${step}/${k}`, "data-as": "key"}, /^\d{4}-\d\d$/.test(k) ? mEn(k) : k), `benchmark/cases/${c}/expect/${i}/views/${step}`, x => { const a = ans(x, step); return a && a + "/views/r" + nth; }, shape.unit === "cents" ? "cents" : "pct")); } });
+  return out;
+}
+function oneCase(C, c) {
+  const p = `benchmark/cases/${c}`, DO = {first_run: "First data, up to ", same_again: "The same data again, up to ", new_month: "More data, up to ", request: "The person asks, with data up to "};
+  const did = ORDER.map(e => { const runs = get(`benchmark/engines/${e}/cases/${C.id}`);
+    return h("tr", {}, h("th", {scope: "row"}, NAMES[e]), h("td", {}, !runs ? notRun() : Object.keys(runs).sort((a, b) => a - b).map(n => { const q = `benchmark/engines/${e}/cases/${C.id}/${n}`, r = runs[n];
+      const said = Object.keys(r.measures).flatMap(m => (DONE[m] || []).filter(([top, bottom], k) => r.measures[m][bottom] && (m !== "requests" || top === "held" || r.measures[m][top])).map(([top, bottom, t]) => h("li", {}, CHECK[m], ": ", part0(`${q}/measures/${m}`, top, bottom), " ", t)));
+      return h("div", {}, h("small", {}, "Run ", V(q + "/run", "text")), r.status !== "ok" && h("p", {css: {margin: "0"}}, r.status === "error" ? "Failed: " : "Not run: ", V(q + "/why", "text")), said.length > 0 && h("ul", {class: "plain"}, said)); }))); });
+  return h("details", {class: "case"}, h("summary", {}, V(p + "/title", "text"), h("small", {}, BUCKET[C.bucket], " case, ", C.part === "provided" ? ["on ", C.user.toUpperCase()] : ["on the invented “", C.user, "” user"])),
+    h("div", {class: "open"}, h("p", {}, V(p + "/why", "text")), C.unsure && h("p", {class: "note"}, "Not settled: ", V(p + "/unsure", "text")),
+      h("h4", {}, "What the engine gets"), h("ol", {class: "plain"}, C.steps.map((s, n) => h("li", {}, V(`${p}/steps/${n}/id`, "text"), ". ", DO[s.do], V(`${p}/steps/${n}/cut`, "text"), s.text && [": ", h("span", {lang: "pt-BR"}, "“", V(`${p}/steps/${n}/text`, "text"), "”")]))),
+      h("h4", {}, "Expected"), h("ul", {class: "plain"}, C.expect.map((e, i) => expected(c, i))), numbers(c),
+      h("h4", {}, "What each engine did"), h("table", {class: "cmp did"}, h("tbody", {}, did))));
+}
 function vBench() {
+  const B = D.benchmark, some = Object.keys(B.engines).length > 0;
   return section("benchmark", "Benchmark with known answers", "The figures above say what each engine did, not whether it was right. The benchmark adds invented users whose right answers are known, in three groups: ordinary cases, sad ones and edge cases.",
-    h("div", {class: "off"}, h("h3", {}, "The benchmark has not run yet"), h("p", {css: {marginTop: "6px"}}, "Its cases and expected answers are written separately from the engines, by someone who does not touch them. Results will appear here, case by case, once they are saved. Nothing on this page stands in for them.")));
+    !some && h("div", {class: "off"}, h("h3", {}, "The benchmark has not run yet"), h("p", {css: {marginTop: "6px"}}, "Its cases and expected answers are written separately from the engines, by someone who does not touch them. Results will appear here, case by case, once they are saved. Nothing on this page stands in for them.")),
+    B.cases.length > 0 && part(() => [h("div", {css: {marginTop: some ? "0" : "22px"}}, filters("bench", seg("Cases", Object.entries(BUCKET), P.bucket, k => { P.bucket = k; }))),
+      some && pooled(),
+      B.other.length > 0 && caveat("Also in the results folder, and not shown because they are not among the five engines: ", B.other.map((x, n) => [n > 0 && ", ", V(`benchmark/other/${n}`, "text")]), "."),
+      some && caveat("Every case and run pooled. Counts come first, so a share of very few cases is easy to see. The provided users have no checked categories, so only the invented ones count under categories."),
+      h("h3", {css: {margin: "28px 0 8px"}}, V("benchmark/cases", P.bucket === "all" ? "len" : "bucket:" + P.bucket), " cases"),
+      B.cases.map((C, c) => (P.bucket === "all" || C.bucket === P.bucket) && oneCase(C, c)).filter(Boolean)]));
 }
 const GLOSS = {relabel: "Count a monthly transfer to one person as rent", spread: "Spread one yearly tax over twelve months", view: "Show small payments month by month", date_group: "Set a few days' spending apart as a trip", metric: "Show the savings rate without taxes"};
 const ICON = {absorbed: "✓", partly: "◐", refused: "–", "accepted but wrong": "✕"};

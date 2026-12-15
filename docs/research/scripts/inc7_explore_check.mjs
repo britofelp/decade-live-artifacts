@@ -1,7 +1,7 @@
 // Compares every figure on /explore with the saved files, in a real browser, for every user, month and pair of engines.
 //
 //   python3 prototype/ui.py --port 8790 &
-//   node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790 [path to Chrome]
+//   node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790 [folder with benchmark/ and runs/benchmark] [path to Chrome]
 //
 // It shares no code with the page or with prototype/engines.py: it reads the JSON files by itself and formats them again.
 // Each figure carries the address it was read from. Checked: (1) the text equals the value in the file; (2) bars are in
@@ -9,14 +9,49 @@
 // (4) a cell says "Not run" exactly when the file has no measurement. Exit code 1 if anything differs.
 import {spawn} from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import {fileURLToPath} from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "prototype");
-const url = process.argv[2] || "http://127.0.0.1:8765", chrome = process.argv[3] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const url = process.argv[2] || "http://127.0.0.1:8765", home = process.argv[3] || path.join(root, ".."), chrome = process.argv[4] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 // ---- the files, read without the project's own reader
 const lines = JSON.parse(fs.readFileSync(path.join(root, "engine_results.json"), "utf8")), flat = new Map(lines);
 const first = JSON.parse(fs.readFileSync(path.join(root, "engine_first_prompt.json"), "utf8"));
 const source = fs.readFileSync(path.join(root, "engines.py"), "utf8");
 const cuts = [...new Set(lines.map(l => (l[0].match(/^\/engines\/ours\/U1\/([\d-]+)\//) || [])[1]).filter(Boolean))].sort();
-const bench = path.join(root, "..", "benchmark", "results");
+const files = d => fs.existsSync(d) ? fs.readdirSync(d).sort() : [], json = f => JSON.parse(fs.readFileSync(f, "utf8"));
+const cases = files(path.join(home, "benchmark", "cases")).filter(f => f.endsWith(".json")).map(f => json(path.join(home, "benchmark", "cases", f)));
+const benchRun = new Map();  // engine -> {model, results: [{base, ...result}]}
+for (const e of files(path.join(home, "runs", "benchmark"))) { const d = path.join(home, "runs", "benchmark", e), model = ["claude", "none"].find(m => fs.existsSync(path.join(d, m))); if (!model) continue; const out = [];
+  for (const run of files(path.join(d, model)).filter(x => x.startsWith("run-"))) for (const f of files(path.join(d, model, run, "results"))) { const r = json(path.join(d, model, run, "results", f)); if (cases.some(c => c.id === r.case)) out.push({base: path.join(d, model, run), ...r}); }
+  if (out.length) benchRun.set(e, {model, results: out}); }
+const walk = (x, keys) => keys.reduce((y, k) => y === undefined || y === null ? undefined : y[k], x);
+const sum = (l, f) => { const v = l.map(f).filter(x => x !== undefined && x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : undefined; };
+function benchValue(k) {
+  if (k[0] === "cases") {
+    if (k.length === 1) return cases;
+    const c = cases[+k[1]], v = walk(c, k.slice(2));
+    if (k[2] === "expect") { const e = c.expect[+k[3]];
+      if (k[4] === "what") return [...new Set(e.groups.map(g => g.what))].sort()[+k[5]];
+      if (k[4] === "views") return walk(e.effects[k[5]].find(x => x.kind === "view").values, k.slice(6)); }
+    return v !== null && typeof v === "object" ? Object.keys(v).length : v;
+  }
+  if (k[0] === "other") return files(path.join(home, "runs", "benchmark")).filter(e => !benchRun.has(e) || !got.E.includes(e))[+k[1]];
+  const {model, results: all} = benchRun.get(k[1]);
+  if (k[2] === "model") return model;
+  if (k[2] === "runs") return [...new Set(all.map(r => r.run))];
+  if (k[2] === "pooled") { const l = all.filter(r => k[3] === "all" || r.bucket === k[3]);
+    if (k[4] === "status") return l.filter(r => r.status === k[5]).length || undefined;
+    if (k[4] === "measures") return sum(l, r => walk(r.measures, k.slice(5)));
+    const steps = new Map(); for (const r of l) for (const [s, u] of Object.entries(r.steps)) steps.set(r.run + s, u.usage);
+    return k[5].endsWith("_not_reported") ? [...steps.values()].filter(u => (u[k[5].slice(0, -13)] ?? null) === null).length || undefined : sum([...steps.values()], u => u[k[5]]); }
+  const r = all.find(x => x.case === k[3] && String(x.run) === k[4]);
+  if (k[5] !== "answers") return walk(r, k.slice(5));
+  const c = cases.find(x => x.id === k[3]), step = c.steps.find(s => s.id === k[6]);  // the step's file: the one shared folder named by its opening
+  const o = openings.get([k[1], k[3], k[4], k[6]].join("/")), file = path.join(r.base, "steps", o, "step.json"), made = json(file);
+  if (!(o in r.steps) || made.do !== step.do) bad.push("answer read from another step: " + k.join("/"));
+  if (k[7] === "outcome") return made.output.request.outcome;
+  if (k[7] === "totals") { const [m, d] = k[8].split("|"); return walk(made.output.totals.find(x => x.month === m && x.direction === d), ["cents"]); }
+  return walk(made.output.views.find(v => v.request_id === k[8]), ["values", k[9]]);
+}
+const openings = new Map(), bad = [];
 function results(p) {
   if (flat.has(p)) return flat.get(p);
   let m = p.match(/^(.*\/shown\/categories)\/(\d+)\/months\/(.+)$/);  // a category is one line: direction, label, total, one amount per month
@@ -30,6 +65,7 @@ function value(from) {
   const [top, ...rest] = from.split("/");
   if (top === "results") return results("/" + rest.join("/"));
   if (top === "first") return rest.reduce((x, k) => x === undefined || x === null ? undefined : x[k], first);
+  if (top === "benchmark") return benchValue(rest);
   if (top === "cuts") return cuts[+rest[0]];
   if (top === "prompt") return "prompt";
 }
@@ -38,13 +74,22 @@ const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const cents = v => Math.round(Number(v) * 100);
 const brl = c => { const a = String(Math.abs(c)).padStart(3, "0"); return (c < 0 ? "−" : "") + "R$" + group(a.slice(0, -2)) + "." + a.slice(-2); };
 const fixed = (v, n) => { const s = String(Math.round(Number((v * 10 ** n).toFixed(6)))).padStart(n + 1, "0"); return s.slice(0, -n) + "." + s.slice(-n); };
+const want2 = {pct: v => fixed(v, 3).replace(/^(\d+)\.(\d\d)(\d)$/, (_, a, b, c) => `${Number(a + b)}.${c}%`), cents: v => brl(v),
+  month: v => ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+v.slice(5, 7) - 1] + " " + v.slice(0, 4)};
 function want(from, as) {
   if (as === "gap") { const g = from.split("|").map(p => p ? cents(value(p)) : 0); return (g[0] > g[1] ? "+" : "") + brl(g[0] - g[1]); }
+  if (as === "share") { const [a, b] = from.split("benchmark/").filter(Boolean).map(p => value("benchmark/" + p.replace(/\|$/, ""))); return want2.pct((a || 0) / b); }
+  if (as === "zero") return group(String(value(from) || 0));
+  if (as === "cell") { const [m, d] = from.split("/").pop().split("|"); return want2.month(m) + " " + d; }
+  if (as === "key") { const k = from.split("/").pop(); return /^\d{4}-/.test(k) ? want2.month(k) : k; }
+  if (as.startsWith("bucket:")) return String(cases.filter(c => c.bucket === as.slice(7)).length);
+  if (as === "len" && from.startsWith("benchmark/")) return String(value(from).length);
   if (as === "len") return String(outcomes(from).length);
   if (as.startsWith("count:")) return String(outcomes(from).filter(o => o === as.slice(6)).length);
   const v = value(from);
   if (v === undefined || v === null) return undefined;
-  return {usd: () => v === 0 ? "US$0" : "US$" + fixed(v, 3), usd2: () => "US$" + fixed(v, 2), int: () => group(String(v)), pct: () => fixed(v, 3).replace(/^(\d+)\.(\d\d)(\d)$/, (_, a, b, c) => `${Number(a + b)}.${c}%`), brl: () => brl(cents(v)), text: () => String(v), month: () => ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+v.slice(5, 7) - 1] + " " + v.slice(0, 4), secs: () => Math.round(v) + " seconds"}[as]();
+  if (as in want2) return want2[as](v);
+  return {usd: () => v === 0 ? "US$0" : "US$" + fixed(v, 3), usd2: () => "US$" + fixed(v, 2), int: () => group(String(v)), brl: () => brl(cents(v)), text: () => String(v), secs: () => Math.round(v) + " seconds"}[as]();
 }
 
 // ---- the page, in every state its filters allow
@@ -68,12 +113,15 @@ const got = JSON.parse((await call("Runtime.evaluate", {returnByValue: true, awa
   const set = (i, v) => { const s = document.querySelector(`[data-side="${i}"]`); s.value = v; s.dispatchEvent(new Event("change")); };
   const E = [...document.querySelectorAll("[data-side='0'] option")].map(o => o.value);
   for (let u = 0; u < 3; u++) { press("#side-by-side", [0, u]); for (let c = 0; c < 3; c++) { press("#side-by-side", [1, c]); for (const a of E) for (const b of E) { set(0, a); set(1, b); look(); } } }
-  return JSON.stringify({states, seen: [...seen.keys()].map(k => k.split("\u0001")), bars, loose: [...loose], cells, E});
+  for (const b of document.querySelectorAll("#benchmark .filters .seg button")) { document.querySelector(`#benchmark [data-k="${b.dataset.k}"]`).click(); look(); }
+  const openings = []; for (const [e, x] of Object.entries(D.benchmark.engines)) for (const [c, runs] of Object.entries(x.cases)) for (const [n, r] of Object.entries(runs)) for (const [s, a] of Object.entries(r.answers)) openings.push([[e, c, n, s].join("/"), a.opening]);
+  return JSON.stringify({openings, engines: Object.keys(D.benchmark.engines), states, seen: [...seen.keys()].map(k => k.split("\u0001")), bars, loose: [...loose], cells, E});
 }})()`})).result.value);
 child.kill(); await sleep(300); fs.rmSync(profile, {recursive: true, force: true});
 
 // ---- compare
-const bad = [...errors.map(e => "page error: " + e)];
+bad.push(...errors.map(e => "page error: " + e));
+for (const [k, o] of got.openings) openings.set(k, o);
 for (const [from, as, text] of got.seen) {
   if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
   const w = want(from, as); if (w !== text) bad.push(`${from} (${as}): page "${text}", file "${w}"`);
@@ -82,7 +130,7 @@ let nbars = 0;
 for (const b of got.bars) { const v = b.map(([f, as]) => as.startsWith("count:") ? Number(want(f, as)) : Math.abs(Number(value(f)))), hi = Math.max(...v); b.forEach(([f, , w], i) => { nbars++; if (Math.abs(w - 100 * v[i] / hi) > .05) bad.push(`bar ${f}: ${w}%, should be ${100 * v[i] / hi}%`); }); }
 for (const t of got.loose) if (/\d/.test(t.replace(/\bU[123]\b/g, ""))) bad.push("digit with no address: " + t);
 for (const [u, e, c, none] of got.cells) if (none !== (flat.get(`/engines/${got.E[e]}/${u}/${cuts[c]}/status`) !== "measured")) bad.push(`"Not run" is wrong for ${got.E[e]} ${u} ${cuts[c]}`);
-if (fs.existsSync(bench)) console.log("note: benchmark results exist; see the benchmark section of this script's doc");
-console.log(`${got.states} states, ${got.seen.length} different figures and texts, ${nbars} bars, ${got.cells.length} cells checked for "Not run", ${bad.length} problems`);
+for (const e of [...benchRun.keys()].filter(e => got.E.includes(e))) if (!got.engines.includes(e)) bad.push("has benchmark results but is not on the page: " + e);
+console.log(`${cases.length} benchmark cases, ${got.engines.length} engines with benchmark results\n${got.states} states, ${got.seen.length} different figures and texts, ${nbars} bars, ${got.cells.length} cells checked for "Not run", ${bad.length} problems`);
 for (const b of new Set(bad)) console.log("  " + b);
 process.exit(bad.length ? 1 : 0);

@@ -107,6 +107,11 @@ def test_the_opening_and_the_exploration_work_with_no_database_and_make_none(ask
     assert list(ask.root.iterdir()) == []
 
 
+def test_the_live_test_says_what_is_missing_when_off(ask):
+    live = json.loads(ask("GET", "/api/explore")[1])["live"]
+    assert live["why"] and any("adapter" in m for m in live["missing"])
+
+
 def test_the_exploration_never_opens_a_store(ask, monkeypatch):
     def refuse(*a, **k):
         raise AssertionError("a database was opened")

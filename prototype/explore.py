@@ -4,7 +4,8 @@ Nothing here opens a person's copy of the store. Every figure is read from a sav
   engine_results.json       the five engines on the owner's data (engines.load)
   engine_first_prompt.json  the first wording of the "AI redoes everything" prompt
                             (written by docs/research/scripts/inc7_first_prompt.py)
-  benchmark/results         cases with known answers; absent until the benchmark has run
+  benchmark/cases           cases with known answers, and runs/benchmark for what each engine did on
+                            them (format: benchmark/contract.py, benchmark/run.py)
 A figure that is missing stays missing: status "not run" and the reason, never a zero.
 
 route() sends a message typed on the opening page to the product or to a section here. It looks
@@ -16,6 +17,8 @@ estimate already shown: no text and no code from the browser.
 from __future__ import annotations
 
 import datetime
+import glob
+import importlib.util
 import json
 import os
 import re
@@ -28,6 +31,8 @@ import engines
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIRST_PROMPT = os.path.join(HERE, "engine_first_prompt.json")
+BENCH = os.path.join(os.path.dirname(HERE), "benchmark")
+BENCH_RUNS = os.path.join(os.path.dirname(HERE), "runs", "benchmark")
 OURS = "ours"
 
 Json = dict[str, Any]
@@ -94,19 +99,146 @@ def against_ours(data: Json) -> Json:
     return out
 
 
+# -------------------------------------------------- the benchmark
+def read(path: str) -> Any:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def opening_name(bench: str) -> Callable[[Json, int, bool], str] | None:
+    """benchmark/run.py's name for the folder of a step. Results do not say which step was which."""
+    spec = importlib.util.spec_from_file_location("benchmark_run", os.path.join(bench, "run.py"))
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except (OSError, ImportError):
+        return None
+    name: Callable[[Json, int, bool], str] = module.opening
+    return name
+
+
+def shown_case(case: Json) -> Json:
+    """The case without row ids: lists of rows become how many there are."""
+    checks = []
+    for e in case["expect"]:
+        line = {k: e[k] for k in ("check", "at", "versus", "outcomes") if k in e}
+        line.update({k: len(e[k]) for k in ("rows", "labels", "groups", "allowed") if k in e})
+        if e["check"] == "totals":
+            line["cells"] = e["cells"]
+        if "labels" in e:
+            line["accept"] = sorted({c for one in e["labels"] for c in one["accept"]})
+        if "groups" in e:
+            line["what"] = sorted({g["what"] for g in e["groups"]})
+        if "effects" in e:
+            line["kinds"] = sorted({x["kind"] for step in e["effects"].values() for x in step})
+            line["views"] = {
+                step: x["values"]
+                for step, made in e["effects"].items()
+                for x in made
+                if x["kind"] == "view"
+            }
+        checks.append(line)
+    keep = ("id", "title", "part", "bucket", "user", "why", "unsure", "steps")
+    return dict({k: case[k] for k in keep if k in case}, expect=checks)
+
+
+def answers(case: Json, base: str, name: Callable[[Json, int, bool], str]) -> Json:
+    """{step: {opening, totals, outcome, views}}: what an engine answered where the case has totals
+    or a request. No row and no message from the engine: those may name people."""
+    out: Json = {}
+    asked = {e["at"] for e in case["expect"] if e["check"] in ("totals", "request")}
+    views = {s for e in case["expect"] for s in e.get("effects", {})}
+    for n, step in enumerate(case["steps"]):
+        folder = name(case, n, False)
+        path = os.path.join(base, "steps", folder, "step.json")
+        if step["id"] not in asked | views or not os.path.exists(path):
+            continue
+        made = read(path)
+        if made["status"] != "ok":
+            continue
+        o = made["output"]
+        out[step["id"]] = {
+            "opening": folder,
+            "totals": {"%s|%s" % (x["month"], x["direction"]): x["cents"] for x in o["totals"]},
+            "outcome": (o.get("request") or {}).get("outcome"),
+            "views": {x["request_id"]: x["values"] for x in o.get("views") or []},
+        }
+    return out
+
+
+def pooled(results: list[Json]) -> Json:
+    """{bucket: {"status", "measures": {measure: {counter: sum}}, "usage"}} over every case and run.
+    Cases that open alike share their first steps, so each step's use counts once."""
+    out: Json = {}
+    seen = set()
+    for r in results:
+        for bucket in (r["bucket"], "all"):
+            line = out.setdefault(bucket, {"status": {}, "measures": {}})
+            line["status"][r["status"]] = line["status"].get(r["status"], 0) + 1
+            for step, made in r["steps"].items():
+                if (bucket, r["run"], step) in seen:
+                    continue
+                seen.add((bucket, r["run"], step))
+                for k in ("calls", "cost_usd"):
+                    value = made["usage"].get(k)
+                    key = k if value is not None else k + "_not_reported"
+                    use = line.setdefault("usage", {})
+                    use[key] = round(use.get(key, 0) + (1 if value is None else value), 6)
+            for measure, counts in r["measures"].items():
+                sums = line["measures"].setdefault(measure, {})
+                for k, v in counts.items():
+                    sums[k] = sums.get(k, 0) + v
+    return out
+
+
+def benchmark(bench: str = BENCH, runs: str = BENCH_RUNS) -> Json:
+    """The cases, and for each engine that ran: its model, runs, pooled counts and case results.
+    Only this project's engines count: the benchmark also has fakes that test its own scoring."""
+    cases = [read(p) for p in sorted(glob.glob(os.path.join(bench, "cases", "*.json")))]
+    out: Json = {"cases": [shown_case(c) for c in cases], "engines": {}, "other": []}
+    by_id = {c["id"]: c for c in cases}
+    name = opening_name(bench) if cases else None
+    for folder in sorted(glob.glob(os.path.join(runs, "*", ""))):
+        engine = os.path.basename(os.path.dirname(folder))
+        model = next((m for m in ("claude", "none") if os.path.isdir(folder + m)), None)
+        if engine not in engines.ENGINES or model is None:
+            out["other"].append(engine)
+            continue
+        found: Json = {}
+        for path in sorted(glob.glob(os.path.join(folder, model, "run-*", "results", "*.json"))):
+            result, base = read(path), os.path.dirname(os.path.dirname(path))
+            if result["case"] not in by_id:
+                continue
+            one = {k: result[k] for k in ("status", "why", "measures", "bucket", "steps")}
+            one["run"] = str(result["run"])
+            case = by_id[result["case"]]
+            one["answers"] = answers(case, base, name) if name else {}
+            found.setdefault(result["case"], {})[one["run"]] = one
+        if found:
+            every = [r for runs_ in found.values() for r in runs_.values()]
+            out["engines"][engine] = {
+                "model": model,
+                "runs": sorted({r["run"] for r in every}, key=int),
+                "pooled": pooled(every),
+                "cases": found,
+            }
+    return out
+
+
 def page(results: str = engines.RESULTS, first_prompt: str = FIRST_PROMPT) -> Json:
     data = _saved(results)
     first = None
     if os.path.exists(first_prompt):
-        with open(first_prompt, encoding="utf-8") as f:
-            first = json.load(f)
+        first = read(first_prompt)
     return {
         "results": data,
         "first": first,
         "prompt": engines.REGENERATE,
         "against": against_ours(data),
         "cuts": engines.CUTS,
-        "benchmark": None,
+        "benchmark": benchmark(),
     }
 
 
@@ -206,10 +338,9 @@ class Cases(Protocol):
 
 
 MISSING = [
-    "the benchmark's invented cases, with their expected answers",
-    "an adapter that runs one engine on one case",
-    "a function that scores one case",
+    "an adapter for each of the five engines: it has only fakes that test its scoring",
     "calls and cost measured on those cases, for the estimate shown before running",
+    "the code that lists, estimates and runs a case for this page (Cases in explore.py)",
 ]
 
 
@@ -242,8 +373,9 @@ class LiveTest:
             "left": self.left(),
         }
         if self.cases is None:
-            why = "The invented cases it needs are not ready, so it is switched off."
-            return dict(base, why=why, missing=MISSING)
+            why = "No engine can run on the benchmark's cases yet, so it is switched off."
+            first = ["the benchmark's cases and scoring, which are on another branch"]
+            return dict(base, why=why, missing=MISSING if os.path.isdir(BENCH) else first + MISSING)
         if self.client is None:
             why = "The page was started without a model. Start it with --model claude to run one."
             return dict(base, why=why)

@@ -98,6 +98,8 @@ def main() -> None:
         "cuts": cuts,
     }
     with open(a.write, "w", encoding="utf-8") as f:
+        for cut in data["cuts"].values():
+            cut.pop("shown", None)  # the page compares the two wordings on counts, not on the sentences
         f.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
     for cut, e in cuts.items():
         print(

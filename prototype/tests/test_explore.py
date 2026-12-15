@@ -51,6 +51,84 @@ def test_both_prompts_are_there_and_differ():
     assert tried["status"] == "no complete analysis"  # asked and paid for: not the same as not run
 
 
+def case(name, bucket="happy"):
+    return {
+        "id": name, "title": name, "part": "invented", "bucket": bucket, "user": "easy", "why": "x",
+        "steps": [{"id": "m1", "do": "first_run", "cut": "2026-01-31"}],
+        "expect": [
+            {"check": "totals", "at": "m1", "cells": {"2026-01|in": 100}},
+            {"check": "labels", "at": "m1", "labels": [{"id": "acc|1|2", "accept": ["housing"]}]},
+        ],
+    }  # fmt: skip
+
+
+def result(name, run, right, status="ok", usage=None, bucket="happy"):
+    use = {"calls": 1, "cost_usd": 0.5} if usage is None else usage
+    return {
+        "case": name, "run": run, "status": status, "why": None, "bucket": bucket,
+        "steps": {"same-opening": {"do": "first_run", "usage": use}},
+        "measures": {"totals": {"right": right, "cells": 2}} if status == "ok" else {},
+    }  # fmt: skip
+
+
+@pytest.fixture
+def bench(tmp_path):
+    """bench(engine, model, *results) writes them as benchmark/run.py does."""
+    (tmp_path / "benchmark" / "cases").mkdir(parents=True)
+    for one in (case("a"), case("b", "edge")):
+        path = tmp_path / "benchmark" / "cases" / (one["id"] + ".json")
+        path.write_text(json.dumps(one), encoding="utf-8")
+
+    def write(engine, model, *results):
+        for r in results:
+            folder = tmp_path / "runs" / engine / model / ("run-%d" % r["run"]) / "results"
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / (r["case"] + ".json")).write_text(json.dumps(r), encoding="utf-8")
+
+    write.read = lambda: explore.benchmark(str(tmp_path / "benchmark"), str(tmp_path / "runs"))
+    return write
+
+
+def test_no_benchmark_folder_means_no_cases_and_no_results(tmp_path):
+    got = explore.benchmark(str(tmp_path / "no"), str(tmp_path / "nor"))
+    assert got == {"cases": [], "engines": {}, "other": []}
+
+
+def test_cases_show_without_row_ids_before_anything_has_run(bench):
+    got = bench.read()
+    assert [c["id"] for c in got["cases"]] == ["a", "b"] and got["engines"] == {}
+    assert got["cases"][0]["expect"][1] == {
+        "check": "labels", "at": "m1", "labels": 1, "accept": ["housing"],
+    }  # fmt: skip
+    assert "acc|1|2" not in json.dumps(got)
+
+
+def test_benchmark_counts_are_pooled_and_shared_steps_cost_once(bench):
+    bench("ours", "claude", result("a", 1, 2), result("b", 1, 1, bucket="edge"), result("a", 2, 0))
+    mine = bench.read()["engines"]["ours"]
+    assert mine["runs"] == ["1", "2"]
+    assert mine["pooled"]["all"]["measures"]["totals"] == {"right": 3, "cells": 6}
+    assert mine["pooled"]["edge"]["measures"]["totals"] == {"right": 1, "cells": 2}
+    assert mine["pooled"]["all"]["usage"] == {"calls": 2, "cost_usd": 1.0}  # one opening, two runs
+
+
+def test_a_case_that_did_not_run_and_an_unreported_cost_are_not_zero(bench):
+    none = {"calls": None, "cost_usd": None}
+    skipped = dict(result("a", 1, 0, "not_run"), steps={})
+    bench("ours", "claude", skipped, result("b", 1, 1, usage=none))
+    line = bench.read()["engines"]["ours"]["pooled"]["all"]
+    assert line["status"] == {"not_run": 1, "ok": 1}
+    assert line["measures"]["totals"]["cells"] == 2
+    assert line["usage"] == {"calls_not_reported": 1, "cost_usd_not_reported": 1}
+
+
+def test_the_benchmarks_own_fakes_are_never_shown_as_engines(bench):
+    bench("perfect", "none", result("a", 1, 2))
+    bench("ours", "fake-x", result("a", 1, 2))
+    got = bench.read()
+    assert got["engines"] == {} and got["other"] == ["ours", "perfect"]
+
+
 class Invented:
     """Two small cases; run() spends one call."""
 
