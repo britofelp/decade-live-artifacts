@@ -38,6 +38,7 @@ _none yet_
 - `build/2026-12-15-increment-4-ui.md`: the local page (`prototype/ui.py`): seven views, traces, answers, plain-language requests and custom views that hold in later months. Status: draft
 - `build/2026-12-15-increment-5-engines.md`: the brief's three directions, rules only and ours on the same rows: cost, stability, sums, and five requests over three months. Ours loses to code written by the model on requests. Status: draft
 - `build/2026-12-15-increment-7-pages.md`: three pages: an opening chat, the product at `/app`, and the engines compared at `/explore` with every figure checked against the files. The benchmark section and the live test wait for real runs. Status: draft
+- `build/2026-12-15-increment-9-language.md`: a PT | EN selector on the opening and the comparison; one file of sentences per language, the same figures in both. The product page is part 2. Status: draft
 
 ## Verification (`verification/`)
 - `verification/2026-12-15-submission.md`: the final submission, PASS WITH ISSUES pending fixes (6 majors; 5 fixed and not yet confirmed, the video still to be recorded)
