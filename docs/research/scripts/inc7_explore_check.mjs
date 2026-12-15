@@ -102,7 +102,7 @@ function want(from, as) {
   if (as === "share") { const [a, b] = from.split("benchmark/").filter(Boolean).map(p => value("benchmark/" + p.replace(/\|$/, ""))); return want2.pct((a || 0) / b); }
   if (as === "zero") return group(String(value(from) || 0));
   if (as === "cell") { const [m, d] = from.split("/").pop().split("|"); return want2.month(m) + " " + pt({in: "entradas", out: "saídas"}[d], d); }
-  if (as === "key") { const k = from.split("/").pop(); return /^\d{4}-/.test(k) ? want2.month(k) : k; }
+  if (as === "key") { const k = from.split("/").pop(); return /^\d{4}-/.test(k) ? want2.month(k) : pt({weekend: "fim de semana", weekday: "dia útil", total: "total"}[k], k); }
   if (as.startsWith("bucket:")) return String(cases.filter(c => c.bucket === as.slice(7)).length);
   if (as === "len" && from.startsWith("benchmark/")) return String(value(from).length);
   if (as === "len") return String(outcomes(from).length);
@@ -158,6 +158,13 @@ let nbars = 0, figures = 0;
 for (lang of ["en", "pt"]) { got = both[lang];
   for (const [from, as, text] of got.seen) { figures++;
     if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
+    if (as === "said") {  // a sentence recorded in English: itself in English; in Portuguese, another sentence with the same figures
+      const v = value(from), figs = (s, f) => (s.match(/\d[\d.,]*/g) || []).map(x => f(x.replace(/[.,]$/, ""))).sort().join(" ");
+      const same = x => { const [a, b] = x.replace(/,/g, "").split("."); return group(a) + (b ? "," + b : ""); };
+      const dated = v.replace(/\b\d{4}-\d\d\b/g, "@"), months = (v.match(/\b\d{4}-\d\d\b/g) || []).map(m => want2.month(m));
+      if (lang === "en" ? text !== v : text === v || !months.every(m => text.includes(m)) || figs(months.reduce((s, m) => s.replace(m, "@"), text), x => x) !== figs(dated, same)) bad.push(`${lang} ${from} (said): page "${text}", file "${v}"`);
+      continue;
+    }
     const w = want(from, as); if (w !== text) bad.push(`${lang} ${from} (${as}): page "${text}", file "${w}"`);
   }
   for (const b of got.bars) { const v = b.map(([f, as]) => as.startsWith("count:") ? Number(want(f, as)) : Math.abs(Number(value(f)))), hi = Math.max(...v); b.forEach(([f, , w], i) => { nbars++; if (Math.abs(w - 100 * v[i] / hi) > .05) bad.push(`bar ${f}: ${w}%, should be ${100 * v[i] / hi}%`); }); }

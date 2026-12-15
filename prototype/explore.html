@@ -74,7 +74,17 @@ function V(path, as, lang) {  // lang: the language a recorded text was written 
   const v = raw(path, as);
   return v === null ? gone("state.not_measured") : shown(path, as, /^(count:|bucket:|len$)/.test(as) ? number(v) : AS[as](v), lang);
 }
-const said = path => V(path, "text", "en");  // recorded in English
+// Recorded in English by code, as sentences with figures in them: recorded.* holds each one as a pattern, and its Portuguese.
+const RECORDED = Object.keys(TEXTS.en).filter(k => k.startsWith("recorded.")).map(k => { const bits = TEXTS.en[k].split(/\{(\w+)\}/);
+  return [k, bits.filter((x, i) => i % 2), new RegExp("^" + bits.map((x, i) => i % 2 ? "([\\w.-]+)" : x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("") + "$")]; });
+const filled = x => /^\d{4}-\d\d$/.test(x) ? monY(x) : /^\d+(\.\d+)?$/.test(x) ? number(Number(x), (x.split(".")[1] || "").length) : category(x);
+function said(path, other = "en") {  // other: the language of a sentence that is not one of them
+  const v = get(path); if (v === undefined || v === null) return gone("state.not_measured");
+  for (const [k, names, re] of RECORDED) { const m = v.match(re); if (m) return LANG === "en" ? shown(path, "said", v) : shown(path, "said", t(k, Object.fromEntries(names.map((x, i) => [x, filled(m[i + 1])])))); }
+  return V(path, "text", other);
+}
+const ofCase = (path, id, what) => shown(`${path}/${what}`, "said", t(`cases.${id}.${what}`));  // the cases are locked: their texts in both languages are in texts/
+const event = what => t(`event.${what.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`);
 const of = (a, b) => T("word.of", {a, b}), ofTotal = b => T("word.of_total", {b});
 const join = (list, by) => list.map((x, i) => [i > 0 && by, x]);
 const E = (e, u, c) => `results/engines/${e}/${u}/${c}`;
@@ -146,7 +156,7 @@ function vEngines() {
     caveat(t("engines.caveat")), prompts());
 }
 function prompts() {
-  const read = path => h("details", {}, h("summary", {}, t("prompts.read")), h("pre", {tabindex: "0"}, said(path)));
+  const read = path => h("details", {}, h("summary", {}, t("prompts.read")), h("pre", {tabindex: "0"}, V(path, "text", "en")));
   if (!D.first) return h("div", {class: "off", css: {marginTop: "30px"}}, h("h3", {}, t("prompts.title")), h("p", {}, t("prompts.missing")), read("prompt"));
   const side = (k, text, path) => h("div", {class: "box"}, h("h3", {}, t(`prompts.${k}`)), h("p", {}, t(`prompts.${k}.note`)),
     h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, t("prompts.cut")), h("th", {}, t("prompts.sums")), h("th", {}, t("measure.absorbed")))),
@@ -192,7 +202,7 @@ function vSide() {
     return [head, h("table", {class: "cmp"}, h("thead", {}, h("tr", {}, h("th", {}, month(P.cut)), pair.map((e, i) => h("th", {scope: "col"}, name(e, i))), h("th", {scope: "col"}, t("side.gap")))),
         h("tbody", {}, group(t("side.in_by")), body("in"), group(t("side.out_by")), body("out"), group(t("side.whole")), total(t("side.in"), "inflow_without_internal_moves"), total(t("side.out"), "outflow_without_internal_moves"))),
       caveat(t("side.caveat")),
-      h("details", {}, h("summary", {}, t("side.writes")), h("div", {class: "grid2", css: {marginTop: "12px"}}, pair.map((e, i) => h("div", {class: "box"}, h("h4", {}, name(e, i)), (get(ps[i] + "/shown/insights") || []).length ? h("ul", {lang: "pt-BR"}, get(ps[i] + "/shown/insights").map((x, n) => h("li", {}, V(`${ps[i]}/shown/insights/${n}`, "text")))) : h("p", {}, t("side.no_sentences"))))))];
+      h("details", {}, h("summary", {}, t("side.writes")), h("div", {class: "grid2", css: {marginTop: "12px"}}, pair.map((e, i) => h("div", {class: "box"}, h("h4", {}, name(e, i)), (get(ps[i] + "/shown/insights") || []).length ? h("ul", {}, get(ps[i] + "/shown/insights").map((x, n) => h("li", {}, said(`${ps[i]}/shown/insights/${n}`, "pt-BR")))) : h("p", {}, t("side.no_sentences"))))))];
   }));
 }
 // The benchmark keeps counts, not percentages. A counter that is absent beside its total is a zero; without the total,
@@ -256,7 +266,7 @@ function larger() {
 function expected(c, i) {  // what the case holds an engine to, one line per check
   const p = `benchmark/cases/${c}/expect/${i}`, e = get(p), n = k => V(`${p}/${k}`, "int");
   const or = list => list.flatMap((x, k) => [k > 0 && (k < list.length - 1 ? ", " : ` ${t("word.or")} `), x]).filter(Boolean);
-  const line = {labels: () => T("case.expect.labels", {n: n("labels"), labels: or(e.accept.map(category))}), counting: () => T("case.expect.counting", {n: n("groups"), what: join(e.what.map((x, k) => said(`${p}/what/${k}`)), ", ")}),
+  const line = {labels: () => T("case.expect.labels", {n: n("labels"), labels: or(e.accept.map(category))}), counting: () => T("case.expect.counting", {n: n("groups"), what: join(e.what.map((x, k) => shown(`${p}/what/${k}`, "said", event(x))), ", ")}),
     settled: () => e.allowed ? T("case.expect.settled_apart", {n: n("allowed")}) : t("case.expect.settled"), trace: () => e.rows ? T("case.expect.trace_rows", {n: n("rows")}) : t("case.expect.trace"),
     request: () => t(e.kinds.includes("others_unchanged") ? "case.expect.request_only" : "case.expect.request", {outcome: or(e.outcomes.map(o => t(`case.outcome.${o}`))).join("")})}[e.check] || (() => t(`case.expect.${e.check}`));
   return h("li", {}, line(), " ", h("small", {css: {color: "var(--mute)"}}, T("case.after", {step: V(p + "/at", "text")})));
@@ -270,7 +280,7 @@ function numbers(c) {  // the case's own figures beside each engine's, for total
   C.expect.forEach((e, i) => { if (e.check !== "request") return;
     const nth = C.steps.filter(s => s.do === "request").findIndex(s => s.id === e.at) + 1, step = Object.keys(e.views).pop(), w = `benchmark/cases/${c}/expect/${i}/views/${step}`;
     if (ran.length) out.push(h("p", {class: "note", css: {margin: "14px 0 0"}}, T("case.answer", {answers: join(ran.map(x => { const a = ans(x, e.at); return [NAME(x), ": ", a ? V(a + "/outcome", "outcome") : notRun()]; }), "; ")})));
-    if (step) out.push(table(t("case.last"), Object.keys(e.views[step]), k => shown(`${w}/${k}`, "key", /^\d{4}-\d\d$/.test(k) ? monY(k) : k), w, x => { const a = ans(x, step); return a && a + "/views/r" + nth; }, C.steps.find(s => s.id === e.at).answer_shape.unit === "cents" ? "cents" : "pct")); });
+    if (step) out.push(table(t("case.last"), Object.keys(e.views[step]), k => shown(`${w}/${k}`, "key", /^\d{4}-\d\d$/.test(k) ? monY(k) : t(`case.key.${k}`)), w, x => { const a = ans(x, step); return a && a + "/views/r" + nth; }, C.steps.find(s => s.id === e.at).answer_shape.unit === "cents" ? "cents" : "pct")); });
   return out;
 }
 function oneCase(C, c) {
@@ -279,9 +289,9 @@ function oneCase(C, c) {
     return h("tr", {}, h("th", {scope: "row"}, NAME(e)), h("td", {}, !found.length ? notRun() : found.map(([q, which]) => { const r = get(q);
       const lines = Object.keys(r.measures).flatMap(m => (DONE[m] || []).filter(([top, bottom]) => r.measures[m][bottom] && (m !== "requests" || top === "held" || r.measures[m][top])).map(([top, bottom]) => h("li", {}, T(`case.said.${m}.${top}`, {x: part0(`${q}/measures/${m}`, top, bottom)}))));
       return h("div", {}, h("small", {}, T(which ? "case.run_of" : "case.run", {n: V(q + "/run", "text"), which: which && t(which)})), r.status !== "ok" && h("p", {css: {margin: "0"}}, T(r.status === "error" ? "case.failed" : "case.not_run", {why: said(q + "/why")})), lines.length > 0 && h("ul", {class: "plain"}, lines)); }))); });
-  const user = C.part === "provided" ? t("case.provided", {user: C.user.toUpperCase()}) : t("case.invented", {user: C.user});
-  return h("details", {class: "case"}, h("summary", {}, said(p + "/title"), h("small", {}, t(`case.about.${C.bucket}`, {user}))),
-    h("div", {class: "open"}, h("p", {}, said(p + "/why")), C.unsure && h("p", {class: "note"}, T("case.unsure", {text: said(p + "/unsure")})),
+  const user = C.part === "provided" ? t("case.provided", {user: C.user.toUpperCase()}) : t("case.invented", {user: t(`case.user.${C.user}`)});
+  return h("details", {class: "case"}, h("summary", {}, ofCase(p, C.id, "title"), h("small", {}, t(`case.about.${C.bucket}`, {user}))),
+    h("div", {class: "open"}, h("p", {}, ofCase(p, C.id, "why")), C.unsure && h("p", {class: "note"}, T("case.unsure", {text: ofCase(p, C.id, "unsure")})),
       h("h4", {}, t("case.gets")), h("ol", {class: "plain"}, C.steps.map((s, n) => h("li", {}, V(`${p}/steps/${n}/id`, "text"), ". ", T(`case.do.${s.do}`, {date: V(`${p}/steps/${n}/cut`, "date"), text: s.text && h("span", {lang: "pt-BR"}, "“", V(`${p}/steps/${n}/text`, "text"), "”")})))),
       h("h4", {}, t("case.expected")), h("ul", {class: "plain"}, C.expect.map((e, i) => expected(c, i))), numbers(c),
       h("h4", {}, t("case.did")), h("table", {class: "cmp did"}, h("tbody", {}, did))));
@@ -342,9 +352,9 @@ function liveResult(r) {  // expected, answered and scored, from r itself: D.liv
   const why = R.status !== "ok" && (/took too long/.test(R.why) ? "time" : /limit|budget/.test(R.why) && !/could not be reached/.test(R.why) ? "limit" : "model");
   const say = (x, v) => v === null || v === undefined ? gone("state.not_given") : x === "cents" ? money(v) : x === "share" ? pct(v) : x === "outcome" ? (Array.isArray(v) ? v.map(o => t(`case.outcome.${o}`)).join(` ${t("word.or")} `) : t(`live.said.${v}`))
     : Array.isArray(v) ? v.map(category).join(` ${t("word.or")} `) : Object.keys(v).length ? Object.entries(v).map(([c, k]) => `${category(c)}: ${k}`).join(", ") : gone("state.not_given");
-  const what = l => l.kind === "outcome" ? t("live.line.outcome") : l.kind === "label" ? t("live.line.label", {n: l.what}) : /^\d{4}-\d\d$/.test(l.what) ? monY(l.what) : h("span", {lang: "en"}, l.what);
+  const what = l => l.kind === "outcome" ? t("live.line.outcome") : l.kind === "label" ? t("live.line.label", {n: l.what}) : /^\d{4}-\d\d$/.test(l.what) ? monY(l.what) : event(l.what);
   const lines = R.checks.flatMap(c => c.lines), score = R.checks.flatMap((c, i) => Object.keys(c.measures).flatMap(m => (DONE[m] || []).filter(([top, bottom]) => c.measures[m][bottom] && (m !== "requests" || top === "held" || c.measures[m][top])).map(([top, bottom]) => h("li", {}, T(`case.said.${m}.${top}`, {x: part0(`live/last/checks/${i}/measures/${m}`, top, bottom)})))));
-  return h("div", {class: "prop"}, h("h3", {}, t("live.result")), h("p", {}, T("live.result.text")), D.live.model !== "claude" && h("p", {class: "err"}, t("live.fake")), h("p", {}, D.live.cases.find(c => c.id === r.case).title, " · ", NAME(r.engine), usedUp && [". ", usedUp]),
+  return h("div", {class: "prop"}, h("h3", {}, t("live.result")), h("p", {}, T("live.result.text")), D.live.model !== "claude" && h("p", {class: "err"}, t("live.fake")), h("p", {}, t(`cases.${r.case}.title`), " · ", NAME(r.engine), usedUp && [". ", usedUp]),
     why && h("p", {class: "err", role: "alert"}, t("live.stopped", {why: t(`live.why.${why}`)})),
     lines.length > 0 && h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t("live.result")}, h("table", {class: "pool fit"}, h("thead", {}, h("tr", {}, [t("live.what"), t("case.expected"), t("live.given")].map(x => h("th", {scope: "col"}, x)))), h("tbody", {}, R.checks.flatMap(c => c.lines).map(l => h("tr", {}, h("th", {scope: "row"}, what(l), " ", n(T("case.after", {step: l.at}))), h("td", {}, say(l.kind, l.expected)), h("td", {}, say(l.kind, l.given))))))),
     score.length > 0 && [h("h4", {}, t("live.score")), h("ul", {class: "plain"}, score)]);
@@ -360,7 +370,7 @@ function vLive() {
       out.replaceChildren(...[L.wait && h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), t(L.wait)), L.err && h("p", {class: "err", role: "alert"}, L.err),
         m && !L.wait && h("div", {class: "prop"}, h("h3", {}, t("live.confirm", {engine: NAME(m.engine)})), h("p", {}, t("live.cost", {calls: calls(m.estimate.calls), cost: usd(m.estimate.cost_usd, 2)}), " ", t("live.usual", {calls: calls(m.estimate.usual_calls), cost: usd(m.estimate.usual_cost_usd), seconds: number(m.estimate.usual_seconds)}), m.left && [" ", t("live.left", {calls: calls(m.left.calls), cost: usd(m.left.cost_usd, 2)})]), h("div", {class: "acts"}, h("button", {class: "btn", type: "button", onclick: () => ask("live.running", "/api/live/run", () => ({token: m.token}), x => { L.made = null; L.result = x; })}, t("live.run")), h("button", {class: "ghost", type: "button", onclick: () => { L.made = null; draw(); }}, t("live.cancel")))),
         r && liveResult(r)].filter(Boolean)); };
-    host.append(h("div", {class: "filters"}, pick("live.case", "lcase", at.cases.map(c => [c.id, c.title])), pick("live.engine", "lengine", ORDER.filter(e => at.engines.includes(e)).map(e => [e, NAME(e)])), est), out);
+    host.append(h("div", {class: "filters"}, pick("live.case", "lcase", at.cases.map(c => [c.id, t(`cases.${c.id}.title`)])), pick("live.engine", "lengine", ORDER.filter(e => at.engines.includes(e)).map(e => [e, NAME(e)])), est), out);
     draw();
   }
   return section("live-test", t("live.title"), t("live.intro"), host);

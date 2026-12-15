@@ -83,7 +83,6 @@ node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790    # nee
 - The benchmark's result files do not say which step each output belongs to. The page asks `benchmark/run.py` for the folder name instead.
 
 ## Unresolved
-- The titles of the benchmark's cases and events are in English only, so the live test shows them in English on the Portuguese page.
 - The word rules of the opening were tried on about 30 phrases written by the builder. A person will find others.
 - No one has used the pages with a screen reader. Focus, labels and the Escape key were checked by script.
 

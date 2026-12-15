@@ -100,6 +100,7 @@ def uses():
         # "cat." + code, "lead.%s%s" % ... and t("app.by." + code)
         for start in re.findall(r'"([a-z]+\.(?:[a-z_.]*))"\s*\+|"([a-z]+\.[a-z_.]*%s[a-z_.%]*)"\s*%', source):
             found.add(start[1].replace("%s", "*") if start[1] else start[0] + "*")
+        found |= {k + "*" for k in re.findall(r'startsWith\("([a-z]+\.)"\)', source)}
         found |= set(re.findall(r"`([a-z]+\.[^`\s]*\$\{[^`]*)`", source))
     return {re.sub(r"\$\{[^}]*(?:\{[^}]*\}[^}]*)*\}", "*", u) for u in found}
 
@@ -130,6 +131,55 @@ def test_every_code_in_the_saved_results_has_a_name():
     all_have("engine.", set(results))
     all_have("outcome.", {q["outcome"] for q in requests})
     all_have("requests.kind.", {q["kind"] for q in requests})
+
+
+# ---------------------------------------------------------------- what was recorded in English
+
+
+def test_every_case_has_its_texts_in_both_languages():
+    """The cases are locked, so their Portuguese is here. The English must stay the case's own."""
+    cases, want, events = explore.benchmark()["cases"], {}, set()
+    for c in cases:
+        want.update({"cases.%s.%s" % (c["id"], k): c[k] for k in ("title", "why", "unsure") if k in c})
+        events |= {w for e in c["expect"] for w in e.get("what", [])}
+        if c["part"] != "provided":
+            want["case.user." + c["user"]] = c["user"]
+        for e in c["expect"]:
+            for values in e.get("views", {}).values():
+                want.update({"case.key." + k: k for k in values if not k[0].isdigit()})
+    want.update({"event." + re.sub("[^a-z0-9]+", "-", w.lower()): w for w in events})
+    assert len(cases) == 42
+    written = {k for k in EN if k.startswith(("cases.", "event.", "case.user.", "case.key."))}
+    assert written == set(want) and {k: EN[k] for k in want} == want
+    assert [k for k in want if PT[k] == EN[k]] == ["case.key.total"]
+
+
+ENGLISH = re.compile(r"\b(the|of|and|not|with|one|to|is|are|from|month|months|for|this)\b", re.I)
+
+
+def test_every_sentence_recorded_in_english_has_its_portuguese():
+    patterns = [
+        re.compile(r"[\w.-]+".join(re.escape(x) for x in re.split(r"\{\w+\}", v)))
+        for k, v in EN.items()
+        if k.startswith("recorded.")
+    ]
+    page, found = explore.page(), set()
+
+    def walk(value, key=""):
+        if isinstance(value, dict):
+            for k, v in value.items():
+                walk(v, k)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v, key)
+        elif key in ("insights", "detail", "reason", "why") and isinstance(value, str):
+            found.add(value)
+
+    walk([page["results"]["engines"], page["first"], page["benchmark"]["engines"]])
+    english = {v for v in found if ENGLISH.search(v)}
+    matched = {v: [p for p in patterns if p.fullmatch(v)] for v in english}
+    assert len(english) > 50 and not [v for v, p in matched.items() if len(p) != 1]
+    assert {id(p) for ps in matched.values() for p in ps} == {id(p) for p in patterns}
 
 
 # ---------------------------------------------------------------- nothing said outside the files
