@@ -34,7 +34,11 @@ def analyse(conn, rows, led):
         parts = [(e["month"], e["cents"])]
         if sp:
             p = sp[-1]["params"]
-            parts = spread_parts(e["cents"], p.get("start") or e["month"], p["months"])
+            # --start anchors only rows already there when the correction was given; a later matching row is
+            # anchored at its own month, and no part ever lands before the row's month
+            later_row = e["month"] > sp[-1]["cut"][:7]
+            start = e["month"] if later_row or not p.get("start") else max(p["start"], e["month"])
+            parts = spread_parts(e["cents"], start, p["months"])
             parts_of[e["key"]] = sp[-1]["id"]
         for m, c in parts:
             if m > cut[:7]:

@@ -2,7 +2,8 @@
 
 reclassify  rows of a payee (name words), key, MCC or transaction -> a label; a new label is allowed (say, rent).
             With --min-amount/--max-amount it applies row by row, so other transfers to the same person keep theirs.
-spread      one payment shown over N months. Also applies to later rows that match the same target.
+spread      one payment shown over N months. Also applies to later rows that match the same target; each later row
+            is anchored at its own month, and no part lands in a month before its row.
 cancel      exactly two transactions of opposite direction and equal amount leave the totals.
 track       a theme across categories: outflow rows matching any of the given words, MCCs or keys, past and future.
 Not supported: free text is stored with the correction but not interpreted (the flags carry the meaning); undoing a

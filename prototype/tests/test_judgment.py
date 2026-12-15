@@ -275,6 +275,15 @@ class Corrections(Env):
             self.assertEqual(an["spread_into_later_months"]["out"], "%.2f" % (100.0 * (12 - n - 1)))
             self.assertEqual([(t["theme"], t["rows"]) for t in an["themes"]], [("dog", n + 2)])
 
+    def test_spread_later_rows_anchor_at_their_own_month(self):
+        self.cut(CUTS[0])
+        self.cut(CUTS[1])
+        self.fix("spread", "--payee", PERSON, "--min-amount", "1000", "--months", "2", "--start", "2026-01")
+        an = self.cut(CUTS[2])
+        # Jan row -> Jan, Feb; Feb row -> Feb, Mar (never before its month); Mar row (later) -> Mar, Apr
+        self.assertEqual(an["spread_into_later_months"]["out"], "750.00")
+        self.assertTrue(an["reconciles_with_ledger"])
+
     def test_unsupported_corrections_are_refused(self):
         self.cut(CUTS[0])
         self.cut(CUTS[1])
