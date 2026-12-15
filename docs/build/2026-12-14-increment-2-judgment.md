@@ -1,7 +1,7 @@
 # Build increment 2: all three users, cross-id card dedupe, and the judgment layer
 - Phase: build
 - Date: 2026-12-14
-- Status: draft
+- Status: reviewed
 - Question / scope: Can the skeleton run U2 and U3, count each card purchase once even when it appears under two ids, label every row through a cached judgment layer (rules, then Haiku, then Sonnet), and keep those labels stable, cheap and correctable from one monthly cut to the next?
 - Depends on: D-001 (accepted 2026-12-14), D-002, D-003, D-004, D-006, D-008, D-009, D-010, D-011, D-012, D-013; `build/2026-12-11-increment-1-skeleton.md`; `research/2026-12-11-q008-count-once.md`.
 - Agents: executor (builder: part A, part B, cross-id dedupe and this doc, then the round-1 fixes); review rounds: 1 (verifier, critic)
@@ -46,7 +46,7 @@ The suite has 79 tests and all pass [data: unittest run, 2026-12-14]. They cover
 - a pending CC copy gives way to a posted BT copy;
 - rows with different names and no id/MCC match are not merged.
 
-Round 1 also added: the holder's name inside a boleto descriptor is masked in the prompt and the HTML; customer_data is never served, stored or sent (no output, store or call log holds any of its values); four `--correct-text` tests (confirm needed, refusals, a named text is never sent, model off refuses); spread anchoring for later rows [doc: ../prototype/tests/test_judgment.py] [doc: ../prototype/tests/test_contract.py].
+Round 1 also added: the holder's name inside a boleto descriptor is masked in the prompt and the HTML; customer_data is never served, stored or sent (no output holds any of its values; the local store keeps raw descriptors, and two pre-fix prompts remain in U1's append-only call log); four `--correct-text` tests (confirm needed, refusals, a named text is never sent, model off refuses); spread anchoring for later rows [doc: ../prototype/tests/test_judgment.py] [doc: ../prototype/tests/test_contract.py].
 
 The test that asserted the old "disclosed, not removed" behaviour was replaced.
 
@@ -75,7 +75,7 @@ Matching is one-to-one: a row with several candidates is folded greedily in a fi
 | Inflow after (R$) | 1,914,027.17 (−1.33: one refund pair) | 6,082,988.49 | 10,759,568.58 |
 | Bill-payment mirrors excluded (R$) | 297,327.55 | 233,429.36 | 890,477.46 |
 | FX mirrors excluded (R$) | 41,311.60 | 0.00 | 33,959.13 |
-| Unknown label, rows / value | 3.6% / 2.1% | 8.2% / 28.2% | 14.5% / 8.4% |
+| Unknown label, rows / value | 3.55% / 2.1% | 8.2% / 28.2% | 14.5% / 8.4% |
 | Person transfers, purpose not stated (value) | 10.6% | 36.3% | 34.0% |
 
 [data: runs/u<N>/ledger.jsonl, last record before the dedupe and last record after] [data: runs/u<N>/metrics.json#unknown_share]
@@ -103,7 +103,7 @@ Matching is one-to-one: a row with several candidates is folded greedily in a fi
 - **Cost vs change:** each first run of a cut made 0–2 calls and cost US$0–0.024, while history grew from 29 to about 4,000 rows. Totals over 13 cuts: U1 24 calls, US$0.097; U2 26 calls, US$0.101; U3 21 calls, US$0.082. Cost follows new keys, not history size [data: runs/u<N>/metrics.json#cost_vs_change].
 - **Re-runs after round 1:** 39 cuts with `--model none` found 0 new decision keys to ask, including after the holder masking, so no `--model claude` cut run was needed [data: runs/u<N>/ledger.jsonl#new_keys_to_model].
 - **Calls and cost**, all at Claude Code list price as reported by the CLI (`total_cost_usd`, which includes Claude Code overhead), not an API invoice (D-013):
-  - the main runs, from the first cut through the 2026-12-14 cold checks: 142 calls, US$1.068 [data: runs/model_budget.json];
+  - the main runs, from the first cut through the 2026-12-14 cold checks: 143 calls, US$1.0696 including the round-1 fix call [data: runs/model_budget.json];
   - the corrections check: 15 calls, US$0.044 [data: runs/corrections-check/model_budget.json];
   - of these, today's three cold checks took 28 calls and US$0.350;
   - round 1 added 1 call, US$0.0018 (the `--correct-text` demo; the Claude warm check made 0 calls) [data: runs/model_budget.json].
@@ -142,7 +142,7 @@ The four corrections are demonstrations: a script chose them from the real data,
 - **Cancel:** a pair of equal, opposite transactions leaves the totals (all three users; unchanged by the dedupe).
 - **Track "dog":** animal-care MCCs (U1 2 rows, U2 28–30 rows).
 
-With `--correct`, free text is stored with a correction but not interpreted. With `--correct-text`, the model proposes one typed operation from the person's words plus the decision keys under pseudonymous refs and the category list; the proposal is printed and stored only after `--confirm`, and an invalid, ambiguous or unsupported proposal is refused. A real demo on U1 with an invented instruction cost 1 Haiku call, US$0.0018, and proposed a `track` matching 95 rows; it was not confirmed [data: runs/u1/store.sqlite#correction_proposals]. Undoing a spread, cancel or track is not supported, and cancelling unequal amounts is refused [doc: ../prototype/corrections.py].
+With `--correct`, free text is stored with a correction but not interpreted. With `--correct-text`, the model proposes one typed operation from the person's words plus the decision keys under pseudonymous refs and the category list; the proposal is printed and stored as `proposed`; the correction itself is stored only on `--confirm`, and an invalid, ambiguous or unsupported proposal is refused. A real demo on U1 with an invented instruction cost 1 Haiku call, US$0.0018, and proposed a `track` matching 95 rows; it was not confirmed [data: runs/u1/store.sqlite#correction_proposals]. Undoing a spread, cancel or track is not supported, and cancelling unequal amounts is refused [doc: ../prototype/corrections.py].
 
 ### Privacy
 - **Approach:** an allowlist (D-006). Names are withheld rather than filtered out. A word is sent only if it is generic vocabulary, a company-marked descriptor with no name-like word, or a single-word card brand. Any token with digits is dropped, which removes CPF-like numbers [doc: ../prototype/privacy.py].
@@ -187,3 +187,6 @@ Rules decided about 300 (U1), 187 (U2) and 456 (U3) keys. On the items the build
 | 1 (critic) | R4 corrections were flags only, not the person's words. | major | `--correct-text` proposes one typed operation, `--confirm` stores it; refusals never applied; tests and a real U1 demo |
 | 1 (verifier) | The corrections check ran before the dedupe; `spread` anchored later rows at the original start. | major | Re-run, all 4 hold over 3 later cuts; spread anchors later rows at their own month; test added |
 | 1 (verifier) | Doc: gate failure on an animal-care phrase, unsourced "before dedupe" cold column, warm claim, untagged unknown-cause claim, "ambiguous" wording, missing Unresolved items. | minor | Reworded, column dropped, claims corrected and tagged, Unresolved extended, numbers updated |
+| 2 | Verifier: findings 1–4 | — | fix confirmed; 79 tests, all numbers reproduce, gate PASS, 0 holder values in current outputs; EXIT yes |
+| 2 | Critic: majors 1 (warm check) and 2 (R4 text corrections) | — | fix confirmed; `--correct-text` cannot apply without `--confirm`; EXIT yes |
+| 2 | Critic minors: store-overclaim wording; proposal wording; budget total; raw correction text stored unmasked (local only); Claude warm row proves nothing (only the fake client shows run-1 calls, run-2 none); `result-none.json` predates `calls_counted_by`; employer masked as "Holder" may bias salary labels (unmeasured); `--start` clamp is a semantic change; `--confirm` after a newer cut fails; payees outside the top 150 refs can't be targeted by text | minor | Wording fixed; the rest are listed here as unresolved for the next increment |
