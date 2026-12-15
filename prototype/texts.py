@@ -122,7 +122,7 @@ def seconds(lang: str, v: float) -> str:
 
 # ---------------------------------------------------------------- the language of the moment
 # The server sets it for each request, from the page's selector; the chat sets it for one reply,
-# from the question. Outside both, text is in Portuguese, like everything stored before there were two.
+# from the question. Outside both, text is in Portuguese, like all that was stored before.
 _now: ContextVar[str] = ContextVar("lang", default="pt")
 
 
@@ -178,10 +178,11 @@ WORDS = {
 _WORDS = {lang: set(ws.split()) for lang, ws in WORDS.items()}
 
 
-def language_of(text: str) -> str | None:
-    """The language a text is written in, from its small words, or None when that is not clear."""
+def language_of(text: str, margin: int = 1) -> str | None:
+    """The language a text is written in, from its small words, or None when that is not clear: the
+    words of one language must outnumber the other's by the margin."""
     words = re.findall(r"[^\W\d_]+", text.lower())
     score = {lang: sum(w in _WORDS[lang] for w in words) for lang in LANGS}
     score["pt"] += sum(bool(re.search(r"[ãõçáâàéêíóôú]", w)) for w in words)
     best, other = sorted(LANGS, key=lambda lang: -score[lang])
-    return best if score[best] > score[other] else None
+    return best if score[best] - score[other] >= margin else None

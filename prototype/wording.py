@@ -8,14 +8,23 @@ from typing import Any
 
 import intent
 import report
+import texts
 import ui_data as ud
 
-NAMES = [ud.month_pt("2000-%02d" % m).split()[0] for m in range(1, 13)]
-MONTHS = "|".join(NAMES)
+# the month names of each language; in English the short ones too
+NAMES = {lang: t["format.months"].lower().split() for lang, t in texts.TEXTS.items()}
+MONTHS = {
+    "pt": "|".join(NAMES["pt"]),
+    "en": "|".join("%s|%s" % (n, n[:3]) for n in NAMES["en"]) + "|sept",
+}
 ADVICE = re.compile(
     r"\b(recomend|aconselh|sugiro|sugest|invista|investir|vale a pena|dever?ia|you should"
     r"|cort(ar|e|es|ando)\b|reduzi(r|ndo)\b|reduza|economi(zar|ze)\b|evit(ar|e)\b|cancel(ar|e)\b"
-    r"|troque\b)",
+    r"|troque\b"
+    r"|recommend|advis(e|able)\b|advice\b|suggest|should\b|consider \w+ing\b|worth (it|\w+ing)\b"
+    r"|cut(s|ting)?\b|reduc(e|ing)\b|save\b|saving (money|on)\b|avoid(ing)?\b"
+    r"|cancel(l?ing)?\b|spend less\b|invest(ing)?( in)?\b|switch to\b|try to\b"
+    r"|you (could|might|may want)\b|you'd better\b|good idea\b)",
     re.I,
 )
 # the period is always among the facts, so this is false
@@ -24,48 +33,61 @@ NO_PERIOD = re.compile(
     r"|sei|sab"
     r"|conhec|say|state|specif|give|show|know)\w*\s+(?:(?!no\b|in\b)\w+\s+){0,4}(per[ií]odo"
     r"|period)\b"
-    r"|per[ií]odo[^.]{0,20}(desconhecid|não (é |foi )?(informad|indicad|conhecid))",
+    r"|per[ií]odo[^.]{0,20}(desconhecid|não (é |foi )?(informad|indicad|conhecid))"
+    r"|\bperiod[^.]{0,20}(unknown|unclear|not (known|given|stated|shown|specified))"
+    r"|\b(unknown|unclear|unspecified) period\b|\bno period (is |was )?(given|stated|specified)",
     re.I,
 )
-VARIES = re.compile(r"(vari|diferen|oscil)[^.;]{0,50}?\b%d(?:[.,]0+)?\s?%%" % ud.TOLERANCE, re.I)
-REASON = re.compile(r"motivo|finalidade|prop[óo]sito|purpose|para que ", re.I)
+VARIES = re.compile(
+    r"(vari|diferen|oscil|\bvary|differ|fluctuat)[^.;]{0,50}?\b%d(?:[.,]0+)?\s?%%"
+    r"|\bwithin %d(?:[.,]0+)?\s?%% of (each other|one another)" % (ud.TOLERANCE, ud.TOLERANCE),
+    re.I,
+)
+REASON = re.compile(
+    r"motivo|finalidade|prop[óo]sito|purpose|reason|para que |what (it|they|this|these) \w+ for",
+    re.I,
+)
 
 # "Os dados não cobrem ...": a sentence that says something is missing. Read on folded text.
 NOT = r"\b(nao|nem|sem|nenhum|nenhuma|faltam?|not|no|without|lacks?|missing|\w+n't|cannot)\b"
 PASSIVE = (
-    r"\b(est(a|ao)|apare\w+|consta|constam|disponive\w+|informad\w+|inclui?d\w+|available|shown)\b"
+    r"\b(est(a|ao)|apare\w+|consta|constam|disponive\w+|informad\w+|inclui?d[oa]s?|available|shown"
+    r"|listed|given|included|recorded|stated|covered|present|found|in the (data|statements?))\b"
 )
 ACTIVE = (
     r"\b(dados?|extratos?|informac\w+|inform(a|am|ar)|cobr(e|em|ir)|inclu(i|em|ir)|mostr(a|am|ar)"
     r"|traz|trazem|contem|indic(a|am|ar)|registr\w+|fornec\w+|data|information|cover|include|show"
-    r"|contain|provide|records?)\b"
+    r"|contain|provide|records?|(cover|include|show|contain|provide|state|report|list)s"
+    r"|(say|tell|give|state|report|list)s?)\b"
 )
 LACKS = re.compile("%s[^.]{0,80}?(%s|%s)" % (NOT, PASSIVE, ACTIVE))
 # Everything the data really lacks (picture.MISSING), in the words people use for it.
 TRULY = [
     r"\bsaldos?( (atua(l|is)|bancarios?|em conta|d[ea]s? contas?( \w+)?|no banco))?(?! d[oe]"
     r" mes)\b",
-    r"\b(account|bank|current) balances?\b|\bbalances?\b",
+    r"\b(account|bank|current) balances?\b|\bbalances?\b(?! (of|for) the month)",
     r"\blimites?( (de credito|do cartao|de cartao))?\b|\bcredit limits?\b",
     r"\b(valor(es)? (d[eoa]s? |em |investidos? (em )?)?)?(seus )?investimentos?\b|\bpatrimonio\b",
+    r"\b(the )?(current |market )?values? of (the |your )?investments?\b",
     r"\binvestment( values?| balances?)?s?\b|\bnet worth\b",
     r"\b(depois|apos|a partir|alem) d[eo]\b.*|\bfutur[oa]s?\b|\bprevis(ao|oes)\b|\bforecasts?\b"
     r"|\bproximos? mes(es)?\b|\bmes que vem\b|\b(after|beyond)\b.*|\bfuture\b|\bnext months?\b",
     r"\btodos os dias\b|\b(o )?(restante|resto) do mes\b|\bmes (inteiro|completo)\b|\b(all"
     r"|every) days?\b"
-    r"|\bfull months?\b|\brest of the month\b",
-    r"\b(movimentos?|transferencias?) entre (as )?(suas )?contas( proprias)?\b|\bbetween own"
-    r" accounts\b",
-    r"\bsuficientes?( para projetar)?\b|\bprojet\w+\b|\benough\b",
+    r"|\b(full|whole|complete) months?\b|\brest of the month\b",
+    r"\b(movimentos?|transferencias?) entre (as )?(suas )?contas( proprias)?\b"
+    r"|\b((moves?|transfers?) )?between (your |their )?own accounts\b",
+    r"\bsuficientes?( para projetar)?\b|\bprojet\w+\b|\benough\b( to project)?",
 ]
 PURPOSE = re.compile(
-    r"\b(motivos?|finalidade|proposito|purposes?|reasons?)\b|\bpara que (serv\w+|fo(i|ram)|sao)\b"
+    r"\b(motivos?|finalidade|proposito|purposes?|reasons?)\b|\bwhat (it|they|these|this|that)"
+    r" (was|were|is|are) for\b|\bpara que (serv\w+|fo(i|ram)|sao)\b"
 )
 OF_PURPOSE = re.compile(
     r"\b(transferencias?|pessoas?|pagamentos?|lancamentos?|transac\w+|categorias?|enviad\w+"
     r"|recebid\w+"
     r"|dinheiro|gastos?|pessoais|transfers?|people|payments?|money|sent|received|category"
-    r"|valor(es)?)\b"
+    r"|valor(es)?|transactions?|entries|uncategori[sz]ed|categories|spending|personal|amounts?)\b"
 )
 WORDS = """
 a ao aos as o os um uma uns umas de do da dos das e ou nem em no na nos nas por para pelo pela
@@ -75,7 +97,9 @@ banco banks bancos bank extrato extratos informacao informacoes ser foi sao esta
 existe the of and or nor in on at about your you for any this that these those it is are does
 not they by to valor valores desse dessa desses dessas deste desta destes destas disso nesse
 nessa neste nesta nisso esses data information statement statements facts here nada mais
-nothing more saber possivel consigo dizer ultimos primeiros dias
+nothing more have has had been was were be which what who there their them we can could no so
+only also but however though yet still each every here into as than other its how when where while
+if out between with saber possivel consigo dizer ultimos primeiros dias
 """
 FILLER = set(WORDS.split())
 
@@ -83,21 +107,46 @@ FILLER = set(WORDS.split())
 def plain(text: str, names: list[str]) -> str:
     """The text as the report's check reads numbers: names out, amounts with a point, YYYY-MM."""
 
+    lang = texts.now()
+    names_of_months = MONTHS[lang]
+
     def number(word: str) -> int:
-        return NAMES.index(word.lower()) + 1
+        return next(n for n, x in enumerate(NAMES[lang], 1) if x[:3] == word.lower()[:3])
 
     for n in sorted(set(names), key=len, reverse=True):
         text = text.replace(n, " ")
     text = re.sub(r"\bC\d+\b", " ", text)
+    if lang == "en":  # 15 August 2026 and August 15, 2026, then R$1,234.56
+        text = re.sub("[–—]", ";", text)
+        for order in (
+            r"(?<![\d.,])(?P<d>\d{1,2})(?:st|nd|rd|th)?(?: of)? (?P<m>%s)\.?,? (?P<y>\d{4})\b",
+            r"\b(?P<m>%s)\.? (?P<d>\d{1,2})(?:st|nd|rd|th)?,? (?P<y>\d{4})\b",
+        ):
+            text = re.sub(
+                order % names_of_months,
+                lambda m: "%s-%02d-%02d" % (m.group("y"), number(m.group("m")), int(m.group("d"))),
+                text,
+                flags=re.I,
+            )
+        text = re.sub(
+            r"\b(%s)\.?(?: of|,)? (\d{4})\b" % names_of_months,
+            lambda m: "%s-%02d" % (m.group(2), number(m.group(1))),
+            text,
+            flags=re.I,
+        )
+        text = re.sub(
+            r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])", lambda m: m.group().replace(",", ""), text
+        )
+        return re.sub(r"(?<=\s)-(?=\s)", ";", text)
     text = re.sub(
-        r"(?<![\d.,])(\d{1,2})(?:º)? de (%s) de (\d{4})\b" % MONTHS,
+        r"(?<![\d.,])(\d{1,2})(?:º)? de (%s) de (\d{4})\b" % names_of_months,
         lambda m: "%s-%02d-%02d" % (m.group(3), number(m.group(2)), int(m.group(1))),
         text,
         flags=re.I,
     )
     text = re.sub(r"\b(\d{2})/(\d{2})/(\d{4})\b", r"\3-\2-\1", text)
     text = re.sub(
-        r"\b(%s)(?: de |/| )(\d{4})\b" % MONTHS,
+        r"\b(%s)(?: de |/| )(\d{4})\b" % names_of_months,
         lambda m: "%s-%02d" % (m.group(2), number(m.group(1))),
         text,
         flags=re.I,
@@ -114,6 +163,9 @@ def false_lack(text: str) -> str | None:
     """The part of a sentence that says the data lacks something it has, or None.
 
     Whatever is left of the claim once the things truly missing are taken out must be nothing."""
+    text = re.sub(
+        r"(?i)\bwith(out)? no category\b|\bwithout (a )?category\b", "uncategorised", text
+    )
     for sentence in re.split(r"(?<=[^\d])[.;:!?](?:\s|$)|\b(?:mas|porem|but)\b", intent.fold(text)):
         for m in LACKS.finditer(sentence):
             start = m.start()
@@ -137,11 +189,13 @@ def false_lack(text: str) -> str | None:
 
 
 SUM = re.compile(
-    r"\b(som(a|am|ou|aram|ando)|tota(l|is|liz\w+)|add(s|ed)? up|sums?|altogether)\b", re.I
+    r"\b(som(a|am|ou|aram|ando)|tota(l|is|liz\w+)|add(s|ed|ing)? up|sums?|altogether"
+    r"|in all)\b",
+    re.I,
 )
 MEAN = re.compile(
     r"\b(m[ée]di[ao]s?|mensa(l|is)|(por|ao|cada|a) m[êe]s|t[íi]pic\w+|average|typical|monthly"
-    r"|(per|a|each|every) month)\b",
+    r"|on average|(per|a|each|every) month)\b",
     re.I,
 )
 
@@ -149,7 +203,8 @@ MEAN = re.compile(
 WHOLE = re.compile(
     r"(?<!não de )(?<!não para )(?<!não são )(?<!not )(?<!not for )"
     r"(?:\btod[ao]s? (as|os|a|o) (suas? |seus? )?(sa[íi]das?|despesas?|gastos?)\b"
-    r"|\ball (your |the )?(spending|expenses|money out)\b)",
+    r"|\ball (of )?(your |the )?(spending|expenses|money out)\b"
+    r"|\b(total|overall|entire) (spending|expenses)\b)",
     re.I,
 )
 MEDIAN = re.compile(r"\bm[ée]di[ao]s?\b|\baverage\b", re.I)
@@ -193,6 +248,17 @@ def wrong_unit(text: str, known: dict[str, Any], names: list[str]) -> str | None
     return None
 
 
+LANGUAGES = {"pt": "Brazilian Portuguese", "en": "English"}
+
+
+def foreign(text: str, names: list[str]) -> bool:
+    """Whether a sentence is in the other language. Names of payees are left out of the count."""
+    for n in sorted(set(names), key=len, reverse=True):
+        text = text.replace(n, " ")
+    found = (texts.language_of(x, 2) for x in re.split(r"(?<=[^\d])[.;:!?]\s", text))
+    return any(x not in (None, texts.now()) for x in found)
+
+
 def sentences(text: str) -> int:
     return len(
         [
@@ -211,7 +277,9 @@ def rejected(
     full: the amounts of a ranking, all needed. most: the sentences allowed."""
     if not text:
         return "empty"
-    why = []
+    text, why = text.replace("’", "'"), []
+    if foreign(text, names):
+        why.append("not every sentence is in " + LANGUAGES[texts.now()])
     if len(text) >= 1500 or sentences(text) > most:
         why.append("too long: at most %d sentences" % most)
     spread = (known.get("stable") or {}).get("spread_percent")

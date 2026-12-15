@@ -33,6 +33,7 @@ ONE_MONTH = re.compile(
     r"|\bmes (atual|corrente|passado|anterior|retrasado)\b|\b(this|last|current|past|previous)"
     r" month\b"
 )
+MAY = re.compile(r"\bmay (?=(i|we|you|it|be|have|not)\b)")  # the verb, not the month
 RANGE = re.compile(
     r"\b20\d\d\b|\bultim[oa]s\b|\b(last|past) \d+|\bdesde\b|\bsince\b|\ba partir\b|\bentre\b"
     r"|\bbetween\b"
@@ -49,7 +50,7 @@ TOPICS = [
     (
         "overview",
         r"\bfinanc(as|es)\b|\bfinancial (health|situation)\b|\bresumo\b|\bvisao geral\b"
-        r"|\boverview\b"
+        r"|\boverview\b|\bsummary\b|\bhow am i doing\b|\bwhat (has )?changed\b"
         r"|\bminha situacao\b|\b(indo|estou|to) (bem|mal)\b|\bo que mudou\b|\boq mudou\b",
     ),
     (
@@ -57,26 +58,33 @@ TOPICS = [
         r"\bsobr(a|ou|am|aram|ando)\b|\bno vermelho\b|\b(receitas?|entradas?) menos\b|\bpoupanca\b"
         r"|\bsavings? rate\b|\beconomizei\b|\b(did|have) i saved?\b|\bmais do (que|q) (gasto"
         r"|recebo|ganho)\b"
-        r"|\bentra e quanto sai\b|\bincome (minus|vs)\b",
+        r"|\bentra e quanto sai\b|\bincome (minus|vs)\b|\bleft over\b|\bin the red\b"
+        r"|\bmore than i (earn|make|receive)\b|\bspend(ing)? more than\b|\bcomes? in and\b",
     ),
     (
         "one_offs",
         r"\besporadic|\bpontua(l|is)\b|\bavuls[oa]s?\b|\beventua(l|is)\b|\b(so )?uma( unica)? vez\b"
-        r"|\bone[- ]?(off|time)s?\b|\bnao (terei|vou ter|se repet)",
+        r"|\bone[- ]?(off|time)s?\b|\bsporadic\b|\b(only|just) once\b|\bwon'?t (have|repeat)\b"
+        r"|\bnao (terei|vou ter|se repet)",
     ),
     (
         "instalments",
         r"\bparcel(a|as|ado|ados|ada|adas)\b|\binstall?ments?\b|\bnao (terei|vou ter)\b",
     ),
     ("subscriptions", r"\bassinaturas?\b|\bsubscriptions?\b"),
-    ("fees", r"\btarifas?\b|\bjuros\b|\biof\b|\b(bank|card) fees?\b|\binterest\b"),
+    ("fees", r"\btarifas?\b|\bjuros\b|\biof\b|\b(bank|card) (fee|charge)s?\b|\binterest\b"),
     ("above_average", r"\bacima (do normal|da media)\b|\babove (average|normal)\b"),
     ("recurring", r"\b(custos?|gastos?|despesas?) fix[oa]s?\b|\bfixed (costs?|expenses?)\b"),
     (
         "unexplained",
-        r"\bsem (explicacao|categoria)\b|\bfalta explicar\b|\bunexplained\b|\buncategori[sz]ed\b",
+        r"\bsem (explicacao|categoria)\b|\bfalta explicar\b|\bunexplained\b|\buncategori[sz]ed\b"
+        r"|\b(no|without) (a )?(explanation|category)\b",
     ),
-    ("changes", r"\bcorrigi\b|\bminhas (correcoes|mudancas)\b|\bi (corrected|changed)\b"),
+    (
+        "changes",
+        r"\bcorrigi\b|\bminhas (correcoes|mudancas)\b|\bi (corrected|changed)\b"
+        r"|\bmy (corrections|changes)\b",
+    ),
 ]
 MONEY = re.compile(
     r"\b(gast|cust|despes|rend[ai]|receb|receit|salari|ganh|sobr|poup|economi|financ|dinheir"
@@ -87,7 +95,7 @@ MONEY = re.compile(
     r"|expens|income"
     r"|money|sav(e|ing)|bills?\b|subscri|pa(y|id)|budget|financ|bank|balance|buy|afford|debt"
     r"|loan|salary"
-    r"|credit|earn)|\b\d{3,}\b|r\$|\breais\b"
+    r"|credit|earn|fees?\b|receiv|instal|purchase|bought|rent\b|salar|card\b)|\b\d{3,}\b|r\$|\breais\b"
 )
 
 # words that many category names share, and everyday words for a category that its name lacks
@@ -153,7 +161,7 @@ def about_money(text: str) -> bool:
 def named_months(text: str) -> set[int]:
     """The months a message names, as numbers."""
     t = fold(text)
-    found = {MONTHS[w] for w in re.findall(r"[a-z]+", t) if w in MONTHS}
+    found = {MONTHS[w] for w in re.findall(r"[a-z]+", MAY.sub(" ", t)) if w in MONTHS}
     found |= {int(m) for m in re.findall(r"\b(0?[1-9]|1[0-2])/20\d\d\b", t)}
     return found | {int(m) for m in re.findall(r"\b20\d\d-(0[1-9]|1[0-2])\b", t)}
 
