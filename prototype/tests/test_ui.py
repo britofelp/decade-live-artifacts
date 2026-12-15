@@ -312,9 +312,11 @@ class Requests(Ui):
             self.assertNotIn(w.lower(), seen)
         self.assertIn("Pessoa", page["questions"]["answered"][0]["text"])
 
-    def test_a_name_that_matches_nobody_is_refused_without_a_call(self):
+    def test_a_change_for_a_name_that_matches_nobody_is_refused_and_the_name_is_not_sent(self):
         r = self.app.ask(7, CUTS[2], "os pix para Zulmirenka Xpto são aluguel")
-        self.assertEqual((r["status"], r["code"], self.claude.bodies), ("refused", "no_match", []))
+        self.assertEqual((r["status"], r["code"]), ("refused", "no_match"))
+        self.assertNotIn("zulmirenka", json.dumps(self.claude.bodies).lower())
+        self.assertEqual(self.app.page(7, None)["changes"], 0)
 
     def test_every_which_one_question_is_asked_then_proposed(self):
         one = lambda n: {"choice": "Person " + n, "name": "Person " + n, "rows": 2, "total_in": "0.00", "total_out": "5.00",  # noqa: E731

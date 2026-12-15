@@ -43,6 +43,11 @@ cachorro cachorros cachorra gato gatos bicho bichos animal animais estimacao rac
 marido namorada namorado amigo amiga familia faxineira diarista baba personal terapia psicologa dentista aulas aula presente presentes
 comida delivery almoco jantar mercados feira carros moto gasolina alugueis moradia apartamento predio luz celular streaming doacao doacoes
 mesada ajuda reembolsos estornos emprestei emprestimos divida dividas bairro cidade brasil centro loja
+maneira maneiras jeito jeitos forma formas modo modos alternativa alternativas dica dicas sugestao sugestoes conselho
+conselhos ideia ideias cortar corto corte cortes reduzir reduzo reducao diminuir diminuo economizar economizo economia
+economias poupar enxugar baixar controlar evitar melhorar caro cara investir acoes devo deveria ali existe alguem opcao opcoes
+possivel ajudar ajude consigo saber entender detalhe detalhes
+saldo saldos pontual pontuais vale free
 i me my mine you your he she his her it its we our they them their this that these those the an of to from in on at by for with and or
 not no is are was were be been has have had do does did will would can could should please want need show list see give make create start
 stop tracking track count how much many what which who when where why all every each any some other others another same total sum average
@@ -56,11 +61,14 @@ landlord friend wife husband mother father son daughter brother sister loan gift
 dois duas tres quatro cinco seis sete oito nove dez onze doze
 """.split())
 # ordinary words that collide with the public name list, or with words of person rows: said another way before the gate
-REWORD = {"marco": "march", "luz": "energia", "dias": "dia", "valores": "valor", "envio": "enviado", "pets": "pet", "out": ""}
+REWORD = {"marco": "march", "luz": "energia", "dias": "dia", "valores": "valor", "envio": "enviado", "pets": "pet", "out": "",
+          "saldo": "balance", "saldos": "balances", "pontual": "one-off", "pontuais": "one-off", "vale": "worth", "free": "release"}
 TRANSFER = set("pix ted doc transferencia transferencias transfer transfers pagamento pagamentos payment payments mandei mando enviei "
                "transferi paguei pago paga recebi recebo sent send paid pay received depositei enviado recebido".split())
 PREPS_OUT, PREPS_IN = set("para pra pro a ao to".split()), set("de da do from".split())
+LINKS = PREPS_OUT | PREPS_IN | TRANSFER | {"com", "with"}  # a word after one of these may be a payee's name
 ARTICLES = set("a o as os the minha meu my".split())
+NOBODY = "(unknown name)"  # stands for a name that matches nobody in the data
 JOIN = {"de", "da", "do", "das", "dos"}
 COMPARE = set("acima abaixo maior maiores menor menores mais menos ate over above below under than more less between entre".split())
 AMOUNT = re.compile(r"(?:r\$\s*)(\d[\d.,]*)|\b(\d[\d.]*,\d{2}|\d[\d,]*\.\d{2})\b", re.I)
@@ -133,7 +141,7 @@ def mentions(text, hidden, visible, deny):
         before = [w[2] for w in ws[max(0, n - 4):n]]
         while before and before[-1] in ARTICLES and len(before) > 1 and before[-2] in PREPS_OUT | PREPS_IN:
             before.pop()
-        prep = before[-1] if len(before) > 1 and TRANSFER & set(before[:-1]) else None
+        prep = before[-1] if len(before) > 1 and TRANSFER & set(before[:-1]) and before[-1] in LINKS else None
         hint = "out" if prep in PREPS_OUT else "in" if prep in PREPS_IN else None
         first = n == 0 or text[:s].rstrip()[-1:] in (".", "!", "?", ":", "\n")
         capital = text[s].isupper() and not shout
@@ -147,10 +155,16 @@ def mentions(text, hidden, visible, deny):
                 k = "strong" if capital and not first and t in hid else "weak"
         elif t not in pv.SAFE and (t in pv.NAMES or t in deny or t in hid or pv._holder_word(t)):
             k = "strong"
-        elif not _plain(t) and t not in visible and (capital or prep):
+        elif not _plain(t) and t not in visible and (capital and not first or prep):
             k = "strong"
+        elif capital and not _plain(t) and t not in visible:
+            k = "first"  # phones capitalise the first word, so alone it is no sign of a name
         kind.append(k)
         hints.append(hint)
+    for n, k in enumerate(kind):
+        if k == "first":  # "Zumbrela Quaxley recebeu": with another unknown capitalised word right after it, it is
+            joined = n + 1 < len(ws) and kind[n + 1] == "strong" and ws[n + 1][2] not in hid and not text[ws[n][1]:ws[n + 1][0]].strip()
+            kind[n] = "strong" if joined else None
     out, n = [], 0
     while n < len(ws):
         if not kind[n]:
@@ -174,12 +188,13 @@ def mentions(text, hidden, visible, deny):
 
 def resolve(conn, rows, deny, cut, text, choices=()):
     """Replace every mention by its pseudonym.
-    -> {"text", "keys", "allowed": the keys of everyone it names, or None if it names nobody} | {"which": mention, "nth", "candidates"} | {"nobody": mention}.
+    -> {"text", "keys", "allowed": the keys of everyone it names, or None if it names nobody, "unknown": [(words, whether
+        the request turns on them)] that look like a name and match nobody: masked too} | {"which": mention, "nth", "candidates"}.
     choices answers the questions in the order they were asked; the same name typed again reuses its answer."""
     text = re.sub(r"\bs[aã]o paulo\b", "SP", text, flags=re.I)
     hidden, visible = payees(conn, rows, deny, cut)
     amounts, keys, allowed, out, at = _exact_amounts(text), set(), None, [], 0
-    answers, given = list(choices), {}
+    answers, given, unknown = list(choices), {}, []
     for nth, (start, end, words, hint) in enumerate(mentions(text, hidden, visible, deny), 1):
         found = {n: h for n, h in hidden.items() if any(words <= s for s in h["sets"])}
         holder = all(pv._holder_word(w) for w in words)
@@ -193,7 +208,11 @@ def resolve(conn, rows, deny, cut, text, choices=()):
                 break
         options = sorted(found) + (["Holder"] if holder else [])
         if not options:
-            return {"nobody": text[start:end]}
+            words_before = re.findall(r"[a-z]+", pv.fold(text[:start]))[-1:]
+            unknown.append((text[start:end], bool(set(words_before) & (LINKS | ARTICLES | {"no", "na", "em", "at", "on", "in"}))))
+            out += [text[at:start], NOBODY]
+            at = end
+            continue
         asked = (frozenset(words), tuple(options))
         if len(options) == 1:
             name = options[0]
@@ -216,4 +235,4 @@ def resolve(conn, rows, deny, cut, text, choices=()):
     if "sao" in deny or "sao" in pv.NAMES:  # some person is called so: the verb would not pass the gate
         text = re.sub(r"\bs[ãa]o\b", "é", text)
     text = re.sub(r"[^\W\d_]+", lambda m: REWORD.get(pv.fold(m.group()), m.group()), text)
-    return {"text": pv.mask_holder(text), "keys": keys, "allowed": allowed}
+    return {"text": pv.mask_holder(text), "keys": keys, "allowed": allowed, "unknown": unknown}

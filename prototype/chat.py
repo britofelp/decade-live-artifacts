@@ -2,8 +2,8 @@
 
 A reply is stored as it was shown, with the month it was about, and is not computed again. Whether a proposal was
 confirmed is read from the proposal itself. Later requests may refer to earlier ones, so the last few turns go with
-them: the masked request and the checked plan, never a reply's text or numbers, and never a typed name. The words as
-typed stay in `raw`, on this machine, only to finish a request that had to ask "which one?".
+them: the masked request (`shown`) and the checked plan, never a reply's text or numbers, and never a typed name. The words
+as typed stay on this machine: in the message the person sees, and in `raw` to finish a request that had to ask "which one?".
 """
 import json
 
@@ -25,14 +25,6 @@ def changes(conn):
     return conn.execute("SELECT COUNT(*) FROM corrections WHERE kind NOT IN ('view', 'track')").fetchone()[0]
 
 
-def hide(v, text):
-    """The request with anything read as a name left out, for when it never got a pseudonym."""
-    hidden, visible = names.payees(v.conn, v.rows, v.deny, v.cut)
-    for start, end, _, _ in reversed(names.mentions(text, hidden, visible, v.deny)):
-        text = text[:start] + "(nome)" + text[end:]
-    return ud.scrub(text)
-
-
 def add(conn, v, raw, r, choices=(), after=None):
     """Store one request and its reply. after: the "which one?" message this answers."""
     init(conn)
@@ -41,7 +33,7 @@ def add(conn, v, raw, r, choices=(), after=None):
         args, = conn.execute("SELECT args FROM correction_proposals WHERE id=?", (r["id"],)).fetchone() or (None,)
     shown = json.loads(args or "{}").get("shown")
     sugg = (r.get("suggest") or {}).pop("id", None)
-    me = {"text": ud.scrub(shown) if shown else hide(v, raw)}
+    me = {"text": raw}  # their own words; what a prompt gets is `shown`, where every name is masked
     if after:
         prev, = conn.execute("SELECT body FROM chat_messages WHERE id=?", (after,)).fetchone()
         prev = dict(json.loads(prev), picked=choices[-1])

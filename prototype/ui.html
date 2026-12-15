@@ -260,12 +260,14 @@ function vChat(d) {
       : box(h("div", {class: "prop"}, h("h3", {}, m.title), h("p", {}, m.text), m.state === "confirmed" ? kept(!!m.block, m.cut) : h("p", {class: "note"}, "Descartada. Nada mudou.")));
     if (m.status === "which_one") return box(h("p", {}, m.question), m.candidates.map(c => h("button", {class: "pick" + (m.picked === c.choice ? " on" : ""), type: "button", disabled: !!m.picked || !!C.wait, onclick: () => pick(m, c)}, c.name, h("small", {}, c.facts))), !m.picked && h("p", {class: "note"}, "Nada foi enviado ao Claude ainda."));
     if (m.status !== "answer") return box(h("p", {}, m.reason), m.status === "refused" && h("p", {class: "note"}, "Nada mudou."));
+    const mons = (m.months || []).map(x => h("tr", {}, h("td", {}, cap(monthL(x.m)) + (x.partial ? "*" : "")), h("td", {}, brl(x.cents)))), nums = m.numbers.map(x => h("tr", {}, h("td", {}, x.name), h("td", {}, x.value)));
     const G = m.suggest, p = (m.months || []).filter(x => x.partial);
     return box(h("p", {class: "say"}, m.text),
-      m.numbers.length + (m.months || []).length > 0 && h("details", {}, h("summary", {}, "Números usados"), h("table", {}, h("tbody", {}, m.months.map(x => h("tr", {}, h("td", {}, cap(monthL(x.m)) + (x.partial ? "*" : "")), h("td", {}, brl(x.cents)))), m.numbers.map(x => h("tr", {}, h("td", {}, x.name), h("td", {}, x.value))))),
+      m.numbers.length + (m.months || []).length > 0 && h("details", {}, h("summary", {}, "Números usados"), h("table", {}, h("tbody", {}, [nums, mons])),
         p.length > 0 && h("p", {class: "note"}, "* Mês incompleto, fora das médias.")),
       h("p", {class: "fine"}, h("b", {}, "O que entra: "), m.filter + ". ", m.rows > 0 && h("button", {class: "link", type: "button", onclick: () => open_(m.scope, m.cut.slice(0, 7), m.cut.slice(0, 7))}, `Ver ${num(m.rows, "a transação", "as transações").replace(/^(\S+) (as?) /, "$2 $1 ")}`)),
       m.limits.length > 0 && h("p", {class: "fine"}, h("b", {}, "Limites: "), m.limits.join(" ")),
+      m.open > 0 && h("p", {class: "fine"}, "Você pode dizer o motivo das transferências: ", h("a", {class: "link", href: "#perguntas"}, num(m.open, "pergunta em aberto", "perguntas em aberto"))),
       h("p", {class: "fine"}, `Sobre os dados até ${monthL(m.cut)}. Esta resposta não mudou nada.`, m.old && " Suas correções mudaram desde então, e os números acima não foram refeitos."),
       G && (G.state === "proposed" ? h("div", {class: "prop"}, G.changed && h("div", {class: "info", role: "alert"}, "Algo mudou desde a prévia anterior, então nada foi aplicado. Confira e guarde de novo."), h("h3", {}, "Visão sugerida: " + G.block.title), viewOf(G.block),
           h("div", {class: "acts"}, h("button", {class: "btn", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, true)}, "Guardar esta visão"), h("button", {class: "ghost", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, false)}, "Agora não")))
@@ -328,7 +330,7 @@ function trendOf(t) {
   new ResizeObserver(draw).observe(box);
   const part = real.filter(m => m.partial);
   return h("div", {}, box, h("div", {class: "legend"}, h("span", {}, h("i", {class: "sw", css: {background: "#42527f"}}), "Mês real"), t.level !== null && h("span", {}, h("i", {class: "dash", css: {borderTop: "2px solid #1b1b1a"}}), `Média de ${monthL(t.first)} a ${monthL(t.last)}: ${brl(t.level)}`), t.ahead.length > 0 && h("span", {}, h("i", {class: "sw", css: {border: "1px dashed #42527f"}}), "Projeção")),
-    h("p", {class: "note"}, part.length > 0 && `* Incompleto, fora da média: ${part.map(m => `${monthL(m.m)} (${m.partial})`).join("; ")}. `, t.ahead.length ? `A projeção repete a média ${num(t.n, "do último mês completo", "dos últimos meses completos").replace(/^(\S+) dos/, "dos $1")}, que variam até ${t.tolerance}% entre si. Não é promessa.` : t.why && `Sem projeção: ${t.why}.`),
+    h("p", {class: "note"}, part.length > 0 && `* Incompleto, fora da média: ${part.map(m => `${monthL(m.m)} (${m.partial})`).join("; ")}. `, t.ahead.length ? `A projeção repete a média ${num(t.n, "do último mês completo", "dos últimos meses completos").replace(/^(\S+) dos/, "dos $1")}${t.spread ? `, que variaram ${t.spread} entre si` : ""} (contam como iguais até ${t.tolerance}%). Não é promessa.` : t.why && `Sem projeção: ${t.why}.`),
     h("details", {}, h("summary", {}, "Ver como tabela"), h("table", {}, h("tbody", {}, all.map(x => h("tr", {}, h("td", {}, monY(x.m) + (x.partial ? "*" : x.ahead ? ", projeção" : "")), h("td", {}, brl(x.v))))))));
 }
 function vViews(d) {

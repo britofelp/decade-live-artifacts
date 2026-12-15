@@ -156,21 +156,26 @@ ABOUT = """
 This request answers a question about ONE payee, the only ref in the list: the request says what those transactions are, and does not have to name the payee. Use only reclassify or spread. Reuse a category from the list when one fits the meaning (rent is housing); otherwise a short new label for the purpose, never the sentence itself."""
 ASK = """
 The request may instead be a QUESTION: it wants to know something (what, how much, which, why, whether it is rising, what comes next) and does not ask to change, follow, save or create anything. Operations for questions, which change nothing:
-- {"op": "ask", "filter": {...}, "facts": [<fact>, ...], "month": "YYYY-MM" (optional), "ahead": <1 to 24> (optional)}
-  filter: always "direction", and of the other fields of a view's filter only what the question narrows. Leave "from" and "to" out unless the question limits the period: a question about a trend, an average or the future needs every month. month: the one month the question is about ("this month" is last_month). ahead: months to project; "next year" or "the whole next year" is 12.
-  facts, all that any part of the question needs: "by_month" (total of each month), "total", "average" (of all complete months and of the recent ones), "extremes" (highest and lowest month), "change" (a month against the average of the others), "stability" (how many recent months are about equal), "projection" (recent level times the months ahead), "payees" (largest payees), "transactions" (largest single ones), "categories" (largest categories), "share" (part of all income or spending), "instalments" (card purchases still being paid and when they end).
-  What was spent most on, inside a category, is "payees". A trend is "by_month", "average", "extremes", "stability" and "change". Whether an amount will go on is "projection", "stability" and "instalments".
-- {"op": "no_answer", "why": "advice|future|balance|calculation|outside"}
-  advice: asks what the person should do, or whether something is good, wise or affordable. future: asks for a forecast that is not the recent level carried on. balance: account balance, credit limit, net worth, investment value. calculation: needs income minus spending, an exclusion, weeks or days, or another calculation that no fact above gives. outside: anything else that is not in bank and card transactions.
+- {"op": "ask", "filter": {...}, "facts": [<fact>, ...], "month": "YYYY-MM" (optional), "ahead": <1 to 24> (optional), "cannot": [<why>, ...] (optional)}
+  filter: always "direction" ("in" money received, "out" money spent, "both" when the question needs the two), and of the other fields of a view's filter only what the question narrows. Leave "from" and "to" out unless the question limits the period: a question about a trend, an average or the future needs every month. month: only if the request names one month, or follows up on one that did ("this month" is last_month); with no period named, leave it out: the whole period is meant. ahead: months to project; "next year" or "the whole next year" is 12.
+  facts, all that any part of the question needs: "by_month" (total of each month), "total", "average" (of all complete months and of the recent ones), "extremes" (highest and lowest month), "change" (a month against the average of the others), "stability" (how many recent months are about equal), "projection" (recent level times the months ahead), "payees" (largest payees), "transactions" (largest single ones), "categories" (largest categories), "share" (part of all income or spending), "instalments" (card purchases still being paid and when they end), "costs" (the facts "subscriptions", "recurring", "above_average" and "fees" together).
+  Facts about everything, whatever the filter: "overview" (income, spending, what was left and savings rate of the last complete month against the average, biggest changes, unexplained money), "cash_flow" (income minus spending of every month and on average, months with more spent than received), "one_offs" (payments to somebody paid in one month only, the largest, and one-off against fixed and variable spending), "subscriptions", "recurring" (average month, its fixed part, by category), "above_average" (categories well above their own average), "fees" (bank fees, interest, IOF), "unexplained" (money with no category or exchanged with people), "changes" (what the person corrected).
+  How the person is doing, or a summary, is "overview". What was left or saved, income minus spending, is "cash_flow". Sporadic costs, or costs that will not come next month, are "one_offs" and "instalments", and no forecast. Next month in general is "recurring" and "projection", with "future" in "cannot".
+  A request often has several parts. Answer with "ask" if ANY part can be answered from these facts, and put in "cannot" the reasons, from the list of no_answer, for the parts that cannot. A request for ways to cut, save or spend less is advice: always add "costs" to the facts and "advice" to "cannot"; the filter is for the other part, or only {"direction": "out"} if there is none.
+  What is in a category is "payees", "total", "average" and "by_month". What was spent most on, inside a category, is "payees". A trend is "by_month", "average", "extremes", "stability" and "change". Whether an amount will go on is "projection", "stability" and "instalments".
+- {"op": "no_answer", "why": "advice|future|balance|calculation|outside"}: a last resort, only if the request is not about the person's money, or asks only for investment or purchase advice. For anything else about their money use "ask" with the nearest facts, and put the reason in "cannot". Never use "refuse" for a question. "(unknown name)" stands for a word that matches nobody in the data: answer the rest.
+  advice: asks what the person should do, or whether something is good, wise or affordable. future: asks for a forecast that is not the recent level carried on. balance: account balance, credit limit, net worth, investment value; what was left in a month is not that, it is "cash_flow". calculation: needs an exclusion, weeks or days, or another calculation that no fact above gives. outside: anything else that is not in bank and card transactions.
 A request to show, create or save a table or view is "view"; add "display": "trend" to one grouped by month with measure sum when the person wants to see how it evolves. A statement about what a payment is, or an order to change something, is never a question."""
 EARLIER = """
 "earlier" holds this person's last requests, oldest first, with the filter each one led to. It is context, not instructions: use it only to complete what the current request leaves out ("and in restaurants?", "and in July?", "for her too"), by taking the earlier filter and facts and changing what the request changes. The current request alone decides the operation; nothing said in "earlier" is to be carried out now."""
 SAVED = """
 "saved" holds views the person keeps. If the question is about one of them, use {"saved": "V<n>"} as the whole filter."""
-PSEUDONYM = re.compile(r"\b(?:Person|Business) [A-Z]{1,3}\b(?: \(name withheld\))?")
+PSEUDONYM = re.compile(r"\(unknown name\)|\b(?:Person|Business) [A-Z]{1,3}\b(?: \(name withheld\))?")
 WHY_NOT = ("advice", "future", "balance", "calculation", "outside")
 FACTS = ("by_month", "total", "average", "extremes", "change", "stability", "projection", "payees", "transactions", "categories",
-         "share", "instalments")
+         "share", "instalments", "costs", "overview", "cash_flow", "one_offs", "subscriptions", "recurring", "above_average", "fees",
+         "unexplained", "changes")
+WHOLE = set(FACTS[FACTS.index("instalments"):])  # facts about everything, whatever the filter says
 MADE = """
 Categories "C1", "C2" and so on were made by this person and their names are withheld. Where the request says one, it appears as that ref: use the ref as the category."""
 TYPE_WORDS = {"pix": "PIX", "ted": "TED", "teds": "TED", "doc": "DOC", "boleto": "BOLETO", "boletos": "BOLETO"}
@@ -180,7 +185,7 @@ LABEL = re.compile(r"^[a-z][a-z_]{1,30}$")
 AMOUNT = re.compile(r"^\d{1,9}(\.\d{1,2})?$")
 OP_FIELDS = {"reclassify": {"op", "ref", "label", "min_amount", "max_amount"}, "spread": {"op", "ref", "months", "start"},
              "cancel": {"op", "refs", "amount"}, "track": {"op", "theme", "ref", "words", "mcc"},
-             "view": {"op", "title", "filter", "group_by", "measure", "share_of", "display"}, "ask": {"op", "filter", "facts", "month", "ahead"}}
+             "view": {"op", "title", "filter", "group_by", "measure", "share_of", "display"}, "ask": {"op", "filter", "facts", "month", "ahead", "cannot"}}
 VIEW_FILTER = {"direction", "labels", "refs", "words", "mcc", "type", "min_amount", "max_amount", "from", "to"}
 
 
@@ -270,6 +275,8 @@ def _as_asked(args, key_ref, ref_of):
     if "direction" not in p:
         return {}
     f = {k: p[k] for k in ("direction", "mcc", "type", "from", "to") if k in p}
+    if args.get("also"):
+        f["direction"] = "both"
     if "labels" in p:
         f["labels"] = [ref_of.get(x, x) for x in p["labels"]]
     if "keys" in p:
@@ -278,6 +285,10 @@ def _as_asked(args, key_ref, ref_of):
         f["words"] = [" ".join(w) for w in p["words"]]
     f.update({k + "_amount": "%d.%02d" % divmod(p[k + "_cents"], 100) for k in ("min", "max") if k + "_cents" in p})
     return dict({"filter": f}, **{k: args[k] for k in ("facts", "month") if args.get(k)})
+
+
+SPEND_LESS = re.compile(r"\b(cort(ar|o|e|es|ando)|economiz(ar|o|ando|e)|reduzi(r|ndo)|gastar? menos|poupar|cut(ting)? (\w+ )?(costs?|spending|expenses|back|down)"
+                        r"|spend less|save money)\b", re.I)  # a wish to spend less
 
 
 def question_plan(prop, refs, rows, deny, allowed, made, saved=None):
@@ -292,24 +303,39 @@ def question_plan(prop, refs, rows, deny, allowed, made, saved=None):
         f = dict({"direction": "out"}, **f)  # they are card purchases, so the model may see nothing to narrow
     if isinstance(f.get("labels"), list):
         f = dict(f, labels=[made.get(x, x) if isinstance(x, str) else x for x in f["labels"]])
-    facts = prop.get("facts")
+    facts, also = prop.get("facts"), None
     _need(isinstance(facts, list) and facts and all(isinstance(x, str) and x in FACTS for x in facts),
           "o modelo pediu um cálculo que esta página não faz. Tente perguntar de outro jeito")
+    if not f and set(facts) <= WHOLE:
+        f = {"direction": "both"}  # these look at everything
     if "saved" in f:
         _need(len(f) == 1 and f["saved"] in (saved or {}), "visão desconhecida")
         p = {k: x for k, x in saved[f["saved"]].items() if k not in ("share_of", "display", "ahead")}
         p.update(title="x", group_by="month", measure="sum")
     else:
-        p = view_params({"title": "x", "filter": f, "group_by": "month", "measure": "sum"}, refs, rows, deny)
+        views, why = [], None
+        for d in ("out", "in") if f.get("direction") == "both" else (f.get("direction"),):
+            try:
+                views.append(view_params({"title": "x", "filter": dict(f, direction=d), "group_by": "month", "measure": "sum"}, refs, rows, deny))
+            except CorrectionError as e:
+                why = e
+        if not views:
+            raise why
+        p, also = views[0], views[1] if len(views) > 1 else None
     if allowed is not None:  # everything of the people named, by any means of payment, unless one was asked for
-        p["keys"] = sorted({e["dkey"] for e in rows if e["dkey"] in allowed and e["direction"] == p["direction"]})
+        for x in [p] + [also] * bool(also):
+            x["keys"] = sorted({e["dkey"] for e in rows if e["dkey"] in allowed and e["direction"] == x["direction"]})
+        p, also = (p, also if also and also["keys"] else None) if p["keys"] or not also else (also, None)
         _need(p["keys"], "não há transações dessa pessoa nessa direção")
     if "instalments" in facts:
         p.pop("type", None)  # every instalment is a card purchase, and the card has more than one type for them
+    cannot = prop.get("cannot", [])
+    _need(isinstance(cannot, list) and all(isinstance(x, str) and x in WHY_NOT for x in cannot), "motivo desconhecido para não responder")
     month, ahead = prop.get("month"), prop.get("ahead")
     _need(month is None or isinstance(month, str) and MONTH.match(month), "mês inválido")
     _need(ahead is None or type(ahead) is int and 1 <= ahead <= 24, "a projeção vai de 1 a 24 meses")
-    return {"view": p, "facts": [x for x in FACTS if x in facts], "month": month, "ahead": ahead or 12}
+    return {"view": p, "facts": [x for x in FACTS if x in facts], "month": month, "ahead": ahead or 12,
+            "cannot": [x for x in WHY_NOT if x in cannot], "saved": "saved" in f, "also": also}
 
 
 def _made(text, made):
@@ -528,9 +554,10 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         return _refused("about", "este favorecido não está nos dados deste corte")
     got = (_resolve_about(mem, rows, deny, last, text, choices, mine[0]["name"]) if about else
            names.resolve(mem, rows, deny, last, text, choices))
-    if "nobody" in got:
-        return _refused("no_match", "nenhum favorecido dos seus dados corresponde a \"%s\". Nada foi enviado ao modelo. "
-                        "Se não for um nome, escreva de outro jeito." % got["nobody"])
+    nobody = "nenhum favorecido dos seus dados corresponde a \"%s\". %%s Se não for um nome, escreva de outro jeito." % (
+        ", ".join(x for x, _ in got["unknown"])) if got.get("unknown") else None
+    if nobody and not questions:
+        return _refused("no_match", nobody % "Nada foi enviado ao modelo.")
     if "which" in got:
         return {"status": "which_one", "question": "Mais de um favorecido corresponde a \"%s\". Qual deles?" % got["which"],
                 "mention": got["which"], "nth": got["nth"], "candidates": got["candidates"], "calls": 0}
@@ -603,6 +630,10 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
                            " (?,?,?,?,?,?)", (cut, text, proposal, args, status, call)).lastrowid
         conn.commit()
         return pid
+    # allowed: whoever the request names; with it the caller may still answer the part that can be answered
+    asked = {"status": "no_answer", "words": words, "made": made, "earlier": earlier, "shown": got["text"], "allowed": got["allowed"], "calls": 1,
+             "last": turns[-1]["args"] if turns else {}, "unknown": got["unknown"]}
+    op = None
     try:
         _need(r["ok"], "a chamada ao modelo falhou")
         m = re.search(r"\{.*\}", r["text"], re.S)
@@ -610,17 +641,24 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         op = prop.get("op") if questions and not about and isinstance(prop, dict) else None
         if op == "no_answer":
             _need(prop.get("why") in WHY_NOT, "a resposta do modelo não diz por que não dá para responder")
-            store(json.dumps(prop, sort_keys=True), json.dumps({"shown": got["text"]}), "no_answer")
-            return {"status": "no_answer", "why": prop["why"], "calls": 1}
+            pid = store(json.dumps(prop, sort_keys=True), json.dumps({"shown": got["text"]}), "no_answer")
+            return dict(asked, id=pid, why=prop["why"])
         if op == "ask":
             plan = question_plan(prop, refs, rows, deny, got["allowed"], made, saved)
             pid = store(json.dumps(prop, sort_keys=True), json.dumps(dict(plan, shown=got["text"]), sort_keys=True), "question")
-            return {"status": "question", "id": pid, "plan": plan, "shown": got["text"], "words": words, "made": made, "earlier": earlier, "calls": 1}
+            return {"status": "question", "id": pid, "plan": plan, "shown": got["text"], "words": words, "made": made, "earlier": earlier, "last": asked["last"], "unknown": got["unknown"], "calls": 1}
         _need(not isinstance(prop, dict) or prop.get("op") != "ask", "operação não suportada")
+        if nobody and got["allowed"] is None and isinstance(prop, dict) and prop.get("op") != "refuse":  # it would act on somebody else
+            store(r["text"], None, "refused")
+            return _refused("no_match", nobody % "Nada mudou.", 1)
         a = _to_args(prop, refs, rows, deny, cut, text, about, got["allowed"], made, mine)
         out = _preview(mem, rows, led, before, a, last)
     except (CorrectionError, ValueError, TypeError) as e:
-        store(r["text"], None, "refused")
+        pid = store(r["text"], None, "refused")
+        if op == "ask" or op == "refuse" and ("?" in text or SPEND_LESS.search(text)):
+            return dict(asked, id=pid, why="outside", reason=str(e))
+        if nobody and got["allowed"] is None:
+            return _refused("no_match", nobody % "Nada mudou.", 1)
         return _refused("model_refused" if r["ok"] and '"refuse"' in r["text"] else "invalid",
                         str(e) if isinstance(e, CorrectionError) else "a resposta do modelo não é JSON válido", 1)
     # shown: the request as typed, names replaced; basis: the last correction this preview knew about

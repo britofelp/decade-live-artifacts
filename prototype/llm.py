@@ -4,6 +4,8 @@ Every call, including a failed one or a retry, goes through Client.call and is c
 measurement. tokens_in = input + cache creation + cache read tokens. cost_usd = total_cost_usd as reported by Claude
 Code: list price, including Claude Code's own prompt overhead.
 """
+import contextlib
+import fcntl
 import json
 import os
 import subprocess
@@ -74,29 +76,37 @@ class FakeClient(Client):
 class ClaudeCodeClient(Client):
     """Headless Claude Code on the user's login (D-013). budget_path keeps a running total across users and runs."""
 
-    def __init__(self, budget_path, max_calls=300, max_cost=5.0, timeout=TIMEOUT_S):
+    def __init__(self, budget_path, max_calls=900, max_cost=12.0, timeout=TIMEOUT_S):
         Client.__init__(self)
         self.budget_path, self.max_calls, self.max_cost, self.timeout = budget_path, max_calls, max_cost, timeout
         self.cwd = tempfile.mkdtemp(prefix="decade-llm-")  # empty, outside the repo
 
-    def _spent(self):
-        if os.path.exists(self.budget_path):
-            with open(self.budget_path, encoding="utf-8") as f:
-                return json.load(f)
-        return {"calls": 0, "cost_usd": 0.0, "tokens_in": 0, "tokens_out": 0}
+    @contextlib.contextmanager
+    def _shared(self):
+        """The total, read and written back under a lock: several processes share this file. The whole file is
+        replaced at once, so a reader never sees half of it."""
+        with open(self.budget_path + ".lock", "w", encoding="utf-8") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)  # freed when the file closes, also if we die
+            spent = {"calls": 0, "cost_usd": 0.0, "tokens_in": 0, "tokens_out": 0}
+            if os.path.exists(self.budget_path):
+                with open(self.budget_path, encoding="utf-8") as f:
+                    spent = json.load(f)
+            yield spent
+            with open(self.budget_path + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(spent, f, sort_keys=True)
+            os.replace(self.budget_path + ".tmp", self.budget_path)
 
     def _before(self):
-        s = self._spent()
-        if s["calls"] >= self.max_calls or s["cost_usd"] >= self.max_cost:
-            raise BudgetExceeded("model budget reached: %d calls, US$%.2f" % (s["calls"], s["cost_usd"]))
+        """Takes the call from the limit before asking, so two processes cannot both take the last one."""
+        with self._shared() as s:
+            if s["calls"] >= self.max_calls or s["cost_usd"] >= self.max_cost:
+                raise BudgetExceeded("model budget reached: %d calls, US$%.2f" % (s["calls"], s["cost_usd"]))
+            s["calls"] += 1
 
     def _after(self, r):
-        s = self._spent()
-        s["calls"] += 1
-        for k in ("cost_usd", "tokens_in", "tokens_out"):
-            s[k] += r[k]
-        with open(self.budget_path, "w", encoding="utf-8") as f:
-            json.dump(s, f, sort_keys=True)
+        with self._shared() as s:
+            for k in ("cost_usd", "tokens_in", "tokens_out"):
+                s[k] += r[k]
 
     def _send(self, model, system, prompt):
         cmd = ["claude", "-p", "--model", model, "--output-format", "json", "--system-prompt", system, "--tools", "",

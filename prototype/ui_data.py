@@ -156,6 +156,11 @@ OWN = {"llm_calls": "*", "corrections": "*", "correction_proposals": "id, cut, t
        "chat_messages": "*"}  # a proposal's status moves
 
 
+def asked_of(args):
+    """The filters behind an answer, and whether only its one-off payments were counted."""
+    return [args["view"]] + ([args["also"]] if args.get("also") else []), bool(args.get("only_one_offs"))
+
+
 def table(conn, t, cols="*"):
     ok = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (t,)).fetchone()
     return conn.execute("SELECT %s FROM %s ORDER BY id" % (cols, t)).fetchall() if ok else []
@@ -257,7 +262,7 @@ class View:
         self.cors = dec.corrections(self.conn, cut)
         # what the person typed; a request sent as text is shown as it was sent, with its names already replaced
         corrections._proposals(self.conn)
-        self.asked = {i: json.loads(a)["view"] for i, a in self.conn.execute(  # {number of a question: the filter of its answer}
+        self.asked = {i: asked_of(json.loads(a)) for i, a in self.conn.execute(  # {number of a question: the filters of its answer}
             "SELECT id, args FROM correction_proposals WHERE status='question'")}
         sent = {(t, c): json.loads(a or "{}").get("shown") or json.loads(p)["request"] for t, c, a, p in self.conn.execute(
             "SELECT p.text, p.cut, p.args, l.prompt FROM correction_proposals p JOIN llm_calls l ON l.id=p.llm_call")}
@@ -319,8 +324,9 @@ class View:
         """The rows of "view:<id>" or "theme:<id>" -> (title, {ledger key}, months shown), or None."""
         kind, _, n = s.partition(":")
         if kind == "asked" and n.isdigit() and int(n) in self.asked:
-            p = self.asked[int(n)]
-            return "Transações da resposta", set(self.view(p)["rows"]), (p.get("from", ""), p.get("to", "9999"))
+            views, one = self.asked[int(n)]
+            p, keys = views[0], set().union(*(self.view(q)["rows"] for q in views))
+            return "Transações da resposta", {k for k in keys if not one or self.bucket.get(k) == "one"}, (p.get("from", ""), p.get("to", "9999"))
         c = next((c for c in self.cors if str(c["id"]) == n and c["kind"] == {"view": "view", "theme": "track"}.get(kind)), None)
         if not c:
             return None
@@ -364,7 +370,8 @@ class View:
             return "Última parcela lançada de cada compra parcelada", one, lambda e: e["key"] in keys
         mine = self._custom(s)
         if mine:
-            return mine[0], one, lambda e: e["key"] in mine[1]
+            two = s.startswith("asked:") and len(self.asked[int(s[6:])][0]) > 1  # income and spending: a difference
+            return mine[0], fixed["net"][1] if two else one, lambda e: e["key"] in mine[1]
         kind, _, rest = s.partition(":")
         if kind == "label":
             d, _, lab = rest.partition(":")
@@ -877,7 +884,7 @@ def propose(store, cut, text, client, choices=(), about=None, questions=False, t
                                     row[1:-1] + (ids.get(row[-1]),)).lastrowid
                 _basis(store, pid, basis)
             store.commit()
-        if r["status"] == "question":
+        if r["status"] in ("question", "no_answer"):
             r = dict(r, id=pid)
         if r["status"] == "proposed":
             r = dict(r, id=pid, token=token(store, pid))
@@ -1053,6 +1060,9 @@ def stats(v, p):
         if min(vals) <= 0 or 100 * max(vals) > (100 + TOLERANCE) * min(vals):
             break
         run.insert(0, m)
+    def spread(ms):
+        lo, hi = (min(ser[m] for m in ms), max(ser[m] for m in ms)) if ms else (0, 0)
+        return Decimal(hi - lo) / lo if lo > 0 else None
     recent = run if len(run) >= ENOUGH else comp[-ENOUGH:]
     why = None
     if p.get("to", "9999") < (v.complete or [v.cm])[-1]:
@@ -1064,7 +1074,7 @@ def stats(v, p):
         why = "os últimos %d meses completos variam mais de %d%% entre si" % (ENOUGH, TOLERANCE) if any(
             ser[m] for m in comp[-ENOUGH:]) else "não houve nada nos últimos %d meses completos" % ENOUGH
     return {"series": ser, "complete": comp, "stable": run, "recent": recent, "level": v.avg(ser, recent) if recent else None,
-            "average": v.avg(ser, comp) if comp else None, "why": why, "keys": x["rows"], "left": x["internal_moves_left_out"]}
+            "average": v.avg(ser, comp) if comp else None, "why": why, "spread": spread(run), "last_spread": spread(comp[-ENOUGH:]), "keys": x["rows"], "left": x["internal_moves_left_out"]}
 
 
 def trend(v, p, s=None):
@@ -1072,7 +1082,7 @@ def trend(v, p, s=None):
     s = s or stats(v, p)
     return {"months": [{"m": m, "cents": c, "partial": v.partial.get(m)} for m, c in sorted(s["series"].items())],
             "level": s["level"], "n": len(s["recent"]), "first": s["recent"][0] if s["recent"] else None,
-            "last": s["recent"][-1] if s["recent"] else None, "why": s["why"], "tolerance": TOLERANCE,
+            "last": s["recent"][-1] if s["recent"] else None, "why": s["why"], "tolerance": TOLERANCE, "spread": None if s["spread"] is None else pct_pt(s["spread"]),
             "ahead": [] if s["why"] else [_add_months(v.cm, i) for i in range(1, min(p.get("ahead", 6), 12) + 1)]}
 
 
