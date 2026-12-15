@@ -203,8 +203,8 @@ class ClaudeCodeClient(Client):
     def __init__(
         self,
         budget_path: str,
-        max_calls: int = 300,
-        max_cost: float = 5.0,
+        max_calls: int = 900,
+        max_cost: float = 12.0,
         timeout: float = TIMEOUT_S,
     ) -> None:
         super().__init__()

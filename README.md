@@ -34,7 +34,7 @@ python3 prototype/ui.py --model claude     # needs the Claude Code command line,
 
 Ask a question and you get an answer in words, with the numbers used, the filter, a link to the transactions and what could change it. Code computes every number; Claude picks which ones and writes the sentences, and a sentence with a digit that is not in those numbers is thrown away. A projection is only the recent average carried on, and is withheld when the months vary too much. Ask for a change or a view and you get a proposal: the transactions and totals before and after, then confirm or discard. There is one conversation per person; it is kept, and follow-ups like "and in June?" work.
 
-Claude is off by default, and is called only when you send a message. It gets your text and your last four messages with people's names replaced by pseudonyms, the list of payees (masked), categories and transaction types, and, to word an answer, the totals computed for it. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (300 calls, US$5).
+Claude is off by default, and is called only when you send a message. It gets your text and your last four messages with people's names replaced by pseudonyms, the list of payees (masked), categories and transaction types, and, to word an answer, the totals computed for it. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (900 calls, US$12).
 
 ## How it works
 
@@ -92,7 +92,7 @@ python3 prototype/run.py --user 1 --all-cuts --model claude   # first run: about
 python3 prototype/run.py --user 1 --all-cuts --model claude   # re-run: 0 calls
 ```
 
-`--model claude` calls Claude through a logged-in [Claude Code](https://claude.com/claude-code) command line, not an API key. It stops at 300 calls or US$5. `--model none` is the default and is free: rules and stored decisions still apply, and everything else stays `unknown`. On a fresh clone that leaves 18.8% of U1's money unknown, against 2.1% with the model.
+`--model claude` calls Claude through a logged-in [Claude Code](https://claude.com/claude-code) command line, not an API key. It stops at 900 calls or US$12. `--model none` is the default and is free: rules and stored decisions still apply, and everything else stays `unknown`. On a fresh clone that leaves 18.8% of U1's money unknown, against 2.1% with the model.
 
 Start with `--all-cuts`. A first sync reaches back only 12 months, so starting at the last cut misses the first month's rows.
 
