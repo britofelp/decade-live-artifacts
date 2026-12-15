@@ -24,7 +24,7 @@ Outputs (git-ignored, D-008), under runs/u<N>/ unless the path says otherwise:
   metrics.json                flips, cost vs change, unknown share, warm and cold determinism
   ledger.jsonl                one record per run: totals, new rows, model calls, tokens, cost, times
   runs/model_budget.json      running total of real calls and their cost
-                              (hard stop: 900 calls, US$12)
+                              (hard stop: 1,200 calls, US$12)
 
 Warm check: copies the raw rows and sync log of cuts < k from the main store into
 runs/u<N>/warm-check/cut-<k>/store.sqlite (a scratch copy, rebuilt each check), runs cut k twice on
