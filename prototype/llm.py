@@ -3,6 +3,7 @@
 Every call, including a failed one or a retry, goes through Client.call and is counted there, so "0
 calls" is a measurement. tokens_in = input + cache creation + cache read tokens. cost_usd =
 total_cost_usd as reported by Claude Code: list price, including Claude Code's own prompt overhead.
+Client.records keeps the time, tokens and cost of every call; times belong in the run log only.
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ import os
 import subprocess
 import tempfile
 from typing import Any, TypedDict, cast
+
+from telemetry import CallRecord, now_ms
 
 COST_NOTE = (
     "total_cost_usd as reported by Claude Code: list price, includes Claude Code prompt overhead"
@@ -29,6 +32,12 @@ class Reply(TypedDict):
     tokens_in: int
     tokens_out: int
     cost_usd: float
+    ms: float  # wall clock of the call, measured here
+    claude_ms: int | None  # Claude Code's duration_ms and duration_api_ms; None if not reported
+    api_ms: int | None
+    tokens_new: int | None  # the parts of tokens_in; None if the client does not split it
+    tokens_cache_write: int | None
+    tokens_cache_read: int | None
 
 
 class PartialReply(TypedDict, total=False):
@@ -41,6 +50,11 @@ class PartialReply(TypedDict, total=False):
     tokens_in: int
     tokens_out: int
     cost_usd: float
+    claude_ms: int | None  # Claude Code's duration_ms and duration_api_ms; None if not reported
+    api_ms: int | None
+    tokens_new: int | None  # the parts of tokens_in; None if the client does not split it
+    tokens_cache_write: int | None
+    tokens_cache_read: int | None
 
 
 class Stats(TypedDict):
@@ -70,21 +84,47 @@ class Client:
 
     def __init__(self) -> None:
         self.stats: Stats = {"calls": {}, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
+        self.records: list[CallRecord] = []
 
     def call(self, model: str, system: str, prompt: str) -> Reply:
         """Ask once. Never raises on a bad reply; may raise BudgetExceeded before asking."""
         self._before()
         self.stats["calls"][model] = self.stats["calls"].get(model, 0) + 1
+        start = now_ms()
+        sent = self._send(model, system, prompt)
+        ms = round(now_ms() - start, 3)
         r: Reply = {
-            "ok": False,
-            "text": "",
-            "error": "",
-            "model_id": model,
-            "tokens_in": 0,
-            "tokens_out": 0,
-            "cost_usd": 0.0,
+            "ok": sent.get("ok", False),
+            "text": sent.get("text", ""),
+            "error": sent.get("error", ""),
+            "model_id": sent.get("model_id", model),
+            "tokens_in": sent.get("tokens_in", 0),
+            "tokens_out": sent.get("tokens_out", 0),
+            "cost_usd": sent.get("cost_usd", 0.0),
+            "ms": ms,
+            "claude_ms": sent.get("claude_ms"),
+            "api_ms": sent.get("api_ms"),
+            "tokens_new": sent.get("tokens_new"),
+            "tokens_cache_write": sent.get("tokens_cache_write"),
+            "tokens_cache_read": sent.get("tokens_cache_read"),
         }
-        r.update(self._send(model, system, prompt))
+        self.records.append(
+            {
+                "model": model,
+                "model_id": r["model_id"],
+                "ok": r["ok"],
+                "error": r["error"],
+                "ms": r["ms"],
+                "claude_ms": r["claude_ms"],
+                "api_ms": r["api_ms"],
+                "tokens_new": r["tokens_new"],
+                "tokens_cache_write": r["tokens_cache_write"],
+                "tokens_cache_read": r["tokens_cache_read"],
+                "tokens_in": r["tokens_in"],
+                "tokens_out": r["tokens_out"],
+                "cost_usd": r["cost_usd"],
+            }
+        )
         self.stats["tokens_in"] += r["tokens_in"]
         self.stats["tokens_out"] += r["tokens_out"]
         self.stats["cost_usd"] += r["cost_usd"]
@@ -146,6 +186,9 @@ class FakeClient(Client):
             "text": text,
             "model_id": "fake-" + model,
             "tokens_in": 10,
+            "tokens_new": 10,
+            "tokens_cache_write": 0,
+            "tokens_cache_read": 0,
             "tokens_out": 5,
         }
 
@@ -216,10 +259,9 @@ class ClaudeCodeClient(Client):
         if not isinstance(d, dict):
             return {"error": "unexpected output shape"}
         u = d.get("usage") or {}
-        tin = sum(
-            int(u.get(k) or 0)
-            for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
-        )
+        new = int(u.get("input_tokens") or 0)
+        cache_write = int(u.get("cache_creation_input_tokens") or 0)
+        cache_read = int(u.get("cache_read_input_tokens") or 0)
         bad = bool(d.get("is_error")) or not isinstance(d.get("result"), str)
         used = d.get("modelUsage") or {}
         return {
@@ -227,7 +269,12 @@ class ClaudeCodeClient(Client):
             "text": d["result"] if not bad else "",
             "error": "is_error" if bad else "",
             "model_id": "+".join(sorted(used)) or model,
-            "tokens_in": tin,
+            "tokens_in": new + cache_write + cache_read,
+            "tokens_new": new,
+            "tokens_cache_write": cache_write,
+            "tokens_cache_read": cache_read,
             "tokens_out": int(u.get("output_tokens") or 0),
             "cost_usd": float(d.get("total_cost_usd") or 0.0),
+            "claude_ms": d.get("duration_ms"),
+            "api_ms": d.get("duration_api_ms"),
         }
