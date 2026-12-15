@@ -69,6 +69,18 @@ def sporadic(known, names):
     return wrong
 
 
+def whole_range(known, names):
+    """A check of the text about a range of days: it says both days, and does not pass them off as a month."""
+    days = [known["period"][k] for k in ("first_day", "last_day") if k in known["period"]]
+
+    def wrong(text):
+        said = {int(x) for x in re.findall(r"(?<![\d.,])\d{1,2}(?![\d.,]*\d)", text)}
+        if not carries(text, [known["total"]["sum_of_period"]], names):
+            return "give the total of all the spending or income of those days"
+        return None if set(days) <= said else "say the first and the last day of the period, not only the month"
+    return wrong if days and known.get("total") else None
+
+
 def first_list(known):
     """The amounts of the list a ranking is about."""
     top = next((known[k] for k in ("largest_categories", "largest_payees", "largest_transactions") if k in known), [])
@@ -109,7 +121,9 @@ def facts(v, plan, made):
     show.append((say("fact.period"), say("fact.span", a=ends[0], b=ends[1]) if len(ends) > 1 else ends[0]))
     if days:
         a, b = p["first_day"], p["last_day"]
-        out["period"] = {"from": a, "to": b, "first_and_last_day": [int(a[8:]), int(b[8:])]}
+        out["period"] = {"from": a, "to": b, "first_day": int(a[8:]), "last_day": int(b[8:])}
+        if not set(p) & {"labels", "keys", "words", "mcc"}:
+            out["period"]["what_is_counted"] = "every category, whatever the question calls those days"
         show[-1] = (say("fact.period"), say("fact.span", a=ud.day_long(a), b=ud.day_long(b)))
     rule = corrections._as_asked({"view": p}, {}, ref_of)["filter"]
     out["limited_to"] = {k: x for k, x in rule.items() if k in ("type", "words", "mcc", "min_amount", "max_amount")} or None
@@ -331,8 +345,8 @@ def write(store, v, r, known, names, spare, client, full=()):
             break
         calls += 1
         text = " ".join(str(x["text"]).split())
-        check = sporadic(known, names)
-        why = rejected(text, known, names, full, 3 if check or "costs" in known else 4) if x["ok"] else None
+        check = sporadic(known, names) or whole_range(known, names)
+        why = rejected(text, known, names, full, 3 if "one_offs" in known and check or "costs" in known else 4) if x["ok"] else None
         why = why or (check(text) if check and x["ok"] else None)
         store.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error, tokens_in, tokens_out,"
                       " cost_usd, ms, claude_ms, api_ms, tokens_new, tokens_cache_write, tokens_cache_read)"
@@ -577,7 +591,7 @@ def answer(store, v, text, r, client):
         words, by = " ".join(tail + [say("said.shows"), spare]), "code"  # no model call: only the facts beside the refusal
         tail = []
     else:
-        words, by, _ = write(store, v, r, known, names, spare, client, first_list(known) if ranking(plan) else ())  # the view may be dropped meanwhile: all is computed by now
+        words, by, _ = write(store, v, r, known, names, spare, client, first_list(known) if ranking(plan) and "first_day" not in plan["view"] else ())  # the view may be dropped meanwhile: all is computed by now
         if by == "model":  # a part whose main figures the text leaves out is said by code
             words = " ".join([words] + [x for main, x, _ in parts if not carries(words, main, names)] + one_sentence(
                 [x for x in bank if not carries(words, x[0], names)]))

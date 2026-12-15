@@ -6,6 +6,7 @@ import pytest
 import test_chat as tc
 import texts
 import ui_data as ud
+import wording
 from test_judgment import acc, card
 from test_ui import CUTS
 
@@ -155,3 +156,32 @@ def test_a_follow_up_about_everything_drops_the_days(chat):
     chat.claude.plan = {"op": "ask", "filter": {"direction": "both"}, "facts": ["overview"]}
     m = chat.say("e como estão as finanças ali?")
     assert "overview" in chat.claude.facts[-1]["facts"] and ud.day_long("2026-04-20") not in m["filter"]
+
+
+@pytest.mark.parametrize("text", [PT, EN])
+def test_the_days_say_what_the_trip_was_not_the_category(chat, text):
+    chat.claude.plan = dict(ASK, filter={"direction": "out", "labels": ["travel"]})
+    m = chat.say(text)
+    with texts.use(m["lang"]):
+        assert ud.brl_pt(want(chat)) in m["text"]
+    m = chat.say("quanto gastei com viagens de 10 a 20 de abril?")  # the category, by its name
+    assert ud.brl_pt(78150) in m["text"]
+
+
+def test_the_text_says_both_days(chat):
+    chat.claude.plan = ASK
+    chat.claude.words = ["Em abril de 2026, o total foi R$ 961,50."]
+    assert chat.say(PT)["by"] == "code"
+    chat.app.clear(7)
+    chat.claude.words, chat.claude.facts = ["De 10 a 20 de abril de 2026, o total foi R$ 961,50, sem motivo informado."], []
+    assert chat.say(PT)["by"] == "model", chat.stored("SELECT error FROM llm_calls ORDER BY id DESC LIMIT 2")
+
+
+def test_an_amount_is_written_the_way_of_the_language():
+    known = {"total": {"sum_of_period": "746.87"}}
+    with texts.use("pt"):
+        assert "R$" in (wording.rejected("O total foi R$ 746.87 no período.", known, []) or "")
+        assert wording.rejected("O total do período foi R$ 746,87.", known, []) is None
+    with texts.use("en"):
+        assert "R$" in (wording.rejected("The total was R$746,87 in the period.", known, []) or "")
+        assert wording.rejected("The total of the period was R$746.87.", known, []) is None

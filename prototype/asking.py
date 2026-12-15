@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Collection, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
+import judgment as jd
 from texts import say
 
 if TYPE_CHECKING:
@@ -18,7 +19,7 @@ ABOUT = {"payee": "refs", "payment": "refs", "category": "labels", "meaning": "f
 Option = dict[str, str]  # one of {"key"}, {"tx", "key"}, {"label"}, {"fact"}
 
 PROMPT = """
-- {"op": "unclear", "about": "payee|payment|category|meaning", "refs": [...] or "labels": [...] or "facts": [...]}: only if the request fits two to four different things about equally, and picking one would be a guess. The person is then asked which one they mean. payee: "refs", the payees it may mean. payment: "refs" with the one payee whose single payment it speaks of without saying which. category: "labels", the categories it may mean. meaning: "facts", the things it may be asking for. Use it here instead of "refuse" for a request that is unclear or matches several refs. Never use it if one reading is clearly likelier, for a general question, or for something no operation does."""  # noqa: E501
+- {"op": "unclear", "about": "payee|payment|category|meaning", "refs": [...] or "labels": [...] or "facts": [...]}: only if the request fits two to four different things about equally, and picking one would be a guess. The person is then asked which one they mean. payee: "refs", the payees it may mean. payment: "refs" with the one payee whose single payment it speaks of without saying which. category: "labels", the categories it may mean. meaning: "facts", the things it may be asking for. Use it here instead of "refuse" for a request that is unclear or matches several refs. Refs with the same name are one payee: use the first and do not ask. Never use it if one reading is clearly likelier, for a general question, or for something no operation does."""  # noqa: E501
 CHOSEN = """
 "chosen" is what the person picked when asked what this request means. Carry out the request with exactly that and nothing else in its place."""  # noqa: E501
 NO_MORE = """
@@ -50,7 +51,10 @@ def options(
             return []
         single = [{"tx": e["key"], "key": e["dkey"]} for e in mine[: MOST - 1]]
         return [*single, {"key": keys[0]}]
-    return [{"key": k} for k in keys][:MOST]
+    by_party: dict[str, str] = {}  # one payee may have a ref for each means of payment
+    for k in keys:
+        by_party.setdefault(jd.party_key(k), k)
+    return [{"key": k} for k in by_party.values()][:MOST]
 
 
 def in_words(chosen: Option, ref_of: Mapping[str, str]) -> dict[str, str]:
@@ -92,7 +96,8 @@ def question(v: ud.View, r: Mapping[str, Any]) -> dict[str, Any]:
         elif "fact" in x:
             name, hit = ud.cap(say("help.fact." + x["fact"])), []
         else:
-            hit = [e for e in v.live if e["dkey"] == x["key"]]
+            party = jd.party_key(x["key"])
+            hit = [e for e in v.live if jd.party_key(e["dkey"]) == party]
             name = ud.name_pt(hit[0]["name"], hit[0]["dkey"]) if hit else say("which.own")
         if "tx" in x:
             e = next(e for e in v.rows if e["key"] == x["tx"])

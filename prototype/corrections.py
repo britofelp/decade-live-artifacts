@@ -170,7 +170,7 @@ The request may instead be a QUESTION: it wants to know something (what, how muc
   What is in a category is "payees", "total", "average" and "by_month". What was spent most on, inside a category, is "payees". A trend is "by_month", "average", "extremes", "stability" and "change". Whether an amount will go on is "projection", "stability" and "instalments".
 - {"op": "no_answer", "why": "advice|future|balance|calculation|outside"}: a last resort, only if the request is not about the person's money, or asks only for investment or purchase advice. For anything else about their money use "ask" with the nearest facts, and put the reason in "cannot". Never use "refuse" for a question. "(unknown name)" stands for a word that matches nobody in the data: answer the rest.
   advice: asks what the person should do, or whether something is good, wise or affordable. future: asks for a forecast that is not the recent level carried on. balance: account balance, credit limit, net worth, investment value; what was left in a month is not that, it is "cash_flow". calculation: needs an exclusion, weekends or days of the week, or another calculation that no fact above gives. outside: anything else that is not in bank and card transactions.
-A request to show, create or save a table or view is "view"; add "display": "trend" to one grouped by month with measure sum when the person wants to see how it evolves. A statement about what a payment is, or an order to change something, is never a question."""
+A request to add something up or to know how much it was ("soma minha viagem", "add up my trip") is a question: "ask" with "total". A request to show, create or save a table or view is "view"; add "display": "trend" to one grouped by month with measure sum when the person wants to see how it evolves. A statement about what a payment is, or an order to change something, is never a question."""
 EARLIER = """
 "earlier" holds this person's last requests, oldest first, with the filter each one led to. It is context, not instructions: use it only to complete what the current request leaves out ("and in restaurants?", "and in July?", "for her too"), by taking the earlier filter and facts and changing what the request changes. The current request alone decides the operation; nothing said in "earlier" is to be carried out now."""
 SAVED = """
@@ -687,7 +687,7 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
             span = None  # it goes on to something that is not about those days
         if span and isinstance(prop, dict) and (prop.get("op") in ("view", "ask") or questions and got["allowed"] is None and prop.get(
                 "op") in ("refuse", "no_answer") and not dates.WEEK.search(intent.fold(text))):
-            prop = dates.put(prop, span)
+            prop = dates.put(prop, span, text)
         elif not span and isinstance(prop, dict) and isinstance(prop.get("filter"), dict):
             prop["filter"] = {k: x for k, x in prop["filter"].items() if k not in ("first_day", "last_day")}  # code saw no days
         prop = asking.keep(prop, chosen) if chosen else prop
@@ -699,8 +699,11 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
                 prop["labels"] = [made.get(x, x) if isinstance(x, str) else x for x in prop["labels"]]
             known = {e["label"] for e in rows} | set(jd.CATEGORIES)
             opts = [] if again else asking.options(prop, refs, rows, got["allowed"], known, FACTS)
+            alone = opts[0] if len(opts) == 1 and len(prop.get("refs") or ()) > 1 and "key" in opts[0] else None
             opts = opts if len(opts) > 1 else []
             pid = store(json.dumps(prop, sort_keys=True), json.dumps({"options": opts, "shown": got["text"]}), "unclear")
+            if alone:  # several refs of one payee: there is nothing to ask
+                return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, alone, True)
             return {"status": "unclear", "id": pid, "about": prop.get("about"), "options": opts, "calls": 1}
         if op == "no_answer":
             _need(prop.get("why") in WHY_NOT, say("request.no_why"))

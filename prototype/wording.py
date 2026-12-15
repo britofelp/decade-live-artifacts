@@ -162,7 +162,7 @@ def plain(text: str, names: list[str]) -> str:
         flags=re.I,
     )
     text = re.sub(
-        r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d{1,2}\b(?!\.)",
+        r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d{1,2}\b(?!\.\d)",
         lambda m: m.group().replace(".", "").replace(",", "."),
         text,
     )
@@ -280,6 +280,13 @@ def sentences(text: str) -> int:
     )
 
 
+# an amount written the way of the other language
+OTHER_WAY = {
+    "pt": re.compile(r"R\$\s?\d{1,3}(,\d{3})*\.\d{2}(?![\d.,]*\d)"),
+    "en": re.compile(r"R\$\s?\d{1,3}(\.\d{3})*,\d{2}(?![\d.,]*\d)"),
+}
+
+
 def rejected(
     text: str, known: dict[str, Any], names: list[str], full: Any = (), most: int = 4
 ) -> str | None:
@@ -298,6 +305,8 @@ def rejected(
         why.append("the rule of %d%% given as how much the months vary" % ud.TOLERANCE)
     if NO_PERIOD.search(text):
         why.append("it says the period is unknown")
+    if OTHER_WAY[texts.now()].search(text):
+        why.append("amounts are written as %s" % ud.brl_pt(123456))
     advice, lack = ADVICE.search(text), false_lack(text)
     if advice:
         why.append("a word of advice: " + advice.group())

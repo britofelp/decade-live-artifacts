@@ -152,3 +152,17 @@ def test_every_fact_can_be_offered_in_both_languages():
 def test_the_page_says_nothing_was_sent_only_when_it_was_not():
     with open(ui.PAGE if hasattr(ui, "PAGE") else ud.__file__.replace("ui_data.py", "ui.html"), encoding="utf-8") as f:
         assert '!m.picked && !m.sent && h("p"' in f.read()
+
+
+def test_two_refs_of_one_payee_are_not_asked_about(chat):
+    """The same payee by two means of payment is one choice, so there is nothing to ask."""
+    refs = {"K1": "desc:zum|PIX|out", "K2": "desc:zum|BOLETO|out", "K3": "desc:gnarl|PIX|out"}
+    prop = {"about": "payee", "refs": ["K1", "K2"]}
+    assert asking.options(prop, refs, [], None, (), ()) == [{"key": refs["K1"]}]
+    prop["refs"].append("K3")
+    assert asking.options(prop, refs, [], None, (), ()) == [{"key": refs["K1"]}, {"key": refs["K3"]}]
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(asking, "options", lambda *a: [{"key": a[1]["K8"]}])
+        chat.claude.plan = payees(reclassify)
+        got = chat.say("aquele pagamento é moradia")
+    assert got["status"] == "proposed" and len(chat.claude.bodies) == 2

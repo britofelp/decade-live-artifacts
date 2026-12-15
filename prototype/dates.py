@@ -146,7 +146,14 @@ WEEK = re.compile(
 )
 
 
-def put(prop: dict[str, Any], span: Span) -> dict[str, Any]:
+# "my trip, April 10 to 20": the days say what the trip was, not the category called travel
+TRIP = re.compile(
+    r"\b(minha|nossa|essa|esta|aquela|a|da|na|my|our|the|that|this) (\w+ )?"
+    r"(viagem|ferias|lua de mel|trip|vacation|holidays?|honeymoon)\b"
+)
+
+
+def put(prop: dict[str, Any], span: Span, text: str = "") -> dict[str, Any]:
     """A view or question of the model with the days the person wrote. A reply that gave up because
     of the days becomes the plain question: how much, and on what."""
     out = dict(prop)
@@ -156,6 +163,8 @@ def put(prop: dict[str, Any], span: Span) -> dict[str, Any]:
     f = out.get("filter")
     if isinstance(f, dict) and "saved" not in f:
         keep = {k: x for k, x in f.items() if k not in ("from", "to", "first_day", "last_day")}
+        if TRIP.search(intent.fold(text)) and keep.get("labels", ["travel"]) == ["travel"]:
+            keep = {k: x for k, x in keep.items() if k not in ("labels", "words")}
         out["filter"] = dict(keep, first_day=span.first, last_day=span.last)
     out.pop("month", None)
     if out["op"] == "view":
