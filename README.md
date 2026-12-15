@@ -53,7 +53,7 @@ analysis                   code computes every number; a model only writes the p
 - **A decision covers a payee or a kind of transaction**, not a single row. The next payment to the same place costs nothing.
 - **The model never writes a number of its own.** A paragraph is accepted only if every digit in it is one of the numbers the code computed.
 
-[docs/architecture.md](docs/architecture.md) explains the parts, the database and how a figure is traced, in ten minutes. The code is in [`prototype/`](prototype/). The decisions behind it are in [docs/decisions.md](docs/decisions.md).
+[docs/architecture.md](docs/architecture.md) explains the parts, the database and how a figure is traced, in ten minutes. [docs/engines.md](docs/engines.md) compares this design with four others, from fixed rules to pure AI, and says where ours loses. The code is in [`prototype/`](prototype/). The decisions behind it are in [docs/decisions.md](docs/decisions.md).
 
 ## Run it
 

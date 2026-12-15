@@ -1,0 +1,91 @@
+# Five ways to do it, from fixed rules to pure AI
+
+For a reviewer. We built five engines for the same job: take a month of bank data, label it, add it up, and carry out what the person asks. This page says when each one makes sense. There is no overall winner.
+
+**Where the numbers come from.** Every figure is from [evaluation.md](evaluation.md), in the section named in brackets. It is our own benchmark: 42 cases whose answers were locked before any engine ran, including 17 requests. We built all five engines; another agent wrote the cases and the scoring.
+
+**The benchmark is older than two features.** It measured the version before requests could cover a range of days and before ours could ask back when a request is unclear. It has not been run again, so nothing here shows whether they help.
+
+| | `rules_only` | `resolve_once` | `ours` | `ai_code` | `regenerate` |
+|---|---|---|---|---|---|
+| Who labels | code | AI once, then code | AI once, then code | code the AI wrote | AI, every time |
+| Rows labelled right, invented users | 83.1% | 95.3% | 94.8% | 91.7% | 93.4% |
+| Requests done, of 17 | 0 | 3, then 4 | 7, then 8 | **12** | 10 |
+| Cost of a new month | US$0 | US$0.0007 | US$0.0008 | US$0 | US$0.0087 |
+| Cost of a request | US$0 | US$0.0006 | US$0.0007 | US$0.0076 | US$0.0055 |
+
+[Categories; Requests; Cost and time.] "Then" is a second run of `resolve_once` and `ours`, after a fault in their name lookup was corrected. The AI engines also had a second run, after a fault in our instructions to them was corrected. The table shows that second run; in the first, `ai_code` did 6 and `regenerate` 3.
+
+## 1. Fixed rules (`rules_only`)
+**How it works.** Code reads the transaction type, the merchant code and the bank's wording. What no rule covers stays `unknown`.
+
+- **Good at:** being free, repeatable and easy to explain. Its sums were all right. [Sums]
+- **Bad at:** coverage and requests. It left open 15.7% of rows that the data could settle, and has no way to read a request. [Categories; Requests]
+- **A new month:** US$0, about 1 second. [Cost and time]
+- **Choose it when** no data may reach a model, or as the first layer of something else. Ours uses it that way.
+
+## 2. Ask once per payee (`resolve_once`)
+**How it works.** AI puts each new payee in a fixed category, once, and code reuses that answer. The only change a person can make is to move a payee to another existing category.
+
+- **Good at:** categories. It had the highest share of rows right, 95.3%, level with ours because they share that part. [Categories]
+- **Bad at:** anything beyond a relabel. It refused 13 of 17 requests that could be done, then 12. [Requests]
+- **A new month:** US$0.0007, about 2 seconds. [Cost and time]
+- **Choose it when** the categories are fixed and nobody asks for more. It is simpler than ours and just as good at that.
+
+## 3. Ours (`ours`)
+**How it works.** It labels like `resolve_once`, then turns a request into one of a few typed operations that code carries out. Each decision and each request is a stored record that code applies every month.
+
+- **Good at:** keeping its word and showing its work. The same input gave the same answer 8 times of 8, no closed item changed without cause, and every total tested opened into its rows (25 of 25). [Sums]
+- **Bad at:** requests with no operation for them. [Requests; Where ours loses]
+- **A new month:** US$0.0008, about 2 seconds. [Cost and time]
+- **Choose it when** people rely on the figures, correct them, and ask where they came from.
+
+## 4. AI writes the code (`ai_code`)
+**How it works.** AI sees a sample of rows and writes one program that labels and adds up. The program runs every month without AI, and a request means asking AI for a new version.
+
+- **Good at:** requests. It did 12 of 17, said "done" wrongly on none, and all 21 later checks held. Its sums were all right. [Requests; Sums]
+- **Bad at:** labels, a little: 91.7% of rows right, against 94.8% for ours, with 7.6% left open that the data settles. Its totals do not open into rows with a reason. [Categories; Sums]
+- **A new month:** US$0, about 1 second. The first month is the slowest of the five, at 88 seconds. [Cost and time]
+- **Choose it when** requests are varied, someone can review code, and you can run untrusted code safely.
+
+## 5. AI does everything (`regenerate`)
+**How it works.** AI gets every row each month and returns the whole analysis, sums included. Nothing is stored; a request is text added to the prompt.
+
+- **Good at:** flexibility, and reading plain data. It did 10 of 17 requests, got every row of the easy user right, and stated no wrong label for the invented users. [Requests; Categories]
+- **Bad at:** arithmetic and staying put. It said "done" wrongly on 3 requests. On the provided users, 63 of 76 monthly totals were right. It changed 98 of 4,119 closed items without cause, and gave fully the same answer to the same input 3 times of 8. [Requests; Sums]
+- **A new month:** US$0.0087 and 57 seconds, about ten times ours, because it reads everything again. [Cost and time]
+- **Choose it when** you need a one-off look, not a record that others will check next month.
+
+## Why we chose ours
+The direction was proposed on 2026-12-09 and accepted on 2026-12-14, before this benchmark ([decisions.md](decisions.md), D-001). The case asks for an analysis that is cheap to repeat, gives the same answer, accepts corrections and can be checked. Only ours and `resolve_once` carried out requests and also opened their totals into rows with a reason behind each, and `resolve_once` stops at relabels.
+
+The benchmark supports part of that choice:
+
+- **Against `regenerate`:** right sums, stable months and a tenth of the cost.
+- **Against `rules_only`:** 94.8% of rows right instead of 83.1%.
+- **Against `resolve_once`:** nothing on categories. The gain is requests, 8 instead of 4 in the second run.
+- **Against `ai_code`:** a record of why each row has its label, and a few more rows right. On requests, ours loses.
+
+## What ours gives up
+- **Requests nobody planned for.** All 7 wrong refusals in the second run have one cause: there was no operation. Examples are weekends against weekdays, leaving some spending out, and setting a refund against its purchase. [Where ours loses]
+- **A perfect promise.** 8 of 12 later checks held in the first run and 12 of 14 in the second. One failed because the bank reworded a payment. One request in the second run was reported as done and was wrong. [Requests; Where ours loses]
+- **Free new months.** Ours pays a little when a new payee appears; `ai_code` pays nothing. [Cost and time]
+- **Simplicity.** Each new kind of request is code that we have to write and test.
+
+## Why not let the model write the code?
+On this benchmark's requests, it is the better engine. It did 12 of 17 against our 7, or 8 in the second run. Its new months cost nothing, its sums were right, and what it accepted kept holding. We looked for a failure there and did not find one.
+
+Our reasons for not choosing it are about what surrounds the answer. They are judgments, not results:
+
+- **Checking it means reading code.** With ours, a person sees "this payee is rent, you said so in April". With a program, the reason is somewhere inside it. The benchmark did not test whether a trace could be added; its answers simply do not carry one. [Sums]
+- **A request replaces the whole program.** Ours adds one record and leaves the rest alone. The new program could change something nobody asked about, so each version needs a full comparison with the last.
+- **It is code nobody wrote, running on bank data.** For this comparison it ran in a restricted process ([sandbox.py](../prototype/sandbox.py)), which is not a full security boundary. A product would need one.
+
+The gap is large enough to act on. The next thing we would try is both together: keep our stored labels and records, and when no operation fits, let the model write one small read-only function for that request. The person would see its result and its rows before saving it. **This is not built or tested.**
+
+## What these numbers cannot tell you
+- 17 requests with one wording each are few. One of ours changed its result between runs with nothing else changed.
+- The labelled users are invented and small. Nobody has labelled the three provided users, so there is no accuracy for them.
+- All five engines got rows already counted once by our ledger. Nothing here shows that AI would count right from the bank's raw files.
+
+The full list is in [evaluation.md](evaluation.md#what-cannot-be-concluded).
