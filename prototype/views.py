@@ -16,11 +16,10 @@ from html import escape
 from typing import Any
 
 import decisions as dec
+from analysis import Analysis
+from judgment import Row
 from ledger import Ledger
 from util import brl
-
-Analysis = Mapping[str, Any]  # what analysis.analyse returns; analysis.py is not typed yet
-Row = Mapping[str, Any]  # what judgment.resolve returns; judgment.py is not typed yet
 
 CSS = """body{font-family:system-ui,sans-serif;margin:2rem;color:#222;max-width:60rem}
 table{border-collapse:collapse;margin:0.5rem 0 1.5rem}th,td{border:1px solid #ccc;\

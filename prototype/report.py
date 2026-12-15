@@ -20,6 +20,8 @@ names, the holder is "Holder"; a possible person behind a company id is "Busines
 withheld)".
 """
 
+from __future__ import annotations
+
 import datetime
 import hashlib
 import json
@@ -27,27 +29,52 @@ import os
 import re
 import sqlite3
 import statistics
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from decimal import Decimal, InvalidOperation
 from html import escape
+from typing import Any, Optional, TypedDict, Union, cast
 
 import decisions as dec
 import judgment as jd
 import metrics
 import privacy as pv
-from analysis import _add_months, analyse
-from ledger import build
+from analysis import Analysis, AnalysisRow, Category, CorrectionRef, _add_months, analyse
+from judgment import Row
+from ledger import Ledger, build
+from llm import Client
 from util import brl, canonical
+
+Fact = Union[str, int, float, None, list[str], list[dict[str, str]]]
+Facts = dict[str, Fact]  # what a prompt may carry; _facts_ok checks each value
+Section = tuple[str, Facts, str, Optional[str]]  # title, facts, fallback text, model tier
+Paragraph = tuple[str, str, Optional[str]]  # text, source, cache key
+Notes = list[tuple[str, str]]  # trace id, text
+Block = tuple[Any, ...]  # ("p", text) or ("table", header cells, rows)
+Instalment = tuple[int, int, str]  # instalment n, of total, purchase date
+Charge = tuple[int, int, str, str, Row]  # cents, instalment n, month, ledger key, row
+Plan = tuple[int, int, Row]  # highest instalment n, total, its row
+# kind, name, label, months paid, typical month, this month, decision ids, last month, decision key
+Commitment = tuple[str, str, str, int, int, int, list[int], str, str]
+
+
+class ColdCheck(TypedDict):
+    """cold-check/cut-<date>/result.json, the fields read here."""
+
+    rows: int
+    rows_differing: int
+    value_share_differing: float
+
 
 PROMPT_VERSION = "prose-v2"
 MODEL_IDS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
 SYSTEM = """You write one short paragraph (two to four sentences, plain English) for one section of a person's cashflow report. You get that section's computed numbers as JSON and a one-line definition of every field; a table after your paragraph shows them in full.
-Rules: say what each number means exactly as its definition says, and nothing more. Never write a field name. Use only numbers that appear in the JSON, copied exactly as written, including a minus sign (you may put "R$" before an amount and "%" after a value whose field name ends in _pct). Never compute, round, convert, spell out or invent a number, and write no other digits. Amounts are in BRL; months are YYYY-MM. Labels are category names. Money sent to or received from people has no stated purpose: never call it spending or income, and do not guess what it was for. Give no advice. Reply with the paragraph only: no heading, no list, no markdown."""
+Rules: say what each number means exactly as its definition says, and nothing more. Never write a field name. Use only numbers that appear in the JSON, copied exactly as written, including a minus sign (you may put "R$" before an amount and "%" after a value whose field name ends in _pct). Never compute, round, convert, spell out or invent a number, and write no other digits. Amounts are in BRL; months are YYYY-MM. Labels are category names. Money sent to or received from people has no stated purpose: never call it spending or income, and do not guess what it was for. Give no advice. Reply with the paragraph only: no heading, no list, no markdown."""  # noqa: E501 - prompt text as sent
 FACT_STR = re.compile(r"^[a-z][a-z0-9_]*$|^\d{4}-\d{2}(-\d{2})?$|^-?\d+(\.\d+)?$")
 DATE = re.compile(r"\d{4}-\d{2}(?:-\d{2})?")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SCHEMA = """CREATE TABLE IF NOT EXISTS prose_cache (key TEXT PRIMARY KEY, section TEXT NOT NULL, model TEXT NOT NULL,
   prompt_version TEXT NOT NULL, facts TEXT NOT NULL, text TEXT NOT NULL, source TEXT NOT NULL, calls INTEGER NOT NULL,
-  tokens_in INTEGER NOT NULL, tokens_out INTEGER NOT NULL, cost_usd REAL NOT NULL)"""
+  tokens_in INTEGER NOT NULL, tokens_out INTEGER NOT NULL, cost_usd REAL NOT NULL)"""  # noqa: E501 - SQL as stored
 DEMO = "demo:"
 
 # Every fact a prompt may carry, with the one line the model gets. Noun phrases, so code can list
@@ -127,7 +154,7 @@ DEFS = {
 
 
 # ------------------------------------------------------------------------------------------ prose
-def _facts_ok(x):
+def _facts_ok(x: object) -> bool:
     if isinstance(x, dict):
         return all(_facts_ok(k) and _facts_ok(v) for k, v in x.items())
     if isinstance(x, list):
@@ -137,14 +164,14 @@ def _facts_ok(x):
     return x is None or isinstance(x, (int, float, bool))
 
 
-def _norm(s):
+def _norm(s: str) -> str:
     try:
         return str(Decimal(s.rstrip(",").replace(",", "")).normalize())
     except InvalidOperation:
         return s
 
 
-def zeroish(v):
+def zeroish(v: Fact) -> bool:
     """Zero, empty, not measured or boolean: such a fact is written by code, never sent to the
     model."""
     if v is None or isinstance(v, bool):
@@ -156,7 +183,7 @@ def zeroish(v):
     return bool(re.match(r"^-?\d+(\.\d+)?$", v)) and Decimal(v) == 0
 
 
-def _walk(x):
+def _walk(x: object) -> Iterator[tuple[str, object]]:
     if isinstance(x, dict):
         for k, v in x.items():
             yield k, v
@@ -166,11 +193,11 @@ def _walk(x):
             yield from _walk(v)
 
 
-def _keys(facts):
+def _keys(facts: object) -> set[str]:
     return {k for k, _ in _walk(facts)}
 
 
-def _signed(text):
+def _signed(text: str) -> tuple[list[str], list[str]]:
     """Numbers in the text with their sign; months/dates taken out first (YYYY-MM is not a
     minus)."""
     t = text.replace("−", "-")
@@ -185,7 +212,7 @@ def _signed(text):
     return dates, out
 
 
-def numbers_ok(text, facts):
+def numbers_ok(text: str, facts: Facts) -> bool:
     """Every number in the text, with its sign, is one of the numbers in the facts; every month is
     one of theirs."""
     dates, nums = set(), set()
@@ -202,12 +229,12 @@ def numbers_ok(text, facts):
     return all(d in dates for d in got_dates) and all(n in nums for n in got)
 
 
-def keys_absent(text, facts):
+def keys_absent(text: str, facts: Facts) -> bool:
     """No field name (a key with an underscore) appears in the text."""
     return not [k for k in _keys(facts) if "_" in k and k in text]
 
 
-def zero_sentence(facts):
+def zero_sentence(facts: Facts) -> str:
     zero = [k for k, v in facts.items() if zeroish(v) and v is not None]
     none = [k for k, v in facts.items() if v is None]
     out = []
@@ -218,7 +245,7 @@ def zero_sentence(facts):
     return " ".join(out)
 
 
-def cold_gap(cold, result_path, months):
+def cold_gap(cold: ColdCheck, result_path: str, months: Mapping[str, str]) -> str:
     """How the cold check's rows differ from this report's ("" if they are the same). Only the
     12-month reach of a first sync is given as a cause; any other difference is stated as counts.
     months: {row key: month}."""
@@ -247,7 +274,9 @@ def cold_gap(cold, result_path, months):
     return "; ".join(parts)
 
 
-def cold_vs_report(result_path, cut, rows):
+def cold_vs_report(
+    result_path: str, cut: str, rows: Sequence[Row]
+) -> list[tuple[int, int, int, int, int]]:
     """Each cold run against this report's labels, on the rows both have -> [(run, rows differing,
     rows shared, value differing, value shared)]; a run whose analysis.json is gone is left out."""
     labels, out = {e["key"]: e["label"] for e in rows}, []
@@ -271,13 +300,20 @@ def cold_vs_report(result_path, cut, rows):
     return out
 
 
-def prompt_for(section, facts):
+def prompt_for(section: str, facts: Facts) -> str:
     lines = ["Section: %s" % section, "What each field means:"]
     lines += ["- %s: %s" % (k, DEFS[k]) for k in sorted(_keys(facts))]
     return "\n".join(lines) + "\nNumbers (JSON):\n" + canonical(facts).decode("utf-8")
 
 
-def prose(conn, client, section, tier, facts, fallback):
+def prose(
+    conn: sqlite3.Connection,
+    client: Client | None,
+    section: str,
+    tier: str | None,
+    facts: Facts,
+    fallback: str,
+) -> Paragraph:
     """-> (text, source, cache key or None). source: model, template (check failed twice), template
     (model off), or code (no model for this section, or every fact is zero)."""
     if not _facts_ok(facts):
@@ -335,11 +371,11 @@ def prose(conn, client, section, tier, facts, fallback):
 
 
 # ------------------------------------------------------------------------------------------ numbers
-def pct(x):
+def pct(x: float | Decimal) -> str:
     return "%.1f" % (100 * x)
 
 
-def demo_ids(conn):
+def demo_ids(conn: sqlite3.Connection) -> list[int]:
     return [
         r[0]
         for r in conn.execute(
@@ -348,7 +384,7 @@ def demo_ids(conn):
     ]
 
 
-def without(conn, drop):
+def without(conn: sqlite3.Connection, drop: Iterable[int]) -> sqlite3.Connection:
     """In-memory copy of the store minus the given corrections and the decisions they made. The
     store itself is untouched: its log stays append-only; only the throwaway copy loses rows."""
     mem = sqlite3.connect(":memory:")
@@ -359,13 +395,13 @@ def without(conn, drop):
         q = ",".join("?" * len(drop))
         for t in ("decisions", "corrections"):
             mem.execute("DROP TRIGGER IF EXISTS %s_no_delete" % t)
-        mem.execute("DELETE FROM decisions WHERE correction IN (%s)" % q, drop)
-        mem.execute("DELETE FROM corrections WHERE id IN (%s)" % q, drop)
+        mem.execute("DELETE FROM decisions WHERE correction IN (%s)" % q, drop)  # noqa: S608 - placeholders only
+        mem.execute("DELETE FROM corrections WHERE id IN (%s)" % q, drop)  # noqa: S608 - placeholders only
         mem.commit()
     return mem
 
 
-def _instalments(conn, rows):
+def _instalments(conn: sqlite3.Connection, rows: Sequence[Row]) -> dict[str, Instalment]:
     """{ledger key: (instalment n, of total, purchase date)} for card rows, from the raw response
     that carried the row."""
     bodies, out = {}, {}
@@ -396,13 +432,14 @@ def _instalments(conn, rows):
 SAME_PLAN_CENTS = 10  # a bank may round one instalment a few cents off the others
 
 
-def _join_dated(dated):
+def _join_dated(dated: Iterable[tuple[str, list[Charge]]]) -> list[list[Charge]]:
     """[(date, rows)] of one payee and number of instalments -> plans. Single rows whose instalment
     numbers follow each other are one plan when the amounts are within SAME_PLAN_CENTS and the dates
     are about a month apart (25 to 37 days; instalment 2 may follow the first one sooner, since the
     first is dated at purchase). Of several candidates the one nearest to 30 days is taken. A group
     with more than one row already shares its purchase date: left alone."""
-    chains, out = [], []
+    chains: list[tuple[datetime.date, list[Charge]]] = []
+    out: list[list[Charge]] = []
     for day, p in sorted(dated, key=lambda x: (x[0], x[1][0][:4])):
         if len(p) > 1 or not day:
             out.append(p)
@@ -426,7 +463,7 @@ def _join_dated(dated):
     return out + [c for _, c in chains]
 
 
-def join_loan_releases(groups):
+def join_loan_releases(groups: dict[str, list[Row]]) -> None:
     """A loan instalment seen only in the credit operations (no account debit that month) joins the
     account loan it continues: a month that loan lacks, amount within 2% of that loan's median row.
     With no fit or more than one it stays apart. Changes groups ({decision key: rows}) in place."""
@@ -442,22 +479,24 @@ def join_loan_releases(groups):
         groups.setdefault(fits[0] if len(fits) == 1 else "loan_release", []).append(e)
 
 
-def open_plans(rows, inst, months):
+def open_plans(
+    rows: Sequence[Row], inst: Mapping[str, Instalment], months: Collection[str]
+) -> list[Plan]:
     """Card instalment plans with instalments still to come and one billed in `months` -> [(highest
     n, total, row)]. A plan is (payee key, number of instalments, purchase date); amounts within
     SAME_PLAN_CENTS are one plan. Open only if the highest instalment number in the ledger is below
     the total, so a plan whose instalments were all billed on one bill is closed. A bank may instead
     date each instalment on its own: see _join_dated."""
-    groups = {}
+    groups: dict[tuple[str, int, str], list[Charge]] = {}
     for e in rows:
         if e["key"] in inst and e["direction"] == "out" and e["cents"] > 0:
             n, total, day = inst[e["key"]]
             groups.setdefault((e["dkey"], total, day), []).append(
                 (e["cents"], n, e["month"], e["key"], e)
             )
-    found = {}
+    found: dict[tuple[str, int], list[tuple[str, list[Charge]]]] = {}
     for (dkey, total, day), g in sorted(groups.items(), key=lambda kv: kv[0]):
-        plans = []
+        plans: list[list[Charge]] = []
         for x in sorted(g, key=lambda x: x[:4]):
             if plans and x[0] - plans[-1][0][0] <= SAME_PLAN_CENTS:
                 plans[-1].append(x)
@@ -473,14 +512,17 @@ def open_plans(rows, inst, months):
     return out
 
 
-def commitments(conn, live, cm):
+def commitments(
+    conn: sqlite3.Connection, live: Sequence[Row], cm: str
+) -> tuple[list[Commitment], list[Plan]]:
     """What is paid regularly, as of month cm -> ([(kind, name, label, months paid, typical month in
     cents, cents in cm, decision ids, last month paid, decision key)], open card instalment plans).
     The rule is stated in the report."""
     prev = _add_months(cm, -1)
     inst = _instalments(conn, live)
     last6 = [_add_months(cm, -i) for i in range(5, -1, -1)]
-    groups, recs = {}, []
+    groups: dict[str, list[Row]] = {}
+    recs: list[Commitment] = []
     for e in live:
         if (
             e["direction"] == "out"
@@ -493,7 +535,7 @@ def commitments(conn, live, cm):
     join_loan_releases(groups)
     for k in sorted(groups):
         g = groups[k]
-        months = {}
+        months: dict[str, int] = {}
         for e in g:
             months[e["month"]] = months.get(e["month"], 0) + e["cents"]
         if len(months) < 3 or not ({cm, prev} & set(months)):
@@ -518,24 +560,27 @@ def commitments(conn, live, cm):
     return recs, open_plans(live, inst, (cm, prev))
 
 
-def _at(conn, cut, user):
+def _at(conn: sqlite3.Connection, cut: str, user: str) -> tuple[Ledger, list[Row], Analysis]:
     led = build(conn, cut)
     led["user"] = user
     rows = jd.resolve(conn, cut, None)
     return led, rows, analyse(conn, rows, led)
 
 
-def top_unknown(rows, limit=5):
+def top_unknown(
+    rows: Sequence[Row], limit: int = 5
+) -> list[tuple[str, list[Row], str | tuple[str, int | None]]]:
     """The decision keys labelled unknown that hold the most value -> [(masked name, rows, how to
     answer)]: a decision key to pass to --key when the report may show the name, else (month,
     decision id) to find the row in a trace."""
-    by, seen = {}, {}
+    by: dict[str, list[tuple[int, Row]]] = {}
+    seen: dict[str, int] = {}
     for e in rows:
         if e["label"] == "unknown":
             # its place in the trace of that month, which is cut short
             seen[e["month"]] = seen.get(e["month"], 0) + 1
             by.setdefault(e["dkey"], []).append((seen[e["month"]], e))
-    out = []
+    out: list[tuple[str, list[Row], str | tuple[str, int | None]]] = []
     for k in sorted(by, key=lambda k: (-sum(e["cents"] for _, e in by[k]), k))[:limit]:
         g = by[k]
         masked = [
@@ -555,27 +600,31 @@ def top_unknown(rows, limit=5):
 
 
 class Report:
-    def __init__(self, n, cut, flag=""):
-        self.n, self.cut, self.blocks, self.traces, self.flag = n, cut, [], 0, flag
+    def __init__(self, n: int, cut: str, flag: str = "") -> None:
+        self.n, self.cut, self.traces, self.flag = n, cut, 0, flag
+        self.blocks: list[tuple[str, list[Block], Notes]] = []
+        self.uncertain: str  # compute() sets it
 
-    def cmd(self, *a, flag=True):
+    def cmd(self, *a: str, flag: bool = True) -> str:
         return "`python3 prototype/run.py --user %d %s%s`" % (
             self.n,
             " ".join(a),
             self.flag if flag else "",
         )
 
-    def t(self, notes, text):
+    def t(self, notes: Notes, text: str) -> str:
         self.traces += 1
         notes.append(("T%d" % self.traces, text))
         return "T%d" % self.traces
 
 
-def _cat_totals(an):
+def _cat_totals(an: Analysis) -> dict[tuple[str, str], Decimal]:
     return {(c["direction"], c["label"]): Decimal(c["total"]) for c in an["categories"]}
 
 
-def _holds_later(check_root, kind, params, later=3):
+def _holds_later(
+    check_root: str, kind: str, params: str, later: int = 3
+) -> tuple[str, str, int, int] | None:
     """The same correction in the corrections-check store: (given at, cut `later` cuts on, rows hit
     then, rows hit later), or None if that store or cut is not there."""
     p = os.path.join(check_root, "store.sqlite")
@@ -597,7 +646,7 @@ def _holds_later(check_root, kind, params, later=3):
         if given not in cuts or cuts.index(given) + later >= len(cuts):
             return None
 
-        def hit(k):
+        def hit(k: str) -> int:
             with open(os.path.join(check_root, "cut-" + k, "analysis.json"), encoding="utf-8") as f:
                 an = json.load(f)
             if not any(x["id"] == cid for x in an["corrections"]):
@@ -624,11 +673,13 @@ def _holds_later(check_root, kind, params, later=3):
         c.close()
 
 
-def _rows(n):
+def _rows(n: int) -> str:
     return "%d row%s" % (n, "" if n == 1 else "s")
 
 
-def _what(c, p, an, rows, decided):
+def _what(
+    c: CorrectionRef, p: dec.Params, an: Analysis, rows: Sequence[Row], decided: Collection[int]
+) -> tuple[str, Sequence[Row | AnalysisRow | None]]:
     if c["kind"] == "reclassify":
         return "relabel as %s" % p["label"], [e for e in rows if e["decision"] in decided]
     if c["kind"] == "spread":
@@ -646,17 +697,23 @@ def _what(c, p, an, rows, decided):
     return "track theme %s" % th["theme"], [None] * th["rows"]
 
 
-def compute(conn, user, n, cut, out_root):
+def compute(
+    conn: sqlite3.Connection, user: str, n: int, cut: str, out_root: str
+) -> tuple[Report, dict[str, Section]]:
     """-> (report skeleton, {section: (title, facts, fallback, tier)}). Plain code only. Numbers
     come from a copy of the store without the demonstration corrections; the appendix shows those
     one by one."""
     demo = demo_ids(conn)
     base = without(conn, demo)
-    prev = _add_months(cut[:7], -1)
     prev_cut = base.execute("SELECT MAX(cut) FROM sync_log WHERE cut<?", (cut,)).fetchone()[0]
     p_an = _at(base, prev_cut, user)[2] if prev_cut else None
     led, rows, an = _at(base, cut, user)  # built last, so the copy's derived ledger is this cut's
-    R, S = Report(n, cut, " --no-demo" if demo else ""), {}
+    R = Report(n, cut, " --no-demo" if demo else "")
+    S: dict[str, Section] = {}
+    facts: Facts
+    notes: Notes
+    trows: list[list[object]]
+    blocks: list[Block]
     conf = dict(base.execute("SELECT id, confidence FROM decisions"))
     live = [e for e in rows if e["key"] not in {r["row"] for r in an["rows"] if r["cancelled_by"]}]
     internal = set(jd.INTERNAL)
@@ -673,7 +730,7 @@ def compute(conn, user, n, cut, out_root):
 
     # headline
     by = {m: {"in": 0, "out": 0, "xin": 0, "xout": 0} for m in an["months"]}
-    big = {}
+    big: dict[str, tuple[int, str]] = {}
     for c in an["categories"]:
         for m, v in c["months"].items():
             c_ = int(Decimal(v) * 100)
@@ -737,7 +794,7 @@ def compute(conn, user, n, cut, out_root):
         "Over %d months, money in excluding internal moves was R$%s and money "
         "out R$%s, a net of R$%s."
         % (
-            facts["months_covered"],
+            cast("int", facts["months_covered"]),
             facts["inflow_excluding_internal_moves"],
             facts["outflow_excluding_internal_moves"],
             facts["net_excluding_internal_moves"],
@@ -777,7 +834,7 @@ def compute(conn, user, n, cut, out_root):
     )
 
     # outflow and inflow by category (transfers with people have their own section)
-    def by_cat(direction):
+    def by_cat(direction: str) -> list[Category]:
         return sorted(
             (
                 c
@@ -993,7 +1050,7 @@ def compute(conn, user, n, cut, out_root):
     )
 
     # transfers to and from people
-    people = {}
+    people: dict[str, dict[str, Any]] = {}  # sums in, out and rows; sets of months and dec
     for e in live:
         if e["label"] == "transfer_person":
             p = people.setdefault(
@@ -1077,7 +1134,7 @@ def compute(conn, user, n, cut, out_root):
     # unknown share
     notes = []
     u, un = an["unknown"], an["unknown_never_asked"]
-    kinds = {}
+    kinds: dict[str, list[int]] = {}
     for e in rows:
         if e["label"] == "unknown":
             k = kinds.setdefault(e["kind"], [0, 0])
@@ -1110,8 +1167,8 @@ def compute(conn, user, n, cut, out_root):
     )
     arows, left = [], unk_v
     for name, g, how in top_unknown(rows):
-        v = sum(e["cents"] for e in g)
-        left -= v
+        value = sum(e["cents"] for e in g)
+        left -= value
         if isinstance(how, str):
             note = R.cmd(
                 "--cut", cut, "--correct reclassify --key '%s' --label LABEL" % how, flag=False
@@ -1137,8 +1194,8 @@ def compute(conn, user, n, cut, out_root):
                 name,
                 g[0]["direction"],
                 len(g),
-                brl(v),
-                pct(v / (unk_v or 1)),
+                brl(value),
+                pct(value / (unk_v or 1)),
                 pct(left / total_v),
                 R.t(notes, note),
             ]
@@ -1179,7 +1236,8 @@ def compute(conn, user, n, cut, out_root):
                             "Rows",
                             "Value",
                             "Share of unknown value %",
-                            "Unknown left once this and the rows above are answered, % of all money",
+                            "Unknown left once this and the rows above are answered, "
+                            "% of all money",
                             "Command",
                         ],
                         arows,
@@ -1199,19 +1257,19 @@ def compute(conn, user, n, cut, out_root):
         cat_now = {(c["direction"], c["label"]): c for c in an["categories"]}
         cat_old = {(c["direction"], c["label"]): c for c in p_an["categories"]}
         diffs = []
-        for k in sorted(set(cat_now) | set(cat_old)):
-            a = (
-                sum(Decimal(cat_old[k]["months"].get(m, "0")) for m in common)
-                if k in cat_old
+        for cat in sorted(set(cat_now) | set(cat_old)):
+            before = (
+                sum((Decimal(cat_old[cat]["months"].get(m, "0")) for m in common), Decimal(0))
+                if cat in cat_old
                 else Decimal(0)
             )
-            b = (
-                sum(Decimal(cat_now[k]["months"].get(m, "0")) for m in common)
-                if k in cat_now
+            now = (
+                sum((Decimal(cat_now[cat]["months"].get(m, "0")) for m in common), Decimal(0))
+                if cat in cat_now
                 else Decimal(0)
             )
-            if a != b:
-                diffs.append((k, a, b))
+            if before != now:
+                diffs.append((cat, before, now))
         diffs.sort(key=lambda d: (-abs(d[2] - d[1]), d[0]))
         fl = metrics.flips(p_an, an)
         new_rows = len({r["row"] for r in an["rows"]} - {r["row"] for r in p_an["rows"]})
@@ -1313,19 +1371,19 @@ def compute(conn, user, n, cut, out_root):
                 [
                     [
                         d,
-                        l,
+                        label,
                         brl(int(a * 100)),
                         brl(int(b * 100)),
                         R.t(
                             notes,
                             "%s vs %s"
                             % (
-                                R.cmd("--cut", prev_cut, "--trace --label", l),
-                                R.cmd("--cut", cut, "--trace --label", l),
+                                R.cmd("--cut", prev_cut, "--trace --label", label),
+                                R.cmd("--cut", cut, "--trace --label", label),
                             ),
                         ),
                     ]
-                    for (d, l), a, b in diffs[:12]
+                    for (d, label), a, b in diffs[:12]
                 ]
                 or [["none", "", "", "", ""]],
             )
@@ -1346,29 +1404,29 @@ def compute(conn, user, n, cut, out_root):
 
     # corrections from the person (demonstrations are in the appendix)
     notes, trows = [], []
-    user_dec = {}
-    for i, c in base.execute(
+    user_dec: dict[int, set[int]] = {}
+    for i, by_cor in base.execute(
         "SELECT id, correction FROM decisions WHERE correction IS NOT NULL AND cut<=?", (cut,)
     ):
-        user_dec.setdefault(c, set()).add(i)
+        user_dec.setdefault(by_cor, set()).add(i)
     params = {c["id"]: c["params"] for c in dec.corrections(base, cut)}
-    for c in an["corrections"]:
-        what, hit = _what(c, params[c["id"]], an, rows, user_dec.get(c["id"], ()))
-        val = brl(sum(x["cents"] for x in hit if x)) if c["kind"] != "track" else ""
+    for cor in an["corrections"]:
+        what, hit = _what(cor, params[cor["id"]], an, rows, user_dec.get(cor["id"], ()))
+        val = brl(sum(x["cents"] for x in hit if x)) if cor["kind"] != "track" else ""
         trows.append(
             [
-                "#%d" % c["id"],
-                c["kind"],
+                "#%d" % cor["id"],
+                cor["kind"],
                 what,
-                c["cut"],
+                cor["cut"],
                 len(hit),
                 val,
                 R.t(
                     notes,
                     "correction #%d; decisions %s"
                     % (
-                        c["id"],
-                        ", ".join("#%d" % i for i in sorted(user_dec.get(c["id"], ())))
+                        cor["id"],
+                        ", ".join("#%d" % i for i in sorted(user_dec.get(cor["id"], ())))
                         or "none (acts on the view)",
                     ),
                 ),
@@ -1426,48 +1484,48 @@ def compute(conn, user, n, cut, out_root):
                 )
             ],
         )
-        for v in an["views"]:
-            share = "share_of" in v
+        for shown in an["views"]:
+            share = "share_of" in shown
             head = [
-                v["group_by"],
+                shown["group_by"],
                 "%s, %s%s"
                 % (
-                    {"in": "inflow", "out": "outflow"}[v["direction"]],
-                    v["measure"],
-                    "" if v["measure"] == "count" else " (BRL)",
+                    {"in": "inflow", "out": "outflow"}[shown["direction"]],
+                    shown["measure"],
+                    "" if shown["measure"] == "count" else " (BRL)",
                 ),
                 "Rows",
             ]
             head += (
                 [
                     "%% of %s excluding internal moves"
-                    % {"in": "income", "out": "spending"}[v["share_of"]]
+                    % {"in": "income", "out": "spending"}[shown["share_of"]]
                 ]
                 if share
                 else []
             )
-            blank = lambda x: "-" if x is None else x  # noqa: E731
             vrows = [
-                [g["group"], blank(g["value"]), g["rows"]] + ([blank(g["share"])] if share else [])
-                for g in v["groups"]
+                [g["group"], _blank(g["value"]), g["rows"]]
+                + ([_blank(g["share"])] if share else [])
+                for g in shown["groups"]
             ]
             vrows.append(
-                ["total", blank(v["total"]), len(v["rows"])]
-                + ([blank(v["total_share"])] if share else [])
+                ["total", _blank(shown["total"]), len(shown["rows"])]
+                + ([_blank(shown["total_share"])] if share else [])
             )
-            left = v["internal_moves_left_out"]
+            aside = shown["internal_moves_left_out"]
             blocks += [
                 (
                     "p",
                     "%s (correction #%d, since cut %s). Trace: %s.%s"
                     % (
-                        v["title"],
-                        v["correction"],
-                        v["since_cut"],
-                        R.t(notes, R.cmd("--cut", cut, "--trace --view %d" % v["correction"])),
+                        shown["title"],
+                        shown["correction"],
+                        shown["since_cut"],
+                        R.t(notes, R.cmd("--cut", cut, "--trace --view %d" % shown["correction"])),
                         " Left out as internal moves: %s, R$%s."
-                        % (_rows(left["rows"]), left["value"])
-                        if left["rows"]
+                        % (_rows(aside["rows"]), aside["value"])
+                        if aside["rows"]
                         else "",
                     ),
                 ),
@@ -1521,7 +1579,10 @@ def compute(conn, user, n, cut, out_root):
                 notes,
                 "decisions with confidence low (first 30): %s"
                 % (
-                    ", ".join("#%d" % i for i in sorted({e["decision"] for e in low})[:30])
+                    ", ".join(
+                        "#%d" % i
+                        for i in sorted({e["decision"] for e in low if e["decision"]})[:30]
+                    )
                     or "none"
                 ),
             ),
@@ -1532,7 +1593,8 @@ def compute(conn, user, n, cut, out_root):
             R.t(notes, "runs/u%d/cut-%s/analysis.json#rows (source = model id)" % (n, cut)),
         ],
         [
-            "two cold runs, each from an empty store, against each other: rows labelled differently",
+            "two cold runs, each from an empty store, against each other: "
+            "rows labelled differently",
             "%s of %s" % (cold["rows_differing"], cold["rows"]) if cold else "not measured",
             R.t(notes, "runs/u%d/cold-check/cut-%s/result.json" % (n, cut)),
         ],
@@ -1628,7 +1690,9 @@ def compute(conn, user, n, cut, out_root):
         "inflow_excluding_internal_moves": s["headline"][1]["inflow_excluding_internal_moves"],
         "outflow_excluding_internal_moves": s["headline"][1]["outflow_excluding_internal_moves"],
         "net_excluding_internal_moves": s["headline"][1]["net_excluding_internal_moves"],
-        "largest_outflow_categories": s["outflow"][1]["largest_outflow_categories"][:3],
+        "largest_outflow_categories": cast(
+            "list[dict[str, str]]", s["outflow"][1]["largest_outflow_categories"]
+        )[:3],
         "recurring_commitments_monthly_total": s["recurring"][1][
             "recurring_commitments_monthly_total"
         ],
@@ -1641,7 +1705,7 @@ def compute(conn, user, n, cut, out_root):
         "Over %d months to %s, money out excluding internal moves was R$%s, of which R$%s went to "
         "people with no stated purpose; R$%s a month is committed to recurring payments."
         % (
-            facts["months_covered"],
+            cast("int", facts["months_covered"]),
             cm,
             facts["outflow_excluding_internal_moves"],
             facts["sent_to_people"],
@@ -1663,10 +1727,10 @@ def compute(conn, user, n, cut, out_root):
     for cid in demo:
         one = without(conn, [d for d in demo if d != cid])
         _, rows_c, an_c = _at(one, cut, user)
-        c = [x for x in an_c["corrections"] if x["id"] == cid][0]
+        cor = [x for x in an_c["corrections"] if x["id"] == cid][0]
         decided = {i for (i,) in one.execute("SELECT id FROM decisions WHERE correction=?", (cid,))}
         what, hit = _what(
-            c,
+            cor,
             dict((x["id"], x["params"]) for x in dec.corrections(one, cut))[cid],
             an_c,
             rows_c,
@@ -1679,7 +1743,7 @@ def compute(conn, user, n, cut, out_root):
         ]
         moved += [(k, v, Decimal(0)) for k, v in base_tot.items() if k not in _cat_totals(an_c)]
         moved.sort(key=lambda x: (x[0][0], x[0][1]))
-        if c["kind"] == "track":
+        if cor["kind"] == "track":
             th = [t for t in an_c["themes"] if t["correction"] == cid][0]
             moved_txt = [("theme %s (tracked, no total moves)" % th["theme"], "", th["total"])]
         else:
@@ -1700,20 +1764,20 @@ def compute(conn, user, n, cut, out_root):
                 ),
             ),
         )
-        for j, (cat, a, b) in enumerate(moved_txt):
+        for j, (total, was, then) in enumerate(moved_txt):
             trows.append(
                 [
                     "#%d" % cid if j == 0 else "",
-                    c["kind"] if j == 0 else "",
+                    cor["kind"] if j == 0 else "",
                     what if j == 0 else "",
                     len(hit) if j == 0 else "",
-                    cat,
-                    a,
-                    b,
+                    total,
+                    was,
+                    then,
                     tid if j == 0 else "",
                 ]
             )
-        h = _holds_later(check_root, c["kind"], raw_params[cid])
+        h = _holds_later(check_root, cor["kind"], raw_params[cid])
         holds.append(
             "#%d: %s"
             % (
@@ -1780,11 +1844,17 @@ ORDER = (
 )
 
 
-def _md_cell(x):
+def _blank(x: object) -> object:
+    return "-" if x is None else x
+
+
+def _md_cell(x: object) -> str:
     return str(x).replace("|", "\\|")
 
 
-def render(R, S, paras, user, cut):
+def render(
+    R: Report, S: Mapping[str, Section], paras: Mapping[str, Paragraph], user: str, cut: str
+) -> tuple[str, str]:
     md = [
         "# Cashflow analysis: %s, cut %s" % (user, cut),
         "",
@@ -1870,7 +1940,9 @@ def render(R, S, paras, user, cut):
     return "\n".join(md), "\n".join(html)
 
 
-def write(conn, user, n, cut, out_root, client):
+def write(
+    conn: sqlite3.Connection, user: str, n: int, cut: str, out_root: str, client: Client | None
+) -> str:
     """Compute, write the prose (cached), render. -> summary line with calls and cost of this
     run."""
     dec.init(conn)
@@ -1893,7 +1965,7 @@ def write(conn, user, n, cut, out_root, client):
             f.write(b)
         out[name] = hashlib.sha256(b).hexdigest()
     calls, cost = 0, 0.0
-    if client:
+    if client and before:
         now = client.snapshot()
         calls = sum(now["calls"].values()) - sum(before["calls"].values())
         cost = now["cost_usd"] - before["cost_usd"]

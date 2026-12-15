@@ -22,11 +22,55 @@ with that id "mesmo titular"). Transfers to or from a person are `transfer_perso
 asserts rent, loan or family.
 """
 
+from __future__ import annotations
+
 import json
+import sqlite3
 import statistics
+from collections.abc import Collection, Sequence
+from typing import Any, TypedDict, cast
 
 import decisions as dec
 import privacy as pv
+from llm import Client
+
+Item = dict[str, Any]  # one group as the model sees it: plain JSON, optional fields left out
+
+
+class _Ledger(TypedDict):
+    key: str
+    kind: str  # account, card, fx_op or loan_release
+    date: str
+    month: str
+    direction: str
+    cents: int
+    tx_type: str | None
+    descriptor: str | None
+    cp_id: str | None
+    cp_person: str | None
+    mcc: str | None
+    fx_check: str | None
+    raw_id: int | None
+    dkey: str  # its decision key
+    was: Sequence[str]  # keys the same transaction had before
+
+
+class Row(_Ledger, total=False):
+    """One counted ledger row. resolve() adds the last four."""
+
+    name: str  # masked
+    label: str
+    decision: int | None
+    source: str
+
+
+class Relabel(TypedDict):
+    id: int | None  # None for one that is tried and not stored
+    cut: str
+    params: dec.Params
+
+
+Keyed = tuple[str, list[Row]]  # a decision key and its rows
 
 CATEGORIES = {  # label: (meaning, directions allowed)
     "salary": ("payroll", "in"),
@@ -68,7 +112,7 @@ BATCH = 40
 INCOME_TYPES = {"FOLHA_PAGAMENTO": "salary", "PORTABILIDADE_SALARIO": "salary"}
 
 
-def _mcc_table():
+def _mcc_table() -> dict[str, str]:
     t = {}
     for label, spec in {
         "groceries": "5411 5422 5441 5451 5462 5499",
@@ -102,13 +146,21 @@ SYSTEM = """You label groups of bank transactions from Brazil for a cashflow rep
 Use exactly one label from this list, and only labels whose direction fits the item:
 %s
 Confidence: "high" when the descriptor or MCC settles it, "medium" when it is the most likely reading, "low" when you would be guessing. Use "unknown" when the fields do not say what the money was for: a visible unknown is better than a wrong label. Never infer rent, loan or family from amounts or timing.
-Reply with JSON only, no prose and no code fence: {"items":[{"i":<item number>,"label":"<label>","confidence":"high|medium|low","reason":"<at most 12 words>"}]} with every item exactly once.""" % (
-    "\n".join("- %s (%s): %s" % (k, d.replace(" ", "/"), m) for k, (m, d) in CATEGORIES.items())
+Reply with JSON only, no prose and no code fence: {"items":[{"i":<item number>,"label":"<label>","confidence":"high|medium|low","reason":"<at most 12 words>"}]} with every item exactly once.""" % "\n".join(  # noqa: E501 - prompt text as sent
+    "- %s (%s): %s" % (k, d.replace(" ", "/"), m) for k, (m, d) in CATEGORIES.items()
 )
 
 
 # ------------------------------------------------------------------------------------------ keys
-def decision_key(kind, key, direction, tx_type, descriptor, cp_id, mcc):
+def decision_key(
+    kind: str,
+    key: str,
+    direction: str,
+    tx_type: str | None,
+    descriptor: str | None,
+    cp_id: str | None,
+    mcc: str | None,
+) -> str:
     tail = "%s|%s" % (tx_type or "-", direction)
     if kind == "fx_op":
         return "fx|" + direction
@@ -131,7 +183,7 @@ def decision_key(kind, key, direction, tx_type, descriptor, cp_id, mcc):
     return "merchant:%s|%s|%s" % (pv.short_hash(text), mcc or "-", tail)
 
 
-def party_key(dkey):
+def party_key(dkey: str) -> str:
     """The payee and direction behind a decision key, whatever the payment type (or, on a card, the
     merchant code)."""
     part = dkey.split("|")
@@ -155,20 +207,21 @@ ROW_COLS = (
 )
 
 
-def counted_rows(conn):
+def counted_rows(conn: sqlite3.Connection) -> list[Row]:
     """Counted ledger rows with their decision key. was: the keys the same purchase or payment had
     before the bank posted it under another id (ledger_links), so what a person said of one follows
     it."""
-    out, was = [], {}
+    out: list[Row] = []
+    was: dict[str, list[str]] = {}
     for old, new in conn.execute(
         "SELECT from_key, to_key FROM ledger_links WHERE kind IN ('duplicate_cross_id', "
         "'pending_replaced')"
     ):
         was.setdefault(new, []).append(old)
     for r in conn.execute(
-        "SELECT %s FROM ledger_entries WHERE counted=1 ORDER BY date, key" % ", ".join(ROW_COLS)
+        "SELECT %s FROM ledger_entries WHERE counted=1 ORDER BY date, key" % ", ".join(ROW_COLS)  # noqa: S608 - fixed columns
     ):
-        e = dict(zip(ROW_COLS, r))
+        e = cast("Row", dict(zip(ROW_COLS, r)))
         e["descriptor"] = pv.mask_holder(e["descriptor"])
         e["dkey"] = decision_key(
             e["kind"], e["key"], e["direction"], e["tx_type"], e["descriptor"], e["cp_id"], e["mcc"]
@@ -178,7 +231,7 @@ def counted_rows(conn):
     return out
 
 
-def display(conn, e, deny, cut):
+def display(conn: sqlite3.Connection, e: Row, deny: Collection[str], cut: str) -> str:
     """Masked counterparty name for outputs (D-008)."""
     if e["kind"] == "fx_op":
         return "Currency exchange"
@@ -194,7 +247,7 @@ def display(conn, e, deny, cut):
 
 
 # ------------------------------------------------------------------------------- rules (zero calls)
-def holder_ids(conn):
+def holder_ids(conn: sqlite3.Connection) -> set[str]:
     """Counterparty ids the bank itself marks as the holder's: a transfer descriptor saying 'mesmo
     titular'."""
     out = set()
@@ -209,13 +262,18 @@ def holder_ids(conn):
     return out
 
 
-def rule(rows, holders, deny):
+def rule(
+    rows: Sequence[Row], holders: Collection[str], deny: Collection[str]
+) -> tuple[str, str, str] | None:
     """-> (label, confidence, reason) or None. Plain code over structured fields and bank
     vocabulary."""
     e = rows[0]
     out, typ, mcc = e["direction"] == "out", e["tx_type"] or "", e["mcc"]
     toks = pv.tokens(e["descriptor"])
-    has = lambda *w: any(t in toks for t in w)  # noqa: E731
+
+    def has(*w: str) -> bool:
+        return any(t in toks for t in w)
+
     if e["kind"] == "fx_op":
         return "fx_remittance", "high", "exchange operation"
     if e["kind"] == "loan_release":
@@ -298,7 +356,7 @@ def rule(rows, holders, deny):
 
 
 # ------------------------------------------------------------------------------------ model payload
-def amount_band(c):
+def amount_band(c: float) -> str:
     for lim, name in (
         (5000, "under 50"),
         (20000, "50-200"),
@@ -310,7 +368,7 @@ def amount_band(c):
     return "over 5000"
 
 
-def cadence(rows):
+def cadence(rows: Sequence[Row]) -> str:
     months = sorted({r["month"] for r in rows})
     if len(rows) == 1:
         return "once"
@@ -319,7 +377,9 @@ def cadence(rows):
     return "several in one month" if len(months) == 1 else "irregular"
 
 
-def payload(conn, i, rows, deny, cut):
+def payload(
+    conn: sqlite3.Connection, i: int, rows: Sequence[Row], deny: Collection[str], cut: str
+) -> Item:
     e = rows[0]
     cls, safe = pv.classify(e["kind"], e["descriptor"], e["cp_id"], e["cp_person"], deny)
     it = {
@@ -340,7 +400,7 @@ def payload(conn, i, rows, deny, cut):
     return it
 
 
-def parse_reply(text, items):
+def parse_reply(text: str, items: Sequence[Item]) -> dict[int, tuple[str, str, str]] | None:
     """Strict check. -> {i: (label, confidence, reason)}; None if the reply as a whole is unusable.
     An item that is missing, repeated or malformed is left out. One surrounding code fence is
     tolerated."""
@@ -350,10 +410,13 @@ def parse_reply(text, items):
         t = t[4:] if t.startswith("json") else t
     try:
         got = json.loads(t)["items"]
-        assert isinstance(got, list)
-    except (ValueError, KeyError, TypeError, AssertionError):
+        if not isinstance(got, list):
+            return None
+    except (ValueError, KeyError, TypeError):
         return None
-    dirs, out, seen = {it["i"]: it["direction"] for it in items}, {}, set()
+    dirs = {it["i"]: it["direction"] for it in items}
+    out: dict[int, tuple[str, str, str]] = {}
+    seen = set()
     for g in got:
         if not isinstance(g, dict) or not isinstance(g.get("i"), int) or g["i"] not in dirs:
             continue
@@ -373,7 +436,14 @@ def parse_reply(text, items):
     return out
 
 
-def ask(conn, client, tier, keyed, deny, cut):
+def ask(
+    conn: sqlite3.Connection,
+    client: Client,
+    tier: str,
+    keyed: Sequence[Keyed],
+    deny: Collection[str],
+    cut: str,
+) -> dict[str, tuple[str, str, str, int | None]]:
     """One batch, at most two attempts (one retry on a failed or unusable reply). -> {key: (label,
     conf, reason, call)}."""
     items = [payload(conn, i + 1, rows, deny, cut) for i, (_, rows) in enumerate(keyed)]
@@ -416,7 +486,7 @@ def ask(conn, client, tier, keyed, deny, cut):
 OPEN = ("unknown", "transfer_person")  # labels that do not say what the money was for
 
 
-def scoped(params):
+def scoped(params: dec.Params) -> bool:
     """Does this relabel cover less than every row it matches? "open": only rows with no stated
     purpose when it is applied; "over": also the rows those earlier corrections decide; "rows": the
     ones it covered when it was given, which it keeps whatever is decided later. Any of them is
@@ -424,7 +494,15 @@ def scoped(params):
     return "open" in params or "over" in params
 
 
-def machine_label(conn, key, g, at, cut, holders, deny):
+def machine_label(
+    conn: sqlite3.Connection,
+    key: str,
+    g: Sequence[Row],
+    at: str,
+    cut: str,
+    holders: Collection[str],
+    deny: Collection[str],
+) -> str:
     """What the rule or model says of a decision key, whatever the person said: as it stood at `at`,
     or the first answer for a key decided later. A later change of mind by a rule does not take rows
     out of an answer already given."""
@@ -435,19 +513,25 @@ def machine_label(conn, key, g, at, cut, holders, deny):
     return hit[0] if hit else "unknown"
 
 
-def winners(conn, rows, cut, extra=None):
+def winners(
+    conn: sqlite3.Connection, rows: Sequence[Row], cut: str, extra: dec.Params | None = None
+) -> dict[str, Relabel]:
     """{row key: the relabel that decides it}. Corrections apply in the order given, so the latest
     one covering a row wins, whether it names rows, a range of amounts or a payee. extra: params of
     one more, tried but not stored."""
-    cors = [c for c in dec.corrections(conn, cut) if c["kind"] == "reclassify"]
+    cors = cast(
+        "list[Relabel]", [c for c in dec.corrections(conn, cut) if c["kind"] == "reclassify"]
+    )
     cors += [{"id": None, "cut": cut, "params": extra}] if extra else []
-    groups, win, said = {}, {}, {}
+    groups: dict[str, list[Row]] = {}
+    win: dict[str, Relabel] = {}
+    said: dict[tuple[str, str], str] = {}
     if any("open" in c["params"] for c in cors):
         holders, deny = holder_ids(conn), pv.deny_words(conn)
         for e in rows:
             groups.setdefault(e["dkey"], []).append(e)
 
-    def is_open(e, c):
+    def is_open(e: Row, c: Relabel) -> bool:
         if e["key"] in win:
             return win[e["key"]]["params"]["label"] in OPEN
         k = (e["dkey"], c["cut"])
@@ -470,17 +554,19 @@ def winners(conn, rows, cut, extra=None):
     return win
 
 
-def covers(conn, rows, cut, params):
+def covers(
+    conn: sqlite3.Connection, rows: Sequence[Row], cut: str, params: dec.Params
+) -> list[Row]:
     """The rows a relabel given now would decide."""
     win = winners(conn, rows, cut, dict(params, label=params.get("label", "")))
     return [e for e in rows if e["key"] in win and win[e["key"]]["id"] is None]
 
 
-def is_one(e, keys):
+def is_one(e: Row, keys: Collection[str]) -> bool:
     return e["key"] in keys or any(k in keys for k in e.get("was", ()))
 
 
-def matches(params, e):
+def matches(params: dec.Params, e: Row) -> bool:
     """Does a reclassify / spread / track target fit this row? All given conditions must hold (see
     scoped, winners)."""
     if "tx" in params:
@@ -497,14 +583,14 @@ def matches(params, e):
         return False
     if "direction" in params and e["direction"] != params["direction"]:
         return False
-    return params.get("min_cents", 0) <= e["cents"] <= params.get("max_cents", 10**15)
+    return bool(params.get("min_cents", 0) <= e["cents"] <= params.get("max_cents", 10**15))
 
 
-def apply_user(conn, rows, cut):
+def apply_user(conn: sqlite3.Connection, rows: Sequence[Row], cut: str) -> None:
     """Turn reclassify corrections into user decisions, including for rows and keys first seen at
     this cut."""
     cors = [c for c in dec.corrections(conn, cut) if c["kind"] == "reclassify"]
-    want = {}
+    want: dict[str, dict[str, Any]] = {}  # decision key: its correction c and the rows
     for c in cors:  # later corrections win
         p = c["params"]
         if scoped(p):  # needs the labels of the rules and the model: see settle_user
@@ -535,7 +621,7 @@ def apply_user(conn, rows, cut):
             )
 
 
-def settle_user(conn, rows, cut):
+def settle_user(conn: sqlite3.Connection, rows: Sequence[Row], cut: str) -> None:
     """Record, row by row, the corrections a payee decision cannot express: scoped ones, and a payee
     correction given after one about some of its rows."""
     win = winners(conn, rows, cut)
@@ -544,29 +630,30 @@ def settle_user(conn, rows, cut):
         cur = c and dec.active(conn, "tx:" + e["key"], cut)
         now = cur or c and dec.active(conn, e["dkey"], cut)
         if c and (not now or now["correction"] != c["id"]):
+            given = cast("int", c["id"])  # stored, so it has one
             dec.record(
                 conn,
                 "tx:" + e["key"],
                 c["params"]["label"],
                 "high",
-                "user correction #%d" % c["id"],
+                "user correction #%d" % given,
                 [e["key"]],
                 "user",
                 cut,
                 cur and cur["id"],
                 None,
-                c["id"],
+                given,
             )
 
 
 # ---------------------------------------------------------------------------------- resolve one cut
-def resolve(conn, cut, client=None):
+def resolve(conn: sqlite3.Connection, cut: str, client: Client | None = None) -> list[Row]:
     """Decide every unseen key, replay the rest. -> rows with label, decision id and masked name."""
     rows = counted_rows(conn)
     deny, holders = pv.deny_words(conn), holder_ids(conn)
     names = [display(conn, e, deny, cut) for e in rows]
     apply_user(conn, rows, cut)
-    groups = {}
+    groups: dict[str, list[Row]] = {}
     for e in rows:
         groups.setdefault(e["dkey"], []).append(e)
     todo = []
