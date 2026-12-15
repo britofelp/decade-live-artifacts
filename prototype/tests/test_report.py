@@ -111,6 +111,35 @@ class Prose(unittest.TestCase):
         self.assertNotEqual(key, key3)
 
 
+class Plans(unittest.TestCase):
+    """Card instalment plans: (payee key, total, purchase date), amounts a few cents apart are one plan."""
+
+    @staticmethod
+    def rows(spec):
+        rows, inst = [], {}
+        for i, (dkey, cents, n, total, day, month) in enumerate(spec):
+            key = "card|c|%d" % i
+            rows.append({"key": key, "dkey": dkey, "cents": cents, "direction": "out", "month": month})
+            inst[key] = (n, total, day)
+        return rows, inst
+
+    def test_a_whole_plan_on_one_bill_is_closed(self):
+        rows, inst = self.rows([("k1", 5000, n, 4, "2026-07-03", "2026-08") for n in (1, 2, 3, 4)])
+        self.assertEqual(report.open_plans(rows, inst, ("2026-08", "2026-07")), [])
+
+    def test_a_plan_split_by_cents_is_one_plan(self):
+        rows, inst = self.rows([("k1", 10050, 1, 6, "2026-06-10", "2026-07"),
+                                ("k1", 10045, 2, 6, "2026-06-10", "2026-08"),
+                                ("k2", 2000, 1, 3, "2026-08-01", "2026-08"),
+                                ("k2", 9000, 1, 3, "2026-08-01", "2026-08")])
+        plans = report.open_plans(rows, inst, ("2026-08", "2026-07"))
+        self.assertEqual(sorted((e["dkey"], i, t, e["cents"]) for i, t, e in plans),
+                         [("k1", 2, 6, 10045), ("k2", 1, 3, 2000), ("k2", 1, 3, 9000)])
+        rows, inst = self.rows([("k1", 10050, 1, 6, "2026-06-10", "2026-07"),
+                                ("k1", 10045, 6, 6, "2026-06-10", "2026-07")])
+        self.assertEqual(report.open_plans(rows, inst, ("2026-08", "2026-07")), [])
+
+
 def section(md, title):
     return md.split("## " + title, 1)[1].split("\n## ", 1)[0]
 

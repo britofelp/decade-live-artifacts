@@ -69,7 +69,7 @@ DEFS = {
     "loan_or_financing_payees": "number of loan or financing payees detected",
     "loan_or_financing_typical_monthly": "typical monthly payment to loans or financing",
     "fixed_debit_or_subscription_payees": "number of fixed debits or subscriptions detected",
-    "fixed_debit_or_subscription_typical_monthly": "typical monthly payment to fixed debits or subscriptions",
+    "fixed_debits_or_subscriptions_monthly_total": "sum of each payee's typical monthly payment",
     "open_card_instalment_plans": "number of card instalment plans with instalments still to come",
     "card_instalments_due_monthly": "monthly amount of those card instalments",
     "card_instalments_still_to_pay": "amount of those card instalments still to pay after this cut",
@@ -82,7 +82,7 @@ DEFS = {
     "net_received_from_people": "received_from_people minus sent_to_people (negative: more was sent than received)",
     "person_transfers_share_of_all_value_pct": "money moved to or from people as a share of all money moved",
     "rows_labelled_unknown": "number of transactions labelled unknown",
-    "value_labelled_unknown": "money in transactions labelled unknown",
+    "value_labelled_unknown": "value of transactions labelled unknown, money in plus money out",
     "rows_labelled_unknown_pct": "transactions labelled unknown as a share of all transactions",
     "value_labelled_unknown_pct": "money labelled unknown as a share of all money moved",
     "rows_with_no_stored_decision": "number of transactions never judged by a rule or a model",
@@ -106,7 +106,6 @@ DEFS = {
     "cancelled_inflow": "money in removed because two opposite transactions cancel out",
     "cancelled_outflow": "money out removed because two opposite transactions cancel out",
     "outflow_spread_into_later_months": "money out moved past this cut by a spread correction",
-    "recurring_commitments_monthly": "sum of typical monthly loans, fixed debits and card instalments",
 }
 
 
@@ -274,7 +273,8 @@ def without(conn, drop):
 
 
 def _instalments(conn, rows):
-    """{ledger key: (instalment n, of total)} for card rows, from the raw response that carried the row."""
+    """{ledger key: (instalment n, of total, purchase date)} for card rows, from the raw response that carried the
+    row."""
     bodies, out = {}, {}
     for e in rows:
         if e["kind"] != "card":
@@ -288,7 +288,35 @@ def _instalments(conn, rows):
         except (TypeError, ValueError):
             continue
         if total > 1:
-            out[e["key"]] = (n, total)
+            out[e["key"]] = (n, total, (t.get("transactionDateTime") or t.get("transactionDate") or "")[:10])
+    return out
+
+
+SAME_PLAN_CENTS = 10  # a bank may round one instalment a few cents off the others
+
+
+def open_plans(rows, inst, months):
+    """Card instalment plans with instalments still to come and one billed in `months` -> [(highest n, total, row)].
+    A plan is (payee key, number of instalments, purchase date); amounts within SAME_PLAN_CENTS are one plan. Open
+    only if the highest instalment number in the ledger is below the total, so a plan whose instalments were all
+    billed on one bill is closed."""
+    groups = {}
+    for e in rows:
+        if e["key"] in inst and e["direction"] == "out" and e["cents"] > 0:
+            n, total, day = inst[e["key"]]
+            groups.setdefault((e["dkey"], total, day), []).append((e["cents"], n, e["month"], e["key"], e))
+    out = []
+    for (_, total, _), g in sorted(groups.items(), key=lambda kv: kv[0]):
+        plans = []
+        for x in sorted(g, key=lambda x: x[:4]):
+            if plans and x[0] - plans[-1][0][0] <= SAME_PLAN_CENTS:
+                plans[-1].append(x)
+            else:
+                plans.append([x])
+        for p in plans:
+            top = max(p, key=lambda x: (x[1], x[2], x[3]))
+            if top[1] < total and any(x[2] in months for x in p):
+                out.append((top[1], total, top[4]))
     return out
 
 
@@ -352,6 +380,10 @@ def _holds_later(check_root, kind, params, later=3):
         c.close()
 
 
+def _rows(n):
+    return "%d row%s" % (n, "" if n == 1 else "s")
+
+
 def _what(c, p, an, rows, decided):
     if c["kind"] == "reclassify":
         return "relabel as %s" % p["label"], [e for e in rows if e["decision"] in decided]
@@ -393,9 +425,9 @@ def compute(conn, user, n, cut, out_root):
     for m in an["months"]:
         b = by[m]
         trows.append([m, brl(b["in"]), brl(b["out"]), brl(b["in"] - b["out"]), brl(b["xin"]), brl(b["xout"]),
-                      brl(b["xin"] - b["xout"]), R.t(notes, "%s: sum of the %s column of the category tables; its "
-                                                     "largest cell: %s" % (m, m, R.cmd("--cut", cut, "--trace --label",
-                                                                                         big[m][1], "--month", m)))])
+                      brl(b["xin"] - b["xout"]), R.t(notes, "%s: every category's total for %s, added up; the "
+                                                     "largest that month, %s: %s" % (m, m, big[m][1], R.cmd(
+                                                         "--cut", cut, "--trace --label", big[m][1], "--month", m)))])
     tot = {k: sum(b[k] for b in by.values()) for k in ("in", "out", "xin", "xout")}
     trows.append(["Total", brl(tot["in"]), brl(tot["out"]), brl(tot["in"] - tot["out"]), brl(tot["xin"]),
                   brl(tot["xout"]), brl(tot["xin"] - tot["xout"]), ""])
@@ -456,17 +488,19 @@ def compute(conn, user, n, cut, out_root):
     # recurring commitments
     inst = _instalments(base, live)
     last6 = [_add_months(cm, -i) for i in range(5, -1, -1)]
-    plans = {}
-    for e in live:
-        if e["key"] in inst and e["direction"] == "out" and e["month"] in (cm, prev) and e["cents"] > 0:
-            k, (i, tot_n) = (e["dkey"], e["cents"], inst[e["key"]][1]), inst[e["key"]]
-            if i < tot_n and (k not in plans or plans[k][0] < i):
-                plans[k] = (i, tot_n, e)
+    plans = open_plans(live, inst, (cm, prev))
     groups = {}
     for e in live:
         if (e["direction"] == "out" and e["label"] not in internal and e["key"] not in inst and e["month"] in last6
                 and not e["dkey"].startswith(("row:", "label:"))):
             groups.setdefault(e["dkey"], []).append(e)
+    # a loan instalment seen only in the credit operations (no account debit that month) joins the account loan it
+    # continues: a month that loan lacks, amount within 2% of that loan's median row
+    for e in groups.pop("loan_release", []):
+        fits = [k for k, g in groups.items() if k != "loan_release" and e["label"] == g[0]["label"] == "loan_payment"
+                and e["month"] not in {x["month"] for x in g}
+                and abs(e["cents"] - statistics.median(x["cents"] for x in g)) <= 0.02 * e["cents"]]
+        groups.setdefault(fits[0] if len(fits) == 1 else "loan_release", []).append(e)
     notes, recs, loans, fixed = [], [], [], []
     for k in sorted(groups):
         g = groups[k]
@@ -489,29 +523,29 @@ def compute(conn, user, n, cut, out_root):
                                                 R.cmd("--cut", cut, "--trace --label", label, "--month", last)))]
                 for kind, name, label, nm, med, now, ids, last in recs]
     plan_rows = []
-    for k in sorted(plans, key=lambda k: (-(plans[k][1] - plans[k][0]) * k[1], k))[:15]:
-        i, tot_n, e = plans[k]
+    for i, tot_n, e in sorted(plans, key=lambda p: (-(p[1] - p[0]) * p[2]["cents"], p[2]["key"]))[:15]:
         plan_rows.append(["card instalment", e["name"], e["label"], "%d of %d" % (i, tot_n), brl(e["cents"]),
                           brl((tot_n - i) * e["cents"]),
                           R.t(notes, "decision #%s; %s" % (e["decision"], R.cmd("--cut", cut, "--trace --label",
                                                                                e["label"], "--month", e["month"])))])
+    due = sum(e["cents"] for _, _, e in plans)
     facts = {"loan_or_financing_payees": len(loans), "loan_or_financing_typical_monthly": brl(sum(loans)),
              "fixed_debit_or_subscription_payees": len(fixed),
-             "fixed_debit_or_subscription_typical_monthly": brl(sum(fixed)),
-             "open_card_instalment_plans": len(plans), "card_instalments_due_monthly": brl(sum(k[1] for k in plans)),
-             "card_instalments_still_to_pay": brl(sum((p[1] - p[0]) * k[1] for k, p in plans.items())),
-             "recurring_commitments_monthly_total": brl(sum(loans) + sum(fixed) + sum(k[1] for k in plans))}
+             "fixed_debits_or_subscriptions_monthly_total": brl(sum(fixed)),
+             "open_card_instalment_plans": len(plans), "card_instalments_due_monthly": brl(due),
+             "card_instalments_still_to_pay": brl(sum((t - i) * e["cents"] for i, t, e in plans)),
+             "recurring_commitments_monthly_total": brl(sum(loans) + sum(fixed) + due)}
     S["recurring"] = ("Recurring commitments", facts, "Recurring commitments come to about R$%s a month: R$%s in loans "
                       "or financing, R$%s in fixed debits or subscriptions and R$%s in card instalments." % (
                           facts["recurring_commitments_monthly_total"], facts["loan_or_financing_typical_monthly"],
-                          facts["fixed_debit_or_subscription_typical_monthly"],
+                          facts["fixed_debits_or_subscriptions_monthly_total"],
                           facts["card_instalments_due_monthly"]), "haiku")
     R.blocks.append(("recurring", [
         ("p", "Detected from the decision keys: a payee paid in at least 3 of the last 6 months (%s to %s), still paid in "
               "the last two, with month totals within 20%% of each other (loans: any amount). Card instalments come "
               "from the instalment fields of the card rows (instalment n of total, amount above zero) with "
-              "instalments still to come; the 15 largest by amount still to pay are shown, of %d open plans."
-         % (last6[0], cm, len(plans))),
+              "instalments still to come; the 15 largest by amount still to pay are shown, of %d open plan%s."
+         % (last6[0], cm, len(plans), "" if len(plans) == 1 else "s")),
         ("table", ["Kind", "Payee", "Label", "Months paid", "Typical month", "In %s" % cm, "Trace"], rec_rows),
         ("table", ["Kind", "Merchant", "Label", "Instalment", "Monthly", "Still to pay", "Trace"], plan_rows)], notes))
 
@@ -702,13 +736,13 @@ def compute(conn, user, n, cut, out_root):
              "outflow_excluding_internal_moves": s["headline"][1]["outflow_excluding_internal_moves"],
              "net_excluding_internal_moves": s["headline"][1]["net_excluding_internal_moves"],
              "largest_outflow_categories": s["outflow"][1]["largest_outflow_categories"][:3],
-             "recurring_commitments_monthly": s["recurring"][1]["recurring_commitments_monthly_total"],
+             "recurring_commitments_monthly_total": s["recurring"][1]["recurring_commitments_monthly_total"],
              "sent_to_people": s["people"][1]["sent_to_people"],
              "received_from_people": s["people"][1]["received_from_people"]}
     S["summary"] = ("Summary", facts, "Over %d months to %s, money out excluding internal moves was R$%s, of which "
                     "R$%s went to people with no stated purpose; R$%s a month is committed to recurring payments." % (
                         facts["months_covered"], cm, facts["outflow_excluding_internal_moves"],
-                        facts["sent_to_people"], facts["recurring_commitments_monthly"]), "sonnet")
+                        facts["sent_to_people"], facts["recurring_commitments_monthly_total"]), "sonnet")
     R.uncertain = uncertain
 
     # appendix: each demonstration correction alone, against the numbers above
@@ -740,16 +774,17 @@ def compute(conn, user, n, cut, out_root):
             trows.append(["#%d" % cid if j == 0 else "", c["kind"] if j == 0 else "", what if j == 0 else "",
                           len(hit) if j == 0 else "", cat, a, b, tid if j == 0 else ""])
         h = _holds_later(check_root, c["kind"], raw_params[cid])
-        holds.append("#%d: %s" % (cid, "in the corrections check the same correction, given at %s on %d rows, still "
-                                        "holds at %s, 3 cuts later, on %d rows." % (h[0], h[2], h[1], h[3]) if h and h[3] > 0 and h[3] >= h[2]
+        holds.append("#%d: %s" % (cid, "in the corrections check the same correction, given at %s on %s, still "
+                                        "holds at %s, 3 cuts later, on %s." % (h[0], _rows(h[2]), h[1], _rows(h[3]))
+                                  if h and h[3] > 0 and h[3] >= h[2]
                                   else ("in the corrections check it does not hold 3 cuts later." if h else
                                         "not checked 3 cuts later (no corrections-check store).")))
         one.close()
     S["demo"] = ("Example corrections (demonstration, chosen by a script, not by the person)", {},
                  ("%d %s chosen by a script from the data to show how corrections work. The person did not give "
-                  "them, and no number above includes them. Each row shows the totals one correction moves, applied "
-                  "alone to the numbers above." % (len(demo), "correction was" if len(demo) == 1 else
-                                                   "corrections were")) if demo else
+                  "%s, and no number above includes %s. Each row shows the totals one correction moves, applied "
+                  "alone to the numbers above." % ((len(demo), "correction was", "it", "it") if len(demo) == 1 else
+                                                   (len(demo), "corrections were", "them", "them"))) if demo else
                  "No demonstration correction is in the store.", None)
     R.blocks.append(("demo", [("table", ["#", "Kind", "What", "Rows", "Total moved", "Without it", "With it", "Trace"],
                                trows)] + ([("p", "Still holding later: " + " ".join(holds))] if holds else []), notes))
