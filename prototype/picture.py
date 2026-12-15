@@ -58,8 +58,8 @@ def against(now: int, avg: int) -> Facts:
     """A figure beside its average."""
     d = now - avg
     out = {
-        "value": brl(now),
-        "average": brl(avg),
+        "sum_of_month": brl(now),
+        "average_per_month": brl(avg),
         "difference": brl(abs(d)),
         "is": "above" if d > 0 else "below" if d < 0 else "equal",
     }
@@ -98,13 +98,13 @@ def overview(v: ud.View, label: Label) -> Block:
     }
     show = []
     for k, c in (("income", inn), ("spending", out)):
-        known[k] = {"value": brl(c["value"])}
+        known[k] = {"sum_of_month": brl(c["value"])}
         if c["avg"] is not None:
             known[k] = against(c["value"], c["avg"])
         show.append(("%s em %s" % (c["title"], month), ud.brl_pt(c["value"]) + average(c["avg"])))
     known["income_minus_spending"] = left_fact(net["value"])
     if net["avg"] is not None:
-        known["income_minus_spending"]["average"] = left_fact(net["avg"])
+        known["income_minus_spending"]["average_per_month"] = left_fact(net["avg"])
     show.append(("Saldo do mês, " + month, ud.brl_pt(net["value"]) + average(net["avg"])))
     if rate["value"] is not None:
         known["savings_rate"] = {"percent": report.pct(rate["value"])}
@@ -130,7 +130,7 @@ def overview(v: ud.View, label: Label) -> Block:
             show.append((name, ud.brl_pt(now) + average(avg)))
     known["unexplained_percent"] = report.pct(u["both"])
     show.append(("Dinheiro sem explicação, em todo o período", ud.pct_pt(u["both"])))
-    main = [known["income"]["value"], known["spending"]["value"]]
+    main = [known["income"]["sum_of_month"], known["spending"]["sum_of_month"]]
     return Block(known, ud.lead(v).split(" Movimentos")[0], main, show)
 
 
@@ -155,7 +155,7 @@ def cash_flow(v: ud.View, label: Label) -> Block:
             }
             for m in v.months
         ],
-        "average": {
+        "average_per_month": {
             "of_months": len(months),
             "income": brl(a_in),
             "spending": brl(a_out),
@@ -172,7 +172,7 @@ def cash_flow(v: ud.View, label: Label) -> Block:
     total = sum(inn[m] for m in months)
     if total > 0:
         rate = Decimal(sum(net[m] for m in months)) / total
-        known["average"]["savings_rate_percent"] = report.pct(rate)
+        known["average_per_month"]["savings_rate_percent"] = report.pct(rate)
         show.append(("Taxa de poupança desses meses", ud.pct_pt(rate)))
     for m in v.months:
         name = ud.month_pt(m).capitalize() + ("*" if m in v.partial else "")
@@ -210,9 +210,9 @@ def one_offs(v: ud.View, label: Label) -> Block:
             "minimum_percent_of_an_average_month": int(100 * ud.ONE_OFF),
         },
         "payments": len(top),
-        "total": brl(total),
+        "sum_of_period": brl(total),
         "seen_only_in_the_last_two_months_so_may_be_new": len(newest),
-        "average_month": {
+        "average_per_month": {
             "one_off": brl(avg["one"]),
             "fixed": brl(avg["fix"]),
             "variable": brl(avg["var"]),
@@ -247,14 +247,12 @@ def one_offs(v: ud.View, label: Label) -> Block:
         show.append(("Pontual, %s, %s" % (name, ud.month_pt(m)), ud.brl_pt(c)))
     say = "Nenhum pagamento foi pontual (%s)." % rule
     if top:
-        say = "%s, somando %s (%s). O maior foi %s, %s." % (
+        say = "%s (%s), somando %s; sem eles, a despesa média é de %s por mês." % (
             ud.plural(len(top), "pagamento foi pontual", "pagamentos foram pontuais").capitalize(),
-            ud.brl_pt(total),
             rule,
-            names[0],
-            ud.brl_pt(top[0][0]),
+            ud.brl_pt(total),
+            ud.brl_pt(without),
         )
-    say += " Sem os pontuais, a despesa média é de %s por mês." % ud.brl_pt(without)
     main = [brl(total), brl(without)] + [x["value"] for x in known["largest"][:1]]
     return Block(known, say, main, show, names)
 
@@ -264,10 +262,10 @@ def subscriptions(v: ud.View, label: Label) -> Block:
     s = ud.subscriptions(v)
     top = s["items"][:TOP]
     known = {
-        "typical_month": brl(s["total"]),
+        "total_per_month": brl(s["total"]),
         "items": len(s["items"]),
         "largest": [
-            {"name": i["name"], "typical_month": brl(i["cents"]), "months_paid": i["months"]}
+            {"name": i["name"], "per_month": brl(i["cents"]), "months_paid": i["months"]}
             for i in top
         ],
     }
@@ -286,13 +284,13 @@ def recurring(v: ud.View, label: Label) -> Block:
     r = ud.recurring(v)
     avg = {k: v.avg(v.series(k), v.window) for k in ("fix", "var")}
     known: Facts = {
-        "value": brl(r["total"]),
+        "average_spending_per_month": brl(r["total"]),
         "months": r["n"],
         "from": r["from"],
         "to": r["to"],
-        "fixed_part": brl(avg["fix"]),
-        "variable_part": brl(avg["var"]),
-        "one_off_part": brl(r["one"]),
+        "fixed_part_per_month": brl(avg["fix"]),
+        "variable_part_per_month": brl(avg["var"]),
+        "one_off_part_per_month": brl(r["one"]),
         "largest": [],
     }
     n = ud.plural(r["n"], "mês", "meses")
@@ -305,7 +303,7 @@ def recurring(v: ud.View, label: Label) -> Block:
     ]
     for i in r["items"][:TOP]:
         lab = i["scope"].split(":")[2]
-        row = {"category": label(lab), "value": brl(i["cents"])}
+        row = {"category": label(lab), "average_per_month": brl(i["cents"])}
         known["largest"].append(dict(row, **purpose(lab)))
         show.append(("Média por mês, " + i["name"], ud.brl_pt(i["cents"])))
     say = "A despesa média é de %s por mês, com %s de parte fixa." % (
@@ -380,22 +378,22 @@ def fees(v: ud.View, label: Label) -> Block:
                 got[k][0] += c
                 got[k][1] += 1
     total = sum(c for c, _ in got.values())
-    known: Facts = {"from": v.months[0], "to": v.cm, "total": brl(total)}
+    known: Facts = {"from": v.months[0], "to": v.cm, "sum_of_period": brl(total)}
     show = [("Tarifas, juros e IOF em todo o período", ud.brl_pt(total))]
     for k, name in BANK_COSTS.items():
-        known[k] = {"value": brl(got[k][0]), "transactions": got[k][1]}
+        known[k] = {"sum_of_period": brl(got[k][0]), "transactions": got[k][1]}
         if got[k][1] or k != "likely_iof_by_its_size":
             n = ud.plural(got[k][1], "transação", "transações")
             show.append((name, "%s em %s" % (ud.brl_pt(got[k][0]), n)))
     say = "Tarifas, juros e IOF somaram %s no período." % ud.brl_pt(total)
-    return Block(known, say, [brl(total)], show)
+    return Block(known, say, [brl(total), brl(max(c for c, _ in got.values()))], show)
 
 
 def unexplained(v: ud.View, label: Label) -> Block:
     """Money with no category, or exchanged with people for a reason the bank does not give."""
     u = ud.unexplained(v)
     known: Facts = {
-        "value": brl(u["cents"]),
+        "sum_of_period": brl(u["cents"]),
         "percent_of_all_money": report.pct(u["both"]),
         "no_category_percent": report.pct(u["unknown"]),
         "people_percent": report.pct(u["people"]),
@@ -414,7 +412,7 @@ def unexplained(v: ud.View, label: Label) -> Block:
             name, c = ud.name_pt(ud.shown_name(g), g[0]["dkey"]), sum(e["cents"] for e in g)
             way = "money in" if g[0]["direction"] == "in" else "money out"
             names.append(name)
-            known["largest_" + k].append({"name": name, "value": brl(c), "direction": way})
+            known["largest_" + k].append({"name": name, "sum_of_period": brl(c), "direction": way})
             d = "entrada" if way == "money in" else "saída"
             show.append(("%s, %s (%s)" % (title, name, d), ud.brl_pt(c)))
     say = "%s do dinheiro (%s) ainda não tem explicação: %s sem categoria e %s com pessoas." % (

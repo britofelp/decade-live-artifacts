@@ -121,8 +121,8 @@ def seconds(lang: str, v: float) -> str:
 
 
 # ---------------------------------------------------------------- the language of the moment
-# The server sets it for each request, from the page's selector; the chat sets it for one reply, from
-# the question. Outside both, text is in Portuguese, like everything stored before there were two.
+# The server sets it for each request, from the page's selector; the chat sets it for one reply,
+# from the question. Outside both, text is in Portuguese, like everything stored before there were two.
 _now: ContextVar[str] = ContextVar("lang", default="pt")
 
 

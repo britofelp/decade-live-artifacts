@@ -90,6 +90,29 @@ MONEY = re.compile(
     r"|credit|earn)|\b\d{3,}\b|r\$|\breais\b"
 )
 
+# words that many category names share, and everyday words for a category that its name lacks
+VAGUE = [
+    "outra",
+    "other",
+    "categoria",
+    "dinheiro",
+    "money",
+    "receita",
+    "income",
+    "pessoai",
+    "person",
+]
+SAID = {
+    "escola": "education",
+    "colegio": "education",
+    "faculdade": "education",
+    "school": "education",
+    "supermercado": "groceries",
+    "supermarket": "groceries",
+    "farmacia": "health",
+    "pharmacy": "health",
+    "viagem": "travel",
+}
 ADVISE = re.compile(
     r"\b(devo|deveria|vale a pena|worth|melhor|better|should|invist\w*|invest\w*)\b"
 )
@@ -103,6 +126,24 @@ def topics(text: str) -> list[str]:
     """The facts a question plainly asks for."""
     t = fold(text)
     return [k for k, pattern in TOPICS if re.search(pattern, t)]
+
+
+def categories(text: str, words: list[list[str]] | None, names: dict[str, str]) -> list[str]:
+    """The categories that the words of a filter name, in either language; none if one does not, or
+    if the request speaks of a payee or of the description."""
+    if not words or re.search(
+        r"\b(descri\w+|favorecid\w+|payee|chamad[ao]s?|named|called)\b", fold(text)
+    ):
+        return []
+    known: dict[str, str] = {}
+    for lab, name in names.items():
+        for w in re.findall(r"[a-z]{4,}", fold(name) + " " + lab.replace("_", " ")):
+            known.setdefault(w.rstrip("s"), lab)
+    for w in VAGUE:
+        known.pop(w, None)
+    known.update(SAID)
+    found = [known.get(w.rstrip("s")) for ws in words for w in ws if len(w) > 3]
+    return sorted({x for x in found if x}) if found and all(found) else []
 
 
 def about_money(text: str) -> bool:

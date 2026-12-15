@@ -40,7 +40,7 @@ ACTIVE = (
     r"|traz|trazem|contem|indic(a|am|ar)|registr\w+|fornec\w+|data|information|cover|include|show"
     r"|contain|provide|records?)\b"
 )
-LACKS = re.compile("%s[^.]{0,40}?(%s|%s)" % (NOT, PASSIVE, ACTIVE))
+LACKS = re.compile("%s[^.]{0,80}?(%s|%s)" % (NOT, PASSIVE, ACTIVE))
 # Everything the data really lacks (picture.MISSING), in the words people use for it.
 TRULY = [
     r"\bsaldos?( (atua(l|is)|bancarios?|em conta|d[ea]s? contas?( \w+)?|no banco))?(?! d[oe]"
@@ -73,7 +73,9 @@ que com sobre seu sua seus suas se ja ainda tambem so cada esse essa esses essas
 estas isso ele ela eles elas qual quais quanto mas porem porque entao ate nao sem dado dados
 banco banks bancos bank extrato extratos informacao informacoes ser foi sao estao ha ter tem
 existe the of and or nor in on at about your you for any this that these those it is are does
-not they by to data information statement statements facts here nada mais nothing more
+not they by to valor valores desse dessa desses dessas deste desta destes destas disso nesse
+nessa neste nesta nisso esses data information statement statements facts here nada mais
+nothing more saber possivel consigo dizer ultimos primeiros dias
 """
 FILLER = set(WORDS.split())
 
@@ -88,7 +90,7 @@ def plain(text: str, names: list[str]) -> str:
         text = text.replace(n, " ")
     text = re.sub(r"\bC\d+\b", " ", text)
     text = re.sub(
-        r"\b(\d{1,2})(?:º)? de (%s) de (\d{4})\b" % MONTHS,
+        r"(?<![\d.,])(\d{1,2})(?:º)? de (%s) de (\d{4})\b" % MONTHS,
         lambda m: "%s-%02d-%02d" % (m.group(3), number(m.group(2)), int(m.group(1))),
         text,
         flags=re.I,
@@ -120,8 +122,10 @@ def false_lack(text: str) -> str | None:
             ):  # "a renda não está nos dados": the object comes first
                 start = max(sentence.rfind(", ", 0, start), 0)
             claim = sentence[start:]
-            claim = re.sub(LACKS, " ", claim, count=1)
+            claim = re.sub(NOT, " ", claim, count=1)  # what stands between "não" and "dados" counts
             if PURPOSE.search(claim):
+                # the bank gives no purpose for anything; what follows only says of what
+                claim = re.split(r"\b(?:que|del[ea]s?|which|them)\b", claim)[0]
                 claim = OF_PURPOSE.sub(" ", PURPOSE.sub(" ", claim))
             for pattern in TRULY:
                 claim = re.sub(pattern, " ", claim)
@@ -132,13 +136,116 @@ def false_lack(text: str) -> str | None:
     return None
 
 
-def said_ok(text: str, known: dict[str, Any], names: list[str]) -> bool:
+SUM = re.compile(
+    r"\b(som(a|am|ou|aram|ando)|tota(l|is|liz\w+)|add(s|ed)? up|sums?|altogether)\b", re.I
+)
+MEAN = re.compile(
+    r"\b(m[ée]di[ao]s?|mensa(l|is)|(por|ao|cada|a) m[êe]s|t[íi]pic\w+|average|typical|monthly"
+    r"|(per|a|each|every) month)\b",
+    re.I,
+)
+
+
+WHOLE = re.compile(
+    r"(?<!não de )(?<!não para )(?<!não são )(?<!not )(?<!not for )"
+    r"(?:\btod[ao]s? (as|os|a|o) (suas? |seus? )?(sa[íi]das?|despesas?|gastos?)\b"
+    r"|\ball (your |the )?(spending|expenses|money out)\b)",
+    re.I,
+)
+MEDIAN = re.compile(r"\bm[ée]di[ao]s?\b|\baverage\b", re.I)
+
+
+def amounts(facts: Any, key: str = "") -> tuple[set[Decimal], set[Decimal]]:
+    """(monthly amounts, sums) among the facts, told apart by the names of their keys."""
+    mean: set[Decimal] = set()
+    total: set[Decimal] = set()
+    if isinstance(facts, dict):
+        for k, x in facts.items():
+            unit = "mean" if "per_month" in k or "average" in k else "sum" if "sum_" in k else ""
+            a, b = amounts(x, unit or key)
+            mean, total = mean | a, total | b
+    elif isinstance(facts, list):
+        for x in facts:
+            a, b = amounts(x, key)
+            mean, total = mean | a, total | b
+    elif isinstance(facts, str) and re.fullmatch(r"-?\d+\.\d\d", facts):
+        (mean if key == "mean" else total if key == "sum" else set()).add(abs(Decimal(facts)))
+    return mean, total
+
+
+def wrong_unit(text: str, known: dict[str, Any], names: list[str]) -> str | None:
+    """A monthly average called a total, or a total called an average: the figure, or None."""
+    mean, total = amounts(known)
+    for sentence in re.split(r"(?<=[^\d])[.!?](?:\s|$)|(?<=\d)[.!?](?:\s|$)", plain(text, names)):
+        hits = list(re.finditer(r"\d+\.\d\d\b", sentence))
+        for n, m in enumerate(hits):
+            x = Decimal(m.group())
+            before = sentence[hits[n - 1].end() if n else 0 : m.start()]
+            after = sentence[m.end() : hits[n + 1].start() if n + 1 < len(hits) else len(sentence)]
+            right_after = re.split(r"[,;]", after)[0]
+            if x in mean - total and SUM.search(before) and not MEAN.search(before + after):
+                return m.group() + " is an amount per month, not a sum"
+            by_month = MEDIAN.search(re.split(r"[,;:(]", before)[-1]) or MEAN.match(
+                right_after.strip()
+            )
+            if x in total - mean and by_month and not SUM.search(before):
+                return m.group() + " is a sum, not an amount per month"
+    return None
+
+
+def sentences(text: str) -> int:
+    return len(
+        [
+            x
+            for x in re.split(r"(?<=[^\d\s][.!?])\s+|(?<=\d[.!?])\s+(?=[A-ZÀ-Ý])", text)
+            if x.strip()
+        ]
+    )
+
+
+def rejected(
+    text: str, known: dict[str, Any], names: list[str], full: Any = (), most: int = 4
+) -> str | None:
+    """Every reason why a text may not be shown, or None.
+
+    full: the amounts of a ranking, all needed. most: the sentences allowed."""
+    if not text:
+        return "empty"
+    why = []
+    if len(text) >= 1500 or sentences(text) > most:
+        why.append("too long: at most %d sentences" % most)
     spread = (known.get("stable") or {}).get("spread_percent")
     if spread and Decimal(spread) != ud.TOLERANCE and VARIES.search(text):
-        return False
-    if NO_PERIOD.search(text) or ADVICE.search(text) or false_lack(text):
-        return False
-    return bool(report.numbers_ok(plain(text, names), known) and report.keys_absent(text, known))
+        why.append("the rule of %d%% given as how much the months vary" % ud.TOLERANCE)
+    if NO_PERIOD.search(text):
+        why.append("it says the period is unknown")
+    advice, lack = ADVICE.search(text), false_lack(text)
+    if advice:
+        why.append("a word of advice: " + advice.group())
+    if lack:
+        why.append("it says the data lacks something it has: " + lack)
+    if not report.numbers_ok(plain(text, names), known):
+        why.append("a number or month not in the facts: " + strange(plain(text, names), known))
+    if not report.keys_absent(text, known):
+        why.append("a field name")
+    if any(not carries(text, [x], names) for x in full):
+        why.append("the list is not complete: give all its entries, each with its amount")
+    if known.get("figures_are_only_of_categories") and "share" not in known and WHOLE.search(text):
+        why.append("the figures are of the category asked about, not of all the spending")
+    unit = wrong_unit(text, known, names)
+    if unit:
+        why.append(unit)
+    return "; ".join(why) or None
+
+
+def strange(text: str, known: dict[str, Any]) -> str:
+    """The numbers of a text that are not in the facts, for the record and for the second try."""
+    found = re.findall(r"[-+−]?\d[\d.,-]*\d|[-+−]?\d", text)
+    return ", ".join(dict.fromkeys(x for x in found if not report.numbers_ok(x, known)))[:80]
+
+
+def said_ok(text: str, known: dict[str, Any], names: list[str]) -> bool:
+    return rejected(text, known, names) is None
 
 
 def carries(text: str, main: list[str], names: list[str]) -> bool:

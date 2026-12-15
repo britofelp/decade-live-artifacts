@@ -127,7 +127,7 @@ def main() -> None:
 
 
 def run(app: Any, client: PlansOnly, items: list[Item], a: argparse.Namespace) -> None:
-    alone = after = 0
+    alone = after = seen = 0
     for item in items:
         app.clear(a.user)
         if "after" in item:
@@ -135,6 +135,9 @@ def run(app: Any, client: PlansOnly, items: list[Item], a: argparse.Namespace) -
         m = app.chat(a.user, a.cut, item["text"])["chat"][-1]
         store, _ = app._view(app._user(a.user), a.cut)
         last = chat.turns(store)
+        refused = store.execute(
+            "SELECT error, reply FROM llm_calls WHERE error LIKE 'rejected: %'"
+        ).fetchall()
         store.close()
         plan = parsed(client.plans[-1]) if client.plans else {}
         if item.get("bare"):
@@ -154,7 +157,10 @@ def run(app: Any, client: PlansOnly, items: list[Item], a: argparse.Namespace) -
         print("     after the code: %s" % ("; ".join(second) or "right"))
         print("     counted: %s" % m.get("filter"))
         if a.words:
+            for why, text in refused[seen:]:
+                print("     %s\n       in: %s" % (why, " ".join(text.split())))
             print("     %s: %s" % (m.get("by"), m.get("text") or m.get("reason")))
+        seen = len(refused)
     n = len(items)
     print(
         "\nright facts: %d of %d by the model alone, %d of %d after the code" % (alone, n, after, n)
