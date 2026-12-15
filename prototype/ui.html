@@ -24,6 +24,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .month{display:inline-flex;align-items:center;gap:4px}
 .month select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 8px;font-size:14px}
 .arrow{width:30px;height:30px;border-radius:50%;font-size:19px;line-height:1;color:var(--soft)}
+.reset{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:14px;white-space:nowrap}.reset:hover:not(:disabled){background:#e9e8e5}.reset:disabled{color:var(--mute);opacity:.6;cursor:default}
 .arrow:hover:not(:disabled){background:#e9e8e5}.arrow:disabled{opacity:.25;cursor:default}
 nav{display:flex;gap:20px;overflow-x:auto;padding-bottom:9px;font-size:13px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
@@ -139,7 +140,8 @@ ol.items>li{gap:10px}.trace{margin-left:0}}
 <body>
 <header><div class="wrap bar"><div class="brand">Fluxo de caixa</div>
 <div class="seg" id="users" role="group" aria-label="Usuário"></div>
-<div class="month"><button class="arrow" id="prev" aria-label="Mês anterior">‹</button><select id="month" aria-label="Mês do corte"></select><button class="arrow" id="next" aria-label="Próximo mês">›</button></div></div>
+<div class="month"><button class="arrow" id="prev" aria-label="Mês anterior">‹</button><select id="month" aria-label="Mês do corte"></select><button class="arrow" id="next" aria-label="Próximo mês">›</button></div>
+<button class="reset" id="reset" type="button">Voltar ao original</button></div>
 <nav class="wrap" id="nav" aria-label="Seções"></nav></header>
 <main class="wrap" id="main" aria-live="off"></main>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
@@ -238,7 +240,7 @@ const topRound = (x, y, w, t, r) => t <= 0 ? "" : `M${x} ${y + t}V${y + Math.min
 // ---------------------------------------------------------------- views
 function vCash(d) {
   const u = d.unexplained, r = monthL(d.ref_month);
-  return h("section", {id: "fluxo"}, h("h1", {}, "Fluxo de Caixa"), h("p", {class: "lead"}, d.lead),
+  return h("section", {id: "fluxo"}, S.msg && S.msg.sect === "fluxo" && okMsg(S.msg.text), h("h1", {}, "Fluxo de Caixa"), h("p", {class: "lead"}, d.lead),
     h("div", {class: "gap"}, h("div", {class: "t"}, h("span", {class: "big"}, pct(u.both)), h("span", {}, "do dinheiro ainda não tem explicação: ", brl(u.cents), " de ", brl(u.total), ", em todo o período")),
       h("div", {class: "meter", "aria-hidden": "true"}, [["m-unk", u.unknown], ["m-ppl", u.people], ["m-ok", 1 - u.both]].map(([c, v]) => v > 0 && h("i", {class: c, css: {flexGrow: v, flexBasis: "0"}}))),
       h("div", {class: "key"}, [["m-unk", "Sem categoria", u.unknown], ["m-ppl", "Pessoas, motivo não informado", u.people], ["m-ok", "Com categoria", 1 - u.both]].map(([c, t, v]) => h("span", {}, h("i", {class: "sw " + c}), t, " ", pct(v)))),
@@ -410,7 +412,7 @@ function vQuestions(d) {
   const Q = d.questions, g = S.msg;
   return h("section", {id: "perguntas"}, h("div", {class: "head"}, h("h2", {}, "Perguntas em aberto"), h("span", {class: "r"}, `${Q.answered.length} de ${Q.answered.length + Q.open.length} confirmadas`)),
     ["in", "out"].map(k => h("datalist", {id: "opt-" + k}, Q.options[k].map(o => h("option", {value: o})))),
-    g && g.sect !== "correcao" && okMsg(g.text || `Resposta guardada como “${g.label}”${g.new ? ", uma categoria nova" : ""}. Dinheiro sem explicação: ${pct(g.before)} → ${pct(g.after)}.`),
+    g && g.sect !== "correcao" && g.sect !== "fluxo" && okMsg(g.text || `Resposta guardada como “${g.label}”${g.new ? ", uma categoria nova" : ""}. Dinheiro sem explicação: ${pct(g.before)} → ${pct(g.after)}.`),
     Q.later > 0 && h("div", {class: "info"}, num(Q.later, "correção foi feita", "correções foram feitas"), " em um corte posterior. Em ", monthL(d.cut), Q.later === 1 ? " ela ainda não existia." : " elas ainda não existiam.", " Avance o mês para vê-la", Q.later === 1 ? "." : "s."),
     h("p", {class: "note", css: {margin: "-8px 0 22px"}}, `Uma resposta vale para as transações antigas e novas do mesmo favorecido, de ${monthL(d.cut)} em diante. Nos cortes anteriores ela não aparece. Se houver duas, vale a última que você deu.`),
     h("ol", {class: "items"}, Q.answered.map(a => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, a.name + ": " + a.label),
@@ -489,6 +491,25 @@ function open_(scope, month) {
   pane(box, scope, month || S.d.ref_month, t);
   if (!dlg.open) dlg.showModal();
 }
+function reset() {
+  const d = S.d, undo = d.undo, u = S.u, dlg = $("dlg"), err = h("div", {role: "alert"}), n = num(d.changes, "mudança", "mudanças");
+  const go = h("button", {class: "btn", type: "button", onclick: async () => {
+    go.disabled = true; err.replaceChildren();
+    try {
+      await post(undo ? "/api/undo-reset" : "/api/reset", {u});
+      for (const k of Object.keys(FLOW)) if (k.startsWith(d.user + "|")) delete FLOW[k];
+      dlg.close();
+      await load(S.u, S.m, null, () => ({sect: "fluxo", text: undo ? `${d.user}: suas mudanças estão de volta.` : `${d.user} voltou aos dados originais. Suas mudanças ficaram guardadas: use “Recuperar mudanças”, no topo, para trazê-las de volta.`}));
+      scrollTo(0, 0);
+    } catch (x) { go.disabled = false; err.replaceChildren(h("p", {class: "err"}, x.message)); }
+  }}, undo ? "Recuperar" : "Voltar ao original");
+  dlg.replaceChildren(h("div", {class: "dh"}, h("h2", {id: "dlgt"}, undo ? `Recuperar as mudanças de ${d.user}?` : `Voltar ${d.user} aos dados originais?`), h("button", {class: "x", type: "button", "aria-label": "Fechar", onclick: () => dlg.close()}, "✕")),
+    h("p", {}, undo ? "As respostas, correções e visões que você tinha antes de voltar ao original valem de novo." : `Isto tira da página ${n} que você fez em ${d.user}, em todos os meses: respostas, correções e visões. Os outros usuários não mudam.`),
+    !undo && h("p", {css: {marginTop: "8px"}}, "Uma cópia das mudanças fica guardada nesta máquina, e você pode recuperá-la."),
+    err, h("div", {class: "acts"}, go, h("button", {class: "ghost", type: "button", onclick: () => dlg.close()}, "Cancelar")));
+  if (!dlg.open) dlg.showModal();
+}
+$("reset").addEventListener("click", reset);
 $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
 
 // ---------------------------------------------------------------- the page
@@ -501,8 +522,10 @@ function foot(d) {
 function render() {
   const d = S.d;
   $("users").replaceChildren(...d.users.map(n => h("button", {type: "button", "aria-pressed": String(String(n) === String(S.u)), onclick: () => load(n, S.m, true)}, "U" + n)));
-  const gone = !!d.missing; $("nav").hidden = gone; document.querySelector(".month").hidden = gone;
+  const gone = !!d.missing; $("reset").hidden = gone; $("nav").hidden = gone; document.querySelector(".month").hidden = gone;
   if (gone) { $("main").replaceChildren(h("section", {}, h("h1", {}, "Nada para mostrar ainda"), h("p", {class: "lead"}, d.missing.text), d.missing.command && [h("p", {}, "Rode este comando do README (passo 3) e recarregue a página:"), h("p", {css: {marginTop: "12px"}}, h("code", {}, d.missing.command))])); return; }
+  const b = $("reset"); b.disabled = !d.changes && !d.undo; b.textContent = d.undo ? "Recuperar mudanças" : "Voltar ao original" + (d.changes ? ` (${d.changes})` : "");
+  b.title = b.disabled ? "Você ainda não mudou nada aqui" : "";
   document.title = `${d.user} · ${monthL(d.cut)} · Fluxo de caixa`;
   $("month").replaceChildren(...d.cuts.map(c => h("option", {value: c.slice(0, 7), selected: c === d.cut}, cap(monthL(c)))));
   const k = d.cuts.indexOf(d.cut); $("prev").disabled = k === 0; $("next").disabled = k === d.cuts.length - 1;

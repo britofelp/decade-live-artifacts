@@ -154,6 +154,38 @@ class Answers(Ui):
         self.app.reset()
         self.assertEqual(self.app.page(7, CUTS[-1])["questions"]["answered"], [])
 
+    def test_back_to_the_original_keeps_a_snapshot_that_can_be_undone(self):
+        c = CUTS[-1]
+        first = self.app.page(7, c)
+        self.assertEqual((first["changes"], first["undo"]), (0, False))
+        for undo in (False, True):
+            with self.assertRaises(ud.Refused):
+                self.app.restore(7, undo)
+        self.app.answer(7, c, self.question(c, person=True)["ref"], "Moradia")
+        changed = self.app.page(7, c)
+        self.assertEqual(changed["changes"], 1)
+        self.app.restore(7)
+        back = self.app.page(7, c)
+        self.assertTrue(back.pop("undo"))
+        self.assertEqual(back, {k: v for k, v in first.items() if k != "undo"})
+        self.app.restore(7, True)
+        self.assertEqual(self.app.page(7, c), changed)
+        self.assertEqual(self.sha(), self.before)
+
+    def test_a_second_reset_never_overwrites_the_first_snapshot(self):
+        c = CUTS[-1]
+        for name in ("Moradia", "Serviços"):
+            self.app.answer(7, c, self.question(c, person=True)["ref"], name)
+            if name == "Serviços":
+                with self.assertRaises(ud.Refused):
+                    self.app.restore(7, True)  # there are new changes: undo would drop them
+            self.app.restore(7)
+        kept = []
+        for p in self.app._snapshots(7):
+            with closing(sqlite3.connect(p)) as s:
+                kept.append(s.execute("SELECT text FROM corrections").fetchall())
+        self.assertEqual(kept, [[("Moradia",)], [("Serviços",)]])
+
 
 class Asker:
     """Fake Claude: the reply is computed from the body it was sent; every body is kept."""
@@ -431,6 +463,17 @@ class Server(Ui):
         self.assertEqual((st, json.loads(out)["cut"]), (200, CUTS[2]))
         self.assertEqual(self.req("POST", "/api/confirm", {"u": 7, "id": p["id"], "token": p["token"]}, Content_Type=js, Origin=mine)[0], 422)
         self.assertEqual(self.sha(), self.before)
+
+    def test_reset_needs_the_same_checks(self):
+        mine, js = "http://127.0.0.1:%d" % self.port, "application/json"
+        self.app.answer(7, CUTS[-1], self.question(CUTS[-1], person=True)["ref"], "Moradia")
+        for path in ("/api/reset", "/api/undo-reset"):
+            self.assertEqual(self.req("POST", path, {"u": 7}, Content_Type=js)[0], 403)
+            self.assertEqual(self.req("POST", path, {"u": 7}, Content_Type=js, Origin="http://evil.example")[0], 403)
+            self.assertEqual(self.req("GET", path + "?u=7")[0], 404)
+        self.assertEqual(self.app.page(7, None)["changes"], 1)
+        self.assertEqual(self.req("POST", "/api/reset", {"u": 7}, Content_Type=js, Origin=mine)[0], 200)
+        self.assertEqual(self.app.page(7, None)["changes"], 0)
 
     def test_errors_do_not_leak(self):
         self.assertEqual(self.req("GET", "/api/trace?u=7&row=nope")[0], 404)

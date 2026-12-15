@@ -9,6 +9,8 @@ On first use runs/u<N>/store.sqlite is copied to runs/ui/u<N>/store.sqlite witho
 (report.without). Only that copy is ever written to: an answer typed on the page never reaches the main store.
 Requests in free text go through corrections.propose on a copy of that store that stops at the month shown; the call, the
 prompt and the proposal are then kept in the UI's store with that month. Nothing applies before Confirmar.
+The button at the top puts one person back to the original: the changed copy is kept beside it as snapshot-<n>.sqlite, so
+the reset can be undone, and a new copy is made from the main store.
 The page data is in ui_data.py, the page itself in ui.html.
 
 Safety: bound to 127.0.0.1; every request needs a localhost Host header (DNS rebinding); a POST also needs the page's own
@@ -84,6 +86,48 @@ class App:
         self.views.clear()
         self.late.clear()
 
+    def _snapshots(self, n):
+        """Changed copies kept by earlier resets, oldest first."""
+        d = os.path.dirname(self._path(n))
+        found = (re.match(r"^snapshot-(\d+)\.sqlite$", f) for f in (os.listdir(d) if os.path.isdir(d) else ()))
+        return [os.path.join(d, "snapshot-%d.sqlite" % i) for i in sorted(int(m.group(1)) for m in found if m)]
+
+    @staticmethod
+    def _changes(store):
+        return store.execute("SELECT COUNT(*) FROM corrections").fetchone()[0]
+
+    def restore(self, u, undo=False):
+        """One person back to the original data, or, with undo, back to the copy the last reset set aside. Nothing is
+        deleted but an unchanged copy, so neither direction loses a change."""
+        if not self.asking.acquire(blocking=False):  # the call would store its proposal in the copy being set aside
+            raise ud.Refused("Há um pedido em andamento. Espere a resposta dele.")
+        try:
+            with self.lock:
+                n = self._user(u)
+                path, kept = self._path(n), self._snapshots(n)
+                store = self._store(n)
+                try:
+                    changes = self._changes(store)
+                finally:
+                    store.close()
+                if undo and changes:
+                    raise ud.Refused("Já há mudanças novas. Volte ao original antes de recuperar as anteriores.")
+                if undo and not kept:
+                    raise ud.Refused("Não há mudanças anteriores para recuperar.")
+                if not undo and not changes:
+                    raise ud.Refused("Não há mudanças para desfazer.")
+                if undo:
+                    os.replace(kept[-1], path)
+                else:
+                    last = int(re.search(r"(\d+)\.sqlite$", kept[-1]).group(1)) if kept else 0
+                    os.replace(path, os.path.join(os.path.dirname(path), "snapshot-%d.sqlite" % (last + 1)))
+                for k in [k for k in self.views if k[0] == n]:
+                    self.views.pop(k).conn.close()
+                self.late.pop(n, None)
+                return {"status": "restored" if undo else "reset", "changes": changes}
+        finally:
+            self.asking.release()
+
     def _store(self, n):
         """Connection to the UI's own copy for user n, made on first use from the main store (opened read-only)."""
         main, path = os.path.join(self.runs_root, "u%d" % n, "store.sqlite"), self._path(n)
@@ -158,7 +202,14 @@ class App:
         return self._with(u, cut, lambda s, v: ud.trace(v, row))
 
     def _page(self, v):
-        return dict(ud.page(v), users=self.users(), model=self.model)
+        n = int(v.user[1:])
+        store = self._store(n)
+        try:
+            changes = self._changes(store)
+        finally:
+            store.close()
+        return dict(ud.page(v), users=self.users(), model=self.model, changes=changes,
+                    undo=not changes and bool(self._snapshots(n)))
 
     def _fresh(self, n, cut):
         """The view again after something was stored for this person."""
@@ -297,7 +348,8 @@ def handler(app):
                 d = json.loads(self.rfile.read(int(size)).decode("utf-8"))
                 path = urlsplit(self.path).path
                 kind = {"/api/answer": {"u", "m", "ref", "text"}, "/api/ask": {"u", "m", "text"},
-                        "/api/confirm": {"u", "id", "token"}, "/api/discard": {"u", "id", "token"}}.get(path)
+                        "/api/confirm": {"u", "id", "token"}, "/api/discard": {"u", "id", "token"},
+                        "/api/reset": {"u"}, "/api/undo-reset": {"u"}}.get(path)
                 if kind is None:
                     return self._send(404, {"error": "Não encontrado."})
                 assert isinstance(d, dict) and kind <= set(d)
@@ -311,6 +363,8 @@ def handler(app):
             if path == "/api/answer":
                 return self._run(lambda: app.answer(d["u"], str(d["m"]), str(d["ref"]), str(d["text"]), d.get("create") is True,
                                                     choices))
+            if path in ("/api/reset", "/api/undo-reset"):
+                return self._run(lambda: app.restore(d["u"], path == "/api/undo-reset"))
             if path == "/api/ask":
                 return self._run(lambda: app.ask(d["u"], str(d["m"]), str(d["text"]), choices))
             return self._run(lambda: app.decide(d["u"], d["id"], str(d["token"]), path == "/api/confirm"))
