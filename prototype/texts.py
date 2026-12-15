@@ -13,7 +13,7 @@ import re
 from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LANGS = ("pt", "en")  # the first is the one a new visitor sees
+LANGS = ("en", "pt")  # the first is the one a new visitor sees
 NBSP = " "
 
 

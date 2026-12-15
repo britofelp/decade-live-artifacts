@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fluxo de caixa</title>
+<title>Cashflow</title>
 <link rel="stylesheet" href="/page.css" nonce="{{nonce}}">
 </head>
 <body>
-<header class="top"><div class="wrap bar"><div class="brand">Fluxo de caixa</div><span class="who" id="who"></span><button class="menubtn" id="menu" type="button" aria-expanded="false" aria-controls="side">Menu</button></div></header>
+<header class="top"><div class="wrap bar"><div class="brand">Cashflow</div><span class="who" id="who"></span><button class="menubtn" id="menu" type="button" aria-expanded="false" aria-controls="side">Menu</button></div></header>
 <div class="shell">
 <aside class="side" id="side" aria-label="Painel">
-<div class="brand">Fluxo de caixa</div><button class="x" id="shut" type="button" aria-label="Fechar o menu">✕</button>
+<div class="brand">Cashflow</div><button class="x" id="shut" type="button" aria-label="Fechar o menu">✕</button>
 <div class="seg full" id="users" role="group" aria-label="Usuário"></div>
 <div class="month"><button class="arrow" id="prev" type="button" aria-label="Mês anterior">‹</button><select id="month" aria-label="Mês do corte"></select><button class="arrow" id="next" type="button" aria-label="Próximo mês">›</button></div>
 <dl id="stats"></dl>
@@ -467,7 +467,7 @@ function render() {
   const b = $("reset"); b.disabled = !d.changes && !d.undo && !d.chat.length; b.textContent = d.undo ? "Recuperar mudanças" : "Voltar ao original" + (d.changes ? ` (${d.changes})` : "");
   panel(d);
   b.title = b.disabled ? "Você ainda não mudou nada aqui" : "";
-  document.title = `${d.user} · ${monthL(d.cut)} · Fluxo de caixa`;
+  document.title = `${d.user} · ${monthL(d.cut)} · Cashflow`;
   $("month").replaceChildren(...d.cuts.map(c => h("option", {value: c.slice(0, 7), selected: c === d.cut}, cap(monthL(c)))));
   const k = d.cuts.indexOf(d.cut); $("prev").disabled = k === 0; $("next").disabled = k === d.cuts.length - 1;
   $("main").replaceChildren(vCash(d), vMonthly(d), vSubs(d), vInsights(d), vQuestions(d),

@@ -1,5 +1,5 @@
 // Compares every figure on /explore with the saved files, in a real browser, for every user, month and pair of engines,
-// in Portuguese and in English.
+// in English, the language of a first visit, and in Portuguese.
 //
 //   python3 prototype/ui.py --port 8790 &
 //   node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790 [folder with benchmark/ and runs/benchmark] [path to Chrome]
@@ -73,7 +73,7 @@ function value(from) {
   if (top === "prompt") return "prompt";
 }
 const outcomes = from => from.startsWith("first/") ? (value(from) || []).map(r => r.outcome) : list("/" + from.split("/").slice(1).join("/"));
-let lang = "pt";  // the language being compared
+let lang = "en";  // the language being compared
 const pt = (a, b) => lang === "pt" ? a : b;
 const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, pt(".", ","));
 const cents = v => Math.round(Number(v) * 100);
@@ -129,11 +129,13 @@ const read = async l => JSON.parse((await call("Runtime.evaluate", {returnByValu
   const openings = []; for (const [e, x] of Object.entries(D.benchmark.engines)) for (const [c, runs] of Object.entries(x.cases)) for (const [n, r] of Object.entries(runs)) for (const [s, a] of Object.entries(r.answers)) openings.push([[e, c, n, s].join("/"), a.opening]);
   return JSON.stringify({openings, engines: Object.keys(D.benchmark.engines), states, seen: [...seen.keys()].map(k => k.split("\u0001")), bars, loose: [...loose], cells, E});
 }})("${l}")`})).result.value);
-const both = {pt: await read("pt"), en: await read("en")}; let got = both.pt;
+const opened = (await call("Runtime.evaluate", {returnByValue: true, expression: "document.documentElement.lang"})).result.value;  // a new browser profile: nothing saved
+const both = {en: await read("en"), pt: await read("pt")}; let got = both.en;
 child.kill(); await sleep(300); fs.rmSync(profile, {recursive: true, force: true});
 
 // ---- compare
 bad.push(...errors.map(e => "page error: " + e));
+if (opened !== "en") bad.push("a first visit opened in " + opened);
 for (const [k, o] of got.openings) openings.set(k, o);
 const address = g => new Map(g.seen.map(([from, as, text]) => [from + " (" + as + ")", text])), [P, N] = [address(both.pt), address(both.en)];
 for (const k of new Set([...P.keys(), ...N.keys()])) {
@@ -142,7 +144,7 @@ for (const k of new Set([...P.keys(), ...N.keys()])) {
   if (/\((text)\)$/.test(k) ? a !== b : plain(a, "pt") !== plain(b, "en")) bad.push(`${k}: "${a}" in Portuguese, "${b}" in English`);
 }
 let nbars = 0, figures = 0;
-for (lang of ["pt", "en"]) { got = both[lang];
+for (lang of ["en", "pt"]) { got = both[lang];
   for (const [from, as, text] of got.seen) { figures++;
     if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
     const w = want(from, as); if (w !== text) bad.push(`${lang} ${from} (${as}): page "${text}", file "${w}"`);

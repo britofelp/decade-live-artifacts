@@ -21,7 +21,7 @@ function s(tag, at, ...kids) {
 // ---------------------------------------------------------------- language: the sentences, the formats and the selector
 // TEXTS comes from /texts.js, which the server makes from texts/pt.json and texts/en.json. A missing key is an error, not a
 // blank. texts.py has the same formats for text built in Python; tests/test_texts.py runs both and compares them.
-let LANG = "pt";
+let LANG = "pt";  // until language() runs; /app does not call it yet and is in Portuguese
 const NBSP = " ";
 function T(key, values) {  // the sentence in pieces, so that a {name} can be an element
   const s = TEXTS[LANG][key];
@@ -60,8 +60,9 @@ function relabel() {
   for (const a of ["aria-label", "placeholder"]) for (const el of document.querySelectorAll(`[data-t-${a}]`)) el.setAttribute(a, t(el.getAttribute("data-t-" + a)));
 }
 // The PT | EN selector, in every [data-lang] of the page. draw runs now and after each change; the choice stays in this browser.
+// With no choice saved it is English for everyone: the browser's own language is not looked at.
 function language(draw) {
-  const saved = () => { try { return localStorage.getItem("lang") === "en" ? "en" : "pt"; } catch (e) { return "pt"; } };
+  const saved = () => { try { return localStorage.getItem("lang") === "pt" ? "pt" : "en"; } catch (e) { return "en"; } };
   const set = l => {
     LANG = l; document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
     const spoken = [...document.querySelectorAll("[aria-live=polite]")];  // a conversation is not read out again in the other language
