@@ -2,8 +2,11 @@
 Synthetic export and fake model only (the world of test_judgment)."""
 import json
 import os
+import re
+import sqlite3
 import sys
 import unittest
+import unittest.mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -27,6 +30,89 @@ class Numbers(unittest.TestCase):
         self.assertTrue(report._facts_ok({"label": "transfer_person", "m": "2026-08", "v": "12.30", "n": 3}))
         self.assertFalse(report._facts_ok({"payee": "Pix enviado ZORBLAT"}))
         self.assertFalse(report._facts_ok({"top": [{"label": "Person A"}]}))
+
+
+class Stub:
+    """A client that answers from a list; ok=False when the text is None."""
+
+    def __init__(self, texts):
+        self.texts, self.calls = list(texts), []
+
+    def call(self, model, system, prompt):
+        self.calls.append((model, system, prompt))
+        t = self.texts.pop(0)
+        return {"ok": t is not None, "text": t or "", "model_id": model, "tokens_in": 1, "tokens_out": 1,
+                "cost_usd": 0.0}
+
+
+class Prose(unittest.TestCase):
+    def setUp(self):
+        self.conn = sqlite3.connect(":memory:")
+
+    def cached(self):
+        self.conn.execute(report.SCHEMA)
+        return self.conn.execute("SELECT COUNT(*) FROM prose_cache").fetchone()[0]
+
+    def test_zero_facts_are_written_by_code_not_sent(self):
+        facts = {"rows_labelled_unknown": 5, "rows_with_no_stored_decision": 0, "previous_cut": None}
+        c = Stub(["Five transactions are labelled unknown."])
+        text, source, _ = report.prose(self.conn, c, "Unknown", "haiku", facts, "fallback")
+        sent = c.calls[0][2]
+        self.assertNotIn("rows_with_no_stored_decision", sent)
+        self.assertNotIn("previous_cut", sent)
+        self.assertIn("Each of these is zero: number of transactions never judged by a rule or a model.", text)
+        self.assertIn("Not measured: date of the previous cut", text)
+        c = Stub([])
+        self.assertEqual(report.prose(self.conn, c, "X", "haiku", {"loan_or_financing_payees": 0,
+                                                                  "correction_kinds": []}, "all zero"),
+                         ("all zero", "code", None))
+        self.assertEqual(c.calls, [])
+        self.assertTrue(report.zeroish("0.00") and report.zeroish(False) and not report.zeroish("2026-08"))
+
+    def test_every_fact_has_a_definition_in_the_prompt_and_no_key_reaches_the_prose(self):
+        with self.assertRaises(ValueError):
+            report.prose(self.conn, Stub(["x"]), "X", "haiku", {"undefined_fact": 3}, "f")
+        facts = {"categories_whose_totals_for_earlier_months_changed": 7, "rows_compared_with_previous_cut": 30}
+        c = Stub(["The categories_whose_totals_for_earlier_months_changed was 7.", "Seven categories changed: 7."])
+        text, source, _ = report.prose(self.conn, c, "Changes", "haiku", facts, "f")
+        self.assertIn("for any reason (restatements or corrections, not told apart)", c.calls[0][2])
+        self.assertIn("- rows_compared_with_previous_cut: number of transactions present at both cuts", c.calls[0][2])
+        self.assertEqual(len(c.calls), 2)  # the field name in the first reply made it ask again
+        self.assertTrue(source.startswith("model"))
+        self.assertNotIn("_", text)
+        for k in report.DEFS:
+            self.assertNotIn("{", report.DEFS[k])
+
+    def test_numbers_keep_their_sign(self):
+        facts = {"net": "-17874.50", "month": "2026-08", "n": 4}
+        self.assertTrue(report.numbers_ok("Net was R$-17874.50 in 2026-08 over 4 months.", facts))
+        self.assertTrue(report.numbers_ok("Net was -R$17,874.50.", facts))
+        self.assertFalse(report.numbers_ok("Net was R$17874.50.", facts))
+        self.assertFalse(report.numbers_ok("There were -4 months.", facts))
+        self.assertFalse(report.numbers_ok("In 2026-09 net fell.", facts))
+
+    def test_no_cache_without_a_reply_and_key_has_system_and_model_id(self):
+        facts = {"rows_labelled_unknown": 5}
+        text, source, key = report.prose(self.conn, Stub([None, None]), "U", "haiku", facts, "fallback")
+        self.assertEqual((text, source, self.cached()), ("fallback", "template (no model reply)", 0))
+        c = Stub([None, "Five are unknown: 5."])
+        report.prose(self.conn, c, "U", "haiku", facts, "fallback")
+        self.assertEqual(c.calls[0][0], report.MODEL_IDS["haiku"])
+        self.assertEqual(self.cached(), 1)
+        old = report.SYSTEM
+        try:
+            report.SYSTEM = old + " Changed."
+            _, _, key2 = report.prose(self.conn, None, "U", "haiku", facts, "fallback")
+        finally:
+            report.SYSTEM = old
+        self.assertNotEqual(key, key2)
+        with unittest.mock.patch.dict(report.MODEL_IDS, {"haiku": "another-model-id"}):
+            _, _, key3 = report.prose(self.conn, None, "U", "haiku", facts, "fallback")
+        self.assertNotEqual(key, key3)
+
+
+def section(md, title):
+    return md.split("## " + title, 1)[1].split("\n## ", 1)[0]
 
 
 class Report(Env):
@@ -54,8 +140,8 @@ class Report(Env):
 
     def test_rerun_with_unchanged_numbers_makes_no_call_and_is_byte_identical(self):
         md1, html1, p1 = self.report(self.fixture([OK] * 9))
-        self.assertEqual(len(p1), 9)
-        self.assertEqual(sum(m == "sonnet" for m, _ in p1), 1)
+        self.assertEqual(len(p1), 7)  # zero-only sections and code sections never reach the model
+        self.assertEqual(sum(m == report.MODEL_IDS["sonnet"] for m, _ in p1), 1)
         md2, html2, p2 = self.report(self.fixture([]))
         self.assertEqual(p2, [])
         self.assertEqual((md1, html1), (md2, html2))
@@ -65,7 +151,7 @@ class Report(Env):
 
     def test_a_number_not_in_the_facts_is_regenerated_once_then_templated(self):
         md, _, p = self.report(self.fixture(["Net was R$987654.32."] * 2 + [OK] * 8))
-        self.assertEqual(len(p), 10)  # the first section asked twice, the others once
+        self.assertEqual(len(p), 8)  # the first section asked twice, the other six once
         self.assertNotIn(b"987654.32", md)
         self.assertIn(b"template (check failed twice)", md)
         _, _, again = self.report(self.fixture([]))
@@ -91,6 +177,53 @@ class Report(Env):
             self.assertNotIn(CPF, p)
             facts = json.loads(p[p.index("{"):])
             self.assertTrue(report._facts_ok(facts))
+
+
+    def test_summary_ends_with_code_uncertainty_and_people_are_not_spending(self):
+        md, _, _ = self.report(self.fixture([OK] * 9))
+        md = md.decode()
+        summ = section(md, "Summary")
+        self.assertRegex(summ, r"How sure: [\d.]+% of value is labelled unknown, [\d.]+% rests on low-confidence "
+                               r"decisions, and the cold re-run has not been measured for this cut\.")
+        out = section(md, "Outflow by category")
+        self.assertNotIn("transfer_person", out)
+        self.assertNotIn("Spending by category", md)
+        self.assertIn("## Inflow by category", md)
+        people = section(md, "Transfers to people (purpose not stated)")
+        rows = [r.split(" | ") for r in people.splitlines() if re.match(r"^\| Person [A-Z]+ \|", r)]
+        last = [r.split(" | ") for r in people.splitlines() if r.startswith("| All ")][0]
+        self.assertTrue(rows)
+        for i in (1, 2, 3):
+            self.assertEqual(sum(float(r[i]) for r in rows), float(last[i]))  # every person shown: rows add up
+        self.assertEqual(float(last[3]), round(float(last[1]) - float(last[2]), 2))
+        self.assertEqual(sum(int(r[4]) for r in rows), int(last[4]))
+
+    def test_trace_ids_are_in_order(self):
+        md, _, _ = self.report("none")
+        ids = [int(x) for x in re.findall(r"\| T(\d+) \|", md.decode())]
+        self.assertEqual(ids, sorted(ids))
+        self.assertEqual(ids, list(range(1, len(ids) + 1)))
+
+    def test_demo_corrections_stay_out_of_the_numbers_and_the_log(self):
+        before, _, _ = self.report("none")
+        rc, out = self.main("--correct", "reclassify", "--cut", CUTS[-1], "--payee", PERSON, "--type", "PIX",
+                            "--direction", "out", "--min-amount", "1000", "--label", "rent", "--text", "demo: test")
+        self.assertEqual(rc, 0, out)
+        log = lambda: [self.db().execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0] for t in ("corrections",
+                                                                                              "decisions")]
+        n = log()
+        after, _, _ = self.report("none")
+        before, after = before.decode(), after.decode()
+        self.assertEqual(log(), n)  # nothing deleted, nothing added to the store's log
+        for title in ("Headline cashflow", "Outflow by category", "Transfers to people (purpose not stated)"):
+            strip = lambda t: re.sub(r" --no-demo", "", section(t, title))
+            self.assertEqual(strip(before), strip(after))
+        self.assertNotIn("| rent |", section(after, "Outflow by category"))
+        demo = section(after, "Example corrections (demonstration, chosen by a script, not by the person)")
+        self.assertIn("relabel as rent", demo)
+        self.assertIn("out rent | 0.00 | 7500.00", demo)
+        self.assertIn("not checked 3 cuts later", demo)
+        self.assertIn("--no-demo", section(after, "Outflow by category"))
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@
   python3 prototype/run.py --user 1 --cold-check --cut 2026-08-31 --model claude
   python3 prototype/run.py --user 1 --correct reclassify --cut 2026-04-30 --payee "<name>" --type PIX --label rent
   python3 prototype/run.py --user 1 --trace --label groceries --month 2026-03     (or --tx <ledger key>)
+  python3 prototype/run.py --user 1 --cut 2026-08-31 --trace --label rent --no-demo   # as the report: no demo corrections
   python3 prototype/run.py --user 1 --report --cut 2026-08-31 [--model claude]   # D2 analysis, prose cached (report.py)
 
 Outputs (git-ignored, D-008):
@@ -290,6 +291,8 @@ def main(argv=None):
     ap.add_argument("--model", default="none", help="none (default, never spends), claude, or fake:<fixture.json>")
     ap.add_argument("--cold-check", action="store_true")
     ap.add_argument("--trace", action="store_true")
+    ap.add_argument("--no-demo", action="store_true",
+                    help="with --trace: leave out demonstration corrections, as the report does (an in-memory copy)")
     ap.add_argument("--report", action="store_true", help="write runs/u<N>/report/analysis.md and .html for --cut")
     ap.add_argument("--correct", choices=("reclassify", "spread", "cancel", "track"))
     ap.add_argument("--month")
@@ -356,6 +359,9 @@ def main(argv=None):
             conn.close()
     if args.trace:
         cut = args.cut or conn.execute("SELECT MAX(cut) FROM sync_log").fetchone()[0]
+        if args.no_demo:
+            main_conn, conn = conn, report.without(conn, report.demo_ids(conn))
+            main_conn.close()
         led = build(conn, cut)
         rows = jd.resolve(conn, cut, None)
         for line in trace(conn, rows, analyse(conn, rows, led), args.label, args.month, (args.tx or [None])[0]):

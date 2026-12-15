@@ -3,10 +3,17 @@
 Every number is computed here, in plain code, from the ledger, the decision log and the analysis of the cut; each
 table row carries a trace id (T1, T2..) whose footnote gives the trace command or the decision ids behind it.
 A model writes one short paragraph per section from that section's numbers only (the facts): it never sees rows,
-descriptors or names, and _facts_ok refuses any fact string that is not a label, a month or a number. Haiku writes
-the sections, Sonnet the summary. Paragraphs are cached in the store (prose_cache), keyed by sha256 of (facts,
-prompt version, model tier), so a re-run with unchanged numbers makes 0 calls. Every number in a paragraph must be
-one of the section's facts; if not, the model is asked once more, then a template sentence is used (and cached).
+descriptors or names, and _facts_ok refuses any fact string that is not a label, a month or a number. Every fact
+sent has a one-line definition in the prompt (DEFS); a fact that is zero or not measured is never sent: code writes
+it ("Each of these is zero: .."). Haiku writes the sections, Sonnet the summary; code appends the uncertainty
+sentence to the summary. Paragraphs are cached in the store (prose_cache), keyed by sha256 of (prompt version,
+system prompt, full model id, prompt), so a re-run with unchanged numbers makes 0 calls. The check accepts a
+paragraph only if every number in it (with its sign) is one of the facts and no field name appears; it validates
+digits, not meaning. If not, the model is asked once more, then a template sentence is used. A template is cached
+only if the model replied; with no reply nothing is cached.
+Demonstration corrections (text "demo:", chosen by a script, not by the person) are left out of every number: the
+report is computed from an in-memory copy of the store without them (the store's append-only log is not touched),
+and an appendix shows each one's effect on the totals it moves.
 Names follow D-008: people are "Person A".. (stable pseudonyms from the store), merchants keep their names, the
 holder is "Holder"; a possible person behind a company id is "Business A (name withheld)".
 """
@@ -14,6 +21,7 @@ import hashlib
 import json
 import os
 import re
+import sqlite3
 import statistics
 from decimal import Decimal, InvalidOperation
 from html import escape
@@ -25,14 +33,81 @@ from analysis import _add_months, analyse
 from ledger import build
 from util import brl, canonical
 
-PROMPT_VERSION = "prose-v1"
-SYSTEM = """You write one short paragraph (two to four sentences, plain English) for one section of a person's cashflow report. You get only that section's computed numbers as JSON; a table after your paragraph shows them in full.
-Rules: use only numbers that appear in the JSON, copied exactly as written (you may put "R$" before an amount and "%" after a value whose name ends in _pct). Never compute, round, convert or invent a number, and write no other digits. Amounts are in BRL; months are YYYY-MM. Labels are category names. Do not guess what transfers with people were for, and give no advice. Reply with the paragraph only: no heading, no list, no markdown."""
+PROMPT_VERSION = "prose-v2"
+MODEL_IDS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
+SYSTEM = """You write one short paragraph (two to four sentences, plain English) for one section of a person's cashflow report. You get that section's computed numbers as JSON and a one-line definition of every field; a table after your paragraph shows them in full.
+Rules: say what each number means exactly as its definition says, and nothing more. Never write a field name. Use only numbers that appear in the JSON, copied exactly as written, including a minus sign (you may put "R$" before an amount and "%" after a value whose field name ends in _pct). Never compute, round, convert, spell out or invent a number, and write no other digits. Amounts are in BRL; months are YYYY-MM. Labels are category names. Money sent to or received from people has no stated purpose: never call it spending or income, and do not guess what it was for. Give no advice. Reply with the paragraph only: no heading, no list, no markdown."""
 FACT_STR = re.compile(r"^[a-z][a-z0-9_]*$|^\d{4}-\d{2}(-\d{2})?$|^-?\d+(\.\d+)?$")
+DATE = re.compile(r"\d{4}-\d{2}(?:-\d{2})?")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SCHEMA = """CREATE TABLE IF NOT EXISTS prose_cache (key TEXT PRIMARY KEY, section TEXT NOT NULL, model TEXT NOT NULL,
   prompt_version TEXT NOT NULL, facts TEXT NOT NULL, text TEXT NOT NULL, source TEXT NOT NULL, calls INTEGER NOT NULL,
   tokens_in INTEGER NOT NULL, tokens_out INTEGER NOT NULL, cost_usd REAL NOT NULL)"""
+DEMO = "demo:"
+
+# Every fact a prompt may carry, with the one line the model gets. Noun phrases, so code can list zero facts too.
+DEFS = {
+    "first_month": "first month with data",
+    "last_month": "newest month in this cut",
+    "months_covered": "number of months with data",
+    "inflow_all": "all money in over the months covered, including internal moves",
+    "outflow_all": "all money out over the months covered, including internal moves",
+    "net_all": "inflow_all minus outflow_all",
+    "inflow_excluding_internal_moves": "money in over the months covered, leaving out moves between the person's own "
+                                       "accounts and investments; includes money received from people",
+    "outflow_excluding_internal_moves": "money out over the months covered, leaving out moves between the person's own "
+                                        "accounts and investments; includes money sent to people",
+    "net_excluding_internal_moves": "inflow_excluding_internal_moves minus outflow_excluding_internal_moves",
+    "months_with_negative_net_excluding_internal_moves": "number of months whose net excluding internal moves is below "
+                                                         "zero",
+    "outflow_categories": "number of outflow categories (internal moves and transfers to people left out)",
+    "outflow_by_category_total": "money out across those categories (internal moves and transfers to people left out)",
+    "largest_outflow_categories": "the largest outflow categories, largest first",
+    "label": "category name",
+    "total": "money out in that category over the months covered",
+    "share_of_outflow_by_category_pct": "that category's share of outflow_by_category_total",
+    "loan_or_financing_payees": "number of loan or financing payees detected",
+    "loan_or_financing_typical_monthly": "typical monthly payment to loans or financing",
+    "fixed_debit_or_subscription_payees": "number of fixed debits or subscriptions detected",
+    "fixed_debit_or_subscription_typical_monthly": "typical monthly payment to fixed debits or subscriptions",
+    "open_card_instalment_plans": "number of card instalment plans with instalments still to come",
+    "card_instalments_due_monthly": "monthly amount of those card instalments",
+    "card_instalments_still_to_pay": "amount of those card instalments still to pay after this cut",
+    "recurring_commitments_monthly_total": "sum of the three monthly amounts above (loans, fixed debits, card "
+                                           "instalments)",
+    "people_with_transfers": "number of people money moved to or from (purpose not stated)",
+    "person_transfer_rows": "number of transfers to or from people",
+    "received_from_people": "money received from people (purpose not stated; not income)",
+    "sent_to_people": "money sent to people (purpose not stated; not spending)",
+    "net_received_from_people": "received_from_people minus sent_to_people (negative: more was sent than received)",
+    "person_transfers_share_of_all_value_pct": "money moved to or from people as a share of all money moved",
+    "rows_labelled_unknown": "number of transactions labelled unknown",
+    "value_labelled_unknown": "money in transactions labelled unknown",
+    "rows_labelled_unknown_pct": "transactions labelled unknown as a share of all transactions",
+    "value_labelled_unknown_pct": "money labelled unknown as a share of all money moved",
+    "rows_with_no_stored_decision": "number of transactions never judged by a rule or a model",
+    "previous_cut": "date of the previous cut, the one compared with",
+    "rows_new_since_previous_cut": "number of transactions first seen at this cut",
+    "decision_keys_new_since_previous_cut": "number of payees or patterns first seen at this cut",
+    "rows_compared_with_previous_cut": "number of transactions present at both cuts",
+    "label_flips_without_new_evidence": "number of transactions whose label changed with no new data and no "
+                                        "correction",
+    "rows_relabelled_by_a_correction": "number of transactions whose label changed because the person corrected it",
+    "rows_relabelled_with_a_new_row_on_the_same_key": "number of transactions whose label changed because a new "
+                                                      "transaction arrived on the same payee",
+    "closed_months_restated": "number of earlier months whose ledger totals moved since the previous cut",
+    "categories_whose_totals_for_earlier_months_changed": "number of categories whose totals for the months both cuts "
+                                                          "cover changed, for any reason (restatements or "
+                                                          "corrections, not told apart)",
+    "newest_month_inflow_all": "all money in during the newest month, including internal moves",
+    "newest_month_outflow_all": "all money out during the newest month, including internal moves",
+    "corrections_from_the_person": "number of corrections the person gave that are in force",
+    "correction_kinds": "kinds of those corrections",
+    "cancelled_inflow": "money in removed because two opposite transactions cancel out",
+    "cancelled_outflow": "money out removed because two opposite transactions cancel out",
+    "outflow_spread_into_later_months": "money out moved past this cut by a spread correction",
+    "recurring_commitments_monthly": "sum of typical monthly loans, fixed debits and card instalments",
+}
 
 
 # ------------------------------------------------------------------------------------------ prose
@@ -53,39 +128,121 @@ def _norm(s):
         return s
 
 
+def zeroish(v):
+    """Zero, empty, not measured or boolean: such a fact is written by code, never sent to the model."""
+    if v is None or isinstance(v, bool):
+        return True
+    if isinstance(v, (int, float)):
+        return v == 0
+    if isinstance(v, (list, dict)):
+        return not v
+    return bool(re.match(r"^-?\d+(\.\d+)?$", v)) and Decimal(v) == 0
+
+
+def _walk(x):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            yield k, v
+            yield from _walk(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _walk(v)
+
+
+def _keys(facts):
+    return {k for k, _ in _walk(facts)}
+
+
+def _signed(text):
+    """Numbers in the text with their sign; months/dates taken out first (YYYY-MM is not a minus)."""
+    t = text.replace("−", "-")
+    t = re.sub(r"R\$\s?", "", t)
+    dates = DATE.findall(t)
+    t = DATE.sub(" ", t)
+    out = []
+    for m in NUM.finditer(t):
+        i = m.start()
+        neg = i > 0 and t[i - 1] == "-" and (i < 2 or not t[i - 2].isalnum())
+        out.append(("-" if neg else "") + _norm(m.group()))
+    return dates, out
+
+
 def numbers_ok(text, facts):
-    """Every number in the text is one of the numbers in the facts (thousands commas and leading zeros ignored)."""
-    allowed = {_norm(n) for n in NUM.findall(json.dumps(facts, sort_keys=True))}
-    return all(_norm(n) in allowed for n in NUM.findall(text))
+    """Every number in the text, with its sign, is one of the numbers in the facts; every month is one of theirs."""
+    dates, nums = set(), set()
+    for _, v in _walk(facts):
+        if isinstance(v, (bool, dict, list)) or v is None:
+            continue
+        s = str(v)
+        if DATE.fullmatch(s):
+            dates.add(s)
+            nums.add(_norm(s[:4]))
+        elif re.fullmatch(r"-?\d+(\.\d+)?", s):
+            nums.add(_norm(s))
+    got_dates, got = _signed(text)
+    return all(d in dates for d in got_dates) and all(n in nums for n in got)
+
+
+def keys_absent(text, facts):
+    """No field name (a key with an underscore) appears in the text."""
+    return not [k for k in _keys(facts) if "_" in k and k in text]
+
+
+def zero_sentence(facts):
+    zero = [k for k, v in facts.items() if zeroish(v) and v is not None]
+    none = [k for k, v in facts.items() if v is None]
+    out = []
+    if zero:
+        out.append("Each of these is zero: %s." % "; ".join(DEFS[k] for k in sorted(zero)))
+    if none:
+        out.append("Not measured: %s." % "; ".join(DEFS[k] for k in sorted(none)))
+    return " ".join(out)
+
+
+def prompt_for(section, facts):
+    lines = ["Section: %s" % section, "What each field means:"]
+    lines += ["- %s: %s" % (k, DEFS[k]) for k in sorted(_keys(facts))]
+    return "\n".join(lines) + "\nNumbers (JSON):\n" + canonical(facts).decode("utf-8")
 
 
 def prose(conn, client, section, tier, facts, fallback):
-    """-> (text, source, cache key). source: model, template (check failed twice) or template (model off)."""
+    """-> (text, source, cache key or None). source: model, template (check failed twice), template (model off),
+    or code (no model for this section, or every fact is zero)."""
     if not _facts_ok(facts):
         raise ValueError("a fact is not a label, month or number: refusing to build the prompt")
+    missing = sorted(k for k in _keys(facts) if k not in DEFS)
+    if missing:
+        raise ValueError("facts without a definition: %s" % ", ".join(missing))
+    send = {k: v for k, v in facts.items() if not zeroish(v)}
+    if tier is None or not send:
+        return fallback, "code", None
+    tail = zero_sentence(facts)
+    model_id = MODEL_IDS[tier]
     conn.execute(SCHEMA)
-    body = canonical(facts).decode("utf-8")
-    key = hashlib.sha256(("%s|%s|%s" % (PROMPT_VERSION, tier, body)).encode("utf-8")).hexdigest()
+    prompt = prompt_for(section, send)
+    key = hashlib.sha256(("%s|%s|%s|%s" % (PROMPT_VERSION, SYSTEM, model_id, prompt)).encode("utf-8")).hexdigest()
     hit = conn.execute("SELECT text, source FROM prose_cache WHERE key=?", (key,)).fetchone()
     if hit:
         return hit[0], hit[1], key
     if client is None:
         return fallback, "template (model off)", key
-    prompt = "Section: %s\nNumbers (JSON):\n%s" % (section, body)
-    text, source, spent = fallback, "template (check failed twice)", {"calls": 0, "tokens_in": 0, "tokens_out": 0,
-                                                                     "cost_usd": 0.0}
+    text, source, replied = fallback, "template (check failed twice)", False
+    spent = {"calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
     for _ in range(2):
-        r = client.call(tier, SYSTEM, prompt)
+        r = client.call(model_id, SYSTEM, prompt)
         spent["calls"] += 1
         for k in ("tokens_in", "tokens_out", "cost_usd"):
             spent[k] += r[k]
         t = " ".join(r["text"].split())
-        if r["ok"] and t and numbers_ok(t, facts):
-            text, source = t, "model (%s)" % r["model_id"]
+        replied = replied or (r["ok"] and bool(t))
+        if r["ok"] and t and numbers_ok(t, send) and keys_absent(t, facts):
+            text, source = (t + " " + tail).strip(), "model (%s)" % r["model_id"]
             break
+    if not replied:
+        return text, "template (no model reply)", key
     conn.execute("INSERT INTO prose_cache VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                 (key, section, tier, PROMPT_VERSION, body, text, source, spent["calls"], spent["tokens_in"],
-                  spent["tokens_out"], spent["cost_usd"]))
+                 (key, section, model_id, PROMPT_VERSION, canonical(send).decode("utf-8"), text, source,
+                  spent["calls"], spent["tokens_in"], spent["tokens_out"], spent["cost_usd"]))
     conn.commit()
     return text, source, key
 
@@ -93,6 +250,27 @@ def prose(conn, client, section, tier, facts, fallback):
 # ------------------------------------------------------------------------------------------ numbers
 def pct(x):
     return "%.1f" % (100 * x)
+
+
+def demo_ids(conn):
+    return [r[0] for r in conn.execute("SELECT id FROM corrections WHERE text LIKE ? ORDER BY id", (DEMO + "%",))]
+
+
+def without(conn, drop):
+    """In-memory copy of the store minus the given corrections and the decisions they made. The store itself is
+    untouched: its log stays append-only; only the throwaway copy loses rows."""
+    mem = sqlite3.connect(":memory:")
+    conn.commit()
+    conn.backup(mem)
+    drop = sorted(drop)
+    if drop:
+        q = ",".join("?" * len(drop))
+        for t in ("decisions", "corrections"):
+            mem.execute("DROP TRIGGER IF EXISTS %s_no_delete" % t)
+        mem.execute("DELETE FROM decisions WHERE correction IN (%s)" % q, drop)
+        mem.execute("DELETE FROM corrections WHERE id IN (%s)" % q, drop)
+        mem.commit()
+    return mem
 
 
 def _instalments(conn, rows):
@@ -122,11 +300,11 @@ def _at(conn, cut, user):
 
 
 class Report:
-    def __init__(self, n, cut):
-        self.n, self.cut, self.blocks, self.traces = n, cut, [], 0
+    def __init__(self, n, cut, flag=""):
+        self.n, self.cut, self.blocks, self.traces, self.flag = n, cut, [], 0, flag
 
-    def cmd(self, *a):
-        return "`python3 prototype/run.py --user %d %s`" % (self.n, " ".join(a))
+    def cmd(self, *a, flag=True):
+        return "`python3 prototype/run.py --user %d %s%s`" % (self.n, " ".join(a), self.flag if flag else "")
 
     def t(self, notes, text):
         self.traces += 1
@@ -134,75 +312,153 @@ class Report:
         return "T%d" % self.traces
 
 
+def _cat_totals(an):
+    return {(c["direction"], c["label"]): Decimal(c["total"]) for c in an["categories"]}
+
+
+def _holds_later(check_root, kind, params, later=3):
+    """The same correction in the corrections-check store: (given at, cut `later` cuts on, rows hit then, rows hit
+    later), or None if that store or cut is not there."""
+    p = os.path.join(check_root, "store.sqlite")
+    if not os.path.exists(p):
+        return None
+    c = sqlite3.connect(p)
+    try:
+        row = c.execute("SELECT id, cut FROM corrections WHERE kind=? AND params=?", (kind, params)).fetchone()
+        if not row:
+            return None
+        cid, given = row
+        cuts = sorted(d[4:] for d in os.listdir(check_root) if d.startswith("cut-")
+                      and os.path.exists(os.path.join(check_root, d, "analysis.json")))
+        if given not in cuts or cuts.index(given) + later >= len(cuts):
+            return None
+
+        def hit(k):
+            with open(os.path.join(check_root, "cut-" + k, "analysis.json"), encoding="utf-8") as f:
+                an = json.load(f)
+            if not any(x["id"] == cid for x in an["corrections"]):
+                return 0
+            if kind == "cancel":
+                return sum(1 for r in an["rows"] if r["cancelled_by"] == cid)
+            if kind == "spread":
+                return sum(1 for r in an["rows"] if r["spread_by"] == cid)
+            if kind == "track":
+                return sum(t["rows"] for t in an["themes"] if t["correction"] == cid)
+            ids = {i for (i,) in c.execute("SELECT id FROM decisions WHERE correction=? AND cut<=?", (cid, k))}
+            return sum(1 for r in an["rows"] if r["decision"] in ids)
+        end = cuts[cuts.index(given) + later]
+        return given, end, hit(given), hit(end)
+    finally:
+        c.close()
+
+
+def _what(c, p, an, rows, decided):
+    if c["kind"] == "reclassify":
+        return "relabel as %s" % p["label"], [e for e in rows if e["decision"] in decided]
+    if c["kind"] == "spread":
+        return "spread over %d months" % p["months"], [r for r in an["rows"] if r["spread_by"] == c["id"]]
+    if c["kind"] == "cancel":
+        return "two opposite transactions cancel out", [r for r in an["rows"] if r["cancelled_by"] == c["id"]]
+    th = [t for t in an["themes"] if t["correction"] == c["id"]][0]
+    return "track theme %s" % th["theme"], [None] * th["rows"]
+
+
 def compute(conn, user, n, cut, out_root):
-    """-> (report skeleton, {section: (title, facts, fallback, tier)}). Plain code only."""
+    """-> (report skeleton, {section: (title, facts, fallback, tier)}). Plain code only. Numbers come from a copy of
+    the store without the demonstration corrections; the appendix shows those one by one."""
+    demo = demo_ids(conn)
+    base = without(conn, demo)
     prev = _add_months(cut[:7], -1)
-    prev_cut = conn.execute("SELECT MAX(cut) FROM sync_log WHERE cut<?", (cut,)).fetchone()[0]
-    p_an = _at(conn, prev_cut, user)[2] if prev_cut else None
-    led, rows, an = _at(conn, cut, user)  # built last, so the store's derived ledger is this cut's
-    R, S = Report(n, cut), {}
-    conf = dict(conn.execute("SELECT id, confidence FROM decisions"))
+    prev_cut = base.execute("SELECT MAX(cut) FROM sync_log WHERE cut<?", (cut,)).fetchone()[0]
+    p_an = _at(base, prev_cut, user)[2] if prev_cut else None
+    led, rows, an = _at(base, cut, user)  # built last, so the copy's derived ledger is this cut's
+    R, S = Report(n, cut, " --no-demo" if demo else ""), {}
+    conf = dict(base.execute("SELECT id, confidence FROM decisions"))
     live = [e for e in rows if e["key"] not in {r["row"] for r in an["rows"] if r["cancelled_by"]}]
     internal = set(jd.INTERNAL)
     cm = cut[:7]
+    total_v = sum(e["cents"] for e in rows) or 1
 
     # headline
     by = {m: {"in": 0, "out": 0, "xin": 0, "xout": 0} for m in an["months"]}
+    big = {}
     for c in an["categories"]:
         for m, v in c["months"].items():
             c_ = int(Decimal(v) * 100)
             by[m][c["direction"]] += c_
             if not c["internal_move"]:
                 by[m]["x" + c["direction"]] += c_
+            big[m] = min(big.get(m, (1, "")), (-c_, c["label"]))
     notes, trows = [], []
     for m in an["months"]:
         b = by[m]
         trows.append([m, brl(b["in"]), brl(b["out"]), brl(b["in"] - b["out"]), brl(b["xin"]), brl(b["xout"]),
-                      brl(b["xin"] - b["xout"]), R.t(notes, "%s: sum of the %s column of the category tables; trace one "
-                                                     "cell with %s" % (m, m, R.cmd("--cut", cut, "--trace --label <label> "
-                                                                                   "--month", m)))])
+                      brl(b["xin"] - b["xout"]), R.t(notes, "%s: sum of the %s column of the category tables; its "
+                                                     "largest cell: %s" % (m, m, R.cmd("--cut", cut, "--trace --label",
+                                                                                         big[m][1], "--month", m)))])
     tot = {k: sum(b[k] for b in by.values()) for k in ("in", "out", "xin", "xout")}
     trows.append(["Total", brl(tot["in"]), brl(tot["out"]), brl(tot["in"] - tot["out"]), brl(tot["xin"]),
                   brl(tot["xout"]), brl(tot["xin"] - tot["xout"]), ""])
     neg = [m for m in an["months"] if by[m]["xin"] < by[m]["xout"]]
-    facts = {"first_month": an["months"][0] if an["months"] else None, "last_month": cm, "months": len(an["months"]),
-             "inflow": brl(tot["in"]), "outflow": brl(tot["out"]), "net": brl(tot["in"] - tot["out"]),
+    facts = {"first_month": an["months"][0] if an["months"] else None, "last_month": cm,
+             "months_covered": len(an["months"]),
+             "inflow_all": brl(tot["in"]), "outflow_all": brl(tot["out"]), "net_all": brl(tot["in"] - tot["out"]),
              "inflow_excluding_internal_moves": brl(tot["xin"]), "outflow_excluding_internal_moves": brl(tot["xout"]),
              "net_excluding_internal_moves": brl(tot["xin"] - tot["xout"]),
              "months_with_negative_net_excluding_internal_moves": len(neg)}
-    S["headline"] = ("Headline cashflow", facts, "Over %d months, inflow excluding internal moves was R$%s and outflow "
-                     "R$%s, a net of R$%s." % (facts["months"], facts["inflow_excluding_internal_moves"],
-                                               facts["outflow_excluding_internal_moves"],
-                                               facts["net_excluding_internal_moves"]), "haiku")
+    S["headline"] = ("Headline cashflow", facts, "Over %d months, money in excluding internal moves was R$%s and money "
+                     "out R$%s, a net of R$%s." % (facts["months_covered"], facts["inflow_excluding_internal_moves"],
+                                                   facts["outflow_excluding_internal_moves"],
+                                                   facts["net_excluding_internal_moves"]), "haiku")
     R.blocks.append(("headline", [
-        ("p", "Amounts in BRL, after the corrections listed below. Internal moves (own transfers, investment moves, "
-              "card bills with no matching bill, currency exchange) are money moving between the holder's own pockets; "
-              "the right-hand columns leave them out."),
+        ("p", "Amounts in BRL, after the person's own corrections (demonstration corrections are left out; see the "
+              "appendix). Internal moves (own transfers, investment moves, card bills with no matching bill, currency "
+              "exchange) are money moving between the holder's own pockets; the right-hand columns leave them out. "
+              "Transfers to and from people stay in those columns: they have their own section below."),
         ("table", ["Month", "Inflow", "Outflow", "Net", "Inflow excl. internal", "Outflow excl. internal",
                    "Net excl. internal", "Trace"], trows)], notes))
 
-    # spending by category
-    spend = sorted((c for c in an["categories"] if c["direction"] == "out" and not c["internal_move"]),
-                   key=lambda c: (-Decimal(c["total"]), c["label"]))
+    # outflow and inflow by category (transfers with people have their own section)
+    def by_cat(direction):
+        return sorted((c for c in an["categories"] if c["direction"] == direction and not c["internal_move"]
+                       and c["label"] != "transfer_person"), key=lambda c: (-Decimal(c["total"]), c["label"]))
+    spend = by_cat("out")
     st = sum(Decimal(c["total"]) for c in spend) or Decimal(1)
     notes, trows = [], []
     for c in spend:
         trows.append([c["label"], c["total"], pct(Decimal(c["total"]) / st), c["months"].get(cm, "0.00"),
                       R.t(notes, R.cmd("--cut", cut, "--trace --label", c["label"]))])
-    facts = {"categories": len(spend), "spending_total": brl(int(st * 100)) if spend else "0.00",
-             "top": [{"label": c["label"], "total": c["total"], "share_pct": pct(Decimal(c["total"]) / st)}
-                     for c in spend[:5]]}
-    S["spending"] = ("Spending by category", facts, "Spending outside internal moves totals R$%s across %d categories; "
-                     "the table ranks them." % (facts["spending_total"], len(spend)), "haiku")
-    R.blocks.append(("spending", [("table", ["Category", "Total", "Share of spending %", "In %s" % cm, "Trace"], trows)],
-                     notes))
+    facts = {"outflow_categories": len(spend), "outflow_by_category_total": brl(int(st * 100)) if spend else "0.00",
+             "largest_outflow_categories": [{"label": c["label"], "total": c["total"],
+                                             "share_of_outflow_by_category_pct": pct(Decimal(c["total"]) / st)}
+                                            for c in spend[:5]]}
+    S["outflow"] = ("Outflow by category", facts, "Money out across %d categories, leaving out internal moves and "
+                    "transfers to people, totals R$%s; the table ranks them." % (len(spend),
+                                                                                 facts["outflow_by_category_total"]),
+                    "haiku")
+    R.blocks.append(("outflow", [
+        ("p", "Money out by category, leaving out internal moves and transfers to people (see their own section)."),
+        ("table", ["Category", "Total", "Share of outflow by category %", "In %s" % cm, "Trace"], trows)], notes))
+    inc = by_cat("in")
+    it = sum(Decimal(c["total"]) for c in inc) or Decimal(1)
+    notes, trows = [], []
+    for c in inc:
+        trows.append([c["label"], c["total"], pct(Decimal(c["total"]) / it), c["months"].get(cm, "0.00"),
+                      R.t(notes, R.cmd("--cut", cut, "--trace --label", c["label"]))])
+    S["inflow"] = ("Inflow by category", {}, "Money in across %d categories, leaving out internal moves and transfers "
+                   "from people, totals R$%s%s." % (len(inc), brl(int(it * 100)) if inc else "0.00",
+                                                    "; the largest is %s at R$%s" % (inc[0]["label"], inc[0]["total"])
+                                                    if inc else ""), None)
+    R.blocks.append(("inflow", [
+        ("p", "Money in by category, leaving out internal moves and transfers from people (see their own section)."),
+        ("table", ["Category", "Total", "Share of inflow by category %", "In %s" % cm, "Trace"], trows)], notes))
 
     # recurring commitments
-    inst = _instalments(conn, live)
+    inst = _instalments(base, live)
     last6 = [_add_months(cm, -i) for i in range(5, -1, -1)]
     plans = {}
     for e in live:
-        if e["key"] in inst and e["direction"] == "out" and e["month"] in (cm, prev):
+        if e["key"] in inst and e["direction"] == "out" and e["month"] in (cm, prev) and e["cents"] > 0:
             k, (i, tot_n) = (e["dkey"], e["cents"], inst[e["key"]][1]), inst[e["key"]]
             if i < tot_n and (k not in plans or plans[k][0] < i):
                 plans[k] = (i, tot_n, e)
@@ -211,7 +467,7 @@ def compute(conn, user, n, cut, out_root):
         if (e["direction"] == "out" and e["label"] not in internal and e["key"] not in inst and e["month"] in last6
                 and not e["dkey"].startswith(("row:", "label:"))):
             groups.setdefault(e["dkey"], []).append(e)
-    notes, rec_rows, loans, fixed = [], [], [], []
+    notes, recs, loans, fixed = [], [], [], []
     for k in sorted(groups):
         g = groups[k]
         months = {}
@@ -225,12 +481,13 @@ def compute(conn, user, n, cut, out_root):
             continue
         ids = sorted({e["decision"] for e in g if e["decision"]})
         (loans if is_loan else fixed).append(med)
-        rec_rows.append(["loan or financing" if is_loan else "fixed debit or subscription", g[0]["name"], g[0]["label"],
-                         "%d of 6" % len(months), brl(med), brl(months.get(cm, 0)),
-                         R.t(notes, "decision %s; %s" % (", ".join("#%d" % i for i in ids) or "none",
-                                                        R.cmd("--cut", cut, "--trace --label", g[0]["label"], "--month",
-                                                              cm)))])
-    rec_rows.sort(key=lambda r: (r[0], -Decimal(r[4]), r[1]))
+        recs.append(("loan or financing" if is_loan else "fixed debit or subscription", g[0]["name"], g[0]["label"],
+                     len(months), med, months.get(cm, 0), ids, max(months)))
+    recs.sort(key=lambda r: (r[0], -r[4], r[1]))
+    rec_rows = [[kind, name, label, "%d of 6" % nm, brl(med), brl(now),
+                 R.t(notes, "decision %s; %s" % (", ".join("#%d" % i for i in ids) or "none",
+                                                R.cmd("--cut", cut, "--trace --label", label, "--month", last)))]
+                for kind, name, label, nm, med, now, ids, last in recs]
     plan_rows = []
     for k in sorted(plans, key=lambda k: (-(plans[k][1] - plans[k][0]) * k[1], k))[:15]:
         i, tot_n, e = plans[k]
@@ -238,24 +495,27 @@ def compute(conn, user, n, cut, out_root):
                           brl((tot_n - i) * e["cents"]),
                           R.t(notes, "decision #%s; %s" % (e["decision"], R.cmd("--cut", cut, "--trace --label",
                                                                                e["label"], "--month", e["month"])))])
-    facts = {"loans_or_financing": len(loans), "loans_monthly": brl(sum(loans)),
-             "fixed_debits_or_subscriptions": len(fixed), "fixed_monthly": brl(sum(fixed)),
-             "card_instalment_plans_open": len(plans), "card_instalments_monthly": brl(sum(k[1] for k in plans)),
+    facts = {"loan_or_financing_payees": len(loans), "loan_or_financing_typical_monthly": brl(sum(loans)),
+             "fixed_debit_or_subscription_payees": len(fixed),
+             "fixed_debit_or_subscription_typical_monthly": brl(sum(fixed)),
+             "open_card_instalment_plans": len(plans), "card_instalments_due_monthly": brl(sum(k[1] for k in plans)),
              "card_instalments_still_to_pay": brl(sum((p[1] - p[0]) * k[1] for k, p in plans.items())),
-             "total_monthly": brl(sum(loans) + sum(fixed) + sum(k[1] for k in plans))}
+             "recurring_commitments_monthly_total": brl(sum(loans) + sum(fixed) + sum(k[1] for k in plans))}
     S["recurring"] = ("Recurring commitments", facts, "Recurring commitments come to about R$%s a month: R$%s in loans "
                       "or financing, R$%s in fixed debits or subscriptions and R$%s in card instalments." % (
-                          facts["total_monthly"], facts["loans_monthly"], facts["fixed_monthly"],
-                          facts["card_instalments_monthly"]), "haiku")
+                          facts["recurring_commitments_monthly_total"], facts["loan_or_financing_typical_monthly"],
+                          facts["fixed_debit_or_subscription_typical_monthly"],
+                          facts["card_instalments_due_monthly"]), "haiku")
     R.blocks.append(("recurring", [
         ("p", "Detected from the decision keys: a payee paid in at least 3 of the last 6 months (%s to %s), still paid in "
               "the last two, with month totals within 20%% of each other (loans: any amount). Card instalments come "
-              "from the instalment fields of the card rows (instalment n of total) with instalments still to come; the "
-              "15 largest by amount still to pay are shown, of %d open plans." % (last6[0], cm, len(plans))),
+              "from the instalment fields of the card rows (instalment n of total, amount above zero) with "
+              "instalments still to come; the 15 largest by amount still to pay are shown, of %d open plans."
+         % (last6[0], cm, len(plans))),
         ("table", ["Kind", "Payee", "Label", "Months paid", "Typical month", "In %s" % cm, "Trace"], rec_rows),
         ("table", ["Kind", "Merchant", "Label", "Instalment", "Monthly", "Still to pay", "Trace"], plan_rows)], notes))
 
-    # person transfers
+    # transfers to and from people
     people = {}
     for e in live:
         if e["label"] == "transfer_person":
@@ -268,19 +528,25 @@ def compute(conn, user, n, cut, out_root):
     order = sorted(people, key=lambda k: (-(people[k]["in"] + people[k]["out"]), k))
     for name in order[:15]:
         p = people[name]
-        trows.append([name, brl(p["in"]), brl(p["out"]), p["rows"], len(p["months"]),
+        trows.append([name, brl(p["in"]), brl(p["out"]), brl(p["in"] - p["out"]), p["rows"], len(p["months"]),
                       R.t(notes, "decision %s; %s" % (", ".join("#%d" % i for i in sorted(x for x in p["dec"] if x)),
                                                       R.cmd("--cut", cut, "--trace --label transfer_person")))])
-    pn = an["purpose_not_stated"]
-    facts = {"people": len(people), "rows": pn["rows"], "value": pn["value"], "value_share_pct": pct(pn["value_share"]),
-             "inflow": brl(sum(p["in"] for p in people.values())), "outflow": brl(sum(p["out"] for p in people.values()))}
-    S["people"] = ("Transfers with people", facts, "Transfers with %d people total R$%s (%s%% of all value); the data "
-                   "does not say what they were for." % (len(people), pn["value"], facts["value_share_pct"]), "haiku")
+    p_in, p_out = sum(p["in"] for p in people.values()), sum(p["out"] for p in people.values())
+    trows.append(["All %d people" % len(people), brl(p_in), brl(p_out), brl(p_in - p_out),
+                  sum(p["rows"] for p in people.values()), len({m for p in people.values() for m in p["months"]}), ""])
+    facts = {"people_with_transfers": len(people), "person_transfer_rows": sum(p["rows"] for p in people.values()),
+             "received_from_people": brl(p_in), "sent_to_people": brl(p_out),
+             "net_received_from_people": brl(p_in - p_out),
+             "person_transfers_share_of_all_value_pct": pct((p_in + p_out) / total_v)}
+    S["people"] = ("Transfers to people (purpose not stated)", facts, "R$%s went to and R$%s came from %d people; the "
+                   "data does not say what for." % (facts["sent_to_people"], facts["received_from_people"],
+                                                    len(people)), "haiku")
     R.blocks.append(("people", [
-        ("p", "Purpose not stated: the bank data names the person but not why money moved, so these rows are not "
-              "called rent, loans or family support unless a correction says so. Largest %d of %d people shown."
+        ("p", "Purpose not stated: the bank data names the person but not why money moved, so these transfers are not "
+              "counted as spending or income, and not called rent, loans or family support unless the person says "
+              "so. Net is received minus sent. Largest %d of %d people shown; the last row covers all of them."
          % (min(15, len(people)), len(people))),
-        ("table", ["Person", "Received from", "Sent to", "Rows", "Months", "Trace"], trows)], notes))
+        ("table", ["Person", "Received from", "Sent to", "Net", "Rows", "Months", "Trace"], trows)], notes))
 
     # unknown share
     notes = []
@@ -291,14 +557,14 @@ def compute(conn, user, n, cut, out_root):
             k = kinds.setdefault(e["kind"], [0, 0])
             k[0] += 1
             k[1] += e["cents"]
-    total_v = sum(e["cents"] for e in rows) or 1
     trows = [[k, v[0], brl(v[1]), pct(v[1] / total_v), R.t(notes, R.cmd("--cut", cut, "--trace --label unknown"))]
              for k, v in sorted(kinds.items())]
     trows.append(["all", u["rows"], u["value"], pct(u["value_share"]), ""])
-    facts = {"unknown_rows": u["rows"], "unknown_value": u["value"], "unknown_rows_pct": pct(u["rows_share"]),
-             "unknown_value_pct": pct(u["value_share"]), "unknown_rows_where_no_model_was_available": un["rows"]}
-    S["unknown"] = ("What we could not label", facts, "%s rows worth R$%s (%s%% of value) are labelled unknown." % (
-        u["rows"], u["value"], facts["unknown_value_pct"]), "haiku")
+    facts = {"rows_labelled_unknown": u["rows"], "value_labelled_unknown": u["value"],
+             "rows_labelled_unknown_pct": pct(u["rows_share"]), "value_labelled_unknown_pct": pct(u["value_share"]),
+             "rows_with_no_stored_decision": un["rows"]}
+    S["unknown"] = ("What we could not label", facts, "%s transactions worth R$%s (%s%% of all money moved) are "
+                    "labelled unknown." % (u["rows"], u["value"], facts["value_labelled_unknown_pct"]), "haiku")
     R.blocks.append(("unknown", [
         ("p", "Unknown is a deliberate label: when the evidence does not say what money was for, the row stays "
               "unknown rather than guessed (R3). A counterparty whose name is withheld "
@@ -323,32 +589,36 @@ def compute(conn, user, n, cut, out_root):
         new_rows = len({r["row"] for r in an["rows"]} - {r["row"] for r in p_an["rows"]})
         new_keys = len({r["key"] for r in an["rows"]} - {r["key"] for r in p_an["rows"]})
         rest = led["restated_closed_months"]
-        facts = {"previous_cut": prev_cut, "new_rows": new_rows, "new_decision_keys": new_keys,
-                 "rows_compared": fl["compared"], "label_flips": len(fl["flips"]),
-                 "labels_changed_by_correction": fl["changed_by_correction"],
-                 "labels_changed_with_new_rows_on_key": len(fl["changed_with_new_rows_on_key"]),
+        facts = {"previous_cut": prev_cut, "rows_new_since_previous_cut": new_rows,
+                 "decision_keys_new_since_previous_cut": new_keys,
+                 "rows_compared_with_previous_cut": fl["compared"], "label_flips_without_new_evidence": len(fl["flips"]),
+                 "rows_relabelled_by_a_correction": fl["changed_by_correction"],
+                 "rows_relabelled_with_a_new_row_on_the_same_key": len(fl["changed_with_new_rows_on_key"]),
                  "closed_months_restated": len(rest),
-                 "categories_whose_earlier_months_changed": len(diffs),
-                 "new_month_inflow": brl(sum(int(Decimal(c["months"].get(cm, "0")) * 100)
-                                                              for c in an["categories"] if c["direction"] == "in")),
-                 "new_month_outflow": brl(sum(int(Decimal(c["months"].get(cm, "0")) * 100)
-                                              for c in an["categories"] if c["direction"] == "out"))}
+                 "categories_whose_totals_for_earlier_months_changed": len(diffs),
+                 "newest_month_inflow_all": brl(sum(int(Decimal(c["months"].get(cm, "0")) * 100)
+                                                    for c in an["categories"] if c["direction"] == "in")),
+                 "newest_month_outflow_all": brl(sum(int(Decimal(c["months"].get(cm, "0")) * 100)
+                                                     for c in an["categories"] if c["direction"] == "out"))}
         blocks.append(("table", ["What", "Count"], [
             ["new rows since %s" % prev_cut, new_rows], ["new decision keys", new_keys],
             ["rows compared with the previous cut", fl["compared"]],
             ["label changed with no new evidence (flip)", len(fl["flips"])],
-            ["label changed by a correction", fl["changed_by_correction"]],
+            ["label changed by a correction from the person", fl["changed_by_correction"]],
             ["label changed with a new row on the same key", len(fl["changed_with_new_rows_on_key"])]]))
         blocks.append(("p", "Restatements: closed months whose ledger totals moved since the previous cut (rows seen "
-                            "late, or rows that turned out to be mirrors of a bill payment). Disclosed, never silent."))
+                            "late, or rows that turned out to be mirrors of a bill payment). Disclosed, never silent. "
+                            "These are ledger totals, before corrections; the headline table is after the person's "
+                            "corrections, so the two differ only where a correction moves money (a spread or a "
+                            "cancel)."))
         blocks.append(("table", ["Month", "Inflow before", "Inflow now", "Outflow before", "Outflow now", "Why (rows)",
                                  "Trace"],
                        [[r["month"], r["inflow_before"], r["inflow_after"], r["outflow_before"], r["outflow_after"],
                          "; ".join("%s: %d" % kv for kv in sorted(r["causes"].items())),
                          R.t(notes, "runs/u%d/cut-%s/ledger.json#restated_closed_months" % (n, cut))] for r in rest]
                        or [["none", "", "", "", "", "", ""]]))
-        blocks.append(("p", "Category totals over the months both cuts cover (to %s) that changed, largest first: "
-                            "restatements and corrections show up here." % prev_cut[:7]))
+        blocks.append(("p", "Category totals over the months both cuts cover (to %s) that changed, largest first. "
+                            "Restatements and corrections both show up here and are not told apart." % prev_cut[:7]))
         blocks.append(("table", ["Direction", "Category", "At %s" % prev_cut, "Now", "Trace"],
                        [[d, l, brl(int(a * 100)), brl(int(b * 100)),
                          R.t(notes, "%s vs %s" % (R.cmd("--cut", prev_cut, "--trace --label", l),
@@ -362,44 +632,32 @@ def compute(conn, user, n, cut, out_root):
     S["changes"] = ("What changed since the last cut", facts, fb, "haiku")
     R.blocks.append(("changes", blocks, notes))
 
-    # corrections
+    # corrections from the person (demonstrations are in the appendix)
     notes, trows = [], []
     user_dec = {}
-    for i, c in conn.execute("SELECT id, correction FROM decisions WHERE correction IS NOT NULL AND cut<=?", (cut,)):
+    for i, c in base.execute("SELECT id, correction FROM decisions WHERE correction IS NOT NULL AND cut<=?", (cut,)):
         user_dec.setdefault(c, set()).add(i)
-    texts = dict(conn.execute("SELECT id, COALESCE(text, '') FROM corrections"))
-    params = {c["id"]: c["params"] for c in dec.corrections(conn, cut)}
+    params = {c["id"]: c["params"] for c in dec.corrections(base, cut)}
     for c in an["corrections"]:
-        p = params[c["id"]]
-        if c["kind"] == "reclassify":
-            hit = [e for e in rows if e["decision"] in user_dec.get(c["id"], ())]
-            what = "relabel as %s" % p["label"]
-        elif c["kind"] == "spread":
-            hit = [r for r in an["rows"] if r["spread_by"] == c["id"]]
-            what = "spread over %d months" % p["months"]
-        elif c["kind"] == "cancel":
-            hit = [r for r in an["rows"] if r["cancelled_by"] == c["id"]]
-            what = "two opposite transactions cancel out"
-        else:
-            th = [t for t in an["themes"] if t["correction"] == c["id"]][0]
-            hit, what = [None] * th["rows"], "track theme %s (total %s)" % (th["theme"], th["total"])
+        what, hit = _what(c, params[c["id"]], an, rows, user_dec.get(c["id"], ()))
         val = brl(sum(x["cents"] for x in hit if x)) if c["kind"] != "track" else ""
-        trows.append(["#%d" % c["id"], c["kind"], what, c["cut"],
-                      "demonstration (script)" if texts.get(c["id"], "").startswith("demo:") else "user",
-                      len(hit), val, R.t(notes, "correction #%d; decisions %s" % (
-                          c["id"], ", ".join("#%d" % i for i in sorted(user_dec.get(c["id"], ()))) or "none (acts on "
-                          "the view)"))])
-    facts = {"corrections": len(an["corrections"]), "kinds": sorted({c["kind"] for c in an["corrections"]}),
-             "cancelled_value": an["cancelled"], "spread_into_later_months": an["spread_into_later_months"]}
-    S["corrections"] = ("Corrections applied", facts, "%d corrections are in force; each holds at every later cut "
-                        "without being restated." % len(an["corrections"]), "haiku")
+        trows.append(["#%d" % c["id"], c["kind"], what, c["cut"], len(hit), val, R.t(notes, "correction #%d; decisions %s"
+                      % (c["id"], ", ".join("#%d" % i for i in sorted(user_dec.get(c["id"], ()))) or "none (acts on "
+                         "the view)"))])
+    facts = {"corrections_from_the_person": len(an["corrections"]),
+             "correction_kinds": sorted({c["kind"] for c in an["corrections"]}),
+             "cancelled_inflow": an["cancelled"]["in"], "cancelled_outflow": an["cancelled"]["out"],
+             "outflow_spread_into_later_months": an["spread_into_later_months"]["out"]}
+    S["corrections"] = ("Corrections from the person", facts, "%d corrections from the person are in force; each "
+                        "holds at every later cut without being restated." % len(an["corrections"])
+                        if an["corrections"] else "The person has given no correction, so none is in force.", "haiku")
     R.blocks.append(("corrections", [
-        ("p", "Typed corrections, stored once and honoured by every later cut. A demonstration was chosen by a script "
-              "from the data, not given by the account holder."),
-        ("table", ["#", "Kind", "What", "Given at cut", "Given by", "Rows now", "Value", "Trace"], trows)
+        ("p", "Typed corrections, stored once and honoured by every later cut. Demonstration corrections chosen by a "
+              "script are not here and not in any number above: see the appendix."),
+        ("table", ["#", "Kind", "What", "Given at cut", "Rows now", "Value", "Trace"], trows)
         if trows else ("p", "No corrections.")], notes))
 
-    # how sure are we
+    # how sure are we (code only)
     notes = []
     low = [e for e in rows if e["decision"] and conf.get(e["decision"]) == "low"]
     model = [e for e in rows if e["source"] not in ("rule", "user", "none")]
@@ -408,48 +666,99 @@ def compute(conn, user, n, cut, out_root):
     if os.path.exists(cold_p):
         with open(cold_p, encoding="utf-8") as f:
             cold = json.load(f)
-    facts = {"unknown_value_pct": pct(u["value_share"]), "low_confidence_rows": len(low),
-             "low_confidence_value_pct": pct(sum(e["cents"] for e in low) / total_v),
-             "model_decided_value_pct": pct(sum(e["cents"] for e in model) / total_v),
-             "cold_rows_differing": cold and cold["rows_differing"], "cold_rows": cold and cold["rows"],
-             "cold_value_differing_pct": cold and pct(cold["value_share_differing"])}
-    trows = [["unknown, share of value %", facts["unknown_value_pct"], R.t(notes, R.cmd("--cut", cut, "--trace --label unknown"))],
-             ["low-confidence decisions, share of value %", facts["low_confidence_value_pct"],
+    sure = {"unknown": pct(u["value_share"]), "low": pct(sum(e["cents"] for e in low) / total_v),
+            "model": pct(sum(e["cents"] for e in model) / total_v)}
+    stale = cold and cold["rows"] != len(rows)
+    trows = [["unknown, share of value %", sure["unknown"], R.t(notes, R.cmd("--cut", cut, "--trace --label unknown"))],
+             ["low-confidence decisions, share of value %", sure["low"],
               R.t(notes, "decisions with confidence low (first 30): %s" % (", ".join(
                   "#%d" % i for i in sorted({e["decision"] for e in low})[:30]) or "none"))],
-             ["decided by a model, share of value %", facts["model_decided_value_pct"],
+             ["decided by a model, share of value %", sure["model"],
               R.t(notes, "runs/u%d/cut-%s/analysis.json#rows (source = model id)" % (n, cut))],
              ["cold re-run from an empty store: rows labelled differently",
               "%s of %s" % (cold["rows_differing"], cold["rows"]) if cold else "not measured",
               R.t(notes, "runs/u%d/cold-check/cut-%s/result.json" % (n, cut))],
-             ["cold re-run: share of value labelled differently %", facts["cold_value_differing_pct"] or "not measured",
-              ""]]
-    S["sure"] = ("How sure are we", facts, "%s%% of value is unknown and %s%% rests on low-confidence decisions." % (
-        facts["unknown_value_pct"], facts["low_confidence_value_pct"]), "haiku")
+             ["cold re-run: share of value labelled differently %",
+              pct(cold["value_share_differing"]) if cold else "not measured", ""]]
+    cold_txt = ("a cold re-run from an empty store labelled %s of %s rows (%s%% of value) differently%s" % (
+        cold["rows_differing"], cold["rows"], pct(cold["value_share_differing"]),
+        " (measured on an earlier build of this cut with %d rows; it has %d now)" % (cold["rows"], len(rows))
+        if stale else "") if cold else "the cold re-run has not been measured for this cut")
+    uncertain = ("How sure: %s%% of value is labelled unknown, %s%% rests on low-confidence decisions, and %s." % (
+        sure["unknown"], sure["low"], cold_txt))
+    S["sure"] = ("How sure are we", {}, "%s%% of value is labelled unknown, %s%% rests on low-confidence decisions and "
+                 "%s%% was decided by a model; %s." % (sure["unknown"], sure["low"], sure["model"], cold_txt), None)
     R.blocks.append(("sure", [
         ("p", "Warm re-runs replay stored decisions, so a settled label does not move unless new data or a correction "
               "says so. A cold re-run (empty store, the model asked again) shows how much the stored decisions protect."
               + ("" if cold else " The cold check has not been run for this cut.")
               + (" The cold check ran on an earlier build of this cut (%d rows then, %d now), so it is indicative only."
-                 % (cold["rows"], len(rows)) if cold and cold["rows"] != len(rows) else "")),
+                 % (cold["rows"], len(rows)) if stale else "")),
         ("table", ["Measure", "Value", "Trace"], trows)], notes))
 
     s = S
-    facts = {"months": s["headline"][1]["months"], "last_month": cm,
+    facts = {"months_covered": s["headline"][1]["months_covered"], "last_month": cm,
              "inflow_excluding_internal_moves": s["headline"][1]["inflow_excluding_internal_moves"],
              "outflow_excluding_internal_moves": s["headline"][1]["outflow_excluding_internal_moves"],
              "net_excluding_internal_moves": s["headline"][1]["net_excluding_internal_moves"],
-             "top_spending": s["spending"][1]["top"][:3], "recurring_monthly": s["recurring"][1]["total_monthly"],
-             "person_transfers_value_pct": s["people"][1]["value_share_pct"],
-             "unknown_value_pct": s["unknown"][1]["unknown_value_pct"], "corrections": len(an["corrections"])}
-    S["summary"] = ("Summary", facts, "Over %d months to %s, spending outside internal moves was R$%s; R$%s a month is "
-                    "committed to recurring payments, and %s%% of value is unknown." % (
-                        facts["months"], cm, facts["outflow_excluding_internal_moves"], facts["recurring_monthly"],
-                        facts["unknown_value_pct"]), "sonnet")
+             "largest_outflow_categories": s["outflow"][1]["largest_outflow_categories"][:3],
+             "recurring_commitments_monthly": s["recurring"][1]["recurring_commitments_monthly_total"],
+             "sent_to_people": s["people"][1]["sent_to_people"],
+             "received_from_people": s["people"][1]["received_from_people"]}
+    S["summary"] = ("Summary", facts, "Over %d months to %s, money out excluding internal moves was R$%s, of which "
+                    "R$%s went to people with no stated purpose; R$%s a month is committed to recurring payments." % (
+                        facts["months_covered"], cm, facts["outflow_excluding_internal_moves"],
+                        facts["sent_to_people"], facts["recurring_commitments_monthly"]), "sonnet")
+    R.uncertain = uncertain
+
+    # appendix: each demonstration correction alone, against the numbers above
+    notes, trows, holds = [], [], []
+    base_tot = _cat_totals(an)
+    check_root = os.path.join(os.path.dirname(os.path.abspath(out_root)), "corrections-check",
+                              os.path.basename(os.path.abspath(out_root)))
+    raw_params = dict(conn.execute("SELECT id, params FROM corrections"))
+    for cid in demo:
+        one = without(conn, [d for d in demo if d != cid])
+        _, rows_c, an_c = _at(one, cut, user)
+        c = [x for x in an_c["corrections"] if x["id"] == cid][0]
+        decided = {i for (i,) in one.execute("SELECT id FROM decisions WHERE correction=?", (cid,))}
+        what, hit = _what(c, dict((x["id"], x["params"]) for x in dec.corrections(one, cut))[cid], an_c, rows_c, decided)
+        moved = [(k, base_tot.get(k, Decimal(0)), v) for k, v in _cat_totals(an_c).items()
+                 if v != base_tot.get(k, Decimal(0))]
+        moved += [(k, v, Decimal(0)) for k, v in base_tot.items() if k not in _cat_totals(an_c)]
+        moved.sort(key=lambda x: (x[0][0], x[0][1]))
+        if c["kind"] == "track":
+            th = [t for t in an_c["themes"] if t["correction"] == cid][0]
+            moved_txt = [("theme %s (tracked, no total moves)" % th["theme"], "", th["total"])]
+        else:
+            moved_txt = [("%s %s" % k, brl(int(a * 100)), brl(int(b * 100))) for k, a, b in moved] or \
+                        [("no category total moves", "", "")]
+        tid = R.t(notes, "correction #%d (demonstration); in the main store, where all demonstrations apply: %s" % (
+            cid, R.cmd("--cut", cut, "--trace --label",
+                       moved[0][0][1] if moved else "unknown", flag=False)))
+        for j, (cat, a, b) in enumerate(moved_txt):
+            trows.append(["#%d" % cid if j == 0 else "", c["kind"] if j == 0 else "", what if j == 0 else "",
+                          len(hit) if j == 0 else "", cat, a, b, tid if j == 0 else ""])
+        h = _holds_later(check_root, c["kind"], raw_params[cid])
+        holds.append("#%d: %s" % (cid, "in the corrections check the same correction, given at %s on %d rows, still "
+                                        "holds at %s, 3 cuts later, on %d rows." % (h[0], h[2], h[1], h[3]) if h and h[3] > 0 and h[3] >= h[2]
+                                  else ("in the corrections check it does not hold 3 cuts later." if h else
+                                        "not checked 3 cuts later (no corrections-check store).")))
+        one.close()
+    S["demo"] = ("Example corrections (demonstration, chosen by a script, not by the person)", {},
+                 ("%d %s chosen by a script from the data to show how corrections work. The person did not give "
+                  "them, and no number above includes them. Each row shows the totals one correction moves, applied "
+                  "alone to the numbers above." % (len(demo), "correction was" if len(demo) == 1 else
+                                                   "corrections were")) if demo else
+                 "No demonstration correction is in the store.", None)
+    R.blocks.append(("demo", [("table", ["#", "Kind", "What", "Rows", "Total moved", "Without it", "With it", "Trace"],
+                               trows)] + ([("p", "Still holding later: " + " ".join(holds))] if holds else []), notes))
+    base.close()
     return R, S
 
 
-ORDER = ("summary", "headline", "spending", "recurring", "people", "unknown", "changes", "corrections", "sure")
+ORDER = ("summary", "headline", "outflow", "inflow", "recurring", "people", "unknown", "changes", "corrections", "sure",
+         "demo")
 
 
 def _md_cell(x):
@@ -460,8 +769,10 @@ def render(R, S, paras, user, cut):
     md = ["# Cashflow analysis: %s, cut %s" % (user, cut), "",
           "Generated by `prototype/report.py`. Every number is computed by plain code from the ledger and the decision "
           "log; each table row has a trace id (T1, T2..) listed under its section. Paragraphs are written by a model "
-          "from that section's numbers only and checked: every number in a paragraph is one of the section's numbers. "
-          "People appear as Person A, B..; the account holder as Holder; merchants keep their names.", ""]
+          "from that section's numbers only and checked: every number in a paragraph, with its sign, is one of the "
+          "section's numbers. The check validates digits, not meaning. Zero values, the uncertainty sentence and some "
+          "sections are written by code. People appear as Person A, B..; the account holder as Holder; merchants "
+          "keep their names.", ""]
     html = ['<!DOCTYPE html>', '<html lang="en"><head><meta charset="utf-8"><title>Cashflow analysis %s, cut %s</title>'
             '<style>body{font-family:system-ui,sans-serif;margin:2rem;color:#222;max-width:64rem}table{border-collapse:'
             'collapse;margin:0.5rem 0 1rem}th,td{border:1px solid #ccc;padding:0.2rem 0.5rem}th{background:#f3f3f3;'
@@ -472,9 +783,15 @@ def render(R, S, paras, user, cut):
     for sec in ORDER:
         title = S[sec][0]
         text, source, key = paras[sec]
-        md += ["## " + title, "", text, "", "_Paragraph: %s, cache %s._" % (source, key[:12]), ""]
+        if sec == "summary":
+            text = text + " " + R.uncertain
+        # the key prefix in groups of 4 (a run of 11 hex digits would look like a CPF to a scanner)
+        how = "Paragraph: %s%s." % (source, ", cache %s" % ":".join(key[i:i + 4] for i in (0, 4, 8)) if key else "")
+        if sec == "summary":
+            how += " The last sentence (How sure) is written by code."
+        md += ["## " + title, "", text, "", "_%s_" % how, ""]
         html += ["<h2>%s</h2>" % escape(title), '<p class="prose">%s</p>' % escape(text),
-                 '<p class="muted">Paragraph: %s, cache %s.</p>' % (escape(source), key[:12])]
+                 '<p class="muted">%s</p>' % escape(how)]
         b, notes = blocks.get(sec, ([], []))
         for blk in b:
             if blk[0] == "p":
