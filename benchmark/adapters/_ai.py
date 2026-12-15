@@ -33,7 +33,7 @@ The rows you get already follow these rules.
 The answer has two more fields, about the person's requests. Without requests, leave them empty.
   "request_outcomes": {"<request number>": {"outcome": "done", "partly", "refused" or "asked", "message": "<one sentence in Portuguese>"}}, one entry per request. "asked" means it cannot be carried out until the person answers a question: put the question in the message, and change nothing for it.
   "row_changes": %s. Only for transactions that, because of a request, count in other months, with another amount, or not at all. List every month the transaction then counts in; {} means it no longer counts. Your sums must already include this. Show no month after the last one of the period.
-When a request says which entries its figure needs, use exactly those as the keys of its table, each with the single column "value"."""  # noqa: E501
+When a request says which entries its figure needs, use exactly those as the keys of its table, each with the single column "value"."""
 
 BY_PAYEE = '[["K1", "YYYY-MM-DD", <its amount>, {"YYYY-MM": <amount>}], ...]'
 BY_ROW = '{"<row id>": {"YYYY-MM": <cents>}}'
