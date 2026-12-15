@@ -59,16 +59,20 @@ The code is in [`prototype/`](prototype/). The decisions behind it are in [docs/
 
 You need Python 3.9 or later. There is nothing to install. Run everything from the repo root.
 
-**1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
+**1. Try it without any data.** This small demo uses invented transactions and a fake model, so it is free.
 
 ```sh
-(cd prototype && python3 -m unittest discover -s tests)     # 214 tests, about five minutes
-
 python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
   --all-cuts --model fake:prototype/tests/fixtures/model_replies.json
 ```
 
-Run the second command twice. The fake model is called in the first run and not in the second.
+Run it twice. The fake model is called in the first run and not in the second.
+
+The tests use invented data too. They need [uv](https://docs.astral.sh/uv/), which fetches pytest on first use:
+
+```sh
+uv run pytest -n auto     # a few seconds
+```
 
 **2. Add the exports.** They are personal data, so `data/` is git-ignored and not in this repo. Use this layout, with exactly one folder at each `<uuid>` level:
 
@@ -239,6 +243,21 @@ The design makes this possible because judgment is data. Each decision is a stor
 - **Paragraph checks cover digits, not meaning.** A correct number described wrongly would pass.
 - **Updates come only from dates inside one export**, such as pending rows that post later. No bank edit or deletion was simulated.
 - **The trace commands printed in `analyses/` need the original `runs/` folder**, which is not committed. Your own run prints its own, and a few labels may differ, as in the cold check.
+
+## Working on the code
+
+The checks use [uv](https://docs.astral.sh/uv/), which installs the pinned tools into `.venv` on first use. The project itself needs none of them.
+
+```sh
+uv sync                         # once: ruff, mypy, pytest, at the versions in uv.lock
+uv run ruff check               # lint
+uv run ruff format              # format; add --check to only look
+uv run mypy                     # types
+uv run pytest -n auto           # tests, a few seconds
+uv run pytest -n auto --cov     # tests with coverage
+```
+
+GitHub runs the same checks on every pull request, on Python 3.9 and 3.13. They need no bank data and no Claude. Files not yet formatted, linted or typed are listed by name in `pyproject.toml`; take a file off the list when you clean it up.
 
 ## Where things are
 

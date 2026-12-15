@@ -18,3 +18,6 @@ runs/
 .venv/
 # Aggregates only, read by the page on a fresh clone (docs/build/2026-12-15-increment-5-engines.md)
 !prototype/engine_results.json
+# Test and lint caches
+.coverage
+coverage.md
