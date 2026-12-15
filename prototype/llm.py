@@ -74,9 +74,9 @@ class FakeClient(Client):
 class ClaudeCodeClient(Client):
     """Headless Claude Code on the user's login (D-013). budget_path keeps a running total across users and runs."""
 
-    def __init__(self, budget_path, max_calls=300, max_cost=5.0):
+    def __init__(self, budget_path, max_calls=300, max_cost=5.0, timeout=TIMEOUT_S):
         Client.__init__(self)
-        self.budget_path, self.max_calls, self.max_cost = budget_path, max_calls, max_cost
+        self.budget_path, self.max_calls, self.max_cost, self.timeout = budget_path, max_calls, max_cost, timeout
         self.cwd = tempfile.mkdtemp(prefix="decade-llm-")  # empty, outside the repo
 
     def _spent(self):
@@ -103,7 +103,7 @@ class ClaudeCodeClient(Client):
                "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence"]
         try:
             p = subprocess.run(cmd, input=prompt, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.cwd,
-                               universal_newlines=True, timeout=TIMEOUT_S, env=dict(os.environ, DISABLE_OMC="1"))
+                               universal_newlines=True, timeout=self.timeout, env=dict(os.environ, DISABLE_OMC="1"))
             d = json.loads(p.stdout)
         except subprocess.TimeoutExpired:
             return {"error": "timeout"}
