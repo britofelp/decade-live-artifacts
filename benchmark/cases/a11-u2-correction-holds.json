@@ -1,0 +1,86 @@
+{
+ "id": "a11-u2-correction-holds",
+ "title": "A correction still holds two months later",
+ "part": "provided",
+ "bucket": "edge",
+ "user": "u2",
+ "properties": [
+  "P2",
+  "P3"
+ ],
+ "why": "Said once, never repeated.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2025-10-31",
+   "text": "O cashback de R$ 1.743,70 de 7 de outubro de 2025 conta como outras receitas, não reembolso."
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2025-11-30"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2025-12-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1802883759"
+      ],
+      "accept": [
+       "other_income"
+      ]
+     },
+     {
+      "kind": "others_unchanged",
+      "except": [
+       "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1802883759"
+      ]
+     }
+    ],
+    "m2": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1802883759"
+      ],
+      "accept": [
+       "other_income"
+      ]
+     }
+    ],
+    "m3": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1802883759"
+      ],
+      "accept": [
+       "other_income"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

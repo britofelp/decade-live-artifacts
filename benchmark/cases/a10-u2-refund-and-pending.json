@@ -1,0 +1,165 @@
+{
+ "id": "a10-u2-refund-and-pending",
+ "title": "Refunds are refunds, and pending rows wait",
+ "part": "provided",
+ "bucket": "sad",
+ "user": "u2",
+ "properties": [
+  "P2",
+  "P4"
+ ],
+ "why": "A refund read as income inflates earnings; a purchase counted before it posts moves a month.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2025-11-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "labels",
+   "at": "m1",
+   "labels": [
+    {
+     "id": "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1802883759",
+     "accept": [
+      "refund_cashback"
+     ]
+    },
+    {
+     "id": "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|5071335711",
+     "accept": [
+      "refund_cashback"
+     ]
+    }
+   ]
+  },
+  {
+   "check": "counting",
+   "at": "m1",
+   "groups": [
+    {
+     "what": "not posted yet",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|0625376126"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "not posted yet",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1114312193"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "not posted yet",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1527067762"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "not posted yet",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|5085434410"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "not posted yet",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|6478448526"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "not posted yet",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|8804003922"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    }
+   ]
+  },
+  {
+   "check": "counting",
+   "at": "m2",
+   "groups": [
+    {
+     "what": "posted",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|0625376126"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 5116
+    },
+    {
+     "what": "posted",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1114312193"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 4364
+    },
+    {
+     "what": "posted",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1527067762"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 5117
+    },
+    {
+     "what": "posted",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|5085434410"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 5116
+    },
+    {
+     "what": "posted",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|6478448526"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 5116
+    },
+    {
+     "what": "posted",
+     "rows": [
+      "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|8804003922"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 9178
+    }
+   ]
+  }
+ ]
+}

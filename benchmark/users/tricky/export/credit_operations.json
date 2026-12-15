@@ -1,0 +1,51 @@
+{
+ "loans": [],
+ "financings": [
+  {
+   "id": "tricky-financing-1",
+   "identification": {
+    "data": {
+     "productType": "FINANCIAMENTOS",
+     "contractDate": "2025-06-15",
+     "productSubType": "AQUISICAO_BENS_VEICULOS_AUTOMOTORES"
+    }
+   },
+   "payments": {
+    "data": {
+     "paidInstalments": 10,
+     "contractOutstandingBalance": "30000.00",
+     "releases": [
+      {
+       "paymentId": "release-1",
+       "isOverParcelPayment": false,
+       "paidDate": "2026-01-15",
+       "currency": "BRL",
+       "paidAmount": "958.80"
+      },
+      {
+       "paymentId": "release-2",
+       "isOverParcelPayment": false,
+       "paidDate": "2026-02-15",
+       "currency": "BRL",
+       "paidAmount": "957.60"
+      },
+      {
+       "paymentId": "release-3",
+       "isOverParcelPayment": false,
+       "paidDate": "2026-03-15",
+       "currency": "BRL",
+       "paidAmount": "956.40"
+      },
+      {
+       "paymentId": "release-4",
+       "isOverParcelPayment": false,
+       "paidDate": "2026-04-15",
+       "currency": "BRL",
+       "paidAmount": "955.20"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

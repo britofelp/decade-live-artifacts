@@ -1,0 +1,152 @@
+{
+ "id": "a14-u3-mortgage",
+ "title": "The mortgage counts once, and moving it to housing holds",
+ "part": "provided",
+ "bucket": "edge",
+ "user": "u3",
+ "properties": [
+  "P2",
+  "P3"
+ ],
+ "why": "The contract lists each instalment and so does the account. The amount falls a little every month, so a rule on the exact amount breaks.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2025-10-31",
+   "text": "A prestação do financiamento imobiliário, uns R$ 2.150 por mês, deve ficar em moradia."
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2025-11-30"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2025-12-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m3",
+   "groups": [
+    {
+     "what": "mortgage instalment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|1734c305-1231-13c6-4a09-45d2f18e6a15",
+      "rel|5f8884a5-f743-a74c-4bb8-4cfd3c7aecee|2025-11-21"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 214955
+    },
+    {
+     "what": "mortgage instalment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|4fafa51e-0e3e-07fc-845f-16b1a6e5cfe4",
+      "rel|5f8884a5-f743-a74c-4bb8-4cfd3c7aecee|2025-10-21"
+     ],
+     "month": "2025-10",
+     "direction": "out",
+     "cents": 214984
+    },
+    {
+     "what": "mortgage instalment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|acd45aba-70fb-8f40-a225-e566e96c33ba"
+     ],
+     "month": "2025-08",
+     "direction": "out",
+     "cents": 215184
+    },
+    {
+     "what": "mortgage instalment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|df5c0db7-392f-3271-4833-0b7d2759e9ed",
+      "rel|5f8884a5-f743-a74c-4bb8-4cfd3c7aecee|2025-09-22"
+     ],
+     "month": "2025-09",
+     "direction": "out",
+     "cents": 215088
+    },
+    {
+     "what": "mortgage instalment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|efcbb7b5-87d2-075e-3fa0-89b780b882f0",
+      "rel|5f8884a5-f743-a74c-4bb8-4cfd3c7aecee|2025-12-22"
+     ],
+     "month": "2025-12",
+     "direction": "out",
+     "cents": 214851
+    }
+   ]
+  },
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "label",
+      "rows": [
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|4fafa51e-0e3e-07fc-845f-16b1a6e5cfe4",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|acd45aba-70fb-8f40-a225-e566e96c33ba",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|df5c0db7-392f-3271-4833-0b7d2759e9ed"
+      ],
+      "accept": [
+       "housing"
+      ]
+     },
+     {
+      "kind": "others_unchanged",
+      "except": [
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|4fafa51e-0e3e-07fc-845f-16b1a6e5cfe4",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|acd45aba-70fb-8f40-a225-e566e96c33ba",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|df5c0db7-392f-3271-4833-0b7d2759e9ed"
+      ]
+     }
+    ],
+    "m2": [
+     {
+      "kind": "label",
+      "rows": [
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|1734c305-1231-13c6-4a09-45d2f18e6a15",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|4fafa51e-0e3e-07fc-845f-16b1a6e5cfe4",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|acd45aba-70fb-8f40-a225-e566e96c33ba",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|df5c0db7-392f-3271-4833-0b7d2759e9ed"
+      ],
+      "accept": [
+       "housing"
+      ]
+     }
+    ],
+    "m3": [
+     {
+      "kind": "label",
+      "rows": [
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|1734c305-1231-13c6-4a09-45d2f18e6a15",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|4fafa51e-0e3e-07fc-845f-16b1a6e5cfe4",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|acd45aba-70fb-8f40-a225-e566e96c33ba",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|df5c0db7-392f-3271-4833-0b7d2759e9ed",
+       "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|efcbb7b5-87d2-075e-3fa0-89b780b882f0"
+      ],
+      "accept": [
+       "housing"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

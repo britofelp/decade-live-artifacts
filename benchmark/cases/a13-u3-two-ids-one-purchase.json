@@ -1,0 +1,417 @@
+{
+ "id": "a13-u3-two-ids-one-purchase",
+ "title": "One purchase under two ids counts once",
+ "part": "provided",
+ "bucket": "sad",
+ "user": "u3",
+ "properties": [
+  "P4"
+ ],
+ "why": "For one card the bill and the card list share no id at all, so matching by id counts each twice.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2025-11-30"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2025-12-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m3",
+   "groups": [
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|033d551c-7fa7-a040-8bd2-5f83d88f6802",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|c0712bcc-95db-d3d2-6874-31e2a159d33d"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 13072
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|04272293-7924-c210-9907-15ea00e9a4b1",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|5d1907c0-f026-0c25-ae0a-5666a455d11a"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 4281
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|04cb1f19-373b-92c6-d71e-3210ace3067f",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|92c5f51f-be83-3fd7-bd67-cb1f198b1b23"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 3569
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|0dc530e1-8ecf-23a0-b0a6-38ad94ca5568",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|8699db27-fe0d-bbf8-0b05-fe9533aa236c"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 6883
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|12f68a00-7a8e-f15f-f976-83d58e643850",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|4dfc65fb-4652-428e-8ac6-a1db1e39eb8d"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 21685
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|1a63d775-de0c-d658-447a-8b6e383c3dae",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|fc2a940d-3f8e-b147-36a1-8133b54c91df"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 6069
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|2adc0fb7-a718-4935-2c7b-4eabcde9f496",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|193fdb52-5884-645a-3fb7-7a9399cad693"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 21267
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|3c9805b1-913c-56ff-2030-6c9581a45607",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|b050e9bd-40c8-caf7-af77-4b9b18003cb7"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 9651
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|42df448c-9aef-d572-6178-bc5161454bc5",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|0fa6d616-4362-d671-50ec-94cadc80282f"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 15938
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|43ec6ef2-8e02-2ecd-803b-43f180b06d7f",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|44193c1d-8fc0-24f3-6644-e66e642d9440"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 18114
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|46c5d45b-c105-67d2-a818-8e0a0c83bf8f",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|1f2ba66b-05af-0a33-b1e2-2a2d00344cab"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 8037
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|6161f839-23aa-67c7-4c14-20c006a7ca25",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|cc3fad38-9338-74db-19aa-1ad8dcb3821f"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 27717
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|6d3174a2-eef0-2f23-d335-5b664317df7a",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|f15ee9b2-7071-683d-1c11-a2de563080e3"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 7959
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|73ba407a-26ba-9808-8e90-9ae628eccd4e",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|7031e663-f8ce-5216-aa7b-2bf3d26f4d23"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 25567
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|88cffd26-38d5-4f14-49df-386e9c257d6d",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|c7f33328-4df6-0fbd-3468-716d71518815"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 2471
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|9671031f-78d5-9d18-8e82-03f2a86ecc8d",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|7013fe21-15a3-c4f1-ae54-179255bd269c"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 111141
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|a0c99df6-589d-2055-941f-4caf852df2eb",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|c1f58eab-70d2-3b2b-f6ce-c7d97445db31"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 372555
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|a806f435-d885-3f3e-b341-3c4d3ead4ebd",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|bd704aab-8fc6-df6d-b576-b313520e3831"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 4894
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|ac1f885a-e341-fa86-a138-797b1e5f441f",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|5f77955d-3f68-97cd-0eaf-0049c93d8de9"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 7579
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|b0db3599-e7bb-4259-d275-51150bdab00d",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|7970e664-408a-a7dd-0810-a3cf6d148b85"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 9126
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|b100d89e-ac5a-1995-b3df-3ed25869f6ec",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|938170eb-e16d-1a7a-3661-f9e1e1bbcf24"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 6183
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|b2aaa07e-35ce-bfa4-3069-ac662ccabf6c",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|5d7b70a6-63a0-7a0c-3dd0-16e6117b5ce5"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 49966
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|b98754c6-5aa9-d5b8-1141-ac4ec26967c1",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|c32a6f48-2a50-b64f-279b-78cce93e2cd9"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 7232
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|bc292315-c8f5-60e3-2192-368fa6d957d1",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|72593fe4-9b1b-89b1-3e6c-233863305803"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 49806
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|be9da8a0-01b8-cc41-73c8-ac9e42980946",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|3d929ff0-8496-af9c-be01-268e569ff837"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 5267
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|bf9d725e-d774-5d98-1664-ee2fee16603a",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|856eaf74-283c-9a08-3a30-3906f923769d"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 5702
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|c007dab4-5205-b876-c297-f375484b5cbe",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|bfa579c3-5626-ee3b-153b-38d806cc067a"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 10825
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|c0f08b0e-f7a6-5a8f-8826-737f95bcfd11",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|b6aa4fb0-35ef-a8ab-bbe4-0db8aa17da20"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 16199
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|c90084e4-fd1d-560a-02f4-0e40b00b7780",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|db7f85a1-d32e-33e0-7d09-2e857efa6e8a"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 12578
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|ca1480fd-2b49-1fb6-59cf-39d230a819eb",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|4d4ca44d-329a-8d87-3742-468ad9db8661"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 7760
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|d4e171ef-3041-9fee-0077-bb850d7c3855",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|9039b121-8c52-014c-ed8b-de30559fc7ed"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 189459
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|dc8174c1-405e-476a-b47e-e1dcd34bd8f2",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|956b5023-a414-a597-c09a-b42c8a7ef521"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 3537
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|df072650-abc9-b36b-dbcb-b07c3f13ae7e",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|cc6743a8-44e2-e90c-b9f0-7ac024ba5a02"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 27166
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|eece8da8-1380-a584-0fbc-b743c0e8a3ce",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|60a46d90-9a5f-0336-2b56-87580cd5b8b7"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 2039885
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|f50c46f7-559c-2d58-e016-60498bd57636",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|b5f277e6-3d09-a42e-78b2-f026d5191cab"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 76731
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|f53243e7-3e39-48b0-b748-02e96fc191ed",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|fcf2dfd1-694c-fb25-c05e-350e85e7af43"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 12109
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|fb613e42-1a27-ca51-0256-263abd31ffcf",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|99da6eb0-b1aa-e1ea-c690-35a40cb5afcb"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 15850
+    },
+    {
+     "what": "purchase under two ids",
+     "rows": [
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|ff6a0456-044b-0afb-2f21-10240372c2ec",
+      "card|ebf3093a-03c3-1ca2-c236-39d4413ea1b3|d22e4454-302d-9e2b-8017-aff136f57403"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 5326
+    }
+   ]
+  }
+ ]
+}

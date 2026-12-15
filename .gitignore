@@ -16,3 +16,9 @@ runs/
 # Prototype test fixtures are synthetic (never copied from data/) and committed
 !prototype/tests/fixtures/*.json
 .venv/
+# Benchmark answers: invented users, and cases that hold row ids and totals but no names or personal ids
+!benchmark/case.schema.json
+!benchmark/cases/*.json
+!benchmark/keys/*.json
+!benchmark/users/*/export/*.json
+.ruff_cache/

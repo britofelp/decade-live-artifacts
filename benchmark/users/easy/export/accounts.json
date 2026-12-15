@@ -1,0 +1,551 @@
+[
+ {
+  "id": "easy-account-1",
+  "detail": {
+   "data": {
+    "type": "CONTA_DEPOSITO_A_VISTA",
+    "subtype": "INDIVIDUAL",
+    "currency": "BRL"
+   }
+  },
+  "transactions": [
+   {
+    "transactionId": "a0001",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EMPRESA AURORA LTDA",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-05T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0002",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "IMOBILIARIA CASA FIRME ALUGUEL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "2100.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-06T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0115",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "2317.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0003",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO EDIFICIO LAGOA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "640.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0004",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA ELETRICA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "138.12",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000304",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0005",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE SANEAMENTO AGUA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "87.25",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000405",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0006",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET FIBRA VELOZ",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "99.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-15T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000506",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0007",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PLANO DE SAUDE BEM ESTAR",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "412.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-15T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000607",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0008",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "RENDIMENTO CONTA",
+    "type": "RENDIMENTO_APLIC_FINANCEIRA",
+    "transactionAmount": {
+     "amount": "13.55",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-20T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0009",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TARIFA PACOTE DE SERVICOS",
+    "type": "TARIFA_SERVICOS_AVULSOS",
+    "transactionAmount": {
+     "amount": "29.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-25T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0029",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EMPRESA AURORA LTDA",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-05T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0030",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "IMOBILIARIA CASA FIRME ALUGUEL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "2100.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-06T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0117",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "2816.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0031",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO EDIFICIO LAGOA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "640.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0032",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA ELETRICA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "124.96",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000304",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0033",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE SANEAMENTO AGUA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "79.51",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000405",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0034",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET FIBRA VELOZ",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "99.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-15T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000506",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0035",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PLANO DE SAUDE BEM ESTAR",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "412.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-15T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000607",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0036",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "RENDIMENTO CONTA",
+    "type": "RENDIMENTO_APLIC_FINANCEIRA",
+    "transactionAmount": {
+     "amount": "9.94",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-20T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0037",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TARIFA PACOTE DE SERVICOS",
+    "type": "TARIFA_SERVICOS_AVULSOS",
+    "transactionAmount": {
+     "amount": "29.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-25T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0058",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EMPRESA AURORA LTDA",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-05T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0059",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "IMOBILIARIA CASA FIRME ALUGUEL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "2100.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-06T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0119",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "2755.15",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0060",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO EDIFICIO LAGOA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "640.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0061",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA ELETRICA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "170.56",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000304",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0062",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE SANEAMENTO AGUA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "64.94",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000405",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0063",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET FIBRA VELOZ",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "99.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-15T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000506",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0064",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PLANO DE SAUDE BEM ESTAR",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "412.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-15T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000607",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0065",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "RENDIMENTO CONTA",
+    "type": "RENDIMENTO_APLIC_FINANCEIRA",
+    "transactionAmount": {
+     "amount": "14.53",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-20T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0066",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TARIFA PACOTE DE SERVICOS",
+    "type": "TARIFA_SERVICOS_AVULSOS",
+    "transactionAmount": {
+     "amount": "29.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-25T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0086",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EMPRESA AURORA LTDA",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-05T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0087",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "IMOBILIARIA CASA FIRME ALUGUEL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "2100.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-06T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0121",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "2559.64",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0088",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO EDIFICIO LAGOA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "640.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0089",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA ELETRICA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "177.95",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000304",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0090",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE SANEAMENTO AGUA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "69.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000405",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0091",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET FIBRA VELOZ",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "99.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-15T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000506",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0092",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PLANO DE SAUDE BEM ESTAR",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "412.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-15T12:00:00.000Z",
+    "partieCnpjCpf": "22222222000607",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0093",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "RENDIMENTO CONTA",
+    "type": "RENDIMENTO_APLIC_FINANCEIRA",
+    "transactionAmount": {
+     "amount": "16.74",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-20T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0094",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TARIFA PACOTE DE SERVICOS",
+    "type": "TARIFA_SERVICOS_AVULSOS",
+    "transactionAmount": {
+     "amount": "29.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-25T12:00:00.000Z"
+   }
+  ],
+  "transactions_current": []
+ }
+]
