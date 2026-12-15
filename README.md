@@ -22,7 +22,15 @@ python3 prototype/ui.py     # then open http://127.0.0.1:8765
 
 One page per person and month, in Portuguese: cashflow, income against spending, subscriptions, insights, open questions, recurring spending and transfers to people. Switch person and month at the top. Every figure opens to its transactions, and every transaction shows who decided its category (a rule, the model or you) and the bank response it came from.
 
-Answer an open question and the page recomputes. The answer holds in every later month; go back to an earlier month and it is not there yet. The page runs on your machine only, makes no model call, and works on a copy in `runs/ui/`, so your main runs never change (`--reset` starts the copy again). It needs the exports and a finished run (steps 2 and 3 below).
+Answer an open question and the page recomputes. The answer holds in every later month; go back to an earlier month and it is not there yet. The page runs on your machine only and works on a copy in `runs/ui/`, so your main runs never change (`--reset` starts the copy again). It needs the exports and a finished run (steps 2 and 3 below).
+
+To answer in a sentence, ask for a correction or ask for a new view in your own words, turn Claude on:
+
+```sh
+python3 prototype/ui.py --model claude     # needs the Claude Code command line, signed in
+```
+
+It is off by default, and is called only when you submit one of those two boxes. Claude gets your text with people's names replaced by pseudonyms, and the list of payees (masked), categories and transaction types; no transaction amounts or dates beyond what you type. It only proposes: you see the rows and totals before and after, then confirm or discard. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (300 calls, US$5).
 
 ## How it works
 
@@ -52,7 +60,7 @@ You need Python 3.9 or later. There is nothing to install. Run everything from t
 **1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
 
 ```sh
-(cd prototype && python3 -m unittest discover -s tests)     # 118 tests, about two minutes
+(cd prototype && python3 -m unittest discover -s tests)     # 153 tests, about three minutes
 
 python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
   --all-cuts --model fake:prototype/tests/fixtures/model_replies.json
