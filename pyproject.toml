@@ -68,7 +68,7 @@ strict = true
 files = ["prototype"]
 exclude = ["^prototype/tests/"]
 mypy_path = "prototype"
-untyped_calls_exclude = ["decisions"]  # called by views; goes away when decisions is typed
+untyped_calls_exclude = ["decisions", "run"]  # called by views and rebuild; go away once typed
 
 # Not yet typed: only what can be checked without annotations. Remove each module as it is typed.
 [[tool.mypy.overrides]]

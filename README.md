@@ -104,6 +104,15 @@ python3 prototype/run.py --user 1 --report --cut 2026-08-31 --model claude   # o
 
 Output goes to `runs/u1/report/analysis.md` and `.html`. `runs/` is git-ignored and created on the first run. Each month also gets a page with its ledger and decisions, such as `runs/u1/cut-2026-08-31/index.html`.
 
+After a change to the ledger code, rebuild all three people at once. It counts the model calls first, on a throwaway copy, and stops if they are more than `--limit`:
+
+```bash
+uv run prototype/rebuild.py --limit 8                  # count only: no call, nothing changed
+uv run prototype/rebuild.py --limit 8 --model claude   # back up to runs/backup-<time>/, count, rebuild
+```
+
+Stored decisions and cached paragraphs are reused. If it stops halfway, run it again: it keeps what was already answered. To undo it, copy the folders in the backup over the ones in `runs/`. The committed analyses are copies: after a rebuild, copy each `runs/u<N>/report/analysis.md` to `analyses/u<N>.md`.
+
 **5. Correct it, then move time forward.** This uses its own folder, so it does not touch the runs above.
 
 ```sh

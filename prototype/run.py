@@ -315,7 +315,8 @@ def check_order(conn, cut):
         raise SystemExit("cut %s is before the store's latest cut %s and was never run" % (cut, max(done)))
 
 
-def main(argv=None):
+def main(argv=None, client=None):
+    """client: use this one instead of the one --model names (rebuild.py counts and limits calls this way)."""
     ap = argparse.ArgumentParser(description="Mock transmitter -> raw store -> ledger -> decisions -> analysis")
     ap.add_argument("--user", type=int, required=True)
     ap.add_argument("--cut")
@@ -370,8 +371,9 @@ def main(argv=None):
     os.makedirs(out_root, exist_ok=True)
     conn = open_store(os.path.join(out_root, "store.sqlite"))
     dec.init(conn)
-    client = None
-    if args.model == "claude":
+    if client:
+        pass
+    elif args.model == "claude":
         client = ClaudeCodeClient(os.path.join(args.runs_root, "model_budget.json"))
     elif args.model != "none":
         client = FakeClient(args.model[5:])
