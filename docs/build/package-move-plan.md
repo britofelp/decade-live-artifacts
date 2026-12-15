@@ -68,7 +68,7 @@ One file, `cashflow/paths.py`, holds `ROOT`, `DATA`, `MAIN`, `PAGE`, `OUTPUTS`, 
 - `--runs-root` names one folder for stores and outputs. It becomes `--storage` and `--outputs`. `--runs-root X` can stay as shorthand for `X/storage` and `X/outputs`, which keeps tests and the README's correction demo simple.
 - `run_cut`, `warm_check`, `cold_check` and `report.compute` take `out_root` and look beside it. `report` finds `corrections-check` as a sibling folder: it needs the outputs path, not the storage path.
 - `ui.App` lists people by folder name `u<N>`. It must list `storage/main/u<N>.sqlite`.
-- The scripts under `docs/` find the repository root by counting folders. One more level (`docs/worklog/`) breaks that in 14 research scripts, `inc7_explore_check.mjs` and `privacy_gate.py`. The gate matters most: with a wrong root it would not find the exports whose values it must block.
+- The scripts under `docs/` find the repository root by counting folders. One more level (`docs/worklog/`) breaks that in the 13 research scripts that do it, `inc7_explore_check.mjs` and `privacy_gate.py`. The gate matters most. With a wrong root it finds no exports and stops, unless it is told to go on without data: then it would not know which values to block.
 - Files opened beside the code (`ui`, `texts`, `engines.RESULTS`, `explore`) move with their modules and need no change.
 
 ## Old paths inside strings
