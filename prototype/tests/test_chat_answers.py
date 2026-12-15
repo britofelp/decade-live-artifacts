@@ -62,7 +62,7 @@ def test_every_question_gets_the_period_and_its_missing_days(chat):
     v.partial, v.last_day = {"2026-05": "dados só até 11/05"}, "2026-05-11"
     v.complete = [x for x in v.complete if x != "2026-05"]
     chat.claude.words = ["Os dados vão até 11 de maio de 2026."]
-    assert chat.say(MOST)["by"] == "model"
+    assert chat.say("quanto entra e quanto sai?")["by"] == "model"
     assert facts(chat)["period"]["data_ends"] == "2026-05-11"
     assert facts(chat)["period"]["last_month_complete"] is False
 
@@ -108,7 +108,7 @@ def test_the_model_is_given_every_number_the_page_shows(chat):
                 for sign in ("", "-")
             ), x
         assert known["limited_to"] == {"min_amount": "100.00"}
-        assert known["unexplained_money"]["value"].replace(".", ",") in " ".join(
+        assert known["unexplained_money"]["sum_of_period"].replace(".", ",") in " ".join(
             m["limits"]
         ).replace(".", "")
 
@@ -142,10 +142,10 @@ def test_transfers_ranked_as_top_spending_say_the_purpose_is_unknown(chat):
     assert [x for x in k["largest_payees"] if x["name"].startswith("Pessoa")][0][
         "purpose"
     ] == "not given by the bank"
-    assert "o banco não informa o motivo" in m["text"]
+    assert "o banco não informa o motivo" in m["text"].lower()
     assert m["open"] > 0
     chat.claude.words = ["Nas Transferências pessoais o banco não informa o motivo."]
-    assert chat.say(MOST)["text"].count("o banco não informa") == 1
+    assert chat.say(MOST)["text"].lower().count("o banco não informa") == 1
 
 
 MIXED = plan(
@@ -210,7 +210,7 @@ def test_there_means_the_category_asked_before(chat):
 def test_how_to_spend_less_alone_gets_the_places_to_look(chat, text, reply):
     chat.claude.plan = reply
     m = chat.say(text)
-    assert "o banco não informa o motivo" in m["text"]  # transfers are in the average shown
+    assert questions.PURPOSE in m["limits"]  # transfers are in the average shown
     assert (m["status"], set(facts(chat)["costs"])) == ("answer", PLACES)
     assert CHOICE in m["text"] and m["suggest"] is None
     names = " ".join(x["name"] for x in m["numbers"])
@@ -240,7 +240,7 @@ def test_words_that_say_what_to_cut_are_rejected(chat, bad):
     chat.claude.plan, chat.claude.words = MIXED, [bad]
     m = chat.say(CUT)
     assert m["by"] == "code" and bad not in m["text"]
-    assert "Tarifas, juros e IOF" in m["text"]  # the sentence by code covers the places to look too
+    assert "tarifas, juros e IOF" in m["text"]  # the sentence by code covers the places to look too
 
 
 def test_the_places_to_look_are_right(chat):
@@ -248,15 +248,19 @@ def test_the_places_to_look_are_right(chat):
     chat.say("como gastar menos?")
     k = facts(chat)["costs"]
     v = chat.app.views[(7, CUTS[4])]
-    assert k["recurring"]["value"] == questions.brl(v.avg(v.series("out"), v.window))
+    assert k["recurring"]["average_spending_per_month"] == questions.brl(
+        v.avg(v.series("out"), v.window)
+    )
     up = {x["category"]: x for x in k["above_average"]["categories"]}
     assert (
-        up["Restaurantes"]["value"],
-        up["Restaurantes"]["average"],
+        up["Restaurantes"]["sum_of_month"],
+        up["Restaurantes"]["average_per_month"],
         up["Restaurantes"]["difference_percent"],
     ) == ("500.00", "250.00", "100.0")
     assert not {"Transferências pessoais", "Sem categoria"} & set(up)
-    assert ud.subscriptions(v)["total"] == int(k["subscriptions"]["typical_month"].replace(".", ""))
+    assert ud.subscriptions(v)["total"] == int(
+        k["subscriptions"]["total_per_month"].replace(".", "")
+    )
 
 
 def test_words_for_spending_less_are_not_taken_for_a_person():

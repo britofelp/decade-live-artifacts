@@ -128,7 +128,7 @@ def test_the_facts_a_question_needs_reach_the_answer(chat, item):
         assert ud.LABELS[item["labels"]] in m["filter"]
     if item.get("direction") == "both" and item["labels"] == "transfer_person":
         assert "entradas e saídas" in m["filter"]
-        assert k["money_in"]["total"]["value"] == "400.00"
+        assert k["money_in"]["total"]["sum_of_period"] == "400.00"
     assert k.get("cannot_answer") == ([item["cannot"]] if "cannot" in item else None)
     assert k["not_in_the_data"] == picture.MISSING
     assert wording.false_lack(m["text"]) is None or "cannot" in item
@@ -214,7 +214,10 @@ def test_the_overview_is_the_cards(both):
     inn, out, net, rate = page["cards"]
     o = k["overview"]
     for part, c in ((o["income"], inn), (o["spending"], out)):
-        assert (cents(part["value"]), cents(part["average"])) == (c["value"], c["avg"])
+        assert (cents(part["sum_of_month"]), cents(part["average_per_month"])) == (
+            c["value"],
+            c["avg"],
+        )
     left = o["income_minus_spending"]
     assert cents(left["value"]) * (1 if left["is"] == "left over" else -1) == net["value"]
     assert o["savings_rate"]["percent"] == "%.1f" % (100 * rate["value"])
@@ -226,7 +229,7 @@ def test_cash_flow_is_the_monthly_table(both):
     page, k, _ = both
     got = [(m["month"], cents(m["income"]), cents(m["spending"])) for m in k["cash_flow"]["months"]]
     assert got == [(m["m"], m["in"], m["out"]) for m in page["monthly"]["months"]]
-    a = k["cash_flow"]["average"]
+    a = k["cash_flow"]["average_per_month"]
     want = (page["monthly"]["avg_in"], page["monthly"]["avg_out"])
     assert (cents(a["income"]), cents(a["spending"])) == want
 
@@ -234,7 +237,7 @@ def test_cash_flow_is_the_monthly_table(both):
 def test_one_offs_are_the_pages_and_follow_the_stated_rule(both):
     page, k, v = both
     o = k["one_offs"]
-    assert cents(o["total"]) == sum(m["one"] for m in page["monthly"]["months"])
+    assert cents(o["sum_of_period"]) == sum(m["one"] for m in page["monthly"]["months"])
     assert cents(o["definition"]["minimum_value"]) == page["monthly"]["threshold"]
     assert o["largest"][0]["value"] == "4000.00"
     for e, _, _ in v.parts_of("one"):
@@ -242,7 +245,7 @@ def test_one_offs_are_the_pages_and_follow_the_stated_rule(both):
         assert (len(same) == 1 or e["dkey"].startswith(("row:", "label:"))) and e[
             "cents"
         ] >= v.threshold
-    fixed = o["average_month"]
+    fixed = o["average_per_month"]
     parts = sum(cents(fixed[x]) for x in ("one_off", "fixed", "variable"))
     assert abs(parts - page["recurring"]["total"]) <= 2  # rounding
 
@@ -250,21 +253,24 @@ def test_one_offs_are_the_pages_and_follow_the_stated_rule(both):
 def test_the_other_blocks_are_the_pages(both):
     page, k, v = both
     s = page["subscriptions"]
-    assert (cents(k["subscriptions"]["typical_month"]), k["subscriptions"]["items"]) == (
+    assert (cents(k["subscriptions"]["total_per_month"]), k["subscriptions"]["items"]) == (
         s["total"],
         len(s["items"]),
     )
     r = page["recurring"]
-    assert (cents(k["recurring"]["value"]), k["recurring"]["months"]) == (r["total"], r["n"])
-    assert cents(k["recurring"]["largest"][0]["value"]) == r["items"][0]["cents"]
+    assert (cents(k["recurring"]["average_spending_per_month"]), k["recurring"]["months"]) == (
+        r["total"],
+        r["n"],
+    )
+    assert cents(k["recurring"]["largest"][0]["average_per_month"]) == r["items"][0]["cents"]
     u = page["unexplained"]
-    assert cents(k["unexplained"]["value"]) == u["cents"]
-    assert cents(k["total"]["value"]) == page["totals"]["out"]
+    assert cents(k["unexplained"]["sum_of_period"]) == u["cents"]
+    assert cents(k["total"]["sum_of_period"]) == page["totals"]["out"]
     assert k["changes"]["answers"] == len(page["questions"]["answered"])
     for c in k["above_average"]["categories"]:
         lab = next(x for x in ud.LABELS if ud.LABELS[x] == c["category"])
         d = ud.detail(v, "label:out:" + lab, v.ref_month)
-        assert d["cents"] == cents(c["value"])
+        assert d["cents"] == cents(c["sum_of_month"])
 
 
 def test_instalments_end_when_their_last_part_is_due(both):
@@ -300,7 +306,7 @@ def test_a_named_month_narrows_the_answer_and_the_filter_says_it(chat):
     assert "de março de 2026 a março de 2026" in m["filter"]
     assert known(chat)["period"]["from"] == known(chat)["period"]["to"] == "2026-03"
     v = chat.app.views[(7, CUTS[4])]
-    assert cents(known(chat)["total"]["value"]) == v.series("out")["2026-03"]
+    assert cents(known(chat)["total"]["sum_of_period"]) == v.series("out")["2026-03"]
     assert m["rows"] == len({e["key"] for e, mo, _ in v.parts_of("out") if mo == "2026-03"})
     chat.claude.plan = dict(chat.claude.plan, month="2026-03")
     assert "março" in chat.say("e para quem foi?")["filter"]  # a follow-up keeps it
@@ -322,15 +328,17 @@ def test_the_text_carries_the_main_figure_of_every_part(chat):
     chat.claude.words = ["As pessoas estão na lista."]
     m = chat.say("ok, sobre corte de custos, da pra cortar alguma coisa?")
     for k in picture.COSTS:
-        assert wording.carries(m["text"], known(chat)["costs"][k].get("total") or [], [])
+        assert wording.carries(m["text"], known(chat)["costs"][k].get("sum_of_period") or [], [])
     v = chat.app.views[(7, CUTS[4])]
     for k in picture.COSTS:
         block = picture.BLOCKS[k](v, v.label)
-        assert block.say in m["text"], k
+        assert block.say[1:].rstrip(".") in m["text"], k  # one sentence for the four places
         block.say = " ".join(block.say.split())  # the model writes plain spaces
         chat.claude.words = [block.say]
         said = chat.say("ok, sobre corte de custos, da pra cortar alguma coisa?")["text"]
-        assert said.count(block.say) == 1, k  # what the model already said is not said again
+        assert said.count(block.say[1:].rstrip(".")) == 1, (
+            k
+        )  # what the model already said is not said again
     assert "escolha sua" in m["text"] and "None" not in m["text"]
 
 
