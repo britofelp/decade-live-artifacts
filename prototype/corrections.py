@@ -593,9 +593,10 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
     except BudgetExceeded as e:
         return _refused("budget", "limite de uso do modelo atingido: %s" % e)
     call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
-                        " tokens_in, tokens_out, cost_usd) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                        " tokens_in, tokens_out, cost_usd, ms, claude_ms, api_ms, tokens_new, tokens_cache_write, tokens_cache_read)"
+                        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         (cut, "haiku", r["model_id"], json.dumps(["request", "last_month", "refs", "categories", "types"] + sorted(more)), len(items),
-                         body, r["text"], int(r["ok"]), r["error"], r["tokens_in"], r["tokens_out"], r["cost_usd"])).lastrowid
+                         body, r["text"], int(r["ok"]), r["error"], r["tokens_in"], r["tokens_out"], r["cost_usd"]) + dec.measured(r)).lastrowid
     _proposals(conn)
 
     def store(proposal, args, status):

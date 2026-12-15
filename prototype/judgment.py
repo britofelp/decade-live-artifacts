@@ -286,9 +286,10 @@ def ask(conn, client, tier, keyed, deny, cut):
     for _ in range(2):
         r = client.call(tier, SYSTEM, prompt)
         call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
-                            " tokens_in, tokens_out, cost_usd) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                            " tokens_in, tokens_out, cost_usd, ms, claude_ms, api_ms, tokens_new, tokens_cache_write, tokens_cache_read)"
+                            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                             (cut, tier, r["model_id"], fields, len(items), prompt, r["text"], int(r["ok"]), r["error"],
-                             r["tokens_in"], r["tokens_out"], r["cost_usd"])).lastrowid
+                             r["tokens_in"], r["tokens_out"], r["cost_usd"]) + dec.measured(r)).lastrowid
         conn.commit()
         parsed = parse_reply(r["text"], items) if r["ok"] else None
         if parsed is not None:

@@ -36,8 +36,36 @@ CREATE TRIGGER IF NOT EXISTS %s_no_%s BEFORE %s ON %s BEGIN SELECT RAISE(ABORT, 
 COLS = "id, key, label, confidence, reason, evidence, source, cut, supersedes, llm_call, correction"
 
 
+# Added to llm_calls on 2026-12-15 (telemetry.py). Kept out of CREATE TABLE, so old and new stores get them the same way
+# and in the same order: some code copies rows by position. NULL on calls made before, which were not measured.
+CALL_COLUMNS = (("ms", "REAL"), ("claude_ms", "INTEGER"), ("api_ms", "INTEGER"), ("tokens_new", "INTEGER"),
+                ("tokens_cache_write", "INTEGER"), ("tokens_cache_read", "INTEGER"))
+
+
 def init(conn):
+    """Create what is missing in a store that was just opened, and bring an older one up to date."""
     conn.executescript(SCHEMA)
+    migrate(conn)
+
+
+def _missing(conn):
+    have = {r[1] for r in conn.execute("PRAGMA table_info(llm_calls)")}
+    return [c for c in CALL_COLUMNS if c[0] not in have] if have else []
+
+
+def migrate(conn):
+    """Add the columns an older store lacks; no row changes. Both stores need it before rows are copied between them."""
+    if _missing(conn):
+        conn.commit()
+        conn.execute("BEGIN IMMEDIATE")  # another process may be doing the same: look again once it is done
+        for name, kind in _missing(conn):
+            conn.execute("ALTER TABLE llm_calls ADD COLUMN %s %s" % (name, kind))
+        conn.commit()
+
+
+def measured(reply):
+    """The values of CALL_COLUMNS in a reply of llm.Client.call, in order. None for what a client does not report."""
+    return tuple(reply.get(name) for name, _ in CALL_COLUMNS)
 
 
 def _dict(row):

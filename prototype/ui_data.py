@@ -152,7 +152,9 @@ def as_of(conn, cut):
     return mem
 
 
-OWN = {"llm_calls": "*", "corrections": "*", "correction_proposals": "id, cut, text, proposal, llm_call",
+# what makes a row the same in two stores; a main store not yet migrated lacks the later columns of llm_calls
+OWN = {"llm_calls": "id, cut, tier, model_id, fields_sent, items, prompt, reply, ok, error, tokens_in, tokens_out, cost_usd",
+       "corrections": "*", "correction_proposals": "id, cut, text, proposal, llm_call",
        "chat_messages": "*"}  # a proposal's status moves
 
 

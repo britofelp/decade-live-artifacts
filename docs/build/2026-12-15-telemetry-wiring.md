@@ -1,4 +1,14 @@
-# Telemetry: what is left to wire after the merge (2026-12-15)
+# Telemetry: wiring and the `llm_calls` migration (2026-12-15)
+
+**Status: applied** on `build/increment-8-integration`, except `engines.py`, which keeps its own `seconds` next to the new fields. What differs from the plan below:
+
+- The migration is `decisions.migrate`, called by `decisions.init`. It takes the write lock and looks again before adding columns, in case another process is doing the same.
+- `ui.py` also migrates its copy each time it opens it, and both copies before an undo carries calls over.
+- `ui.py` now treats only a locked database as "a run is writing". Any other database error is shown on the page and printed, and the next load tries again.
+- `ui_data.py` decides which calls are the person's own by the original 13 columns. The page opens the main store read-only, so it may lack the new ones; comparing every column would have copied all its calls a second time.
+- A client that reports no times stores NULL.
+
+Tests: `prototype/tests/test_migration.py`. The plan as written:
 
 `prototype/telemetry.py` and `llm.py` are done: every reply of `Client.call` carries its times and token split, and `client.records` keeps one record per call. This page lists the changes for files that were being edited on other branches. Line numbers are from 2026-12-15; search for the quoted code.
 

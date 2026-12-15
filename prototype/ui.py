@@ -152,6 +152,8 @@ class App:
         """The copy an undo drops has no changes, but may hold model calls and messages: they go to the one restored."""
         cur, back = sqlite3.connect(path), sqlite3.connect(kept)
         try:
+            dec.migrate(cur)
+            dec.migrate(back)
             own = self._own(n, cur)  # all since the reset, even what repeats the kept copy word for word
             corrections._proposals(back)
             last = ud._last(back, "correction_proposals")
@@ -178,7 +180,9 @@ class App:
                 src.close()
             self._save(mem, path)
         self._holder(n)
-        return sqlite3.connect(path)
+        conn = sqlite3.connect(path)
+        dec.migrate(conn)
+        return conn
 
     def _sync(self, n):
         """Bring months the main store gained since the copy was made. The copy is built again from the main store and the
@@ -195,6 +199,8 @@ class App:
             if not src.execute("SELECT 1 FROM sqlite_master WHERE name='decisions'").fetchone() or not ud.cuts_of(src):
                 return
             new = report.without(src, report.demo_ids(src))
+            dec.migrate(ui)
+            dec.migrate(new)
             self.notice[n] = ud.bring(ui, new)
             if self.notice[n] == "new":
                 self.notice[n] = None
@@ -202,8 +208,12 @@ class App:
                 self._drop(n)
                 self.late.pop(n, None)
             self.synced[n] = stamp
-        except sqlite3.OperationalError:  # a run is writing: next page load
-            pass
+        except sqlite3.OperationalError as e:
+            if "locked" in str(e) or "busy" in str(e):  # a run is writing: next page load
+                return
+            print("U%d: the new months could not be added: %s" % (n, e), file=sys.stderr)
+            self.notice[n] = ("Não foi possível trazer os meses novos: %s. Você ainda vê a cópia anterior, com as suas mudanças. "
+                              "A página tenta de novo a cada carregamento." % e)
         finally:
             src.close()
             ui.close()
