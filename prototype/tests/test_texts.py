@@ -130,7 +130,6 @@ def test_every_code_in_the_saved_results_has_a_name():
     all_have("engine.", set(results))
     all_have("outcome.", {q["outcome"] for q in requests})
     all_have("requests.kind.", {q["kind"] for q in requests})
-    all_have("", set(explore.MISSING))
 
 
 # ---------------------------------------------------------------- nothing said outside the files

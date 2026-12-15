@@ -65,6 +65,10 @@ exclude = ["^prototype/tests/"]
 mypy_path = "prototype"
 untyped_calls_exclude = ["corrections", "ui_data"]  # called by run, picture and wording; goes away once they are typed
 
+[[tool.mypy.overrides]]
+module = ["benchmark", "benchmark.*"]  # checked on its own; live.py only calls it
+follow_imports = "skip"
+
 # Not yet typed: only what can be checked without annotations. Remove each module as it is typed.
 [[tool.mypy.overrides]]
 module = [

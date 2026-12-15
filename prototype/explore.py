@@ -331,15 +331,12 @@ class Cases(Protocol):
         """Runs it and scores it. Code written by a model runs only through sandbox.run."""
 
 
-MISSING = ["live.missing.code"]
-
-
 class LiveTest:
     """One run at a time, after its estimate was shown. Kept in its own folder, apart from the
     official results."""
 
     def __init__(
-        self, client: Any, model: str, busy: threading.Lock, out: str, cases: Cases | None = None
+        self, client: Any, model: str, busy: threading.Lock, out: str, cases: Cases
     ) -> None:
         self.client, self.model, self.busy, self.out, self.cases = client, model, busy, out, cases
         self.offered: dict[str, tuple[str, str]] = {}  # token -> what its estimate was about
@@ -348,7 +345,8 @@ class LiveTest:
         """What the shared limit still allows, or None when there is no limit (the fake client)."""
         if not hasattr(self.client, "max_calls"):
             return None
-        used = self.client._spent()
+        with self.client._shared() as spent:  # the same file and lock the calls use
+            used = dict(spent)
         return {
             "calls": self.client.max_calls - used["calls"],
             "cost_usd": round(self.client.max_cost - used["cost_usd"], 4),
@@ -357,14 +355,11 @@ class LiveTest:
     def status(self) -> Json:
         base: Json = {
             "on": False,
-            "missing": [],
             "cases": [],
             "engines": list(engines.ENGINES),
             "left": self.left(),
+            "model": self.model,
         }
-        if self.cases is None:
-            why = "live.off.cases"
-            return dict(base, why=why, missing=MISSING)
         if self.client is None:
             why = "live.off.model"
             return dict(base, why=why)
@@ -372,7 +367,7 @@ class LiveTest:
 
     def _check(self) -> Cases:
         state = self.status()
-        if not state["on"] or self.cases is None:
+        if not state["on"]:
             raise Refused(state["why"])
         return self.cases
 
@@ -380,7 +375,10 @@ class LiveTest:
         cases = self._check()
         if case not in {c["id"] for c in cases.listing()} or engine not in engines.ENGINES:
             raise Refused("live.error.lists")
-        cost, left = cases.estimate(case, engine), self.left()
+        try:
+            cost, left = cases.estimate(case, engine), self.left()
+        except FileNotFoundError:
+            raise Refused("live.error.estimates") from None
         if left and (cost["calls"] > left["calls"] or cost["cost_usd"] > left["cost_usd"]):
             raise Refused("live.error.limit")
         token = secrets.token_urlsafe(16)
@@ -397,6 +395,9 @@ class LiveTest:
             if token not in self.offered:
                 raise Refused("live.error.estimate")
             case, engine = self.offered.pop(token)
+            cost, left = cases.estimate(case, engine), self.left()
+            if left and (cost["calls"] > left["calls"] or cost["cost_usd"] > left["cost_usd"]):
+                raise Refused("live.error.limit")  # spent elsewhere since the estimate
             made = cases.run(case, engine, self.client)
             record: Json = {
                 "case": case,

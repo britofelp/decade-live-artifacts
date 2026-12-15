@@ -108,9 +108,15 @@ def test_the_opening_and_the_exploration_work_with_no_database_and_make_none(ask
     assert list(ask.root.iterdir()) == []
 
 
-def test_the_live_test_says_what_is_missing_when_off(ask):
+def test_without_a_model_the_live_test_is_refused_and_says_so(ask):
     live = json.loads(ask("GET", "/api/explore")[1])["live"]
-    assert live["why"] and "live.missing.code" in live["missing"]
+    assert not live["on"] and live["why"] == "live.off.model"
+    for path, body in (
+        ("/api/live/estimate", {"case": "c01-relabel-a-payee", "engine": "ours"}),
+        ("/api/live/run", {"token": "x"}),
+    ):
+        code, said = ask("POST", path, body)[:2]
+        assert code == 422 and "--model claude" in json.loads(said)["error"]
 
 
 def test_the_exploration_never_opens_a_store(ask, monkeypatch):

@@ -9,7 +9,7 @@
 ## Answer
 Yes. `python3 prototype/ui.py` now serves three pages, and opening any of them calls no model. The comparison shows where this project's engine loses beside where it wins.
 
-The **benchmark** section shows the real results of 2026-12-15. The **live test** is still switched off: the code that joins this page to the benchmark's engines is not written.
+The **benchmark** section shows the real results of 2026-12-15. The **live test** runs one small invented case when the page was started with `--model claude`.
 
 ## Body
 
@@ -52,9 +52,23 @@ Checked with the real results on 2026-12-15: 229 states in each language, 13,176
 Before the real runs, it was tried on a scratch copy in which the fakes had real engines' ids: 42 cases, 0 problems from the checker. Those files were never in this repository.
 
 ### The live test
-The server side and the screen exist behind a small interface, `explore.Cases` (list, estimate, run). The rules are tested with an invented case source: refused without a model, estimate first, one confirmation per estimate, one run at a time (shared with the product's chat), refused above the shared limit, saved in `runs/live/` and marked unofficial, and nothing accepted except a case id, an engine id and a token.
+Connected on 2026-12-15, as the owner approved: saved results, and one live test [doc: ../../prototype/live.py].
 
-Missing before it can be switched on: the class that lists, estimates and runs a case for this page, passed to `LiveTest`. The adapters, their sandbox and the measured costs now exist in `benchmark/`.
+- **Which cases:** invented ones with at most three steps, or with one request on the user with the fewest rows. Never one of the provided users.
+- **Before it runs,** the page shows what the case took in the saved runs, the most it may use now (twice the calls; three times the cost plus US$0.02, rounded up) and what is left of the shared limit. The run is stopped at that ceiling, or after 20 minutes.
+- **What is refused:** no model; a case or engine not on the list; any other field, so no text and no code; another Host or Origin; a run without its estimate; a second run while the model is in use, by the chat too; a run that could pass the shared limit, checked again when it starts.
+- **Where it runs:** a process of its own, so an invented person's names never reach a page that is showing somebody else. It uses the benchmark's own runner, scoring and sandbox, for one case.
+- **What it shows:** expected, answered, and the code's score, labelled as one live run that is not part of the benchmark. The record goes to `runs/live/`, marked unofficial, and no figure of the page reads it.
+- **If the tab closes,** the run finishes, is saved and frees the model.
+
+Two real tests on 2026-12-15, on a copy of the budget, both moving one shop to another category. Each was right, and still right two months later:
+
+| Engine | Calls | Cost | Model time |
+|---|---|---|---|
+| ours | 2 | US$0.0007 | 6.5 s |
+| ai_code | 2 | US$0.0158 | 109 s |
+
+The first attempt failed before any call: the page read the shared limit in a way only the tests' invented client had. The tests now use the real client with a budget of their own.
 
 ### How to repeat the checks
 ```sh
@@ -69,7 +83,7 @@ node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790    # nee
 - The benchmark's result files do not say which step each output belongs to. The page asks `benchmark/run.py` for the folder name instead.
 
 ## Unresolved
-- No real benchmark result has been shown, so that section's wording may need another look when there is one.
+- The titles of the benchmark's cases and events are in English only, so the live test shows them in English on the Portuguese page.
 - The word rules of the opening were tried on about 30 phrases written by the builder. A person will find others.
 - No one has used the pages with a screen reader. Focus, labels and the Escape key were checked by script.
 

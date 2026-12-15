@@ -28,6 +28,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 ui-monospace,Men
 .cmp td:nth-child(n+2),.cmp th:nth-child(n+2){width:21%}.cmp .diff{background:#f3efe4}.cmp .diff td:first-child{box-shadow:inset 3px 0 0 #8a6d1a;padding-left:9px}.cmp .grp th{padding-top:18px;font-weight:600;color:var(--ink)}
 .oc{display:inline-flex;gap:5px;align-items:baseline;font-size:13px;text-align:left}.oc i{font-style:normal;font-weight:700}.oc.absorbed i{color:var(--greenink)}.oc.partly i{color:#8a6d1a}.oc.wrong i{color:#9c2f2c}.oc.refused i{color:var(--soft)}
 .ends{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}.ends ul,.box ul{margin:10px 0 0;padding:0;list-style:none}.ends li,.box li{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.ends li small{display:block;color:var(--soft);font-size:13px}
+.pool.fit{min-width:0}.pool.fit th:first-child{width:40%}.prop h4{margin-top:14px}
 .pool{table-layout:fixed;font-size:13.5px;min-width:760px;width:100%}.pool th,.pool td{vertical-align:top;white-space:normal;padding:7px 10px 7px 0}.pool th:first-child{width:23%}.pool .grp th{padding-top:18px;font-weight:600}
 .case{border-top:1px solid var(--line);padding:4px 0}.case summary{padding:8px 0}.case summary small{color:var(--mute);margin-left:8px;font-size:12.5px}.case .open{padding:2px 0 18px}.case p{font-size:14px;color:var(--soft);margin:0 0 8px}.case h4{margin:16px 0 4px}.plain{margin:0;padding:0;list-style:none;font-size:14px}.plain li{padding:3px 0}.cmp.did th{width:28%}.cmp.did td{text-align:left;width:72%}.did td small{display:inline;font-size:12px}.did td>div+div{margin-top:8px}
 .off{background:var(--panel);border-radius:12px;padding:18px 20px}.off ul{margin:8px 0 0;padding-left:20px;font-size:14.5px;color:var(--soft)}
@@ -336,17 +337,29 @@ function vBreaks() {
   return section("breaks", t("breaks.title"), t("breaks.intro"), h("div", {class: "grid2"}, Object.entries(cards).map(([e, lines]) => h("div", {class: "box"}, h("h3", {}, NAME(e)), h("ul", {}, lines.map((v, n) => h("li", {}, T(`breaks.${e}.${n + 1}`, v))))))));
 }
 const L = {made: null, err: null, wait: null, result: null};  // the live test: outside the drawing, so a change of language keeps it
+function liveResult(r) {  // expected, answered and scored, from r itself: D.live.last holds it only while the page is open
+  const R = D.live.last = r.result, n = x => h("small", {}, x), usedUp = R.used && T("live.used", {calls: many("word.calls", R.used.calls), cost: usd(R.used.cost_usd, 3)});
+  const why = R.status !== "ok" && (/took too long/.test(R.why) ? "time" : /limit|budget/.test(R.why) && !/could not be reached/.test(R.why) ? "limit" : "model");
+  const say = (x, v) => v === null || v === undefined ? gone("state.not_given") : x === "cents" ? money(v) : x === "share" ? pct(v) : x === "outcome" ? (Array.isArray(v) ? v.map(o => t(`case.outcome.${o}`)).join(` ${t("word.or")} `) : t(`live.said.${v}`))
+    : Array.isArray(v) ? v.map(category).join(` ${t("word.or")} `) : Object.keys(v).length ? Object.entries(v).map(([c, k]) => `${category(c)}: ${k}`).join(", ") : gone("state.not_given");
+  const what = l => l.kind === "outcome" ? t("live.line.outcome") : l.kind === "label" ? t("live.line.label", {n: l.what}) : /^\d{4}-\d\d$/.test(l.what) ? monY(l.what) : h("span", {lang: "en"}, l.what);
+  const lines = R.checks.flatMap(c => c.lines), score = R.checks.flatMap((c, i) => Object.keys(c.measures).flatMap(m => (DONE[m] || []).filter(([top, bottom]) => c.measures[m][bottom] && (m !== "requests" || top === "held" || c.measures[m][top])).map(([top, bottom]) => h("li", {}, T(`case.said.${m}.${top}`, {x: part0(`live/last/checks/${i}/measures/${m}`, top, bottom)})))));
+  return h("div", {class: "prop"}, h("h3", {}, t("live.result")), h("p", {}, T("live.result.text")), D.live.model !== "claude" && h("p", {class: "err"}, t("live.fake")), h("p", {}, D.live.cases.find(c => c.id === r.case).title, " · ", NAME(r.engine), usedUp && [". ", usedUp]),
+    why && h("p", {class: "err", role: "alert"}, t("live.stopped", {why: t(`live.why.${why}`)})),
+    lines.length > 0 && h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t("live.result")}, h("table", {class: "pool fit"}, h("thead", {}, h("tr", {}, [t("live.what"), t("case.expected"), t("live.given")].map(x => h("th", {scope: "col"}, x)))), h("tbody", {}, R.checks.flatMap(c => c.lines).map(l => h("tr", {}, h("th", {scope: "row"}, what(l), " ", n(T("case.after", {step: l.at}))), h("td", {}, say(l.kind, l.expected)), h("td", {}, say(l.kind, l.given))))))),
+    score.length > 0 && [h("h4", {}, t("live.score")), h("ul", {class: "plain"}, score)]);
+}
 function vLive() {
   const at = D.live, host = h("div", {}), calls = n => many("word.calls", n).join("");
-  if (!at.on) host.append(h("div", {class: "off"}, h("h3", {}, t("live.off")), h("p", {css: {marginTop: "6px"}}, t(at.why)), at.missing.length > 0 && [h("p", {css: {marginTop: "10px"}}, t("live.still")), h("ul", {}, at.missing.map(x => h("li", {}, t(x))))]));
+  if (!at.on) host.append(h("div", {class: "off"}, h("h3", {}, t("live.off")), h("p", {css: {marginTop: "6px"}}, t(at.why))));
   else {
     const pick = (label, id, opts) => h("label", {}, t(label), h("select", {id, onchange: ev => { L[id] = ev.target.value; Object.assign(L, {made: null, err: null, result: null}); draw(); }}, opts.map(([v, x]) => h("option", {value: v, selected: v === L[id]}, x)))), out = h("div", {"aria-live": "polite"});
     const ask = async (note, path, body, done) => { if (L.wait) return; Object.assign(L, {wait: note, err: null}); L.draw(); try { done(await post(path, body())); } catch (x) { L.made = null; L.err = x.message; } L.wait = null; L.draw(); };
     const est = h("button", {class: "ghost", type: "button", onclick: () => ask("live.estimating", "/api/live/estimate", () => ({case: $("lcase").value, engine: $("lengine").value}), r => { L.made = r; L.result = null; })}, t("live.see"));
     const draw = L.draw = () => { est.disabled = !!L.wait; for (const i of ["lcase", "lengine"]) if ($(i)) $(i).disabled = !!L.wait; const m = L.made, r = L.result;
       out.replaceChildren(...[L.wait && h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), t(L.wait)), L.err && h("p", {class: "err", role: "alert"}, L.err),
-        m && !L.wait && h("div", {class: "prop"}, h("h3", {}, t("live.confirm", {engine: NAME(m.engine)})), h("p", {}, t("live.cost", {calls: calls(m.estimate.calls), cost: usd(m.estimate.cost_usd)}), m.left && [" ", t("live.left", {calls: calls(m.left.calls), cost: usd(m.left.cost_usd, 2)})]), h("div", {class: "acts"}, h("button", {class: "btn", type: "button", onclick: () => ask("live.running", "/api/live/run", () => ({token: m.token}), x => { L.made = null; L.result = x; })}, t("live.run")), h("button", {class: "ghost", type: "button", onclick: () => { L.made = null; draw(); }}, t("live.cancel")))),
-        r && h("div", {class: "prop"}, h("h3", {}, t("live.result")), h("p", {}, t("live.result.text")), h("pre", {tabindex: "0", lang: "en"}, JSON.stringify(r.result, null, 1)))].filter(Boolean)); };
+        m && !L.wait && h("div", {class: "prop"}, h("h3", {}, t("live.confirm", {engine: NAME(m.engine)})), h("p", {}, t("live.cost", {calls: calls(m.estimate.calls), cost: usd(m.estimate.cost_usd, 2)}), " ", t("live.usual", {calls: calls(m.estimate.usual_calls), cost: usd(m.estimate.usual_cost_usd), seconds: number(m.estimate.usual_seconds)}), m.left && [" ", t("live.left", {calls: calls(m.left.calls), cost: usd(m.left.cost_usd, 2)})]), h("div", {class: "acts"}, h("button", {class: "btn", type: "button", onclick: () => ask("live.running", "/api/live/run", () => ({token: m.token}), x => { L.made = null; L.result = x; })}, t("live.run")), h("button", {class: "ghost", type: "button", onclick: () => { L.made = null; draw(); }}, t("live.cancel")))),
+        r && liveResult(r)].filter(Boolean)); };
     host.append(h("div", {class: "filters"}, pick("live.case", "lcase", at.cases.map(c => [c.id, c.title])), pick("live.engine", "lengine", ORDER.filter(e => at.engines.includes(e)).map(e => [e, NAME(e)])), est), out);
     draw();
   }

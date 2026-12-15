@@ -12,6 +12,7 @@ sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
 
 import engines  # noqa: E402
 import explore  # noqa: E402
+import llm  # noqa: E402
 
 
 def test_missing_results_stay_missing(tmp_path):
@@ -150,16 +151,12 @@ class Invented:
         return {"right": 1, "of": 1}
 
 
-class Limited:
-    """A client with a budget, like the real one."""
-
-    max_calls, max_cost = 10, 1.0
-
-    def __init__(self, calls=0, cost=0.0):
-        self.used = {"calls": calls, "cost_usd": cost}
-
-    def _spent(self):
-        return self.used
+def limited(tmp_path, calls=0, cost=0.0):
+    """The real client with a budget of its own. These tests never make it call."""
+    path = tmp_path / "budget.json"
+    spent = {"calls": calls, "cost_usd": cost, "tokens_in": 0, "tokens_out": 0}
+    path.write_text(json.dumps(spent))
+    return llm.ClaudeCodeClient(str(path), max_calls=10, max_cost=1.0)
 
 
 @pytest.fixture
@@ -167,13 +164,6 @@ def live(tmp_path):
     made = explore.LiveTest(object(), "fake", threading.Lock(), str(tmp_path / "live"), Invented())
     made.folder = tmp_path / "live"
     return made
-
-
-def test_without_cases_it_is_off_and_says_what_is_missing(tmp_path):
-    off = explore.LiveTest(object(), "claude", threading.Lock(), str(tmp_path / "live"))
-    assert not off.status()["on"] and off.status()["missing"]
-    with pytest.raises(explore.Refused):
-        off.run("x")
 
 
 def test_without_a_model_it_is_refused(tmp_path):
@@ -231,15 +221,15 @@ def test_a_second_run_is_refused_while_one_is_out(live):
     assert live.cases.ran == [("c1", "ours"), ("c2", "ours")]
 
 
-@pytest.mark.parametrize("client", [Limited(calls=9), Limited(cost=0.9)])
-def test_a_run_that_would_pass_the_shared_limit_is_refused(live, client):
-    live.client = client
+@pytest.mark.parametrize("spent", [{"calls": 9}, {"cost": 0.9}])
+def test_a_run_that_would_pass_the_shared_limit_is_refused(live, tmp_path, spent):
+    live.client = limited(tmp_path, **spent)
     with pytest.raises(explore.Refused, match="live.error.limit"):
         live.estimate("c1", "ours")
 
 
-def test_what_is_left_of_the_shared_limit_is_shown(live):
-    live.client = Limited(calls=4, cost=0.5)
+def test_what_is_left_of_the_shared_limit_is_shown(live, tmp_path):
+    live.client = limited(tmp_path, calls=4, cost=0.5)
     assert live.estimate("c1", "ours")["left"] == {"calls": 6, "cost_usd": 0.5}
 
 

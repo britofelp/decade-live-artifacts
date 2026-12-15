@@ -43,6 +43,7 @@ import chat  # noqa: E402
 import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import explore  # noqa: E402
+import live  # noqa: E402
 import privacy as pv  # noqa: E402
 import questions  # noqa: E402
 import report  # noqa: E402
@@ -84,7 +85,9 @@ class App:
         self.client, self.model, self.asking = client, model, threading.Lock()
         self.lock = threading.Lock()  # one request at a time: the holder's denylist is a module global
         self.views, self.late, self.holder_of = collections.OrderedDict(), {}, None
-        self.live = explore.LiveTest(client, model, self.asking, os.path.join(runs_root, "live"))
+        # real calls, or the benchmark's stand-in when the page itself runs on a fake model
+        cases = live.BenchmarkCases("claude", client.budget_path) if model == "claude" and hasattr(client, "budget_path") else live.BenchmarkCases("fake:good")
+        self.live = explore.LiveTest(client, model, self.asking, os.path.join(runs_root, "live"), cases)
         self.synced, self.notice = {}, {}  # per user: the main store's file stamp last compared, and (key, reason) of what went wrong
 
     def users(self):
@@ -440,8 +443,11 @@ def handler(app):
                 self.send_header(k, v)
             if location:
                 self.send_header("Location", location)
-            self.end_headers()
-            self.wfile.write(b)
+            try:
+                self.end_headers()
+                self.wfile.write(b)
+            except (BrokenPipeError, ConnectionResetError):
+                self.close_connection = True  # the tab was closed; what was made is already saved
 
         def _page(self, name: str) -> None:
             nonce = secrets.token_urlsafe(16)
