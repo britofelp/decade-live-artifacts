@@ -5,6 +5,7 @@ import os
 import re
 import sqlite3
 import sys
+import tempfile
 import unittest
 import unittest.mock
 
@@ -254,6 +255,27 @@ class Report(Env):
         self.assertIn("not checked 3 cuts later", demo)
         self.assertIn("--no-demo", section(after, "Outflow by category"))
 
+
+class ColdGapTest(unittest.TestCase):
+    def gap(self, cold_keys, months):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "run-1"))
+            c = sqlite3.connect(os.path.join(d, "run-1", "store.sqlite"))
+            c.execute("CREATE TABLE ledger_entries (key TEXT, counted INTEGER)")
+            c.executemany("INSERT INTO ledger_entries VALUES (?, 1)", [(k,) for k in cold_keys])
+            c.commit()
+            c.close()
+            return report.cold_gap({"rows": len(cold_keys)}, os.path.join(d, "result.json"), months)
+
+    def test_reason_matches_the_rows(self):
+        months = {"a": "2025-08", "b": "2025-09", "c": "2025-10"}
+        self.assertEqual(self.gap(["a", "b", "c"], months), "")
+        only_window = self.gap(["b", "c"], months)
+        self.assertIn("misses 1 rows of 2025-08", only_window)
+        self.assertNotIn("earlier build", only_window)
+        both = self.gap(["b", "c", "x"], months)
+        self.assertIn("misses 1 rows of 2025-08", both)
+        self.assertIn("earlier build", both)
 
 if __name__ == "__main__":
     unittest.main()

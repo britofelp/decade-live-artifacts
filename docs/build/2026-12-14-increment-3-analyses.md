@@ -40,7 +40,7 @@
 
 [data: runs/u<N>/report/runs.jsonl] [data: runs/u<N>/store.sqlite#prose_cache]. Commands: `--report --cut 2026-08-31 --model claude` (first run), then `--model claude` again and `--model none`. All runs after the first gave the first run's sha256. Two code-only text changes came after the first run (cache key shown in groups of 4; "1 correction was"). They changed the output's sha256 but made 0 calls, and two more runs after each gave identical bytes. The budget file went from 172 calls / US$1.0970 to 193 / US$1.1299, so round 1 spent 21 calls and US$0.0330 at Claude Code list price (D-013) [data: runs/model_budget.json]. Before round 1, the first runs cost 9 calls per user and 29 calls in all.
 
-**Round 2 (2026-12-15):** regeneration took 10 calls (U1 3, U2 3, U3 4) and US$0.0274. The budget file now reads 203 calls and US$1.1574; the owner raised the hard stop from 200 to 300 calls on 2026-12-15 [data: runs/model_budget.json] [data: runs/u<N>/report/runs.jsonl].
+**Round 2 (2026-12-15):** regeneration took 10 calls (U1 3, U2 3, U3 4) and US$0.0274. The budget file now reads 203 calls and US$1.1574; the owner raised the hard stop from 200 to 300 calls on 2026-12-15 [data: runs/model_budget.json] [data: runs/u<N>/report/runs.jsonl]. U3's "unknown" paragraph failed the check twice, so it is the code's template sentence; its 4th call was that retry [data: analyses/u3.md].
 
 | Recurring figures after round 2 | U1 | U2 | U3 |
 |---|---|---|---|
@@ -57,7 +57,7 @@
 - **Prompts:** the prose prompts hold definitions and facts only. A test checks that no descriptor, name, pseudonym or CPF is in them [doc: ../prototype/tests/test_report.py].
 
 ### Tests
-94 tests, all passing (85 before round 1, 7 added in round 1, 2 in round 2) [data: unittest run, 2026-12-15]. Round 2 added a whole plan billed at once (0 open plans) and a plan split by cents (one plan). The round-1 tests cover:
+95 tests, all passing (85 before round 1, 7 added in round 1, 2 in round 2, 1 for the cold-check reason) [data: unittest run, 2026-12-15]. Round 2 added a whole plan billed at once (0 open plans) and a plan split by cents (one plan). The round-1 tests cover:
 - zero and not-measured facts never sent, written by code, and no call when every fact is zero (fix 1);
 - every fact needs a definition, the definitions are in the prompt, and a field name in a reply makes it ask again (fix 2);
 - the summary ends with the code uncertainty sentence; no person-to-person label in the outflow table; the inflow table exists; the people rows add up to the all-people row (fixes 3 and 4);
@@ -69,7 +69,7 @@
 The zero-amount instalment filter has no test of its own.
 
 ## Inconsistencies
-- The cold check is stale for **all three users**. It ran before increment 2's round-1 dedupe: 3,329 rows then vs 3,356 now (U1), 1,673 vs 1,781 (U2) and 3,806 vs 3,218 (U3). Each analysis says so in the summary's uncertainty sentence and in "How sure are we" [data: runs/u<N>/cold-check/cut-2026-08-31/result.json].
+- The cold check covers fewer or other rows than the report for **all three users**, and the first explanation ("an earlier build") was wrong for two of them (corrected 2026-12-15). A cold run starts at the last cut and the first sync reaches back 365 days, so it misses the earliest rows: 27 for U1 and 108 for U2, all dated 2025-08. That is the whole gap for U1 (3,329 vs 3,356) and U2 (1,673 vs 1,781). U3 (3,806 vs 3,218) misses 39 rows the same way and also ran before increment 2's duplicate fix. Each analysis now states its own reason, worked out by code [data: runs/u<N>/cold-check/cut-2026-08-31/run-1/store.sqlite#ledger_entries].
 - Before round 1, the restatement table (ledger totals) and the headline (after corrections) differed by the U1 spread correction (R$162.35 a month). With the demonstrations left out, they agree. The report now says the restatement table is before corrections and the headline after.
 
 ## Unresolved
@@ -106,3 +106,4 @@ The zero-amount instalment filter has no test of its own.
 | 2 (critic) | Fixed-debit total read as a per-payee amount; unknown value could be read as money in only | minor | Fact renamed, definitions changed, paragraphs regenerated |
 | 2 (critic) | Headline trace text, grammar, a dead definition | minor | Fixed |
 | 2 (critic) | U3 loan shows 0.00 in 2026-08 | open question | Detection split: that instalment is only in the credit-operations data; now joined (6 of 6 months) |
+| after 2 (README writer, main loop) | The analyses blamed "an earlier build" for the cold check's row count; for U1 and U2 the cause is the 12-month reach of a first sync | major | Reason now computed from the two row sets; test added; analyses regenerated with 0 calls |

@@ -198,6 +198,27 @@ def zero_sentence(facts):
     return " ".join(out)
 
 
+def cold_gap(cold, result_path, months):
+    """Why the cold check covers other rows than this report ("" if it covers the same). months: {row key: month}."""
+    db = os.path.join(os.path.dirname(result_path), "run-1", "store.sqlite")
+    if not os.path.exists(db):
+        return "" if cold["rows"] == len(months) else "it covers %d rows, this report %d" % (cold["rows"], len(months))
+    c = sqlite3.connect(db)
+    keys = {k for (k,) in c.execute("SELECT key FROM ledger_entries WHERE counted=1")}
+    c.close()
+    first = min(months.values()) if months else ""
+    missing = [m for k, m in months.items() if k not in keys]
+    early = sum(1 for m in missing if m == first)
+    other = len(missing) - early + len(keys - set(months))
+    parts = []
+    if early:
+        parts.append("it starts at the last cut and reaches back 12 months, so it misses %d rows of %s" % (early, first))
+    if other:
+        parts.append("it ran on an earlier build, before a later fix to duplicate counting; it has %d rows, this report "
+                     "%d" % (cold["rows"], len(months)))
+    return "; ".join(parts)
+
+
 def prompt_for(section, facts):
     lines = ["Section: %s" % section, "What each field means:"]
     lines += ["- %s: %s" % (k, DEFS[k]) for k in sorted(_keys(facts))]
@@ -702,7 +723,7 @@ def compute(conn, user, n, cut, out_root):
             cold = json.load(f)
     sure = {"unknown": pct(u["value_share"]), "low": pct(sum(e["cents"] for e in low) / total_v),
             "model": pct(sum(e["cents"] for e in model) / total_v)}
-    stale = cold and cold["rows"] != len(rows)
+    why = cold_gap(cold, cold_p, {e["key"]: e["month"] for e in rows}) if cold else ""
     trows = [["unknown, share of value %", sure["unknown"], R.t(notes, R.cmd("--cut", cut, "--trace --label unknown"))],
              ["low-confidence decisions, share of value %", sure["low"],
               R.t(notes, "decisions with confidence low (first 30): %s" % (", ".join(
@@ -716,8 +737,7 @@ def compute(conn, user, n, cut, out_root):
               pct(cold["value_share_differing"]) if cold else "not measured", ""]]
     cold_txt = ("a cold re-run from an empty store labelled %s of %s rows (%s%% of value) differently%s" % (
         cold["rows_differing"], cold["rows"], pct(cold["value_share_differing"]),
-        " (measured on an earlier build of this cut with %d rows; it has %d now)" % (cold["rows"], len(rows))
-        if stale else "") if cold else "the cold re-run has not been measured for this cut")
+        " (%s)" % why if why else "") if cold else "the cold re-run has not been measured for this cut")
     uncertain = ("How sure: %s%% of value is labelled unknown, %s%% rests on low-confidence decisions, and %s." % (
         sure["unknown"], sure["low"], cold_txt))
     S["sure"] = ("How sure are we", {}, "%s%% of value is labelled unknown, %s%% rests on low-confidence decisions and "
@@ -726,8 +746,8 @@ def compute(conn, user, n, cut, out_root):
         ("p", "Warm re-runs replay stored decisions, so a settled label does not move unless new data or a correction "
               "says so. A cold re-run (empty store, the model asked again) shows how much the stored decisions protect."
               + ("" if cold else " The cold check has not been run for this cut.")
-              + (" The cold check ran on an earlier build of this cut (%d rows then, %d now), so it is indicative only."
-                 % (cold["rows"], len(rows)) if stale else "")),
+              + (" The cold check does not cover exactly the rows of this report: %s. It is one sample, so it is "
+                 "indicative only." % why if why else "")),
         ("table", ["Measure", "Value", "Trace"], trows)], notes))
 
     s = S
