@@ -27,10 +27,11 @@ import sqlite3
 
 import chat
 import decisions as dec
+import intent
 import judgment as jd
 import names
 import privacy as pv
-from analysis import analyse
+from analysis import analyse, spread_starts, view_period
 from ledger import build
 from llm import BudgetExceeded
 from texts import say
@@ -394,6 +395,9 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
     ref = prop.get("ref")
     _need(ref is None or isinstance(ref, str) and ref in refs, say("request.unknown_ref"))
     if op == "view":
+        f = prop.get("filter")
+        if isinstance(f, dict) and isinstance(f.get("to"), str) and not intent.names_end(text, f["to"]):
+            prop["filter"] = {k: x for k, x in f.items() if k != "to"}  # nobody asked for an end
         return _ns(cut, text, correct="view", view=view_params(prop, refs, rows, deny))
     if op == "cancel":
         rs = prop.get("refs")
@@ -478,7 +482,7 @@ def moved(hit, label):
     return [(k, n, c) for k, (n, c) in sorted(by.items(), key=lambda x: (-x[1][1], x[0]))]
 
 
-def _summary(kind, p, hit, view):
+def _summary(kind, p, hit, view, cut, first):
     """One Portuguese sentence for the person to confirm. Names are masked."""
     who = sorted({e["name"] for e in hit})
     who = ", ".join(who[:3]) + (" e mais %d" % (len(who) - 3) if len(who) > 3 else "")
@@ -492,15 +496,21 @@ def _summary(kind, p, hit, view):
             "nenhum outro lançamento" if "tx" in p else "os próximos iguais") + "".join(
                 " Já tinham categoria e mudam: %d de \"%s\", R$ %s." % (n, lab, brl(c)) for lab, n, c in moved(hit, p["label"]))
     if kind == "spread":
+        at = spread_starts(p, hit, cut) if p.get("start") else []
+        start = " a partir de %s" % " e ".join(at) if at else ""
+        if at and at != [p["start"]]:
+            start += " (pedido: %s; nenhuma parcela conta antes do mês do pagamento)" % p["start"]
         return "Distribuir %s (%s, %s) em %d parcelas mensais%s. O valor pago não muda, só os meses em que ele conta." % (
-            who, n, tot, p["months"], " a partir de %s" % p["start"] if p.get("start") else "")
+            who, n, tot, p["months"], start)
     if kind == "cancel":
         return "Tirar dos totais dois lançamentos que se anulam (%s): R$ %s de entrada e o mesmo de saída." % (who, brl(hit[0]["cents"]))
     if kind == "track":
         return "Acompanhar o tema \"%s\": %s até agora, %s (%s). Nenhum total muda." % (p["theme"], n, tot, who or "nenhum favorecido")
-    return "Nova visão \"%s\": %s, %s por %s; %s no período. Recalculada a cada mês; nenhum total muda." % (
+    a, b = view_period(p, first)
+    return "Nova visão \"%s\": %s, %s por %s; %s no período, %s; nenhum total muda." % (
         p["title"], way[p["direction"]], {"sum": "soma", "count": "contagem", "average": "valor médio"}[p["measure"]],
-        {"month": "mês", "category": "categoria", "payee": "favorecido", "type": "tipo"}[p["group_by"]], n)
+        {"month": "mês", "category": "categoria", "payee": "favorecido", "type": "tipo"}[p["group_by"]], n,
+        "de %s a %s. Meses depois de %s não entram" % (a, b, b) if b else "de %s em diante. Recalculada a cada mês" % a)
 
 
 def _refused(code, reason, calls=0):
@@ -683,7 +693,7 @@ def _preview(mem, rows, led, before, a, last):
     _need(hit or a.correct == "track", say("request.no_rows"))
     cats, months = _diff(before, after)
     view = after["views"][-1] if a.correct == "view" else None
-    return {"kind": a.correct, "summary": _summary(a.correct, p, hit, view), "params": p,
+    return {"kind": a.correct, "summary": _summary(a.correct, p, hit, view, last, min(e["month"] for e in rows)), "params": p,
             "rows": [{"key": e["key"], "date": e["date"], "month": e["month"], "direction": e["direction"],
                       "amount": brl(e["cents"]), "name": e["name"], "label": e["label"]} for e in hit[:200]],
             "rows_total": len(hit), "keys": [e["key"] for e in hit],

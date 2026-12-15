@@ -217,6 +217,10 @@ function groupsOf(b) {
   draw(N);
   return box;
 }
+function sameForm(q, d) {
+  return flow(d, q.ref, b => post("/api/answer", {...b, ref: q.ref}), (F, go) => [h("div", {class: "acts"}, [["yes", t("app.same_payment.yes")], ["no", t("app.same_payment.no")]].map(([x, text]) =>
+    h("button", {class: x === "yes" ? "btn" : "ghost", type: "button", disabled: F.wait, onclick: () => { F.text = x; go(); }}, text)))]);
+}
 function ansForm(q, id, d, label) {
   return flow(d, q.ref, b => post("/api/answer", {...b, ref: q.ref}), (F, go, typed) => {
     const inp = h("input", {type: "text", maxlength: 1000, list: "opt-" + q.dir, placeholder: t(d.model && d.model !== "none" ? "app.answer.any" : "app.answer.pick"), "aria-label": t("app.answer"), autocomplete: "off", disabled: F.wait, oninput: () => { F.text = inp.value; typed(); }});
@@ -357,7 +361,7 @@ function vQuestions(d) {
         h("div", {class: "meta"}, t(a.dir === "in" ? "app.answered.in" : "app.answered.out", {value: brl(a.cents)}), " · ", src(t("app.see"), a.scope)),
         h("details", {}, h("summary", {}, t("app.answered.change")), ansForm(a, "a" + a.id, d, t("app.answered.swap"))))),
       ), Q.open.map((q, n) => h("li", {}, h("span", {class: "num"}, n + 1), h("div", {}, h("h3", {}, q.title), h("p", {}, q.why, q.settled && " " + q.settled, q.generic && " " + t("app.questions.generic")),
-        h("div", {class: "meta"}, q.facts + " · ", src(t("app.see"), q.scope)), ansForm(q, "q" + n, d, t("app.questions.answer")))))),
+        h("div", {class: "meta"}, q.facts + " · ", src(t("app.see"), q.scope)), q.same ? sameForm(q, d) : ansForm(q, "q" + n, d, t("app.questions.answer")))))),
     !Q.open.length && h("p", {class: "empty"}, t("app.questions.empty")));
 }
 

@@ -21,8 +21,9 @@ import decisions as dec
 import judgment as jd
 import privacy as pv
 import report
+import reworded
 import texts
-from analysis import _add_months, placed, raw_id
+from analysis import _add_months, placed, raw_id, spread_starts, view_period
 from analysis import view as run_view
 from ledger import build
 from texts import say
@@ -577,7 +578,7 @@ def asks(v):
     person whose purpose is not stated), largest first. An answer covers these rows, and later ones that are open."""
     by = {}
     for e in v.rows:
-        if e["label"] in OPEN:
+        if e["label"] in OPEN and "same_as" not in e:
             by.setdefault(e["party"], []).append(e)
     out = ([], [])
     for k, g in by.items():
@@ -597,12 +598,32 @@ def settled(v, g):
         [v.label(k) for k in sorted(by, key=lambda k: (-len(by[k]), k))], "word.and")) if by else ""
 
 
+def same_as(v):
+    """{ref: (what is asked, the rows)} of payments that may be ones corrected before, in new words."""
+    out = {}
+    for e in v.rows:
+        if "same_as" in e:
+            out.setdefault(ref("same|" + e["party"]), (e["same_as"], []))[1].append(e)
+    return out
+
+
+def asked_again(v):
+    """Those payments as open questions with two answers."""
+    for r, (ask, g) in same_as(v).items():
+        old = [e for e in v.rows if e["party"] == ask["old"]]
+        e, was = g[0], old[-1]
+        yield {"ref": r, "same": True, "title": say("ask.same.title"), "dir": e["direction"], "cents": sum(x["cents"] for x in g), "rows": len(g),
+               "why": say("ask.same.why", name=name_pt(shown_name(g), e["dkey"]), value=brl_pt(e["cents"]), day=texts.day(texts.now(), e["date"]),
+                          old=name_pt(shown_name(old), was["dkey"]), before=brl_pt(was["cents"]), old_day=texts.day(texts.now(), was["date"]), label=v.label(ask["label"])),
+               "facts": texts.many("word.rows", len(g)), "generic": False, "person": False, "settled": "", "scope": "ask:" + ref(e["party"])}
+
+
 def questions(v):
     """Open questions (the unknowns worth most, then the largest transfers with a person) and the answers in force."""
     unk_v = sum(e["cents"] for e in v.rows if e["label"] == "unknown") or 1
     ppl_v = sum(e["cents"] for e in v.rows if e["label"] == "transfer_person") or 1
     unk, ppl = asks(v)
-    out = []
+    out = list(asked_again(v))
     for k, g, person in [x + (False,) for x in unk[:5]] + [x + (True,) for x in ppl[:5]]:
         e, total = dict(g[0], name=shown_name(g)), sum(x["cents"] for x in g)
         generic = e["dkey"].startswith(("label:", "row:"))
@@ -806,6 +827,12 @@ def answer(store, v, r, text, create=False):
     """Store an answer that is a category name as a typed `reclassify` given at the view's cut. -> (label, is it new), or
     None if the words name no category and the person did not ask for a new one."""
     text = clean_answer(text)
+    if r in same_as(v):
+        ask, _ = same_as(v)[r]
+        if text not in ("yes", "no"):
+            raise Refused(say("ask.same.only"))
+        dec.add_correction(store, v.cut, *reworded.reply(ask, text == "yes", v.cors), None)
+        return ask["label" if text == "yes" else "now"], False
     e, about = target(store, v, r)
     lab = known_label(v, text, e["direction"])
     if not lab and not create:
@@ -1010,8 +1037,11 @@ def what(v, kind, p, hit):
         return say("change.label", names=names, label=v.label(p["label"])), "%s%s. %s" % (
             text, ", " + lim if lim else "", only if "tx" in p else follow)
     if kind == "spread":
-        text = [say("change.spread.from", rows=n, total=total, month=month_pt(p["start"])) if p.get("start")
+        at = spread_starts(p, hit, v.cut) if p.get("start") else []
+        text = [say("change.spread.from", rows=n, total=total, month=texts.join([month_pt(m) for m in at], "word.and")) if at
                 else say("change.spread.text", rows=n, total=total)]
+        if at and at != [p["start"]]:
+            text.append(say("change.spread.not_before", month=month_pt(p["start"])))
         if any(m > v.cm for e in hit for m, _ in placed(e, [{"id": 0, "cut": v.cut, "params": p}])[0]):
             text.append(say("change.spread.later", month=month_pt(v.cm)))
         return say("change.spread", names=names, n=p["months"]), " ".join(text + ([only] if "tx" in p else []))
@@ -1019,7 +1049,9 @@ def what(v, kind, p, hit):
         return say("change.cancel", names=names), say("change.cancel.text", value=brl_pt(hit[0]["cents"]))
     if kind == "track":
         return say("change.track", theme=theme_pt(p["theme"])), say("change.track.text", rows=n, total=total)
-    return say("change.view", title=scrub(p["title"])), say("change.view.text", rows=n)
+    a, b = view_period(p, v.months[0])
+    return say("change.view", title=scrub(p["title"])), (
+        say("change.view.ends", rows=n, first=month_pt(a), last=month_pt(b)) if b else say("change.view.text", rows=n, first=month_pt(a)))
 
 
 TOLERANCE = 10  # %: months count as about equal while the highest is at most this much above the lowest

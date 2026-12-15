@@ -147,6 +147,17 @@ def placed(e: Row, spreads: Sequence[dec.Correction]) -> tuple[list[tuple[str, i
     return spread_parts(e["cents"], start, p["months"]), sp[-1]["id"]
 
 
+def spread_starts(p: dec.Params, hit: Sequence[Row], cut: str) -> list[str]:
+    """The months in which a spread given at `cut` really starts, for a preview."""
+    cor: dec.Correction = {"id": 0, "cut": cut, "kind": "spread", "params": p}
+    return sorted({placed(e, [cor])[0][0][0] for e in hit})
+
+
+def view_period(p: dec.Params, first: str) -> tuple[str, str | None]:
+    """-> (first month, last month or None if it goes on) of a view, for a preview."""
+    return max(p.get("from", first), first), p.get("to")
+
+
 def view(
     p: dec.Params,
     rows: Sequence[Row],
