@@ -44,6 +44,8 @@ import chat  # noqa: E402
 import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import explore  # noqa: E402
+import followup  # noqa: E402
+import helping  # noqa: E402
 import privacy as pv  # noqa: E402
 import questions  # noqa: E402
 import report  # noqa: E402
@@ -342,6 +344,11 @@ class App:
                 try:
                     cut, about = v.cut, ud.target(store, v, ref)[1] if ref else None
                     client = _Waiting(self, n) if self.client else None
+                    if not (ref or choices or chosen):  # about this chat, or about the answer before it: no model call
+                        topic = helping.topic_of(text)
+                        r = helping.reply(v, topic) if topic else followup.reply(store, v, cut, text, chat.turns(store))
+                        if r:
+                            return r
                     r = ud.propose(store, cut, text, client, choices, about, questions=not ref, turns=() if ref else chat.turns(store),
                                    chosen=chosen, again=not ref and (bool(choices) or bool(chosen) or chat.just_asked(store)))
                     if r["status"] in ("question", "no_answer"):
@@ -354,6 +361,8 @@ class App:
                 try:
                     if r["status"] == "unclear":
                         return asking.question(v, r)
+                    if r["status"] == "help":
+                        return helping.reply(v, r["topic"], r["id"])
                     return ud.reply_json(v, r, store)
                 finally:
                     store.close()
@@ -375,7 +384,7 @@ class App:
             raise ud.Refused(texts.say("chat.empty"))
         if len(text) > 1000:
             raise ud.Refused(texts.say("chat.too_long"))
-        cut, lang = self._with(u, cut, lambda s, v: v.cut), texts.language_of(text) or texts.now()
+        cut, lang = self._with(u, cut, lambda s, v: v.cut), texts.language_of(text) or helping.tongue(text) or texts.now()
         with texts.use(lang):  # the reply is in the language of the message, whatever the page is in
             try:
                 if choice == asking.OTHER:  # they say it again in their own words, and are not asked a second time
@@ -384,6 +393,7 @@ class App:
                     r = self.ask(u, cut, text, [c for c in choices if not c.startswith("=")], chosen=chosen)
             except ud.Refused as e:
                 r = {"status": "refused", "reason": str(e)}
+            r = self._with(u, cut, lambda s, v: helping.after_refusal(v, r))  # and what can be done next
         r["lang"] = lang
         if r.get("code") == "busy":
             raise ud.Refused(texts.say("busy.already"))

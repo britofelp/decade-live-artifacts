@@ -126,6 +126,12 @@ def cuts_of(conn):
     return [r[0] for r in conn.execute("SELECT DISTINCT cut FROM sync_log ORDER BY cut")]
 
 
+def sentence(reason):
+    """A reason as a sentence of the page: a capital first and one full stop at the end."""
+    t = scrub(reason)
+    return cap(t) + ("" if t.endswith((".", "?", "!")) else ".")
+
+
 def as_of(conn, cut):
     """In-memory copy holding only what existed at the cut. The store itself is not touched."""
     mem = sqlite3.connect(":memory:", check_same_thread=False)  # the server answers each request on its own thread
@@ -868,7 +874,7 @@ def propose(store, cut, text, client, choices=(), about=None, questions=False, t
                                     row[1:-1] + (ids.get(row[-1]),)).lastrowid
                 _basis(store, pid, basis)
             store.commit()
-        if r["status"] in ("question", "no_answer", "unclear"):
+        if r["status"] in ("question", "no_answer", "unclear", "help"):
             r = dict(r, id=pid)
         if r["status"] == "proposed":
             r = dict(r, id=pid, token=token(store, pid))
@@ -1166,8 +1172,7 @@ def reply_json(v, r, store):
                                              out=brl_pt(int(Decimal(c["total_out"] or "0") * 100)), date=texts.date(texts.now(), c["last_date"]))
                                 if c["rows"] else say("which.own")} for c in r["candidates"]]}
     if r["status"] == "refused":
-        t = scrub(r["reason"])
-        return {"status": "refused", "code": r["code"], "reason": t[:1].upper() + t[1:] + ("" if t.endswith((".", "?", "!")) else ".")}
+        return {"status": "refused", "code": r["code"], "reason": sentence(r["reason"])}
     by_key = {e["key"]: e for e in v.rows}
     hit = [by_key[k] for k in r["keys"] if k in by_key]
     head, text = what(v, r["kind"], r["params"], hit)

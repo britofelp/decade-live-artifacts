@@ -192,7 +192,8 @@ AMOUNT = re.compile(r"^\d{1,9}(\.\d{1,2})?$")
 OP_FIELDS = {"reclassify": {"op", "ref", "label", "min_amount", "max_amount"}, "spread": {"op", "ref", "months", "start"},
              "cancel": {"op", "refs", "amount"}, "track": {"op", "theme", "ref", "words", "mcc"},
              "view": {"op", "title", "filter", "group_by", "measure", "share_of", "display"}, "ask": {"op", "filter", "facts", "month", "ahead", "cannot"}}
-VIEW_FILTER = {"direction", "labels", "refs", "words", "mcc", "type", "min_amount", "max_amount", "from", "to", "first_day", "last_day", "one_off"}
+VIEW_FILTER = ("direction", "labels", "refs", "words", "mcc", "type", "min_amount", "max_amount", "from", "to", "first_day", "last_day", "one_off")
+GROUPS, MEASURES = ("month", "category", "payee", "type"), ("sum", "count", "average")
 
 
 def _proposals(conn):
@@ -234,7 +235,7 @@ def view_params(prop, refs, rows, deny):
     except pv.PrivacyError:
         raise CorrectionError(say("request.view_title_name"))
     _need(isinstance(f, dict) and f, say("request.view_filter"))
-    extra = set(f) - VIEW_FILTER
+    extra = set(f) - set(VIEW_FILTER)
     _need(not extra, say("request.filter_field", fields=", ".join(sorted(map(str, extra)))[:80]))
     _need(f.get("direction") in ("in", "out"), say("request.view_way"))
     p = {"title": title.strip(), "direction": f["direction"]}
@@ -269,7 +270,7 @@ def view_params(prop, refs, rows, deny):
     if "one_off" in f:
         _need(f["one_off"] is True and p["direction"] == "out", say("request.one_off_way"))
         p["one_off"] = True
-    for k, allowed in (("group_by", ("month", "category", "payee", "type")), ("measure", ("sum", "count", "average"))):
+    for k, allowed in (("group_by", GROUPS), ("measure", MEASURES)):
         _need(prop.get(k) in allowed, say("request.view_unknown", field=k))
         p[k] = prop[k]
     if "share_of" in prop:
@@ -289,6 +290,8 @@ def _as_asked(args, key_ref, ref_of):
     if "direction" not in p:
         return {}
     f = {k: p[k] for k in ("direction", "mcc", "type", "from", "to", "one_off") if k in p}
+    if args.get("only_one_offs"):
+        f["one_off"] = True
     if args.get("also"):
         f["direction"] = "both"
     if "labels" in p:
@@ -390,6 +393,8 @@ def _only_chosen(prop, refs, allowed):
 def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=None, mine=()):
     """Model proposal -> argparse-like namespace for _plan(). Raises CorrectionError on anything off. mine: the rows about covers.
     allowed: the decision keys of whoever the request names; made: {ref: category the person made}."""
+    import helping  # it describes the operations defined here
+
     _need(isinstance(prop, dict), say("request.not_object"))
     prop, made = dict(prop), made or {}
     if isinstance(prop.get("label"), str):
@@ -397,7 +402,7 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
     if isinstance(prop.get("filter"), dict) and isinstance(prop["filter"].get("labels"), list):
         prop["filter"] = dict(prop["filter"], labels=[made.get(x, x) if isinstance(x, str) else x for x in prop["filter"]["labels"]])
     op = prop.get("op")
-    _need(op != "refuse", say("request.none_fits", why=str(prop.get("reason", ""))[:200]))
+    _need(op != "refuse", helping.why_not(text, prop.get("why")))  # never the model's own words
     _need(isinstance(op, str) and op in OP_FIELDS, say("request.unsupported"))
     _need(not about or op in ("reclassify", "spread"), say("request.say_what"))
     extra = set(prop) - OP_FIELDS[op]
@@ -600,9 +605,11 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         span = None if about else dates.read(got["text"], max(e["date"] for e in rows))
     except dates.BadDate as e:
         return _refused("days", say(e.key, **e.values))
+    inherited = False
     said_before = ((turns or [{"args": {}}])[-1]["args"].get("view") or {})
     if not span and not about and "first_day" in said_before and intent.follows_on(got["text"]):  # "and in restaurants?" after a range of days
         span = dates.Span(said_before["first_day"], said_before["last_day"], bool(said_before.get("guessed")))
+        inherited = True
     if client is None:
         return _refused("no_model", say("request.model_off"))
     groups = {}
@@ -650,7 +657,9 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
     except pv.PrivacyError:
         return _refused("privacy", say("request.list_unsafe"))
     try:
-        tell = ASK + (asking.NO_MORE if again else asking.PROMPT) + (asking.CHOSEN if chosen else "") + (EARLIER if earlier else "") + (SAVED if saved else "")
+        import helping  # it describes the operations defined here
+
+        tell = ASK + helping.PROMPT + (asking.NO_MORE if again else asking.PROMPT) + (asking.CHOSEN if chosen else "") + (EARLIER if earlier else "") + (SAVED if saved else "")
         r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else tell if questions else "") + (MADE if made else ""), body)
     except BudgetExceeded as e:
         return _refused("budget", say("request.budget", why=e))
@@ -674,6 +683,8 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         _need(r["ok"], say("request.call_failed"))
         m = re.search(r"\{.*\}", r["text"], re.S)
         prop = json.loads(m.group()) if m else None
+        if inherited and (not isinstance(prop, dict) or prop.get("op") != "ask" or set(map(str, prop.get("facts") or ())) <= WHOLE):
+            span = None  # it goes on to something that is not about those days
         if span and isinstance(prop, dict) and (prop.get("op") in ("view", "ask") or questions and got["allowed"] is None and prop.get(
                 "op") in ("refuse", "no_answer") and not dates.WEEK.search(intent.fold(text))):
             prop = dates.put(prop, span)
@@ -695,6 +706,9 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
             _need(prop.get("why") in WHY_NOT, say("request.no_why"))
             pid = store(json.dumps(prop, sort_keys=True), json.dumps({"shown": got["text"]}), "no_answer")
             return dict(asked, id=pid, why=prop["why"])
+        if op == "help":
+            pid = store(json.dumps(prop, sort_keys=True), json.dumps({"shown": got["text"]}), "help")
+            return {"status": "help", "id": pid, "topic": prop.get("topic"), "calls": 1}
         if op == "ask":
             plan = question_plan(prop, refs, rows, deny, got["allowed"], made, saved)
             if span and span.guessed:

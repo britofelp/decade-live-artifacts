@@ -134,7 +134,7 @@ def turns(conn):
     init(conn)
     corrections._proposals(conn)
     rows = conn.execute("SELECT m.shown, m.cut, p.status, p.args FROM chat_messages m JOIN correction_proposals p ON p.id=m.proposal "
-                        "WHERE m.who='me' AND m.shown IS NOT NULL AND p.status!='unclear' ORDER BY m.id DESC LIMIT ?", (TURNS,)).fetchall()
+                        "WHERE m.who='me' AND m.shown IS NOT NULL AND p.status NOT IN ('unclear', 'help') ORDER BY m.id DESC LIMIT ?", (TURNS,)).fetchall()
     return [{"shown": s[:TURN_CHARS], "cut": c, "status": st, "args": json.loads(a or "{}")} for s, c, st, a in reversed(rows)]
 
 

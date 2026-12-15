@@ -2,6 +2,7 @@
 """The question set of the conversation, with the real model, on a throwaway copy of one person.
 
   python3 docs/research/scripts/chat_questions_check.py [--user 1]    # only counts the calls
+  python3 docs/research/scripts/chat_questions_check.py --talk [pt|en] [--yes] [--words]  # help, views, days
   python3 docs/research/scripts/chat_questions_check.py --yes [--words] [--twins] [--only 1 24 42]
 
 It prints how many model calls the run needs and stops there unless --yes is given. One call plans
@@ -30,7 +31,7 @@ import intent  # noqa: E402
 import llm  # noqa: E402
 import picture  # noqa: E402
 import ui  # noqa: E402
-from chat_questions import QUESTIONS, twin  # noqa: E402
+from chat_questions import QUESTIONS, TALK, came_to, twin  # noqa: E402
 
 Item = dict[str, Any]
 
@@ -97,15 +98,19 @@ def main() -> None:
     ap.add_argument("--cut", default="2026-08")
     ap.add_argument("--only", nargs="+", type=int, help="numbers of the questions, from 1")
     ap.add_argument("--twins", action="store_true", help="each question in the other language")
+    ap.add_argument("--talk", choices=["pt", "en"], help="the turns that do not end in an answer")
     ap.add_argument("--words", action="store_true", help="also word each answer with the model")
     ap.add_argument("--limit", type=int, default=300, help="ceiling of the shared budget")
     ap.add_argument("--yes", action="store_true", help="make the calls")
     a = ap.parse_args()
-    items = [x for n, x in enumerate(QUESTIONS, 1) if not a.only or n in a.only]
+    items = [x for n, x in enumerate(TALK if a.talk else QUESTIONS, 1) if not a.only or n in a.only]
     if a.twins:
         items = [twin(x) for x in items]
-    befores = sum(1 for x in items if "after" in x)
+    befores = sum(1 for x in items if x.get("after"))
     plans = len(items) + befores
+    if a.talk:  # help and views of an answer need no call; a question back needs one more
+        asks = sum(1 for x in items if x["want"] == "which_one")
+        plans = befores + sum(1 for x in items if x["reply"]) + asks
     print("%d questions, %d of them after another one" % (len(items), befores))
     print("model calls: %d to plan" % plans, end="")
     print(", %d to %d to word the answers" % (plans, 2 * plans) if a.words else ", none to word")
@@ -124,7 +129,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         client = PlansOnly(llm.ClaudeCodeClient(budget, max_calls=a.limit), a.words)
         app = ui.App(a.runs_root, a.data_root, ui_root=tmp, client=client, model="claude")
-        run(app, client, items, a)
+        (run_talk if a.talk else run)(app, client, items, a)
         for v in app.views.values():
             v.conn.close()
 
@@ -168,6 +173,37 @@ def run(app: Any, client: PlansOnly, items: list[Item], a: argparse.Namespace) -
     print(
         "\nright facts: %d of %d by the model alone, %d of %d after the code" % (alone, n, after, n)
     )
+
+
+def run_talk(app: Any, client: PlansOnly, items: list[Item], a: argparse.Namespace) -> None:
+    right = 0
+    for item in items:
+        app.clear(a.user)
+        if item["after"]:
+            before = next(x for x in QUESTIONS if x["text"] == item["after"])
+            before = before["text"] if a.talk == "pt" else twin(before)["text"]
+            m = app.chat(a.user, a.cut, before)["chat"][-1]
+            print("\n     before: %s\n     %s" % (before, m.get("text") or m.get("reason")))
+        m = app.chat(a.user, a.cut, item[a.talk])["chat"][-1]
+        right += came_to(m) == item["want"]
+        print("\n%s %s" % ("ok  " if came_to(m) == item["want"] else "MISS", item[a.talk]))
+        show(m)
+        if m["status"] == "which_one":
+            first = m["candidates"][0]
+            print("     picked: %s" % first["name"])
+            show(app.chat(a.user, a.cut, None, m["n"], first["choice"])["chat"][-1])
+    print("\nas wanted: %d of %d" % (right, len(items)))
+
+
+def show(m: Item) -> None:
+    print("     " + came_to(m))
+    for k in ("by", "question", "intro", "text", "reason", "next", "more", "filter", "limits"):
+        if m.get(k):
+            print("     %s: %s" % (k, m[k]))
+    if m.get("candidates"):
+        print("     choices: %s" % "; ".join(c["name"] for c in m["candidates"]))
+    if m.get("examples"):
+        print("     examples: %s" % " | ".join(m["examples"]))
 
 
 NOTHING = {"tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}

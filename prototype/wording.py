@@ -86,6 +86,13 @@ PURPOSE = re.compile(
     r"\b(motivos?|finalidade|proposito|purposes?|reasons?)\b|\bwhat (it|they|these|this|that)"
     r" (was|were|is|are) for\b|\bpara que (serv\w+|fo(i|ram)|sao)\b"
 )
+# "(o banco não informa o motivo)" after a payment: true of each one, whatever follows it
+IN_BRACKETS = re.compile(
+    r"(?i)((o )?banco n[ãa]o (informa|informou|diz|d[áa]|indica) (o |a )?(motivo|finalidade)"
+    r"|(motivo|finalidade) n[ãa]o informad[oa]( pelo banco)?|sem motivo informado"
+    r"|((the )?bank (gives|gave|states) )?no (purpose|reason)( (is )?given)?( by the bank)?"
+    r"|(purpose|reason) not given( by the bank)?)\)"
+)
 OF_PURPOSE = re.compile(
     r"\b(transferencias?|pessoas?|pagamentos?|lancamentos?|transac\w+|categorias?|enviad\w+"
     r"|recebid\w+"
@@ -166,6 +173,7 @@ def false_lack(text: str) -> str | None:
     """The part of a sentence that says the data lacks something it has, or None.
 
     Whatever is left of the claim once the things truly missing are taken out must be nothing."""
+    text = IN_BRACKETS.sub(")", text)
     text = re.sub(
         r"(?i)\bwith(out)? no category\b|\bwithout (a )?category\b", "uncategorised", text
     )

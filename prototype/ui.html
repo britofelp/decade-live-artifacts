@@ -244,6 +244,7 @@ function vChat(d) {
     catch (x) { Object.assign(C, {wait: null, err: x.message, text: C.text || show.text || ""}); C.draw(); C.end(); }
   };
   const send = text => { text = text.trim(); if (!text || C.wait) return; C.text = ""; call("/api/chat", {m: S.m, text}, {text, note: "app.chat.wait"}); };
+  const fill = text => { C.text = text; C.draw(); const i = foot.querySelector("textarea"); if (i) i.focus(); };  // an example is only written in the box
   const pick = (m, c) => call("/api/pick", {m: S.m, after: m.n, choice: c.choice}, {text: c.name, note: "app.chat.wait_pick"});
   const decide = async (p, n, yes) => {
     const was = S.d.unexplained.both;
@@ -257,17 +258,19 @@ function vChat(d) {
   const led = turn => {  // what an exchange came to, for the list of earlier ones
     const r = turn[turn.length - 1], s = r.suggest ? r.suggest.state : r.state;
     return t("app.led." + (r.status === "answer" ? s === "confirmed" ? "answer_view" : "answer" : r.status === "proposed" ? (s === "confirmed" ? r.block ? "view" : "change" : s === "proposed" ? "confirm" : "discarded")
-      : r.status === "which_one" ? "choose" : "none"));
+      : r.status === "which_one" ? "choose" : r.status === "help" ? "help" : "none"));
   };
   const bubble = (m, text) => h("div", {class: "me", id: m && "msg-" + m.n, tabindex: "-1"}, text);
   const reply = m => {
     const l = m.lang, lang = tag(l), box = (...c) => h("div", {class: "bot", id: "msg-" + m.n, tabindex: "-1"}, ...c), done = C.ok && C.ok.n === m.n && moved(C.ok.was, C.ok.now);
     const kept = (view, cut) => h("div", {class: "done"}, t(view ? "app.chat.kept_view" : "app.chat.kept", {month: monthL(cut)}), done && " " + done);
     if (m.status === "proposed") return m.state === "proposed"
-      ? box(m.asked && h("p", {class: "note"}, t("app.chat.as_change")), proposal(m, !!C.wait, y => decide(m, m.n, y)))
+      ? box(m.intro && h("p", {lang}, m.intro), m.asked && h("p", {class: "note"}, t("app.chat.as_change")), proposal(m, !!C.wait, y => decide(m, m.n, y)))
       : box(h("div", {class: "prop"}, h("h3", {lang}, m.title), h("p", {lang}, m.text), m.state === "confirmed" ? kept(!!m.block, m.cut) : h("p", {class: "note"}, t("app.chat.discarded"))));
     if (m.status === "which_one") return box(h("p", {lang}, m.question), m.candidates.map(c => h("button", {lang, class: "pick" + (m.picked === c.choice ? " on" : ""), type: "button", disabled: !!m.picked || !!C.wait, onclick: () => pick(m, c)}, c.name, c.facts && h("small", {}, c.facts))), !m.picked && !m.sent && h("p", {class: "note"}, t("app.not_sent")));
-    if (m.status !== "answer") return box(h("p", {lang}, m.reason), m.status === "refused" && h("p", {class: "note"}, t("app.chat.nothing")));
+    const offer = () => (m.examples || []).length > 0 && [h("p", {class: "note"}, t("app.chat.try")), h("div", {class: "chips"}, m.examples.map(x => h("button", {lang, class: "chip", type: "button", onclick: () => fill(x)}, x)))];
+    if (m.status === "help") return box(h("p", {class: "say", lang}, m.text), m.more.map(x => h("p", {lang}, x)), offer());
+    if (m.status !== "answer") return box(h("p", {lang}, m.reason, m.next && " " + m.next), offer(), m.status === "refused" && h("p", {class: "note"}, t("app.chat.nothing")));
     const mons = within(l, () => (m.months || []).map(x => h("tr", {}, h("td", {}, cap(monthL(x.m)) + (x.partial ? "*" : "")), h("td", {}, brl(x.cents))))), nums = m.numbers.map(x => h("tr", {}, h("td", {}, x.name), h("td", {}, x.value)));
     const G = m.suggest, p = (m.months || []).filter(x => x.partial);
     return box(h("p", {class: "say", lang}, m.text),

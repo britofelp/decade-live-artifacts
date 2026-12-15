@@ -225,6 +225,81 @@ TWINS = {
 }
 
 
+SPORADIC = "custos esporadicos? que nao terei nos prox meses?"
+
+
+def talk(pt: str, en: str, want: str, after: str | None = None, **reply: Any) -> dict[str, Any]:
+    return {"pt": pt, "en": en, "want": want, "after": after, "reply": reply}
+
+
+AS_VIEW = ("consegue montar uma visao pra isso?", "can you make a view of that?")
+DAYS = {"op": "ask", "filter": {"direction": "out"}, "facts": ["total", "categories"]}
+# Turns that end in something else than an answer, in both languages. `want`: the status of the
+# reply ("which_one" is a question back), after ":" its topic, or "near" for the nearest view.
+# `after`: the question of the set asked before. `reply`: what a good model returns, if it is called.
+TALK = [
+    # a range of days
+    talk("soma minha viagem, de 10 a 20 de abril", "add up my trip, April 10 to 20", "answer", **DAYS),
+    talk(
+        "quanto gastei de 28/12 a 05/01?",
+        "how much did I spend from December 28 to January 5?",
+        "answer",
+        **DAYS,
+    ),
+    talk(
+        "cria uma visao dos gastos do dia 10 ao dia 20 de abril",
+        "create a view of my spending from the 10th to the 20th of April",
+        "proposed",
+        op="view",
+        title="x",
+        filter={"direction": "out"},
+        group_by="category",
+        measure="sum",
+    ),
+    talk("quanto gastei de 25 a 31 de abril?", "how much did I spend from April 25 to 31?", "refused"),
+    # asking back
+    talk(
+        "quanto foi aquele negocio la?",
+        "how much was that thing?",
+        "which_one",
+        op="unclear",
+        about="meaning",
+        facts=["transactions", "one_offs"],
+    ),
+    # a view of the answer before: each kind that can be one, and the nearest for the others
+    talk(*AS_VIEW, "proposed", SPORADIC),
+    talk("salva isso", "save that", "proposed", "quais assinaturas eu pago?"),
+    talk(*AS_VIEW, "proposed", "qual meu custo fixo mensal"),
+    talk(*AS_VIEW, "proposed", MOST),
+    talk(*AS_VIEW, "proposed", "quanto gastei c restaurante em março"),
+    talk(*AS_VIEW, "proposed", "pra quem eu mais mando dinheiro?"),
+    talk(*AS_VIEW, "proposed", "o que ta acima do normal?"),
+    talk(*AS_VIEW, "proposed:near", "como estao minhas financas?"),
+    talk(*AS_VIEW, "proposed:near", "quanto sobrou por mes?"),
+    talk(*AS_VIEW, "proposed:near", "quando acabam minhas parcelas?"),
+    talk(*AS_VIEW, "proposed:near", "quanto paguei de juros e tarifa pro banco"),
+    talk(*AS_VIEW, "proposed:near", "o que falta explicar?"),
+    talk(*AS_VIEW, "proposed:near", "o que eu ja corrigi ate agora?"),
+    # about the chat itself
+    talk("quais visoes voce pode fazer pra mim?", "what views can you make for me?", "help:views"),
+    talk("o que você sabe fazer?", "what can you do?", "help:general"),
+    talk("oi", "hi", "help:hello"),
+    talk("obrigado", "thank you", "help:thanks"),
+    talk("de onde vêm esses números?", "where do these numbers come from?", "help:figures"),
+    talk(
+        "você pode me dar conselho de investimento?",
+        "can you give me investment advice?",
+        "help:advice",
+    ),
+]
+
+
+def came_to(reply: dict[str, Any]) -> str:
+    """What a reply of the page is, as `want` says it."""
+    more = reply.get("topic") if reply["status"] == "help" else "near" if "intro" in reply else None
+    return reply["status"] + (":%s" % more if more else "")
+
+
 def twin(item: dict[str, Any]) -> dict[str, Any]:
     """A question of the set in the other language, wanting the same facts."""
     more = {"after": TWINS[item["after"]]} if "after" in item else {}

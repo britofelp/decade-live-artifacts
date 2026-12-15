@@ -147,3 +147,11 @@ def test_a_follow_up_keeps_the_days(chat):
     assert ud.brl_pt(78150) in m["text"] and ud.day_long("2026-04-20") in m["filter"]
     m = chat.say("e em maio?")
     assert ud.day_long("2026-04-20") not in m["filter"]
+
+
+def test_a_follow_up_about_everything_drops_the_days(chat):
+    chat.claude.plan = ASK
+    chat.say(PT)
+    chat.claude.plan = {"op": "ask", "filter": {"direction": "both"}, "facts": ["overview"]}
+    m = chat.say("e como estão as finanças ali?")
+    assert "overview" in chat.claude.facts[-1]["facts"] and ud.day_long("2026-04-20") not in m["filter"]
