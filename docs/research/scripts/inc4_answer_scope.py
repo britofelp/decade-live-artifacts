@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Increment 4: does answering a question move only the rows the question lists? Every open question, on copies, no model.
 
-  python3 docs/research/scripts/inc4_answer_scope.py [--runs-root runs] [--data-root data/openfinance] [--months 2026-04 2026-08]
+  python3 docs/research/scripts/inc4_answer_scope.py [--runs-root runs] [--data-root data/openfinance] [--months 2026-04 2026-08] [--users 1 2 3]
 
 For U1 to U3 at each month, every payee and direction with open rows (the page asks about the ten largest) is answered on
 its own fresh copy. Then every row is compared with the copy before the answer, at that month and at the latest one.
@@ -14,6 +14,7 @@ Prints counts only, and exits 1 if a listed row stays open, a settled row change
   settled   rows with a category those payees have: none may move
   listed    rows the questions list; moved: rows that changed at that month; wrong: rows in one set and not in the other
   lost      listed rows that do not keep the answer after the late model run, at that month and at the latest
+  uncounted listed rows the ledger no longer counts at the latest month (a debit since matched to a card bill)
   unlisted  rows not listed at the earlier month that its answer moves, when a later month's answer had settled them
   later     rows that also follow the answer at the latest month; settled moved there: rows with a category that changed
 """
@@ -55,11 +56,12 @@ def main():
     ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--months", nargs="+", default=["2026-04", "2026-08"])
+    ap.add_argument("--users", nargs="+", type=int, default=[1, 2, 3])
     a = ap.parse_args()
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:
         app = ui.App(a.runs_root, a.data_root, ui_root=tmp)
-        for n in (1, 2, 3):
+        for n in a.users:
             for month in a.months:
                 app.page(n, None)
                 app.page(n, month)
@@ -67,7 +69,7 @@ def main():
                 disk = sqlite3.connect(app._path(n))
                 last = ud.cuts_of(disk)[-1]
                 now = {cut: labels(disk, cut) for cut in {v.cut, last}}
-                t = dict.fromkeys(("questions", "mixed", "settled", "listed", "moved", "wrong", "lost", "unlisted", "later", "settled moved"), 0)
+                t = dict.fromkeys(("questions", "mixed", "settled", "listed", "moved", "wrong", "lost", "uncounted", "unlisted", "later", "settled moved"), 0)
                 unk, ppl = ud.asks(v)
                 for k, g in unk + ppl:
                     store = sqlite3.connect(":memory:")
@@ -78,7 +80,7 @@ def main():
                     later_model_run(store, v, listed)
                     late = {cut: labels(store, cut) for cut in now}
                     store.close()
-                    lost = sum(late[cut].get(x) != new[v.cut][x] for cut in late for x in listed)
+                    lost = sum(x in late[cut] and late[cut][x] != new[v.cut][x] for cut in late for x in listed)
                     unlisted = 0
                     if v.cut != last:
                         store = sqlite3.connect(":memory:")
@@ -94,7 +96,7 @@ def main():
                     after = {x for x, lab in new[last].items() if lab != now[last][x]}
                     rest = [e for e in v.rows if e["party"] == k and e["key"] not in listed]
                     for name, x in (("questions", 1), ("mixed", bool(rest)), ("settled", len(rest)), ("listed", len(listed)),
-                                    ("moved", len(moved)), ("wrong", len(moved ^ listed)), ("lost", lost), ("unlisted", unlisted), ("later", len(after - listed)),
+                                    ("moved", len(moved)), ("wrong", len(moved ^ listed)), ("lost", lost), ("uncounted", sum(x not in now[last] for x in listed)), ("unlisted", unlisted), ("later", len(after - listed)),
                                     ("settled moved", sum(now[last][x] not in ud.OPEN for x in after))):
                         t[name] += x
                 disk.close()
