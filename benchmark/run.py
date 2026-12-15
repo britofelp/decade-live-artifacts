@@ -4,7 +4,8 @@
     python3 benchmark/run.py --engine <name> --case b04-messy-four-months --model claude --max-calls 50 --max-cost 2
 
 Results go to runs/benchmark/<engine>/<model>/run-<n>/ (git-ignored). Each finished step is kept, so the same
-command continues where it stopped. Cases that open with the same steps share them: every step has its own copy of
+command continues where it stopped. Each model reply is kept too (paid.py), also in a step that did not finish: it is
+never paid twice. After changing an engine, --redo works every step out again and asks only the questions that changed. Cases that open with the same steps share them: every step has its own copy of
 the engine's folder, and a later step starts from a copy of the one before, so nothing said in one case can reach
 another.
 """
@@ -24,7 +25,7 @@ from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from benchmark import adapters, report, scoring
+from benchmark import adapters, paid, report, scoring
 from benchmark.cases import Json, load_all, load_key
 from benchmark.contract import VERSION, LimitReached, Step, problems
 from benchmark.data import DataMissing, export_for
@@ -50,11 +51,14 @@ def opening(case: Json, upto: int, fake: bool) -> str:
 
 
 class Runner:
-    def __init__(self, engine: Any, model: str, out: str, max_calls: int | None, max_cost: float | None) -> None:
+    def __init__(self, engine: Any, model: str, out: str, max_calls: int | None, max_cost: float | None,
+                 redo: bool = False) -> None:
         self.engine, self.model, self.out = engine, model, out
         self.max_calls, self.max_cost = max_calls, max_cost
         self.fake = bool(getattr(engine, "needs_answers", False))
         self.calls, self.cost = 0, 0.0  # spent by this command; finished steps of an earlier one are free
+        self.redo, self.redone = redo, set[str]()
+        self.new: list[Json] = []  # every model call this command made, finished step or not
 
     def left(self) -> tuple[int | None, float | None]:
         return (None if self.max_calls is None else self.max_calls - self.calls,
@@ -65,13 +69,16 @@ class Runner:
         step = case["steps"][number]
         folder = os.path.join(base, "steps", opening(case, number, self.fake))
         done = os.path.join(folder, "step.json")
-        if os.path.exists(done):
+        if os.path.exists(done) and (not self.redo or folder in self.redone):
             return dict(read(done), opening=os.path.basename(folder))
         calls_left, cost_left = self.left()
         if (calls_left is not None and calls_left <= 0) or (cost_left is not None and cost_left <= 0):
             return {"status": "not_run", "why": "call or cost limit reached"}
-        shutil.rmtree(folder, ignore_errors=True)
         work = os.path.join(folder, "work")
+        shutil.rmtree(work, ignore_errors=True)  # an unfinished step's folder; its paid replies stay beside it
+        if os.path.exists(done):
+            os.remove(done)
+        already = len(paid.records(paid.folder_of(work)))
         if number:
             shutil.copytree(os.path.join(base, "steps", opening(case, number - 1, self.fake), "work"), work)
         else:
@@ -84,26 +91,34 @@ class Runner:
                     calls_left=calls_left, cost_left=cost_left)
         started = time.monotonic()
         try:
-            output = self.engine.step(told)
+            try:
+                output = self.engine.step(told)
+            finally:  # also when the step fails or stops: what it paid for counts towards the limits
+                new = paid.records(paid.folder_of(work))[already:]
+                self.new += new
+                self.calls += len(new)
+                self.cost += paid.total(new)["cost_usd"]
         except LimitReached as reason:
-            shutil.rmtree(folder, ignore_errors=True)
+            shutil.rmtree(work, ignore_errors=True)
             return {"status": "not_run", "why": "engine stopped at the limit: %s" % reason}
         except Exception as error:  # noqa: BLE001 - an engine may fail in any way; the failure is the result
             result = {"status": "error", "why": "%s: %s" % (type(error).__name__, error),
                       "where": traceback.format_exc(limit=-3)}
             write(done, result)
+            self.redone.add(folder)
             return result
         bad = problems(output, step["do"])
         if not bad:
             output["usage"].setdefault("seconds", None)
             if output["usage"]["seconds"] is None:
                 output["usage"]["seconds"] = round(time.monotonic() - started, 3)
-        if isinstance(output.get("usage"), dict):
+        if isinstance(output, dict) and isinstance(output.get("usage"), dict) and not os.path.isdir(paid.folder_of(work)):
             self.calls += output["usage"].get("calls") or 0
             self.cost += output["usage"].get("cost_usd") or 0.0
         result = ({"status": "error", "why": "breaks the contract: " + "; ".join(bad), "output": output} if bad
                   else {"status": "ok", "do": step["do"], "output": output})
         write(done, result)
+        self.redone.add(folder)
         return dict(result, opening=os.path.basename(folder))
 
     def one_case(self, case: Json, run: int) -> Json:
@@ -139,13 +154,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--engine", required=True)
     parser.add_argument("--case", default="all", help="a case id, several with commas, or all")
     parser.add_argument("--runs", type=int, default=3, help="an engine without a model runs once")
-    parser.add_argument("--model", default="none", help="none, claude, or fake:<fixture>")
+    parser.add_argument("--model", default="none", help="none, claude, claude:<haiku|sonnet> (the model of the two "
+                        "AI engines), or fake:<fixture>")
+    parser.add_argument("--redo", action="store_true", help="work every step out again; unchanged questions stay free")
     parser.add_argument("--max-calls", type=int, help="stop when this command has made this many model calls")
     parser.add_argument("--max-cost", type=float, help="stop when this command has spent this many US dollars")
     parser.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "runs", "benchmark"))
     args = parser.parse_args(argv)
-    if args.model not in ("none", "claude") and not args.model.startswith("fake:"):
-        parser.error("--model is none, claude or fake:<fixture>")
+    if args.model not in ("none", "claude") and not args.model.startswith(("fake:", "claude:")):
+        parser.error("--model is none, claude, claude:<model> or fake:<fixture>")
     cases = load_all()
     if args.case != "all":
         wanted = args.case.split(",")
@@ -156,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     engine = adapters.load(args.engine)
     model_folder = re.sub(r"[^A-Za-z0-9.-]+", "-", args.model)
     out = os.path.join(args.out, args.engine, model_folder)
-    runner = Runner(engine, args.model, out, args.max_calls, args.max_cost)
+    runner = Runner(engine, args.model, out, args.max_calls, args.max_cost, args.redo)
     runs = args.runs if engine.uses_model else 1
     results = []
     for run in range(1, runs + 1):
@@ -168,6 +185,11 @@ def main(argv: list[str] | None = None) -> int:
     summary = report.summarise(results)
     write(os.path.join(out, "summary.json"), summary)
     print(report.text(summary))
+    spent = paid.total(runner.new)
+    if spent["calls"]:
+        print("\nthis command: %d model calls, US$%.4f, %.0f s in the model. %d of them timed out or were cut off and "
+              "report no cost, so the cost is a floor." % (spent["calls"], spent["cost_usd"], spent["model_seconds"],
+                                                         spent["without_cost"]))
     return 0
 
 
