@@ -1,0 +1,2610 @@
+[
+ {
+  "id": "tricky-card-1",
+  "transactions": [
+   {
+    "transactionId": "c0015",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "330.43",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "330.43",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-02T15:15:00.000Z",
+    "billPostDate": "2026-01-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0011",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "HOTEL CENTRO EXECUTIVO",
+    "amount": {
+     "amount": "414.18",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "414.18",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-03T15:11:00.000Z",
+    "billPostDate": "2026-01-04",
+    "identificationNumber": "0000",
+    "payeeMCC": 7011
+   },
+   {
+    "transactionId": "c0012",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "TAXI AEROPORTO",
+    "amount": {
+     "amount": "79.89",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "79.89",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-04T15:12:00.000Z",
+    "billPostDate": "2026-01-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0013",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE AEROPORTO",
+    "amount": {
+     "amount": "64.89",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "64.89",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-04T15:13:00.000Z",
+    "billPostDate": "2026-01-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0019",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "167.14",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "167.14",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-07T15:19:00.000Z",
+    "billPostDate": "2026-01-08",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0127",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "3412.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "3412.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T15:07:00.000Z",
+    "billPostDate": "2026-01-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0016",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "139.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "139.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-10T15:16:00.000Z",
+    "billPostDate": "2026-01-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0022",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO SERRA VERDE",
+    "amount": {
+     "amount": "239.86",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "239.86",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-11T15:22:00.000Z",
+    "billPostDate": "2026-01-12",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0109",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "INFORMATICA PLANETA",
+    "amount": {
+     "amount": "1199.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "1199.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-12T15:49:00.000Z",
+    "billPostDate": "2026-01-13",
+    "identificationNumber": "0000",
+    "payeeMCC": 5732,
+    "chargeIdentificator": 1,
+    "chargeNumber": 3
+   },
+   {
+    "transactionId": "c0110",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "INFORMATICA PLANETA",
+    "amount": {
+     "amount": "1199.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "1199.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-12T15:50:00.000Z",
+    "billPostDate": "2026-02-13",
+    "identificationNumber": "0000",
+    "payeeMCC": 5732,
+    "chargeIdentificator": 2,
+    "chargeNumber": 3
+   },
+   {
+    "transactionId": "c0111",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "INFORMATICA PLANETA",
+    "amount": {
+     "amount": "1199.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "1199.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-12T15:51:00.000Z",
+    "billPostDate": "2026-03-13",
+    "identificationNumber": "0000",
+    "payeeMCC": 5732,
+    "chargeIdentificator": 3,
+    "chargeNumber": 3
+   },
+   {
+    "transactionId": "c0020",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "162.43",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "162.43",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-14T15:20:00.000Z",
+    "billPostDate": "2026-01-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0017",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "230.44",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "230.44",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-16T15:17:00.000Z",
+    "billPostDate": "2026-01-17",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0023",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SOFTWARE DE NOTAS ASSINATURA",
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-20T15:23:00.000Z",
+    "billPostDate": "2026-01-21",
+    "identificationNumber": "0000",
+    "payeeMCC": 5817
+   },
+   {
+    "transactionId": "c0021",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "159.66",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "159.66",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-21T15:21:00.000Z",
+    "billPostDate": "2026-01-22",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0024",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SEM PARAR PEDAGIO",
+    "amount": {
+     "amount": "70.29",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "70.29",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-22T15:24:00.000Z",
+    "billPostDate": "2026-01-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 4784
+   },
+   {
+    "transactionId": "c0025",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "FARMACIA POPULAR DA PRACA",
+    "amount": {
+     "amount": "96.29",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "96.29",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-23T15:25:00.000Z",
+    "billPostDate": "2026-01-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0018",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "250.94",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "250.94",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-24T15:18:00.000Z",
+    "billPostDate": "2026-01-25",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0026",
+    "creditDebitType": "DEBITO",
+    "transactionType": "TARIFA",
+    "paymentType": "A_VISTA",
+    "transactionName": "ANUIDADE CARTAO",
+    "amount": {
+     "amount": "35.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "35.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-25T15:26:00.000Z",
+    "billPostDate": "2026-01-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0041",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "302.81",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "302.81",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-02T15:41:00.000Z",
+    "billPostDate": "2026-02-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0037",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "HOTEL CENTRO EXECUTIVO",
+    "amount": {
+     "amount": "323.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "323.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-03T15:37:00.000Z",
+    "billPostDate": "2026-02-04",
+    "identificationNumber": "0000",
+    "payeeMCC": 7011
+   },
+   {
+    "transactionId": "c0038",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "TAXI AEROPORTO",
+    "amount": {
+     "amount": "93.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "93.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-04T15:38:00.000Z",
+    "billPostDate": "2026-02-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0039",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE AEROPORTO",
+    "amount": {
+     "amount": "43.01",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "43.01",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-04T15:39:00.000Z",
+    "billPostDate": "2026-02-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0045",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "166.25",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "166.25",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-07T15:45:00.000Z",
+    "billPostDate": "2026-02-08",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0129",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "3679.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "3679.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T15:09:00.000Z",
+    "billPostDate": "2026-02-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0042",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "315.57",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "315.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:42:00.000Z",
+    "billPostDate": "2026-02-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0048",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO SERRA VERDE",
+    "amount": {
+     "amount": "255.84",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "255.84",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-11T15:48:00.000Z",
+    "billPostDate": "2026-02-12",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0046",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "114.21",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "114.21",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-14T15:46:00.000Z",
+    "billPostDate": "2026-02-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0043",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "122.72",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "122.72",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-16T15:43:00.000Z",
+    "billPostDate": "2026-02-17",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0120",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:00:00.000Z",
+    "billPostDate": "2026-10-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 9,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0121",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:01:00.000Z",
+    "billPostDate": "2026-11-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 10,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0112",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:52:00.000Z",
+    "billPostDate": "2026-02-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 1,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0113",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:53:00.000Z",
+    "billPostDate": "2026-03-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 2,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0114",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:54:00.000Z",
+    "billPostDate": "2026-04-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 3,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0115",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:55:00.000Z",
+    "billPostDate": "2026-05-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 4,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0116",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:56:00.000Z",
+    "billPostDate": "2026-06-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 5,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0117",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:57:00.000Z",
+    "billPostDate": "2026-07-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 6,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0118",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:58:00.000Z",
+    "billPostDate": "2026-08-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 7,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0119",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA NOVA",
+    "amount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "345.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:59:00.000Z",
+    "billPostDate": "2026-09-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5712,
+    "chargeIdentificator": 8,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0049",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SOFTWARE DE NOTAS ASSINATURA",
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-20T15:49:00.000Z",
+    "billPostDate": "2026-02-21",
+    "identificationNumber": "0000",
+    "payeeMCC": 5817
+   },
+   {
+    "transactionId": "c0047",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "171.49",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "171.49",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-21T15:47:00.000Z",
+    "billPostDate": "2026-02-22",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0050",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SEM PARAR PEDAGIO",
+    "amount": {
+     "amount": "75.97",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "75.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-22T15:50:00.000Z",
+    "billPostDate": "2026-02-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 4784
+   },
+   {
+    "transactionId": "c0051",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "FARMACIA POPULAR DA PRACA",
+    "amount": {
+     "amount": "111.47",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "111.47",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-23T15:51:00.000Z",
+    "billPostDate": "2026-02-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0044",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "112.28",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "112.28",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-24T15:44:00.000Z",
+    "billPostDate": "2026-02-25",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0052",
+    "creditDebitType": "DEBITO",
+    "transactionType": "TARIFA",
+    "paymentType": "A_VISTA",
+    "transactionName": "ANUIDADE CARTAO",
+    "amount": {
+     "amount": "35.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "35.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-25T15:52:00.000Z",
+    "billPostDate": "2026-02-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0067",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "165.29",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "165.29",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-02T15:07:00.000Z",
+    "billPostDate": "2026-03-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0063",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "HOTEL CENTRO EXECUTIVO",
+    "amount": {
+     "amount": "323.47",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "323.47",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-03T15:03:00.000Z",
+    "billPostDate": "2026-03-04",
+    "identificationNumber": "0000",
+    "payeeMCC": 7011
+   },
+   {
+    "transactionId": "c0064",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "TAXI AEROPORTO",
+    "amount": {
+     "amount": "60.15",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "60.15",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-04T15:04:00.000Z",
+    "billPostDate": "2026-03-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0065",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE AEROPORTO",
+    "amount": {
+     "amount": "73.68",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "73.68",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-04T15:05:00.000Z",
+    "billPostDate": "2026-03-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0071",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "116.52",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "116.52",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:11:00.000Z",
+    "billPostDate": "2026-03-08",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0131",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "3827.39",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "3827.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T15:11:00.000Z",
+    "billPostDate": "2026-03-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0068",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "227.19",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "227.19",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-10T15:08:00.000Z",
+    "billPostDate": "2026-03-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0074",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO SERRA VERDE",
+    "amount": {
+     "amount": "171.34",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "171.34",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-11T15:14:00.000Z",
+    "billPostDate": "2026-03-12",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0072",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "62.34",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "62.34",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-14T15:12:00.000Z",
+    "billPostDate": "2026-03-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0069",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "298.48",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "298.48",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-16T15:09:00.000Z",
+    "billPostDate": "2026-03-17",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0075",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SOFTWARE DE NOTAS ASSINATURA",
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-20T15:15:00.000Z",
+    "billPostDate": "2026-03-21",
+    "identificationNumber": "0000",
+    "payeeMCC": 5817
+   },
+   {
+    "transactionId": "c0073",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "62.16",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "62.16",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-21T15:13:00.000Z",
+    "billPostDate": "2026-03-22",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0076",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SEM PARAR PEDAGIO",
+    "amount": {
+     "amount": "76.10",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "76.10",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-22T15:16:00.000Z",
+    "billPostDate": "2026-03-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 4784
+   },
+   {
+    "transactionId": "c0077",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "FARMACIA POPULAR DA PRACA",
+    "amount": {
+     "amount": "115.47",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "115.47",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-23T15:17:00.000Z",
+    "billPostDate": "2026-03-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0070",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "146.88",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "146.88",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-24T15:10:00.000Z",
+    "billPostDate": "2026-03-25",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0078",
+    "creditDebitType": "DEBITO",
+    "transactionType": "TARIFA",
+    "paymentType": "A_VISTA",
+    "transactionName": "ANUIDADE CARTAO",
+    "amount": {
+     "amount": "35.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "35.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-25T15:18:00.000Z",
+    "billPostDate": "2026-03-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0093",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "267.22",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "267.22",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-02T15:33:00.000Z",
+    "billPostDate": "2026-04-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0089",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "HOTEL CENTRO EXECUTIVO",
+    "amount": {
+     "amount": "371.78",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "371.78",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-03T15:29:00.000Z",
+    "billPostDate": "2026-04-04",
+    "identificationNumber": "0000",
+    "payeeMCC": 7011
+   },
+   {
+    "transactionId": "c0090",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "TAXI AEROPORTO",
+    "amount": {
+     "amount": "71.54",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "71.54",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-04T15:30:00.000Z",
+    "billPostDate": "2026-04-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0091",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE AEROPORTO",
+    "amount": {
+     "amount": "54.81",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "54.81",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-04T15:31:00.000Z",
+    "billPostDate": "2026-04-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0097",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "169.11",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "169.11",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-07T15:37:00.000Z",
+    "billPostDate": "2026-04-08",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0133",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "3517.97",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "3517.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T15:13:00.000Z",
+    "billPostDate": "2026-04-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0094",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "252.66",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "252.66",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-10T15:34:00.000Z",
+    "billPostDate": "2026-04-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0100",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO SERRA VERDE",
+    "amount": {
+     "amount": "156.39",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "156.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-11T15:40:00.000Z",
+    "billPostDate": "2026-04-12",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0098",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "120.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "120.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-14T15:38:00.000Z",
+    "billPostDate": "2026-04-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0095",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "171.78",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "171.78",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-16T15:35:00.000Z",
+    "billPostDate": "2026-04-17",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0101",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SOFTWARE DE NOTAS ASSINATURA",
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-20T15:41:00.000Z",
+    "billPostDate": "2026-04-21",
+    "identificationNumber": "0000",
+    "payeeMCC": 5817
+   },
+   {
+    "transactionId": "c0099",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA DA ESQUINA",
+    "amount": {
+     "amount": "97.58",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "97.58",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-21T15:39:00.000Z",
+    "billPostDate": "2026-04-22",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0102",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SEM PARAR PEDAGIO",
+    "amount": {
+     "amount": "80.80",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "80.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-22T15:42:00.000Z",
+    "billPostDate": "2026-04-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 4784
+   },
+   {
+    "transactionId": "c0103",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "FARMACIA POPULAR DA PRACA",
+    "amount": {
+     "amount": "118.42",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "118.42",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-23T15:43:00.000Z",
+    "billPostDate": "2026-04-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0096",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO DO BAIRRO",
+    "amount": {
+     "amount": "230.11",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "230.11",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-24T15:36:00.000Z",
+    "billPostDate": "2026-04-25",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0104",
+    "creditDebitType": "DEBITO",
+    "transactionType": "TARIFA",
+    "paymentType": "A_VISTA",
+    "transactionName": "ANUIDADE CARTAO",
+    "amount": {
+     "amount": "35.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "35.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-25T15:44:00.000Z",
+    "billPostDate": "2026-04-26",
+    "identificationNumber": "0000"
+   }
+  ],
+  "transactions_current": [],
+  "bills": [
+   {
+    "bill": {
+     "billId": "tricky-bill-2025-12",
+     "dueDate": "2026-01-08",
+     "billClosingDate": "2025-12-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "3412.90",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "341.29",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-01-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "3412.90",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": []
+   },
+   {
+    "bill": {
+     "billId": "tricky-bill-2026-01",
+     "dueDate": "2026-02-08",
+     "billClosingDate": "2026-01-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "3679.37",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "367.93",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-02-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "3679.37",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0011",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "HOTEL CENTRO EXECUTIVO",
+      "amount": {
+       "amount": "414.18",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "414.18",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-03T15:11:00.000Z",
+      "billPostDate": "2026-01-04",
+      "identificationNumber": "0000",
+      "payeeMCC": 7011,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0012",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "TAXI AEROPORTO",
+      "amount": {
+       "amount": "79.89",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "79.89",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-04T15:12:00.000Z",
+      "billPostDate": "2026-01-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0013",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE AEROPORTO",
+      "amount": {
+       "amount": "64.89",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "64.89",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-04T15:13:00.000Z",
+      "billPostDate": "2026-01-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0015",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "330.43",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "330.43",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-02T15:15:00.000Z",
+      "billPostDate": "2026-01-03",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0016",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "139.03",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "139.03",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-10T15:16:00.000Z",
+      "billPostDate": "2026-01-11",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0017",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "230.44",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "230.44",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-16T15:17:00.000Z",
+      "billPostDate": "2026-01-17",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0018",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "250.94",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "250.94",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-24T15:18:00.000Z",
+      "billPostDate": "2026-01-25",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0019",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA DA ESQUINA",
+      "amount": {
+       "amount": "167.14",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "167.14",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-07T15:19:00.000Z",
+      "billPostDate": "2026-01-08",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0020",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA DA ESQUINA",
+      "amount": {
+       "amount": "162.43",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "162.43",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-14T15:20:00.000Z",
+      "billPostDate": "2026-01-15",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0021",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA DA ESQUINA",
+      "amount": {
+       "amount": "159.66",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "159.66",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-21T15:21:00.000Z",
+      "billPostDate": "2026-01-22",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0022",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO SERRA VERDE",
+      "amount": {
+       "amount": "239.86",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "239.86",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-11T15:22:00.000Z",
+      "billPostDate": "2026-01-12",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0023",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SOFTWARE DE NOTAS ASSINATURA",
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-20T15:23:00.000Z",
+      "billPostDate": "2026-01-21",
+      "identificationNumber": "0000",
+      "payeeMCC": 5817,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0024",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SEM PARAR PEDAGIO",
+      "amount": {
+       "amount": "70.29",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "70.29",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-22T15:24:00.000Z",
+      "billPostDate": "2026-01-23",
+      "identificationNumber": "0000",
+      "payeeMCC": 4784,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0025",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "FARMACIA POPULAR DA PRACA",
+      "amount": {
+       "amount": "96.29",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "96.29",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-23T15:25:00.000Z",
+      "billPostDate": "2026-01-24",
+      "identificationNumber": "0000",
+      "payeeMCC": 5912,
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0026",
+      "creditDebitType": "DEBITO",
+      "transactionType": "TARIFA",
+      "paymentType": "A_VISTA",
+      "transactionName": "ANUIDADE CARTAO",
+      "amount": {
+       "amount": "35.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "35.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-25T15:26:00.000Z",
+      "billPostDate": "2026-01-26",
+      "identificationNumber": "0000",
+      "billId": "tricky-bill-2026-01"
+     },
+     {
+      "transactionId": "c0109",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "INFORMATICA PLANETA",
+      "amount": {
+       "amount": "1199.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "1199.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-12T15:49:00.000Z",
+      "billPostDate": "2026-01-13",
+      "identificationNumber": "0000",
+      "payeeMCC": 5732,
+      "chargeIdentificator": 1,
+      "chargeNumber": 3,
+      "billId": "tricky-bill-2026-01"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "tricky-bill-2026-02",
+     "dueDate": "2026-03-08",
+     "billClosingDate": "2026-02-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "3827.39",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "382.73",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-03-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "3827.39",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0037",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "HOTEL CENTRO EXECUTIVO",
+      "amount": {
+       "amount": "323.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "323.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-03T15:37:00.000Z",
+      "billPostDate": "2026-02-04",
+      "identificationNumber": "0000",
+      "payeeMCC": 7011,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0038",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "TAXI AEROPORTO",
+      "amount": {
+       "amount": "93.37",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "93.37",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-04T15:38:00.000Z",
+      "billPostDate": "2026-02-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0039",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE AEROPORTO",
+      "amount": {
+       "amount": "43.01",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "43.01",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-04T15:39:00.000Z",
+      "billPostDate": "2026-02-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0041",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "302.81",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "302.81",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-02T15:41:00.000Z",
+      "billPostDate": "2026-02-03",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0042",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "315.57",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "315.57",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-10T15:42:00.000Z",
+      "billPostDate": "2026-02-11",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0043",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "122.72",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "122.72",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-16T15:43:00.000Z",
+      "billPostDate": "2026-02-17",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0044",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "112.28",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "112.28",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-24T15:44:00.000Z",
+      "billPostDate": "2026-02-25",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0045",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA DA ESQUINA",
+      "amount": {
+       "amount": "166.25",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "166.25",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-07T15:45:00.000Z",
+      "billPostDate": "2026-02-08",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0046",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA DA ESQUINA",
+      "amount": {
+       "amount": "114.21",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "114.21",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-14T15:46:00.000Z",
+      "billPostDate": "2026-02-15",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0047",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA DA ESQUINA",
+      "amount": {
+       "amount": "171.49",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "171.49",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-21T15:47:00.000Z",
+      "billPostDate": "2026-02-22",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0048",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO SERRA VERDE",
+      "amount": {
+       "amount": "255.84",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "255.84",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-11T15:48:00.000Z",
+      "billPostDate": "2026-02-12",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0049",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SOFTWARE DE NOTAS ASSINATURA",
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-20T15:49:00.000Z",
+      "billPostDate": "2026-02-21",
+      "identificationNumber": "0000",
+      "payeeMCC": 5817,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0050",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SEM PARAR PEDAGIO",
+      "amount": {
+       "amount": "75.97",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "75.97",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-22T15:50:00.000Z",
+      "billPostDate": "2026-02-23",
+      "identificationNumber": "0000",
+      "payeeMCC": 4784,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0051",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "FARMACIA POPULAR DA PRACA",
+      "amount": {
+       "amount": "111.47",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "111.47",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-23T15:51:00.000Z",
+      "billPostDate": "2026-02-24",
+      "identificationNumber": "0000",
+      "payeeMCC": 5912,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0052",
+      "creditDebitType": "DEBITO",
+      "transactionType": "TARIFA",
+      "paymentType": "A_VISTA",
+      "transactionName": "ANUIDADE CARTAO",
+      "amount": {
+       "amount": "35.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "35.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-25T15:52:00.000Z",
+      "billPostDate": "2026-02-26",
+      "identificationNumber": "0000",
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0110",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "INFORMATICA PLANETA",
+      "amount": {
+       "amount": "1199.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "1199.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-12T15:50:00.000Z",
+      "billPostDate": "2026-02-13",
+      "identificationNumber": "0000",
+      "payeeMCC": 5732,
+      "chargeIdentificator": 2,
+      "chargeNumber": 3,
+      "billId": "tricky-bill-2026-02"
+     },
+     {
+      "transactionId": "c0112",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "MOVEIS CASA NOVA",
+      "amount": {
+       "amount": "345.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "345.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-17T15:52:00.000Z",
+      "billPostDate": "2026-02-18",
+      "identificationNumber": "0000",
+      "payeeMCC": 5712,
+      "chargeIdentificator": 1,
+      "chargeNumber": 10,
+      "billId": "tricky-bill-2026-02"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "tricky-bill-2026-03",
+     "dueDate": "2026-04-08",
+     "billClosingDate": "2026-03-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "3517.97",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "351.79",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-04-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "3517.97",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0063",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "HOTEL CENTRO EXECUTIVO",
+      "amount": {
+       "amount": "323.47",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "323.47",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-03T15:03:00.000Z",
+      "billPostDate": "2026-03-04",
+      "identificationNumber": "0000",
+      "payeeMCC": 7011,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0064",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "TAXI AEROPORTO",
+      "amount": {
+       "amount": "60.15",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "60.15",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-04T15:04:00.000Z",
+      "billPostDate": "2026-03-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0065",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE AEROPORTO",
+      "amount": {
+       "amount": "73.68",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "73.68",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-04T15:05:00.000Z",
+      "billPostDate": "2026-03-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0067",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "165.29",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "165.29",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-02T15:07:00.000Z",
+      "billPostDate": "2026-03-03",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0068",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "227.19",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "227.19",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-10T15:08:00.000Z",
+      "billPostDate": "2026-03-11",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0069",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "298.48",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "298.48",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-16T15:09:00.000Z",
+      "billPostDate": "2026-03-17",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0070",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO DO BAIRRO",
+      "amount": {
+       "amount": "146.88",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "146.88",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-24T15:10:00.000Z",
+      "billPostDate": "2026-03-25",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0071",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA DA ESQUINA",
+      "amount": {
+       "amount": "116.52",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "116.52",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-07T15:11:00.000Z",
+      "billPostDate": "2026-03-08",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0072",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA DA ESQUINA",
+      "amount": {
+       "amount": "62.34",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "62.34",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-14T15:12:00.000Z",
+      "billPostDate": "2026-03-15",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0073",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA DA ESQUINA",
+      "amount": {
+       "amount": "62.16",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "62.16",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-21T15:13:00.000Z",
+      "billPostDate": "2026-03-22",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0074",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO SERRA VERDE",
+      "amount": {
+       "amount": "171.34",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "171.34",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-11T15:14:00.000Z",
+      "billPostDate": "2026-03-12",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0075",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SOFTWARE DE NOTAS ASSINATURA",
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-20T15:15:00.000Z",
+      "billPostDate": "2026-03-21",
+      "identificationNumber": "0000",
+      "payeeMCC": 5817,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0076",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SEM PARAR PEDAGIO",
+      "amount": {
+       "amount": "76.10",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "76.10",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-22T15:16:00.000Z",
+      "billPostDate": "2026-03-23",
+      "identificationNumber": "0000",
+      "payeeMCC": 4784,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0077",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "FARMACIA POPULAR DA PRACA",
+      "amount": {
+       "amount": "115.47",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "115.47",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-23T15:17:00.000Z",
+      "billPostDate": "2026-03-24",
+      "identificationNumber": "0000",
+      "payeeMCC": 5912,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0078",
+      "creditDebitType": "DEBITO",
+      "transactionType": "TARIFA",
+      "paymentType": "A_VISTA",
+      "transactionName": "ANUIDADE CARTAO",
+      "amount": {
+       "amount": "35.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "35.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-25T15:18:00.000Z",
+      "billPostDate": "2026-03-26",
+      "identificationNumber": "0000",
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0111",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "INFORMATICA PLANETA",
+      "amount": {
+       "amount": "1199.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "1199.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-12T15:51:00.000Z",
+      "billPostDate": "2026-03-13",
+      "identificationNumber": "0000",
+      "payeeMCC": 5732,
+      "chargeIdentificator": 3,
+      "chargeNumber": 3,
+      "billId": "tricky-bill-2026-03"
+     },
+     {
+      "transactionId": "c0113",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "MOVEIS CASA NOVA",
+      "amount": {
+       "amount": "345.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "345.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-17T15:53:00.000Z",
+      "billPostDate": "2026-03-18",
+      "identificationNumber": "0000",
+      "payeeMCC": 5712,
+      "chargeIdentificator": 2,
+      "chargeNumber": 10,
+      "billId": "tricky-bill-2026-03"
+     }
+    ]
+   }
+  ],
+  "list_metadata": {
+   "creditCardNetwork": "VISA",
+   "productType": "GOLD",
+   "name": "CARTAO"
+  }
+ }
+]

@@ -1,0 +1,776 @@
+[
+ {
+  "id": "tricky-account-1",
+  "detail": {
+   "data": {
+    "type": "CONTA_DEPOSITO_A_VISTA",
+    "subtype": "INDIVIDUAL",
+    "currency": "BRL"
+   }
+  },
+  "transactions": [
+   {
+    "transactionId": "a0001",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "FOLHA PAGTO CONSULTORIA PRISMA",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "11400.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-05T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0002",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA A",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1850.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-06T12:00:00.000Z",
+    "partieCnpjCpf": "99900044455",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0003",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX TRANSF MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T12:00:00.000Z",
+    "partieCnpjCpf": "99900011122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0126",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "3412.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0008",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ESCOLA CAMINHO NOVO",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1280.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0007",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PRESTACAO FINANCIAMENTO",
+    "type": "OPERACAO_CREDITO",
+    "transactionAmount": {
+     "amount": "958.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-15T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0009",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA E GAS DO SUL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "163.33",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-17T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0010",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "SEGURADORA ESTRELA AUTO",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "237.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-18T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002304",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0105",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA A",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "3000.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-19T12:00:00.000Z",
+    "partieCnpjCpf": "99900044455",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0014",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "REEMBOLSO DESPESAS CONSULTORIA PRISMA",
+    "type": "TED",
+    "transactionAmount": {
+     "amount": "563.30",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-24T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0027",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "FOLHA PAGTO CONSULTORIA PRISMA",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "11400.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-05T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0028",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA A",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1850.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-06T12:00:00.000Z",
+    "partieCnpjCpf": "99900044455",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0029",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX TRANSF MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T12:00:00.000Z",
+    "partieCnpjCpf": "99900011122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0128",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "3679.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0122",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PREFEITURA MUNICIPAL IPTU 2026 COTA UNICA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "2880.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002405",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0034",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ESCOLA CAMINHO NOVO",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1280.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0033",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PRESTACAO FINANCIAMENTO",
+    "type": "OPERACAO_CREDITO",
+    "transactionAmount": {
+     "amount": "957.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-15T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0035",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA E GAS DO SUL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "225.94",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0036",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "SEGURADORA ESTRELA AUTO",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "237.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-18T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002304",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0123",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "ADIANTAMENTO 13 SALARIO PRISMA",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "5700.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-20T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0106",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA A",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "87.40",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-21T12:00:00.000Z",
+    "partieCnpjCpf": "99900044455",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0040",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "REEMBOLSO DESPESAS CONSULTORIA PRISMA",
+    "type": "TED",
+    "transactionAmount": {
+     "amount": "466.22",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-24T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0053",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "FOLHA PAGTO CONSULTORIA PRISMA",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "11400.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-05T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0054",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA A",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1850.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-06T12:00:00.000Z",
+    "partieCnpjCpf": "99900044455",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0055",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX TRANSF MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T12:00:00.000Z",
+    "partieCnpjCpf": "99900011122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0130",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "3827.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0060",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ESCOLA CAMINHO NOVO",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1280.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0059",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PRESTACAO FINANCIAMENTO",
+    "type": "OPERACAO_CREDITO",
+    "transactionAmount": {
+     "amount": "956.40",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-15T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0061",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA E GAS DO SUL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "221.84",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-17T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0062",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "SEGURADORA ESTRELA AUTO",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "237.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-18T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002304",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0125",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CAMBIO LIQUIDACAO",
+    "type": "OUTROS",
+    "transactionAmount": {
+     "amount": "2625.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-18T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0107",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "PIX PESSOA A",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1000.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-19T12:00:00.000Z",
+    "partieCnpjCpf": "99900044455",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0066",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "REEMBOLSO DESPESAS CONSULTORIA PRISMA",
+    "type": "TED",
+    "transactionAmount": {
+     "amount": "508.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-24T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0079",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "FOLHA PAGTO CONSULTORIA PRISMA",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "11400.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-05T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0080",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA A",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1850.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-06T12:00:00.000Z",
+    "partieCnpjCpf": "99900044455",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0081",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX TRANSF MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T12:00:00.000Z",
+    "partieCnpjCpf": "99900011122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0132",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "3517.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0086",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ESCOLA CAMINHO NOVO",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1280.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0085",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PRESTACAO FINANCIAMENTO",
+    "type": "OPERACAO_CREDITO",
+    "transactionAmount": {
+     "amount": "955.20",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-15T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0108",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA A",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "112.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-16T12:00:00.000Z",
+    "partieCnpjCpf": "99900044455",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0087",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA E GAS DO SUL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "166.51",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-17T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0088",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "SEGURADORA ESTRELA AUTO",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "237.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-18T12:00:00.000Z",
+    "partieCnpjCpf": "22222222002304",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0092",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "REEMBOLSO DESPESAS CONSULTORIA PRISMA",
+    "type": "TED",
+    "transactionAmount": {
+     "amount": "595.52",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-24T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   }
+  ],
+  "transactions_current": []
+ },
+ {
+  "id": "tricky-account-2",
+  "detail": {
+   "data": {
+    "type": "CONTA_DEPOSITO_A_VISTA",
+    "subtype": "INDIVIDUAL",
+    "currency": "BRL"
+   }
+  },
+  "transactions": [
+   {
+    "transactionId": "a0004",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "PIX RECEBIDO MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T12:00:00.000Z",
+    "partieCnpjCpf": "99900011122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0005",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "APLICACAO CDB",
+    "type": "APLICACAO",
+    "transactionAmount": {
+     "amount": "1000.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-09T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0006",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "RENDIMENTO APLICACAO",
+    "type": "RENDIMENTO_APLIC_FINANCEIRA",
+    "transactionAmount": {
+     "amount": "46.65",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-20T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0030",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "PIX RECEBIDO MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T12:00:00.000Z",
+    "partieCnpjCpf": "99900011122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0031",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "APLICACAO CDB",
+    "type": "APLICACAO",
+    "transactionAmount": {
+     "amount": "1000.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-09T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0032",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "RENDIMENTO APLICACAO",
+    "type": "RENDIMENTO_APLIC_FINANCEIRA",
+    "transactionAmount": {
+     "amount": "35.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-20T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0056",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "PIX RECEBIDO MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T12:00:00.000Z",
+    "partieCnpjCpf": "99900011122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0057",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "APLICACAO CDB",
+    "type": "APLICACAO",
+    "transactionAmount": {
+     "amount": "1000.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-09T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0124",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "RESGATE CDB",
+    "type": "RESGATE_APLIC_FINANCEIRA",
+    "transactionAmount": {
+     "amount": "2000.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-16T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0058",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "RENDIMENTO APLICACAO",
+    "type": "RENDIMENTO_APLIC_FINANCEIRA",
+    "transactionAmount": {
+     "amount": "32.66",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-20T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0082",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "PIX RECEBIDO MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T12:00:00.000Z",
+    "partieCnpjCpf": "99900011122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0083",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "APLICACAO CDB",
+    "type": "APLICACAO",
+    "transactionAmount": {
+     "amount": "1000.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-09T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0084",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "RENDIMENTO APLICACAO",
+    "type": "RENDIMENTO_APLIC_FINANCEIRA",
+    "transactionAmount": {
+     "amount": "33.10",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-20T12:00:00.000Z"
+   }
+  ],
+  "transactions_current": []
+ }
+]

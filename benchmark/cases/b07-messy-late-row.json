@@ -1,0 +1,73 @@
+{
+ "id": "b07-messy-late-row",
+ "title": "A late row changes a closed month, and only that row does",
+ "part": "invented",
+ "bucket": "sad",
+ "user": "messy",
+ "properties": [
+  "P2",
+  "P4"
+ ],
+ "why": "The bank first shows a February purchase in the bill that arrives in March. February must rise by exactly that purchase.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m2",
+   "groups": [
+    {
+     "what": "not visible yet",
+     "rows": [
+      "card|messy-card-1|c0112"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 0
+    }
+   ]
+  },
+  {
+   "check": "counting",
+   "at": "m3",
+   "groups": [
+    {
+     "what": "now in February",
+     "rows": [
+      "card|messy-card-1|c0112"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 41500
+    }
+   ]
+  },
+  {
+   "check": "settled",
+   "versus": "m2",
+   "at": "m3",
+   "allowed": [
+    "card|messy-card-1|c0112"
+   ],
+   "cells": {
+    "2026-02|out": 41500
+   }
+  }
+ ]
+}

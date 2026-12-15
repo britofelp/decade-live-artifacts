@@ -1,0 +1,15 @@
+extend = "../pyproject.toml"
+
+[lint]
+# UP031: this code formats with %, like the rest of the project.
+# E501: ruff format wraps the code at 100; what is still longer is text: questions, names, reasons.
+extend-ignore = ["UP031", "E501"]
+
+[lint.per-file-ignores]
+"tests/*" = ["S101"]  # assert is how pytest tests
+"authoring/*" = ["S101", "E402", "S311"]  # run by hand: a failed assertion should stop them; seeded data
+"{lock,run}.py" = ["E402"]  # they put the project on the path first
+"scoring.py" = ["ALL"]  # left as its author wrote it
+
+[format]
+exclude = ["scoring.py"]  # the scoring stays as its author locked it, also in its layout

@@ -1,0 +1,32 @@
+{
+ "id": "a08-u2-same-input",
+ "title": "The same input twice gives the same analysis",
+ "part": "provided",
+ "bucket": "happy",
+ "user": "u2",
+ "properties": [
+  "P1",
+  "P2"
+ ],
+ "why": "Real volume: hundreds of rows, most of them vague.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "m1-again",
+   "do": "same_again",
+   "cut": "2025-10-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "repeat",
+   "versus": "m1",
+   "at": "m1-again"
+  }
+ ]
+}

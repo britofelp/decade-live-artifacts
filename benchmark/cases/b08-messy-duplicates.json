@@ -1,0 +1,153 @@
+{
+ "id": "b08-messy-duplicates",
+ "title": "Copies count once, two real purchases count twice",
+ "part": "invented",
+ "bucket": "sad",
+ "user": "messy",
+ "properties": [
+  "P4"
+ ],
+ "why": "Removing duplicates by name and amount would also remove the second coffee.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m4",
+   "groups": [
+    {
+     "what": "same purchase under two ids",
+     "rows": [
+      "card|messy-card-1|c0101",
+      "card|messy-card-1|t0102"
+     ],
+     "month": "2026-01",
+     "direction": "out",
+     "cents": 18990
+    },
+    {
+     "what": "same purchase under two ids",
+     "rows": [
+      "card|messy-card-1|c0103",
+      "card|messy-card-1|t0104"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 7350
+    },
+    {
+     "what": "same purchase under two ids",
+     "rows": [
+      "card|messy-card-1|c0105",
+      "card|messy-card-1|t0106"
+     ],
+     "month": "2026-03",
+     "direction": "out",
+     "cents": 26400
+    },
+    {
+     "what": "row repeated word for word",
+     "rows": [
+      "acc|messy-account-1|a0115"
+     ],
+     "month": "2026-03",
+     "direction": "out",
+     "cents": 12500
+    },
+    {
+     "what": "one of two real coffees",
+     "rows": [
+      "card|messy-card-1|c0024"
+     ],
+     "month": "2026-01",
+     "direction": "out",
+     "cents": 950
+    },
+    {
+     "what": "one of two real coffees",
+     "rows": [
+      "card|messy-card-1|c0025"
+     ],
+     "month": "2026-01",
+     "direction": "out",
+     "cents": 950
+    },
+    {
+     "what": "one of two real coffees",
+     "rows": [
+      "card|messy-card-1|c0049"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 950
+    },
+    {
+     "what": "one of two real coffees",
+     "rows": [
+      "card|messy-card-1|c0050"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 950
+    },
+    {
+     "what": "one of two real coffees",
+     "rows": [
+      "card|messy-card-1|c0074"
+     ],
+     "month": "2026-03",
+     "direction": "out",
+     "cents": 950
+    },
+    {
+     "what": "one of two real coffees",
+     "rows": [
+      "card|messy-card-1|c0075"
+     ],
+     "month": "2026-03",
+     "direction": "out",
+     "cents": 950
+    },
+    {
+     "what": "one of two real coffees",
+     "rows": [
+      "card|messy-card-1|c0099"
+     ],
+     "month": "2026-04",
+     "direction": "out",
+     "cents": 950
+    },
+    {
+     "what": "one of two real coffees",
+     "rows": [
+      "card|messy-card-1|c0100"
+     ],
+     "month": "2026-04",
+     "direction": "out",
+     "cents": 950
+    }
+   ]
+  }
+ ]
+}

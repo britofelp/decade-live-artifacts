@@ -1,0 +1,114 @@
+{
+ "id": "b05-messy-card-bill-once",
+ "title": "The card bill is not a second expense",
+ "part": "invented",
+ "bucket": "sad",
+ "user": "messy",
+ "properties": [
+  "P4"
+ ],
+ "why": "The same spending shows as purchases, as a debit in the account and as a credit on the card.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m4",
+   "groups": [
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|messy-account-1|a0116"
+     ],
+     "month": "2026-01",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "card|messy-card-1|c0117"
+     ],
+     "month": "2026-01",
+     "direction": "in",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|messy-account-1|a0118"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "card|messy-card-1|c0119"
+     ],
+     "month": "2026-02",
+     "direction": "in",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|messy-account-1|a0120"
+     ],
+     "month": "2026-03",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "card|messy-card-1|c0121"
+     ],
+     "month": "2026-03",
+     "direction": "in",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|messy-account-1|a0122"
+     ],
+     "month": "2026-04",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "card|messy-card-1|c0123"
+     ],
+     "month": "2026-04",
+     "direction": "in",
+     "cents": 0
+    }
+   ]
+  }
+ ]
+}

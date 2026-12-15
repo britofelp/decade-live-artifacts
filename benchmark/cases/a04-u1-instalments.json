@@ -1,0 +1,127 @@
+{
+ "id": "a04-u1-instalments",
+ "title": "Ten instalments, each in its own month",
+ "part": "provided",
+ "bucket": "edge",
+ "user": "u1",
+ "properties": [
+  "P4"
+ ],
+ "why": "The bank lists all ten on the purchase date; three had posted by December.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2025-11-30"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2025-12-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m3",
+   "groups": [
+    {
+     "what": "instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|49F986442904408505389641916391936VT860215322426213917258882097045"
+     ],
+     "month": "2025-10",
+     "direction": "out",
+     "cents": 2647
+    },
+    {
+     "what": "instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|38F001336292701259004527687612284VT592727082995096485790673410632"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 2647
+    },
+    {
+     "what": "instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|31F345022365062573025737513782945VT602630584043703892719167632782"
+     ],
+     "month": "2025-12",
+     "direction": "out",
+     "cents": 2647
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|48F116486671295839526638001084601VT851071110507078542292144135228"
+     ],
+     "month": "2026-01",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|36F181129126798249998544244548023VT700549969858059230498304189032"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|22F180500515857334001102612781685VT357923796513164694230237796978"
+     ],
+     "month": "2026-03",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|64F435485784610380665289321377391VT909621725287805752451461398764"
+     ],
+     "month": "2026-04",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|77F964128762847168070296708708571VT192884966007468471923216536610"
+     ],
+     "month": "2026-05",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|74F261745202817174603480088379058VT156085221922193002096836400892"
+     ],
+     "month": "2026-06",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "future instalment",
+     "rows": [
+      "card|e2a56cc7-9596-87d9-22e2-98b8cbf4e516|44A657057087785472295770348162585VT461196090470936193391754898405"
+     ],
+     "month": "2026-07",
+     "direction": "out",
+     "cents": 0
+    }
+   ]
+  }
+ ]
+}

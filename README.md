@@ -20,8 +20,6 @@ It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31)
 python3 prototype/ui.py     # then open http://127.0.0.1:8765
 ```
 
-The first page asks what you want: to use the analysis as one of the three users (`/app`), or to see how five ways of combining rules and AI compare (`/explore`, in English).
-
 One page per person and month, in Portuguese: cashflow, income against spending, subscriptions, insights, open questions, recurring spending and transfers to people. Switch person and month at the top. Every figure opens to its transactions, and every transaction shows who decided its category (a rule, the model or you) and the bank response it came from.
 
 Answer an open question and the page recomputes. The answer covers the transactions listed and later ones from the same payee that arrive unexplained; what already has a category stays. It holds in every later month; go back to an earlier month and it is not there yet. The page runs on your machine only and works on a copy in `runs/ui/`, so your main runs never change (a button puts one person back to the original data, and can be undone; `--reset` starts every copy again for good). Months you run later are added to it when the page loads. It needs the exports and a finished run (steps 2 and 3 below).

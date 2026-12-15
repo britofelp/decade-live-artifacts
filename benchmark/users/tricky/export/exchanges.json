@@ -1,0 +1,44 @@
+[
+ {
+  "id": "tricky-exchange-1",
+  "detail": {
+   "data": {
+    "operationType": "VENDA",
+    "operationDate": "2026-03-18T10:00:00Z",
+    "dueDate": "2026-03-20",
+    "localCurrencyOperationValue": {
+     "amount": "2625.00",
+     "currency": "BRL"
+    },
+    "foreignOperationValue": {
+     "amount": "500.00",
+     "currency": "USD"
+    },
+    "localCurrencyOperationTax": {
+     "amount": "5.25",
+     "currency": "BRL"
+    }
+   }
+  },
+  "events": [
+   {
+    "eventSequenceNumber": "1",
+    "eventType": "1",
+    "eventDate": "2026-03-18T10:00:00Z",
+    "localCurrencyOperationValue": {
+     "amount": "2625.00",
+     "currency": "BRL"
+    }
+   },
+   {
+    "eventSequenceNumber": "2",
+    "eventType": "4",
+    "eventDate": "2026-03-20T10:00:00Z",
+    "localCurrencyOperationValue": {
+     "amount": "2625.00",
+     "currency": "BRL"
+    }
+   }
+  ]
+ }
+]

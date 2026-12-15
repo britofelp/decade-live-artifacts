@@ -1,0 +1,76 @@
+{
+ "id": "b06-messy-pending-posts-later",
+ "title": "A pending payment counts once, when it posts",
+ "part": "invented",
+ "bucket": "sad",
+ "user": "messy",
+ "properties": [
+  "P2"
+ ],
+ "why": "Counting it while pending and again when posted doubles it; the posted copy has another id.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m1",
+   "groups": [
+    {
+     "what": "card purchase not posted yet",
+     "rows": [
+      "card|messy-card-1|c0109"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "authorised transfer not posted yet",
+     "rows": [
+      "acc|messy-account-1|a0111",
+      "acc|messy-account-1|p0110"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 0
+    }
+   ]
+  },
+  {
+   "check": "counting",
+   "at": "m2",
+   "groups": [
+    {
+     "what": "card purchase, posted",
+     "rows": [
+      "card|messy-card-1|c0109"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 48800
+    },
+    {
+     "what": "authorised transfer, posted",
+     "rows": [
+      "acc|messy-account-1|a0111",
+      "acc|messy-account-1|p0110"
+     ],
+     "month": "2026-02",
+     "direction": "out",
+     "cents": 32000
+    }
+   ]
+  }
+ ]
+}

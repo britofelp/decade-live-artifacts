@@ -59,6 +59,7 @@ MODEL = {"regenerate": "haiku", "ai_code": "sonnet"}  # one regenerate run write
 MAX_CALLS, MAX_COST, TIMEOUT = 40, 2.0, 900  # this experiment's own limit, inside the shared one
 RESULTS = os.path.join(HERE, "engine_results.json")
 TOL = 1  # centavo
+LEDGER = "since the overdraft fix of 2026-12-15 (7d9a7f4)"  # written into every new result; change it with the counting
 NO_REPLY = "no stored reply, and the model is off"
 DROPPED = "not measured: left out to stay within the limit of %d calls and US$%.2f" % (MAX_CALLS, MAX_COST)
 TRIP = ("2026-04-10", "2026-04-20")
@@ -117,10 +118,10 @@ class NotRun(Exception):
 
 
 class Unusable(NotRun):
-    """The model answered, twice, without a complete analysis. Its replies and their cost are kept."""
+    """The model was asked and gave no complete analysis. Its replies and their cost are kept."""
 
     def __init__(self, why, calls):
-        NotRun.__init__(self, "no complete analysis in two replies: " + why)
+        NotRun.__init__(self, "no complete analysis in %s: %s" % ("two replies" if len(calls) > 1 else "one reply", why))
         self.calls = calls
 
 
@@ -188,6 +189,10 @@ def pick_requests(rows, cut):
 
 
 def request_text(reqs):
+    """reqs: id, text, and "given", the day, when it is not the first cut of this comparison."""
+    if any("given" in r for r in reqs):
+        return "\n\nRequests from the person, in the order given, all still in force:\n" + "\n".join(
+            "%s. (given on %s) %s" % (r["id"], r["given"], r["text"]) for r in reqs)
     return "\n\nRequests from the person, given on %s and valid from then on:\n%s" % (
         FIRST, "\n".join("%s. %s" % (r["id"], r["text"]) for r in reqs))
 
@@ -223,7 +228,9 @@ class Calls:
         while n < 2:
             if n == len(rec["calls"]):
                 if self.client is None:
-                    raise NotRun(NO_REPLY if not n else "the stored reply is unusable: " + why)
+                    if n:
+                        raise Unusable(why, rec["calls"])
+                    raise NotRun(NO_REPLY)
                 calls, cost = self.spent()
                 if calls >= MAX_CALLS or cost >= MAX_COST:
                     raise BudgetExceeded("experiment limit: %d calls, US$%.2f" % (calls, cost))
@@ -346,24 +353,29 @@ def last_json(text):
     return found
 
 
+def regenerate_prompt(rows, cut, deny, reqs=()):
+    """-> (prompt, {ref: decision key}, the descriptions in it)."""
+    body, refs, names = compact(rows, deny)
+    return "Period: %s to %s.\n\n%s%s" % (rows[0]["month"], cut[:7], body, request_text(reqs) if reqs else ""), refs, names
+
+
+def read_regenerated(text, refs, rows):
+    raw = last_json(text)
+    labels = raw.get("labels")
+    if not isinstance(labels, dict):
+        raise ValueError("the answer has no labels")
+    by = {refs[r]: str(v) for r, v in labels.items() if r in refs}
+    one = {(refs.get(x[0]), x[1]): str(x[2]) for x in raw.get("exceptions") or () if isinstance(x, list) and len(x) == 3}
+    return normal(raw, {e["key"]: one.get((e["dkey"], e["date"]), by.get(e["dkey"], "(no label)")) for e in rows}, 100)
+
+
 def regenerate(ctx, cut, variant):
     led, rows, _ = ctx.at(cut)
     deny = pv.deny_words(ctx.conn)
-    body, refs, names = compact(rows, deny)
     reqs = ctx.requests() if variant == "corrected" else []
-    prompt = "Period: %s to %s.\n\n%s%s" % (rows[0]["month"], cut[:7], body, request_text(reqs) if reqs else "")
-
-    def usable(text):
-        raw = last_json(text)
-        labels = raw.get("labels")
-        if not isinstance(labels, dict):
-            raise ValueError("the answer has no labels")
-        by = {refs[r]: str(v) for r, v in labels.items() if r in refs}
-        one = {(refs.get(x[0]), x[1]): str(x[2]) for x in raw.get("exceptions") or () if isinstance(x, list) and len(x) == 3}
-        return normal(raw, {e["key"]: one.get((e["dkey"], e["date"]), by.get(e["dkey"], "(no label)")) for e in rows}, 100)
-    res, calls = ctx.calls.ask("regenerate/%s-%s" % (cut, variant), ctx.tier or MODEL["regenerate"], REGENERATE, prompt,
-                               " ".join(names + [r["text"] for r in reqs]), deny, usable)
-    return res, calls
+    prompt, refs, names = regenerate_prompt(rows, cut, deny, reqs)
+    return ctx.calls.ask("regenerate/%s-%s" % (cut, variant), ctx.tier or MODEL["regenerate"], REGENERATE, prompt,
+                         " ".join(names + [r["text"] for r in reqs]), deny, lambda text: read_regenerated(text, refs, rows))
 
 
 # ------------------------------------------------------------------------------------------ engine 3: ai_code
@@ -385,22 +397,29 @@ def sample(rows, deny, n=60):
     return [g[k][-1] for k in top + rest[::step][:n - len(top)]]
 
 
+def code_prompt(rows, cut, deny):
+    """-> (prompt, the descriptions in it)."""
+    seen = sample(rows, deny)
+    types = collections.Counter("%s %s %s" % (e["kind"], e["tx_type"] or "null", e["direction"]) for e in rows)
+    return "%d rows today, %s to %s. Rows by source, type and direction: %s.\n\nSample, one row per line (JSON):\n%s" % (
+        len(rows), rows[0]["month"], cut[:7], "; ".join("%s %d" % kv for kv in sorted(types.items())),
+        "\n".join(json.dumps(d, ensure_ascii=False) for d in seen)), [d["payee"] for d in seen]
+
+
+def rewrite_text(code, reqs):
+    return "\n\nThis is the code in use today:\n```python\n%s\n```%s\nWrite the whole module again with the requests built in." % (
+        code, request_text(reqs))
+
+
 def ai_code(ctx, cut, variant):
     """The function is written from the rows of the first cut, whatever cut it then runs on."""
-    deny = pv.deny_words(ctx.conn)
     _, first, _ = ctx.at(ctx.first)
     deny_first = pv.deny_words(ctx.conn)
-    seen = sample(first, deny_first)
-    types = collections.Counter("%s %s %s" % (e["kind"], e["tx_type"] or "null", e["direction"]) for e in first)
-    prompt = "%d rows today, %s to %s. Rows by source, type and direction: %s.\n\nSample, one row per line (JSON):\n%s" % (
-        len(first), first[0]["month"], ctx.first[:7], "; ".join("%s %d" % kv for kv in sorted(types.items())),
-        "\n".join(json.dumps(d, ensure_ascii=False) for d in seen))
-    values = [d["payee"] for d in seen]
+    prompt, values = code_prompt(first, ctx.first, deny_first)
     if variant == "corrected":
         reqs = ctx.requests()
         base, _ = ctx.calls.ask("ai_code/code-base", ctx.tier or MODEL["ai_code"], AI_CODE, prompt, " ".join(values), deny_first, ctx.try_code(first, deny_first))
-        prompt += "\n\nThis is the code in use today:\n```python\n%s\n```%s\nWrite the whole module again with the requests built in." % (
-            base[1], request_text(reqs))
+        prompt += rewrite_text(base[1], reqs)
         values += [r["text"] for r in reqs]
     (_, code), calls = ctx.calls.ask("ai_code/code-" + variant, ctx.tier or MODEL["ai_code"], AI_CODE, prompt, " ".join(values), deny_first,
                                      ctx.try_code(first, deny_first))
@@ -410,6 +429,13 @@ def ai_code(ctx, cut, variant):
     res = run_code(code, rows, deny)
     res["run_seconds"] = round(time.perf_counter() - t, 2)
     return res, calls
+
+
+def code_block(text):
+    blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", text, re.S)
+    if not blocks:
+        raise ValueError("no python code block")
+    return blocks[-1]
 
 
 def run_code(code, rows, deny):
@@ -705,10 +731,8 @@ class Context:
 
     def try_code(self, rows, deny):
         def usable(text):
-            blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", text, re.S)
-            if not blocks:
-                raise ValueError("no python code block")
-            return run_code(blocks[-1], rows, deny), blocks[-1]
+            code = code_block(text)
+            return run_code(code, rows, deny), code
         return usable
 
     def run(self, engine, cut, variant="base"):
@@ -761,13 +785,29 @@ def our_cost(ctx, cut):
     return {"calls": n, "tokens_in": i, "tokens_out": o, "cost_usd": round(c, 6), "seconds": None}
 
 
+def our_models(ctx, cut):
+    """The models the stored calls behind these decisions name. A store without calls gives an empty list."""
+    return sorted({m for (ids,) in ctx.conn.execute("SELECT DISTINCT model_id FROM llm_calls WHERE cut<=? AND ok=1", (cut,))
+                   for m in ids.split("+")})
+
+
+def missing(x):
+    """Why there is no result: never asked, or asked without a complete answer."""
+    if isinstance(x, Unusable):
+        return {"status": "no complete analysis", "reason": str(x), "cost": cost_of(x.calls),
+                "model_ids": sorted({c["model_id"] for c in x.calls})}
+    return {"status": "not run", "reason": str(x)}
+
+
 def entry(ctx, engine, cut, prev):
     """One engine, user and cut for engine_results.json. Anything missing says why; nothing is filled in."""
     try:
         e, res, rows, calls = measure(ctx, engine, cut)
     except (NotRun, ValueError) as x:
-        return {"status": "not run", "reason": str(x)}, None
+        return missing(x), None
     later_code = engine == "ai_code" and cut != ctx.first
+    if engine in ("ours", "resolve_once"):
+        e["model_ids"] = our_models(ctx, cut)
     e["cost"] = our_cost(ctx, cut) if engine in ("ours", "resolve_once") else cost_of([] if later_code else calls)
     e["cost"]["what"] = ("every call of the monthly runs up to this cut" if cut == ctx.first else "calls of this month"
                          ) if engine in ("ours", "resolve_once") else "none: the stored code is re-run" if later_code else (
@@ -777,7 +817,7 @@ def entry(ctx, engine, cut, prev):
         e["same_input_twice"] = dict(gap(res["cells"], again["cells"]), headline=gap(res["totals"], again["totals"]),
                                      labels=label_gap(res["labels"], again["labels"], rows))
     except (NotRun, ValueError) as x:
-        e["same_input_twice"] = {"status": "not run", "reason": str(x)}
+        e["same_input_twice"] = missing(x)
     if engine == "ai_code":
         try:
             again, extra = ctx.run(engine, cut, "repeat")
@@ -785,7 +825,7 @@ def entry(ctx, engine, cut, prev):
             if not later_code:
                 e["code_written_twice"]["cost"] = cost_of(extra)
         except (NotRun, ValueError) as x:
-            e["code_written_twice"] = {"status": "not run", "reason": str(x)}
+            e["code_written_twice"] = missing(x)
     if prev:
         e["settled_months"] = settled(prev[0], res, prev[1], rows, prev[2])
     e["labels_against_ours"] = label_gap(res["labels"], ctx.run("ours", cut)[0]["labels"], rows)
@@ -799,9 +839,8 @@ def corrected(ctx, engine, cut, base):
     try:
         e, res, rows, calls = measure(ctx, engine, cut, "corrected")
     except Unusable as x:
-        return {"status": "no complete analysis", "reason": str(x), "cost": cost_of(x.calls),
-                "requests": [dict({"id": r["id"], "kind": r["kind"], "text": r["text"]}, **without_totals(q, x.calls, ctx, cut))
-                             for r, q in zip(reqs, ctx.requests())]}
+        return dict(missing(x), requests=[dict({"id": r["id"], "kind": r["kind"], "text": r["text"]}, **without_totals(q, x.calls, ctx, cut))
+                             for r, q in zip(reqs, ctx.requests())])
     except (NotRun, ValueError) as x:
         return {"status": "not run", "reason": str(x), "requests": [{"id": r["id"], "kind": r["kind"], "text": r["text"],
                                                                      "outcome": "not run", "detail": str(x)} for r in reqs]}
@@ -814,6 +853,7 @@ def corrected(ctx, engine, cut, base):
                 q["typed_command"] = outcome(r, free, rows, cut, ctx.requests(), base)
     free_now = engine in ("ours", "resolve_once", "ai_code") and cut != ctx.first
     out["cost"] = cost_of([] if free_now else calls)
+    out["model_ids"] = sorted({c["model_id"] for c in calls})
     return out
 
 
@@ -876,7 +916,7 @@ def unflat(pairs):
 
 def load(path=RESULTS):
     """-> {"about": {...}, "engines": {engine: {"U1": {cut: entry}}}}. Every engine, user and cut is present, with status
-    "measured" or "not run" and a reason. No call, no store, no export needed.
+    "measured", "not run" (never asked) or "no complete analysis" (asked and paid for), with a reason. No call, no store, no export needed.
     entry: shown {months, totals, monthly, categories, insights}, unknown, ledger, cost, same_input_twice,
     settled_months (from the second cut), corrections {totals, tables, requests [{id, kind, text, outcome, detail}], cost}."""
     data = {"about": {}, "engines": {}}
@@ -895,6 +935,10 @@ def save(data, path=RESULTS):
 
 
 def collect(a, users):
+    was = load()["about"].get("ledger", LEDGER)
+    if was != LEDGER and not a.replace_old:
+        raise SystemExit("the committed results were measured on another ledger (%s). Prompts changed with it, so their paid "
+                         "replies would drop out. Nothing was written; --replace-old overrides." % was)
     engines_ = {}
     total, models = {"calls": 0, "cost_usd": 0.0}, set()
     for n in users:
@@ -909,7 +953,7 @@ def collect(a, users):
     total["calls"], total["cost_usd"] = Calls(os.path.join(a.out, "u0")).spent()
     total["cost_usd"] = round(total["cost_usd"], 6)
     data = {"about": {"date": datetime.date.today().isoformat(), "command": "python3 prototype/engines.py --collect",
-                      "models": sorted(models), "real_calls": total, "same_rows": "all engines read our count-once ledger",
+                      "models": sorted(models), "real_calls": total, "same_rows": "all engines read our count-once ledger", "ledger": LEDGER,
                       "ground_truth": "none: no figure here is an accuracy"}, "engines": engines_}
     data = json.loads(json.dumps(data).replace(NO_REPLY, DROPPED))  # every gap in the experiment was a budget choice
     save(data)
@@ -939,6 +983,7 @@ def main(argv=None):
     ap.add_argument("--budget", default=os.path.join(ROOT, "runs", "model_budget.json"), help="the shared call budget")
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--export-dir")
+    ap.add_argument("--replace-old", action="store_true", help="let --collect replace results measured on another ledger")
     ap.add_argument("--collect", action="store_true", help="rewrite engine_results.json from the stored replies; no call")
     a = ap.parse_args(argv)
     if a.collect:
@@ -959,7 +1004,7 @@ def main(argv=None):
     try:
         e, res, rows, calls = measure(ctx, a.engine, parse_day(a.cut).isoformat(), a.variant)
     except (NotRun, ValueError) as x:
-        print("not run: %s" % x)
+        print("%(status)s: %(reason)s" % missing(x))
         return 1
     except BudgetExceeded as x:
         print("STOPPED: %s" % x)
