@@ -85,7 +85,8 @@ DROP TABLE IF EXISTS ledger_links;
 CREATE TABLE ledger_entries (
   key TEXT PRIMARY KEY, kind TEXT, label TEXT, date TEXT, month TEXT, direction TEXT, cents INTEGER,
   status TEXT, role TEXT, counted INTEGER, first_seen TEXT, matured INTEGER, replaced_by_id INTEGER,
-  tx_type TEXT, descriptor TEXT, cp_id TEXT, cp_person TEXT, mcc TEXT, fx_check TEXT, raw_id INTEGER
+  tx_type TEXT, descriptor TEXT, cp_id TEXT, cp_person TEXT, mcc TEXT, fx_check TEXT,
+  raw_id INTEGER, bought TEXT
 );
 CREATE TABLE ledger_links (
   kind TEXT, from_key TEXT, to_key TEXT, day_gap INTEGER, cents_gap INTEGER
@@ -891,7 +892,7 @@ def build(conn: sqlite3.Connection, cut: datetime.date | str) -> Ledger:
     conn.executescript(DERIVED)
     for e in sorted(allents, key=lambda e: e["key"]):
         conn.execute(
-            "INSERT INTO ledger_entries VALUES (%s)" % ",".join("?" * 20),  # noqa: S608 - placeholders only
+            "INSERT INTO ledger_entries VALUES (%s)" % ",".join("?" * 21),  # noqa: S608 - placeholders only
             (
                 e["key"],
                 e["kind"],
@@ -913,6 +914,7 @@ def build(conn: sqlite3.Connection, cut: datetime.date | str) -> Ledger:
                 e.get("mcc"),
                 e.get("fx_check"),
                 e.get("raw_id"),
+                _iso(e.get("tx_date")),
             ),
         )
     for link in sorted(links):

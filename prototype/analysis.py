@@ -17,6 +17,7 @@ from typing import Any, Callable, TypedDict, cast
 
 import decisions as dec
 import judgment as jd
+import oneoff
 from judgment import Row
 from ledger import Ledger
 from util import brl
@@ -158,6 +159,14 @@ def view_period(p: dec.Params, first: str) -> tuple[str, str | None]:
     return max(p.get("from", first), first), p.get("to")
 
 
+def counted_in(p: dec.Params, e: Row, spreads: Sequence[dec.Correction]) -> list[tuple[str, int]]:
+    """[(month, cents)] of a row for a filter. A range of days reads the day of the purchase and the
+    whole amount; everything else the months the money is counted in."""
+    if "first_day" in p:
+        return [(e["day"][:7], e["cents"])] if p["first_day"] <= e["day"] <= p["last_day"] else []
+    return placed(e, spreads)[0]
+
+
 def view(
     p: dec.Params,
     rows: Sequence[Row],
@@ -165,18 +174,22 @@ def view(
     spreads: Sequence[dec.Correction],
     cut: str,
     months: Iterable[str],
+    once: Collection[str] = (),
 ) -> View:
     """Evaluate one stored view. Same treatment as the category tables: cancelled rows are out, a
     spread row counts in the months it is spread over, parts after the cut are out. Internal moves
     are out, as in the totals "excluding internal moves", unless the filter names a category, payee
     or word; left_out says how much that was. The amount range reads the booked amount of the row;
     from/to read the month the money is shown in. A row spread over several months counts once in
-    each month shown, and once in any other group and in the total.
+    each month shown, and once in any other group and in the total. once: the keys of the one-off
+    rows at this cut (oneoff.keys), for a view of only those.
     """
     base = {k: p[k] for k in ("mcc", "type", "direction", "min_cents", "max_cents") if k in p}
 
     def inside(m: str) -> bool:
-        return bool(p.get("from", "") <= m <= min(p.get("to", cut[:7]), cut[:7]))
+        lo = str(p.get("first_day") or p.get("from", ""))[:7]
+        hi = str(p.get("last_day") or p.get("to", cut))[:7]
+        return lo <= m <= min(hi, cut[:7])
 
     keep = any(k in p for k in ("labels", "keys", "words")) and not p.get("share_of")
     groups: dict[str, list[int]] = {}  # name: [cents, rows]
@@ -186,9 +199,9 @@ def view(
     if p["group_by"] == "month":
         groups = {m: [0, 0] for m in months if inside(m)}
     for e in rows:
-        if e["key"] in cancelled:
+        if e["key"] in cancelled or p.get("one_off") and e["key"] not in once:
             continue
-        parts = [(m, c) for m, c in placed(e, spreads)[0] if inside(m)]
+        parts = [(m, c) for m, c in counted_in(p, e, spreads) if inside(m)]
         internal = e["label"] in jd.INTERNAL
         if not internal and e["direction"] == p.get("share_of"):
             for m, c in parts:
@@ -283,6 +296,9 @@ def analyse(conn: sqlite3.Connection, rows: Sequence[Row], led: Ledger) -> Analy
                 cells.setdefault(k, {}).setdefault(m, 0)
                 cells[k][m] += c
     months = sorted({m for v in cells.values() for m in v})
+    once: Collection[str] = ()
+    if any(c["kind"] == "view" and c["params"].get("one_off") for c in cors):
+        once = oneoff.keys(conn, rows, cancelled, spreads, cut)
     shown = {
         d: sum(sum(v.values()) for (x, _), v in cells.items() if x == d) for d in ("in", "out")
     }
@@ -330,7 +346,7 @@ def analyse(conn: sqlite3.Connection, rows: Sequence[Row], led: Ledger) -> Analy
         cast(
             "View",
             dict(
-                view(c["params"], rows, cancelled, spreads, cut, months),
+                view(c["params"], rows, cancelled, spreads, cut, months, once),
                 correction=c["id"],
                 since_cut=c["cut"],
             ),

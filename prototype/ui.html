@@ -347,7 +347,7 @@ function vViews(d) {
   return h("section", {id: "visoes", hidden: !V.length}, h("div", {class: "head"}, h("h2", {}, t("app.views")), h("span", {class: "r"}, t("app.views.how"))),
     h("div", {class: "views"}, V.map(b => h("div", {class: "view"}, h("h3", {}, b.title), h("div", {class: "meta"}, b.about), b.filter && h("div", {class: "meta"}, h("b", {}, t("app.filter"), " "), b.filter + "."), b.text && h("div", {class: "meta"}, t("app.you_asked", {text: b.text, month: monthL(b.cut)})),
       viewOf(b), b.total !== null && h("div", {class: "sum", css: {margin: "14px 0 6px"}}, h("span", {}, t(b.average ? "app.views.average" : "app.views.total")), h("b", {}, b.money ? brl(b.total) : number(b.total), b.share !== null && b.share !== undefined && ` · ${n1(b.share)}%`)),
-      b.left && h("p", {class: "note", css: {margin: "4px 0"}}, b.left), b.rows ? src(count("app.see_rows", b.rows), b.scope) : h("p", {class: "note"}, t("app.views.empty"))))));
+      b.left && h("p", {class: "note", css: {margin: "4px 0"}}, b.left), b.notes && h("p", {class: "note", css: {margin: "4px 0"}}, b.notes), b.rows ? src(count("app.see_rows", b.rows), b.scope) : h("p", {class: "note"}, t("app.views.empty"))))));
 }
 function vQuestions(d) {
   const Q = d.questions, g = S.msg;
@@ -417,7 +417,7 @@ function txRow(r, color) {
     box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden));
     if (box.hidden || box.childNodes.length) return;
     try { box.lang = tag(LANG); box.replaceChildren(trace(await api("/api/trace", {u: S.u, m: r.asof || S.m, row: r.ref}))); } catch (e) { box.replaceChildren(h("p", {class: "err"}, e.message)); }
-  }}, h("span", {class: "dot", css: {background: color}}), h("span", {class: "nm"}, r.name, h("small", {}, `${day(r.date)} · ${r.type} · ${r.label}, ${t("app.by." + r.by)}`)), h("span", {class: "am"}, brl(r.cents)));
+  }}, h("span", {class: "dot", css: {background: color}}), h("span", {class: "nm"}, r.name, h("small", {}, `${day(r.date)}${r.bought ? ` (${t("app.bought", {day: day(r.bought)})})` : ""} · ${r.type} · ${r.label}, ${t("app.by." + r.by)}`)), h("span", {class: "am"}, brl(r.cents)));
   return h("div", {}, b, box);
 }
 function trace(x) {

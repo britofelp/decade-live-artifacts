@@ -192,11 +192,20 @@ def names_end(text: str, month: str) -> bool:
     return int(month[5:7]) in got if got else bool(re.search(r"\b%s\b" % month[:4], t))
 
 
+def follows_on(text: str) -> bool:
+    """Whether the message goes on from the one before it and says nothing about time."""
+    t = fold(text)
+    timed = named_months(text) or ONE_MONTH.search(t) or RANGE.search(t)
+    return bool(FOLLOWS.search(t)) and not timed
+
+
 def keep_period(plan: Plan, text: str, last: Plan, months: list[str]) -> Plan:
     """The plan with no single month and no limits of time that nobody asked for.
 
     A month counts if the message names it, or if the message follows up on an answer about it.
     A question that names one month and nothing else about time is about that month."""
+    if "first_day" in plan["view"]:  # days were read by code (dates.read): no month beside them
+        return dict(plan, view=dict(plan["view"]), month=None)
     t, named = fold(text), named_months(text)
     follows = bool(FOLLOWS.search(t))
     out = dict(plan, view=dict(plan["view"]))

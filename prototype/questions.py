@@ -21,7 +21,7 @@ import privacy as pv
 import report
 import texts
 import ui_data as ud
-from analysis import _add_months, placed
+from analysis import _add_months, counted_in
 from llm import BudgetExceeded
 from texts import many, say
 from util import brl
@@ -38,6 +38,7 @@ THERE = re.compile(r"\b(ali|a[ií]|l[áa]|nisso|disso|ness[ae]|dess[ae]|there)\b
 VAGUE = {"outras", "categoria", "receitas", "dinheiro", "pessoais", "especie",
          "category", "income", "people", "accounts", "between", "personal"}
 MATERIAL = 20  # instalments are part of the answer from this percent of the recent level on
+DAYS = {"total", "payees", "transactions", "categories"}  # what a range of days can be asked
 SERIES = {"by_month", "total", "average", "extremes", "change", "stability", "projection"}
 LISTS = {"payees", "transactions", "categories", "share"}
 
@@ -74,6 +75,7 @@ def facts(v, plan, made):
         return ref_of.get(x) or v.label(x)
     first, last = (min(ser), max(ser)) if ser else (v.months[0], v.cm)
     out["last_day_of_data"] = v.last_day
+    days = "first_day" in p
     out["period"] = {"from": first, "to": last, "months": len(ser), "complete_months": len(comp)}
     ends = []
     for m, k in ((first, "first"), (last, "last")):
@@ -85,6 +87,10 @@ def facts(v, plan, made):
         ends.append(say("fact.from_day" if start else "fact.to_day", month=ud.month_pt(m), day=texts.day_month(texts.now(), day)) if m in v.partial else ud.month_pt(m))
     ends = ends[:1] if first == last else ends
     show.append((say("fact.period"), say("fact.span", a=ends[0], b=ends[1]) if len(ends) > 1 else ends[0]))
+    if days:
+        a, b = p["first_day"], p["last_day"]
+        out["period"] = {"from": a, "to": b, "first_and_last_day": [int(a[8:]), int(b[8:])]}
+        show[-1] = (say("fact.period"), say("fact.span", a=ud.day_long(a), b=ud.day_long(b)))
     rule = corrections._as_asked({"view": p}, {}, ref_of)["filter"]
     out["limited_to"] = {k: x for k, x in rule.items() if k in ("type", "words", "mcc", "min_amount", "max_amount")} or None
     out["transactions"] = len(keys)
@@ -140,9 +146,11 @@ def facts(v, plan, made):
                                "based_on_months": len(s["recent"])},
                 many("fact.projection_of", n, a=ud.month_pt(a), b=ud.month_pt(b)),
                 "%s × %d = %s" % (money(s["level"]), n, money(n * s["level"])))
-    parts = [(e, m, c) for e in v.live if e["key"] in keys for m, c in placed(e, v.spreads)[0] if m in ser and month in (None, m)]
+    parts = [(e, m, c) for e in v.live if e["key"] in keys for m, c in counted_in(p, e, v.spreads) if m in ser and month in (None, m)]
     when = say("said.when", month=ud.month_pt(month)) if month else ""  # " em julho de 2026", or nothing
     span = when or (say("said.span", a=ud.month_pt(first), b=ud.month_pt(last)) if first != last else say("said.when", month=ud.month_pt(first)))
+    if days:
+        span = say("said.span", a=ud.day_long(p["first_day"]), b=ud.day_long(p["last_day"]))
     names, parts_said, unknown = [], [], []
     if set(want) & SERIES and ser:
         main = [amount(c) for c in ser.values()] + [amount(sum(ser.values()))] + [amount(x) for x in (s["average"], s["level"]) if x is not None]
@@ -173,7 +181,7 @@ def facts(v, plan, made):
             g[4].add(m)
             g[5].add(e["label"])
         top = sorted(by.items(), key=lambda x: (-x[1][0], str(x[0])))[:5]
-        out[k] = [dict({"name": name(g[2])[0], "value" if k == "largest_transactions" else "sum_of_month" if month or len(ser) == 1 else "sum_of_period": amount(g[0])}, **(
+        out[k] = [dict({"name": name(g[2])[0], "value" if k == "largest_transactions" else "sum_of_month" if month or len(ser) == 1 and not days else "sum_of_period": amount(g[0])}, **(
             {"transactions": g[1], "months_paid": len(g[4])} if k != "largest_transactions" else {"month": g[3]}),
                        **next((picture.purpose(x) for x in sorted(g[5]) if x in ud.OPEN), {}))
                   for _, g in top]
@@ -268,6 +276,8 @@ def unexplained(v, p, ser):
 
 def limits(v, plan, s, ser, projected):
     p, out = plan["view"], []
+    if "first_day" in p:
+        return ud.notes(v, p, set(s["keys"]))
     miss = [m for m in ser if m in v.partial]
     if miss:
         out.append(many("limit.days", len(miss), months="; ".join("%s (%s)" % (ud.month_pt(m), v.partial[m]) for m in miss)))
@@ -325,7 +335,10 @@ def fitting(v, plan):
     if "keys" in p:
         who = sorted({ud.name_pt(e["name"], e["dkey"]) for e in v.rows if e["dkey"] in p["keys"]})
         what = who[0] if len(who) == 1 else what
-    if want & {"by_month", "average", "extremes", "change", "stability", "projection"} or not want & {"payees", "categories"}:
+    if "first_day" in p:  # fixed days: what they went on, or who was paid
+        g = "payee" if "payees" in want else "category"
+        p.update(group_by=g, title=say("title.days", what=what, a=ud.day_long(p["first_day"]), b=ud.day_long(p["last_day"])))
+    elif want & {"by_month", "average", "extremes", "change", "stability", "projection"} or not want & {"payees", "categories"}:
         if p.get("from") and p.get("to") and _add_months(p["from"], 2) > p["to"]:  # one or two months show no trend
             p.pop("from")
             p.pop("to")
@@ -404,6 +417,10 @@ def settle(v, r):
         if labs:  # "mercado" is the category, not a word of the description
             x.pop("words")
             x["labels"] = sorted(set(x.get("labels", ())) | set(labs))
+    if "first_day" in plan["view"]:  # days only: no months to compare, and no figures of everything
+        plan["facts"] = [x for x in corrections.FACTS if x in DAYS & (set(plan["facts"]) | {"total"})]
+        plan["facts"] += ["categories"] * (plan["facts"] == ["total"] and not set(plan["view"]) & {"labels", "keys"})
+        return plan
     p, have = plan["view"], list(plan["facts"])
     plan["facts"] = have + [x for x in intent.topics(r["shown"]) if x not in have and not (x in picture.COSTS and "costs" in have)]
     if CUT.search(r["shown"]) and p["direction"] == "out":  # whatever the model planned

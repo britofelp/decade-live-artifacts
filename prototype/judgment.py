@@ -63,6 +63,8 @@ class Row(_Ledger, total=False):
     label: str
     decision: int | None
     source: str
+    day: str  # when it was bought or paid, if the bank says; else the day it was posted
+    by_posting: bool  # the day is the one it was posted
     same_as: Asked  # open until the person says if this is a payment corrected before (reworded)
 
 
@@ -230,6 +232,13 @@ def counted_rows(conn: sqlite3.Connection) -> list[Row]:
         "'pending_replaced')"
     ):
         was.setdefault(new, []).append(old)
+    # a ledger built before the column existed has only the posting day
+    has = any(c[1] == "bought" for c in conn.execute("PRAGMA table_info(ledger_entries)"))
+    bought = (
+        dict(conn.execute("SELECT key, bought FROM ledger_entries WHERE bought>'1900'"))
+        if has
+        else {}
+    )
     for r in conn.execute(
         "SELECT %s FROM ledger_entries WHERE counted=1 ORDER BY date, key" % ", ".join(ROW_COLS)  # noqa: S608 - fixed columns
     ):
@@ -239,6 +248,8 @@ def counted_rows(conn: sqlite3.Connection) -> list[Row]:
             e["kind"], e["key"], e["direction"], e["tx_type"], e["descriptor"], e["cp_id"], e["mcc"]
         )
         e["was"] = was.get(e["key"], ())
+        day = bought.get(e["key"]) if e["kind"] == "card" else e["date"]
+        e["day"], e["by_posting"] = day or e["date"], not day
         out.append(e)
     return out
 

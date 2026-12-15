@@ -44,8 +44,10 @@ def month_before(m: str, n: int) -> str:
 def find(
     rows: Sequence[Row], cors: Sequence[dec.Correction], by: Mapping[str, int | None]
 ) -> list[Asked]:
-    """The payees to ask about, at most one earlier payee for each. A payee is new in the first month
-    it appears; the corrected one must be missing there after BEFORE regular months.
+    """The payees to ask about, at most one earlier payee for each.
+
+    A payee is new in the first month it appears; the corrected one must be missing there after
+    BEFORE regular months.
 
     by: {row key: the correction that decides it}"""
     given = {c["id"]: c["params"] for c in cors if c["kind"] == "reclassify"}
