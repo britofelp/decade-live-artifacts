@@ -500,6 +500,8 @@ def _holds_later(check_root, kind, params, later=3):
                 return sum(1 for r in an["rows"] if r["spread_by"] == cid)
             if kind == "track":
                 return sum(t["rows"] for t in an["themes"] if t["correction"] == cid)
+            if kind == "view":
+                return sum(len(v["rows"]) for v in an.get("views", ()) if v["correction"] == cid)
             ids = {i for (i,) in c.execute("SELECT id FROM decisions WHERE correction=? AND cut<=?", (cid, k))}
             return sum(1 for r in an["rows"] if r["decision"] in ids)
         end = cuts[cuts.index(given) + later]
@@ -519,6 +521,9 @@ def _what(c, p, an, rows, decided):
         return "spread over %d months" % p["months"], [r for r in an["rows"] if r["spread_by"] == c["id"]]
     if c["kind"] == "cancel":
         return "two opposite transactions cancel out", [r for r in an["rows"] if r["cancelled_by"] == c["id"]]
+    if c["kind"] == "view":
+        keys = set([v for v in an["views"] if v["correction"] == c["id"]][0]["rows"])
+        return "view: %s" % p["title"], [r for r in an["rows"] if r["row"] in keys]
     th = [t for t in an["themes"] if t["correction"] == c["id"]][0]
     return "track theme %s" % th["theme"], [None] * th["rows"]
 
@@ -817,6 +822,30 @@ def compute(conn, user, n, cut, out_root):
         ("table", ["#", "Kind", "What", "Given at cut", "Rows now", "Value", "Trace"], trows)
         if trows else ("p", "No corrections.")], notes))
 
+    # views the person asked for (code only; the section exists only when a view does)
+    if an.get("views"):
+        notes, blocks = [], [("p", "Each view is a stored filter, grouping and measure, recomputed at every cut. It changes "
+                              "no total. Cancelled rows are out, a spread row counts in its months, and internal moves are "
+                              "out unless the view names a category, payee or word. The person's own words stay in the "
+                              "local store.")]
+        for v in an["views"]:
+            share = "share_of" in v
+            head = [v["group_by"], "%s, %s%s" % ({"in": "inflow", "out": "outflow"}[v["direction"]], v["measure"],
+                                                  "" if v["measure"] == "count" else " (BRL)"), "Rows"]
+            head += ["%% of %s excluding internal moves" % {"in": "income", "out": "spending"}[v["share_of"]]] if share else []
+            blank = lambda x: "-" if x is None else x  # noqa: E731
+            vrows = [[g["group"], blank(g["value"]), g["rows"]] + ([blank(g["share"])] if share else []) for g in v["groups"]]
+            vrows.append(["total", blank(v["total"]), len(v["rows"])] + ([blank(v["total_share"])] if share else []))
+            left = v["internal_moves_left_out"]
+            blocks += [("p", "%s (correction #%d, since cut %s). Trace: %s.%s" % (
+                v["title"], v["correction"], v["since_cut"],
+                R.t(notes, R.cmd("--cut", cut, "--trace --view %d" % v["correction"])),
+                " Left out as internal moves: %s, R$%s." % (_rows(left["rows"]), left["value"]) if left["rows"] else "")),
+                ("table", head, vrows)]
+        S["views"] = ("Views the person asked for", {}, "%d %s in force, recomputed by code at this cut." % (
+            len(an["views"]), "view is" if len(an["views"]) == 1 else "views are"), None)
+        R.blocks.append(("views", blocks, notes))
+
     # how sure are we (code only)
     notes = []
     low = [e for e in rows if e["decision"] and conf.get(e["decision"]) == "low"]
@@ -933,8 +962,8 @@ def compute(conn, user, n, cut, out_root):
     return R, S
 
 
-ORDER = ("summary", "headline", "outflow", "inflow", "recurring", "people", "unknown", "changes", "corrections", "sure",
-         "demo")
+ORDER = ("summary", "headline", "outflow", "inflow", "recurring", "people", "unknown", "changes", "corrections", "views",
+         "sure", "demo")
 
 
 def _md_cell(x):
@@ -956,7 +985,7 @@ def render(R, S, paras, user, cut):
             '</style></head><body>' % (escape(user), escape(cut)),
             "<h1>Cashflow analysis: %s, cut %s</h1>" % (escape(user), escape(cut)), "<p>%s</p>" % escape(md[2])]
     blocks = dict((k, (b, n)) for k, b, n in R.blocks)
-    for sec in ORDER:
+    for sec in [s for s in ORDER if s in S]:
         title = S[sec][0]
         text, source, key = paras[sec]
         if sec == "summary":
@@ -996,7 +1025,7 @@ def write(conn, user, n, cut, out_root, client):
         raise SystemExit("run cut %s first" % cut)
     before = client.snapshot() if client else None
     R, S = compute(conn, user, n, cut, out_root)
-    paras = {sec: prose(conn, client, S[sec][0], S[sec][3], S[sec][1], S[sec][2]) for sec in ORDER}
+    paras = {sec: prose(conn, client, S[sec][0], S[sec][3], S[sec][1], S[sec][2]) for sec in ORDER if sec in S}
     md, html = render(R, S, paras, user, cut)
     d = os.path.join(out_root, "report")
     os.makedirs(d, exist_ok=True)
@@ -1012,7 +1041,7 @@ def write(conn, user, n, cut, out_root, client):
         calls = sum(now["calls"].values()) - sum(before["calls"].values())
         cost = now["cost_usd"] - before["cost_usd"]
     rec = {"user": user, "cut": cut, "calls": calls, "cost_usd": round(cost, 6),
-           "paragraphs": {sec: paras[sec][1] for sec in ORDER}, "sha256": out}
+           "paragraphs": {sec: paras[sec][1] for sec in paras}, "sha256": out}
     with open(os.path.join(d, "runs.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, sort_keys=True) + "\n")
     return "report %s cut %s: %d model calls, US$%.4f; analysis.md sha256 %s" % (user, cut, calls, cost,

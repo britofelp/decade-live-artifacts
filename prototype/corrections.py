@@ -6,24 +6,33 @@ spread      one payment shown over N months. Also applies to later rows that mat
             is anchored at its own month, and no part lands in a month before its row.
 cancel      exactly two transactions of opposite direction and equal amount leave the totals.
 track       a theme across categories: outflow rows matching any of the given words, MCCs or keys, past and future.
-Not supported: free text is stored with the correction but not interpreted (the flags carry the meaning); undoing a
-spread, cancel or track; cancelling amounts that differ; tracking spend the data cannot show (dog food inside a
-supermarket purchase). With --correct the person's own words stay in the local store and are never sent to a model.
+view        a question or table nobody planned for, as a small declarative spec: title, filter, group_by, measure, share_of.
+            Re-executed by analysis.view at every cut; it never changes a total. Proposed from text only.
+Not supported: free text given with --correct is stored but not interpreted (the flags carry the meaning); undoing a
+spread, cancel, track or view; splitting one payment between categories; cancelling amounts that differ; changing how a
+total is counted; free formulas; tracking spend the data cannot show (dog food inside a supermarket purchase).
 
-Text corrections (--correct-text): the words pass the same privacy filter as every prompt (holder masked, a name or
-CPF refuses the request); the model sees only those words plus the decision keys under pseudonymous refs (K1, K2..)
-with their masked names and labels, and the category list. It proposes one typed operation as JSON. The proposal is
-validated as a dry run, stored as `proposed` and printed; only --confirm <id> stores it as a normal correction. An
-invalid, ambiguous or unsupported proposal is refused and never applied.
+Text corrections (propose / confirm / discard; --correct-text on the command line): names.py first swaps every name for
+the payee's pseudonym on this machine, or asks which payee is meant, or stops; those two make no call. Then the last gate
+(privacy.assert_clean) must pass. The model sees the words so treated, plus the decision keys under pseudonymous refs
+(K1, K2..) with their masked names, directions, types, labels and row counts, and the category and type lists. It
+proposes one typed operation as JSON, never code. The proposal is checked strictly, tried on an in-memory copy for the
+preview, and stored as `proposed`; only confirm() makes it a correction. The person's raw words stay in this store
+(correction_proposals.text, corrections.text) and are never sent.
 """
 import argparse
 import json
 import re
+import sqlite3
 
 import decisions as dec
 import judgment as jd
+import names
 import privacy as pv
-from util import cents
+from analysis import analyse
+from ledger import build
+from llm import BudgetExceeded
+from util import brl, cents
 
 
 class CorrectionError(Exception):
@@ -60,8 +69,8 @@ def _target(a):
     return p
 
 
-def correct(conn, a, dry=False):
-    """Validate against the current ledger, append, and return a one-line summary without names."""
+def _plan(conn, a):
+    """Validate a correction against the current ledger. -> (params to store, rows it matches now)."""
     last = conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
     _need(last, "run a cut first")
     _need(a.cut >= last, "the store is already at cut %s: a correction is given at or after it" % last)
@@ -73,6 +82,8 @@ def correct(conn, a, dry=False):
         _need(a.theme and any_of, "track needs --theme and at least one of --words, --mcc, --key")
         p = {"theme": a.theme, "any": any_of}
         hit = [e for e in rows if e["direction"] == "out" and any(jd.matches(q, e) for q in any_of)]
+    elif kind == "view":
+        p, hit = a.view, []  # checked by view_params; its rows need labels, so analysis.view finds them
     elif kind == "cancel":
         hit = [e for e in rows if e["key"] in (a.tx or [])]
         _need(len(a.tx or []) == 2 and len(hit) == 2, "cancel needs two --tx that are counted in the current ledger")
@@ -92,23 +103,43 @@ def correct(conn, a, dry=False):
             p["label"] = a.label
         hit = [e for e in rows if jd.matches(p, e)]
         _need(hit or not a.tx, "no counted transaction matches --tx")
-    if dry:
-        return "%s matching %d rows now" % (kind, len(hit))
-    cid = dec.add_correction(conn, a.cut, kind, p, a.text)
+    return p, hit
+
+
+def correct(conn, a):
+    """Validate against the current ledger, append, and return a one-line summary without names."""
+    p, hit = _plan(conn, a)
+    cid = dec.add_correction(conn, a.cut, a.correct, p, a.text)
     return "correction #%d (%s) stored at cut %s; matches %d rows now%s. Run the cut to apply it." % (
-        cid, kind, a.cut, len(hit), ", new label" if kind == "reclassify" and a.label not in jd.CATEGORIES else "")
+        cid, a.correct, a.cut, len(hit),
+        ", new label" if a.correct == "reclassify" and a.label not in jd.CATEGORIES else "")
 
 
 # ------------------------------------------------------------------------------------------ corrections as text
-TEXT_SYSTEM = """You turn one person's request about their cashflow report into ONE typed correction, as JSON only.
+TEXT_SYSTEM = """You turn one person's request about their cashflow report into ONE typed operation, as JSON only. The request is in Portuguese or English. People and some businesses appear as "Person A" or "Business A".
 Operations:
-- {"op": "reclassify", "ref": "K<n>", "label": "<category or new lower_snake_case label>"}
+- {"op": "reclassify", "ref": "K<n>", "label": "<category or new lower_snake_case label>", "min_amount": "<number>" (optional), "max_amount": "<number>" (optional)}
+  What a payee's transactions are. Amount limits only if the request states an amount that tells them apart.
 - {"op": "spread", "ref": "K<n>", "months": <2 or more>, "start": "YYYY-MM" (optional)}
+  One payment shown over several months. "Across the months" or "across the year" for an annual bill is 12 months.
 - {"op": "cancel", "refs": ["K<n>", "K<m>"], "amount": "<amount both rows share, e.g. 333.00>"}
-- {"op": "track", "theme": "<lower_snake_case>", "ref": "K<n>" (optional), "words": ["<word>", ...] (optional)}
-Use only refs from the list. If the request is unclear, matches several refs equally, or fits no operation, reply
-{"op": "refuse", "reason": "<short>"}. Reply with the JSON object and nothing else."""
-TEXT_LIMIT = 150  # refs listed, by value
+  Two transactions, one in and one out, that cancel each other. Needs the amount. The refs may belong to the same payee.
+- {"op": "track", "theme": "<lower_snake_case>", "ref": "K<n>" (optional), "words": ["<word>", ...] (optional), "mcc": ["<code>", ...] (optional)}
+  Follow a theme across categories from now on (a pet, a car). Give the descriptor words and card category codes (MCC) that show it; a row matching any of them counts.
+- {"op": "view", "title": "<short, in the request's language>", "filter": {...}, "group_by": "month|category|payee|type", "measure": "sum|count|average", "share_of": "in|out" (optional)}
+  A question or a table nobody planned for. It changes no total. Filter fields, all optional except direction, and all must hold:
+  "direction": "in|out"; "labels": [category, ...]; "refs": ["K<n>", ...]; "words": [descriptor word, ...] (any of them); "mcc": [code, ...]; "type": one of types;
+  "min_amount": "200.00" (inclusive; for "above 200" use "200.01"); "max_amount": "500.00" (inclusive); "from": "YYYY-MM"; "to": "YYYY-MM".
+  average is the average amount per transaction. share_of gives each group as a share of all income (in) or all spending (out), and needs measure sum.
+Use only refs, categories and types from the lists, and no other field. Pick the ref whose direction and type fit the request. If the request is unclear, matches several refs equally, or fits no operation, reply {"op": "refuse", "reason": "<short, in the request's language>"}. Never approximate a request that does not fit. Reply with the JSON object and nothing else."""
+TEXT_LIMIT = 150  # refs listed, by value; payees the request names or whose words it uses are listed as well
+MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+LABEL = re.compile(r"^[a-z][a-z_]{1,30}$")
+AMOUNT = re.compile(r"^\d{1,9}(\.\d{1,2})?$")
+OP_FIELDS = {"reclassify": {"op", "ref", "label", "min_amount", "max_amount"}, "spread": {"op", "ref", "months", "start"},
+             "cancel": {"op", "refs", "amount"}, "track": {"op", "theme", "ref", "words", "mcc"},
+             "view": {"op", "title", "filter", "group_by", "measure", "share_of"}}
+VIEW_FILTER = {"direction", "labels", "refs", "words", "mcc", "type", "min_amount", "max_amount", "from", "to"}
 
 
 def _proposals(conn):
@@ -118,100 +149,305 @@ def _proposals(conn):
 
 def _ns(cut, text, **kw):
     a = argparse.Namespace(**{k: None for k in ("payee", "key", "mcc", "tx", "tx_type", "direction", "min_amount",
-                                                "max_amount", "months", "start", "theme", "words", "label")})
+                                                "max_amount", "months", "start", "theme", "words", "label", "view")})
     a.cut, a.text = cut, text
     for k, v in kw.items():
         setattr(a, k, v)
     return a
 
 
-def _to_args(prop, refs, rows, cut, text):
-    """Model proposal -> argparse-like namespace for correct(). Raises CorrectionError on anything off."""
-    _need(isinstance(prop, dict), "the model reply is not a JSON object")
+def _list(v, what, ok):
+    _need(isinstance(v, list) and v and len(v) <= 60 and all(isinstance(x, str) and ok(x) for x in v),
+          "%s inválido ou vazio" % what)
+    return v
+
+
+def _mccs(v):
+    return sorted({x.lstrip("0") for x in _list(v, "código de categoria do cartão (mcc)",
+                                                lambda x: re.match(r"^\d{3,4}$", x) and x.strip("0"))})
+
+
+def _amount(v, what):
+    _need(isinstance(v, (str, int, float)) and not isinstance(v, bool) and AMOUNT.match(str(v)), "valor inválido em %s" % what)
+    return cents(str(v))
+
+
+def view_params(prop, refs, rows, deny):
+    """Strict check of a proposed view. -> the params stored and re-executed at every cut (analysis.view)."""
+    title, f = prop.get("title"), prop.get("filter")
+    _need(isinstance(title, str) and 0 < len(title.strip()) <= 100, "a visão precisa de um título curto")
+    try:
+        pv.assert_clean(title, deny, " ".join(t for t in pv.tokens(title) if t not in names.COMMON))
+    except pv.PrivacyError:
+        raise CorrectionError("o título da visão contém um nome ou documento")
+    _need(isinstance(f, dict) and f, "a visão precisa de um filtro")
+    extra = set(f) - VIEW_FILTER
+    _need(not extra, "campo de filtro desconhecido: %s" % ", ".join(sorted(map(str, extra)))[:80])
+    _need(f.get("direction") in ("in", "out"), "a visão precisa dizer se olha entradas ou saídas")
+    p = {"title": title.strip(), "direction": f["direction"]}
+    known = set(jd.CATEGORIES) | {e["label"] for e in rows}
+    if "labels" in f:
+        bad = [x for x in _list(f["labels"], "categoria", bool) if x not in known]
+        _need(not bad, "categoria desconhecida: %s" % ", ".join(bad)[:80])
+        p["labels"] = sorted(set(f["labels"]))
+    if "refs" in f:
+        p["keys"] = sorted({refs[r] for r in _list(f["refs"], "referência", lambda x: x in refs)})
+    if "words" in f:
+        p["words"] = [pv.tokens(w) for w in _list(f["words"], "palavra do filtro", lambda x: pv.tokens(x))]
+    if "mcc" in f:
+        p["mcc"] = _mccs(f["mcc"])
+    if "type" in f:
+        _need(isinstance(f["type"], str) and f["type"] in {e["tx_type"] for e in rows}, "tipo de transação desconhecido")
+        p["type"] = f["type"]
+    for k in ("min", "max"):
+        if k + "_amount" in f:
+            p[k + "_cents"] = _amount(f[k + "_amount"], k + "_amount")
+    _need(p.get("min_cents", 0) <= p.get("max_cents", 10 ** 15), "faixa de valores vazia")
+    for k in ("from", "to"):
+        if k in f:
+            _need(isinstance(f[k], str) and MONTH.match(f[k]), "mês inválido em %s" % k)
+            p[k] = f[k]
+    _need(p.get("from", "") <= p.get("to", "9999"), "período vazio")
+    for k, allowed in (("group_by", ("month", "category", "payee", "type")), ("measure", ("sum", "count", "average"))):
+        _need(prop.get(k) in allowed, "%s desconhecido na visão" % k)
+        p[k] = prop[k]
+    if "share_of" in prop:
+        _need(prop["share_of"] in ("in", "out") and p["measure"] == "sum", "share_of só aceita in ou out, com a medida sum")
+        _need(not set(p.get("labels", ())) & set(jd.INTERNAL), "movimentos internos não entram em participação na renda ou no gasto")
+        p["share_of"] = prop["share_of"]
+    return p
+
+
+def _to_args(prop, refs, rows, deny, cut, text):
+    """Model proposal -> argparse-like namespace for _plan(). Raises CorrectionError on anything off."""
+    _need(isinstance(prop, dict), "a resposta do modelo não é um objeto JSON")
     op = prop.get("op")
-    _need(op != "refuse", "the model found the request ambiguous: %s" % str(prop.get("reason", ""))[:120])
-    _need(op in ("reclassify", "spread", "cancel", "track"), "unsupported operation")
+    _need(op != "refuse", "o modelo não encontrou uma operação que sirva: %s" % str(prop.get("reason", ""))[:200])
+    _need(isinstance(op, str) and op in OP_FIELDS, "operação não suportada")
+    extra = set(prop) - OP_FIELDS[op]
+    _need(not extra, "campo desconhecido: %s" % ", ".join(sorted(map(str, extra)))[:80])
     ref = prop.get("ref")
-    _need(ref is None or ref in refs, "unknown ref %s" % ref)
+    _need(ref is None or isinstance(ref, str) and ref in refs, "referência desconhecida")
+    if op == "view":
+        return _ns(cut, text, correct="view", view=view_params(prop, refs, rows, deny))
     if op == "cancel":
-        rs, amt = prop.get("refs"), cents(str(prop.get("amount", "")))
-        _need(isinstance(rs, list) and len(rs) == 2 and all(r in refs for r in rs) and amt, "cancel needs 2 refs and an amount")
+        rs = prop.get("refs")
+        _need(isinstance(rs, list) and len(rs) == 2 and all(isinstance(r, str) and r in refs for r in rs),
+              "para anular são precisas duas transações")
+        amt = _amount(prop.get("amount"), "amount")
         tx = [[e["key"] for e in rows if e["dkey"] == refs[r] and abs(e["cents"] - amt) <= 1] for r in rs]
-        _need(all(len(t) == 1 for t in tx), "cancel is ambiguous: each ref must hold exactly one row of that amount")
+        _need(all(len(t) == 1 for t in tx),
+              "não dá para saber quais duas: cada lado precisa de exatamente um lançamento desse valor")
         return _ns(cut, text, correct="cancel", tx=[tx[0][0], tx[1][0]])
     if op == "track":
-        words = prop.get("words") or []
-        _need(isinstance(words, list) and all(isinstance(w, str) for w in words), "track words must be a list")
-        return _ns(cut, text, correct="track", theme=prop.get("theme"), key=refs.get(ref),
-                   words=",".join(words) or None)
-    _need(ref, "%s needs a ref" % op)
+        words = _list(prop["words"], "palavra do tema", lambda w: pv.tokens(w)) if prop.get("words") else []
+        _need(isinstance(prop.get("theme"), str) and LABEL.match(prop["theme"]), "o tema precisa de um nome simples")
+        _need(not any(set(pv.tokens(w)) <= pv.PAYMENT_WORDS for w in words), "palavra genérica demais para um tema")
+        _need(words or prop.get("mcc") or ref, "o tema precisa de palavras, códigos ou um favorecido")
+        return _ns(cut, text, correct="track", theme=prop["theme"], key=refs.get(ref), words=",".join(words) or None,
+                   mcc=",".join(_mccs(prop["mcc"])) if prop.get("mcc") else None)
+    _need(ref, "falta dizer qual favorecido")
+    key = refs[ref]
+    _need(not key.startswith("label:"), "esse item é um rótulo genérico do cartão, não um favorecido")
+    target = {"tx": [e["key"] for e in rows if e["dkey"] == key]} if key.startswith("row:") else {"key": key}
     if op == "spread":
-        return _ns(cut, text, correct="spread", key=refs[ref], months=prop.get("months") if isinstance(
-            prop.get("months"), int) else None, start=prop.get("start"))
-    return _ns(cut, text, correct="reclassify", key=refs[ref], label=prop.get("label"))
+        _need(type(prop.get("months")) is int and 2 <= prop["months"] <= 120, "o número de meses precisa ser de 2 a 120")
+        _need(prop.get("start") is None or isinstance(prop["start"], str) and MONTH.match(prop["start"]), "mês inicial inválido")
+        return _ns(cut, text, correct="spread", months=prop["months"], start=prop.get("start"), **target)
+    _need(isinstance(prop.get("label"), str) and LABEL.match(prop["label"]), "categoria inválida")
+    lim = {k: brl(_amount(prop[k], k)) for k in ("min_amount", "max_amount") if prop.get(k) is not None}
+    return _ns(cut, text, correct="reclassify", label=prop["label"], **dict(target, **lim))
 
 
-def propose(conn, cut, text, client):
-    """Ask the model for one typed correction; store it as `proposed`. -> printable summary. Raises CorrectionError."""
-    _need(client is not None, "--correct-text needs a model (--model claude or fake:<fixture>)")
+def _copy(conn, cut):
+    """In-memory copy with the ledger of `cut`: a preview never touches the store. -> (copy, ledger)"""
+    conn.commit()
+    mem = sqlite3.connect(":memory:")
+    conn.backup(mem)
+    return mem, build(mem, cut)
+
+
+def _hits(kind, p, rows, an):
+    if kind == "view":
+        keys = set(an["views"][-1]["rows"])
+        return [e for e in rows if e["key"] in keys]
+    if kind == "track":
+        return [e for e in rows if e["direction"] == "out" and any(jd.matches(q, e) for q in p["any"])]
+    return [e for e in rows if jd.matches(p, e)]
+
+
+def _diff(a, b):
+    """Category x month cells that move between two analyses."""
+    cells = [{(c["direction"], c["label"], m): v for c in x["categories"] for m, v in list(c["months"].items()) + [
+        (None, c["total"])]} for x in (a, b)]
+    out = [{"direction": k[0], "label": k[1], "month": k[2], "before": cells[0].get(k, "0.00"), "after": cells[1].get(k, "0.00")}
+           for k in sorted(set(cells[0]) | set(cells[1]), key=lambda k: (k[0], k[1], k[2] or ""))
+           if cells[0].get(k, "0.00") != cells[1].get(k, "0.00")]
+    return [x for x in out if not x["month"]], [x for x in out if x["month"]]
+
+
+def _summary(kind, p, hit, view):
+    """One Portuguese sentence for the person to confirm. Names are masked."""
+    who = sorted({e["name"] for e in hit})
+    who = ", ".join(who[:3]) + (" e mais %d" % (len(who) - 3) if len(who) > 3 else "")
+    way = {"in": "entradas", "out": "saídas"}
+    n = "%d lançamento%s" % (len(hit), "" if len(hit) == 1 else "s")
+    tot = "R$ %s" % brl(sum(e["cents"] for e in hit))
+    lim = "".join(" %s R$ %s" % (w, brl(p[k])) for k, w in (("min_cents", "a partir de"), ("max_cents", "até")) if k in p)
+    if kind == "reclassify":
+        return "Marcar %s (%s%s) como \"%s\": %s, %s. Vale também para %s." % (
+            who, " e ".join(way[d] for d in sorted({e["direction"] for e in hit})), lim, p["label"], n, tot,
+            "nenhum outro lançamento" if "tx" in p else "os próximos iguais")
+    if kind == "spread":
+        return "Distribuir %s (%s, %s) em %d parcelas mensais%s. O total não muda; mudam os meses." % (
+            who, n, tot, p["months"], " a partir de %s" % p["start"] if p.get("start") else "")
+    if kind == "cancel":
+        return "Tirar dos totais dois lançamentos que se anulam (%s): R$ %s de entrada e o mesmo de saída." % (who, brl(hit[0]["cents"]))
+    if kind == "track":
+        return "Acompanhar o tema \"%s\": %s até agora, %s (%s). Nenhum total muda." % (p["theme"], n, tot, who or "nenhum favorecido")
+    return "Nova visão \"%s\": %s, %s por %s; %s no período. Recalculada a cada mês; nenhum total muda." % (
+        p["title"], way[p["direction"]], {"sum": "soma", "count": "contagem", "average": "valor médio"}[p["measure"]],
+        {"month": "mês", "category": "categoria", "payee": "favorecido", "type": "tipo"}[p["group_by"]], n)
+
+
+def _refused(code, reason, calls=0):
+    return {"status": "refused", "code": code, "reason": reason, "calls": calls}
+
+
+def propose(conn, cut, text, client, choices=()):
+    """One request in plain language. Stores nothing but a pending proposal; never prints, never raises on a bad request.
+    -> {"status": "proposed", "id", "kind", "summary", "params", "rows", "rows_total", "preview", "calls": 1}
+       {"status": "which_one", "question", "mention", "nth", "candidates": [...], "calls": 0}: call again with the same
+           text and choices=[<"choice" of the candidate picked>], one per question, in the order asked
+       {"status": "refused", "code", "reason", "calls": 0 or 1}
+    rows: key, date, month, direction, amount, name (masked), label. preview: totals before and after, the categories and
+    category months that move, the view or theme it would add. The preview is computed on an in-memory copy."""
     last = conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
-    _need(last, "run a cut first")
-    rows = jd.counted_rows(conn)
-    deny = pv.deny_words(conn)
-    words = pv.mask_holder(text)
+    if not last or cut < last:
+        return _refused("cut", "rode um corte primeiro" if not last else "os dados já estão em %s: a correção vale a partir daí" % last)
+    if not text or not text.strip() or len(text) > 1000:
+        return _refused("text", "escreva o pedido em até 1000 caracteres")
+    mem, led = _copy(conn, last)
+    try:
+        return _propose(conn, mem, led, last, cut, text, client, choices)
+    finally:
+        mem.close()
+
+
+def _propose(conn, mem, led, last, cut, text, client, choices):
+    rows = jd.resolve(mem, last, None)
+    before = analyse(mem, rows, led)
+    deny = pv.deny_words(mem)
+    got = names.resolve(mem, rows, deny, last, text, choices)
+    if "nobody" in got:
+        return _refused("no_match", "nenhum favorecido dos seus dados corresponde a \"%s\". Nada foi enviado ao modelo. "
+                        "Se não for um nome, escreva de outro jeito." % got["nobody"])
+    if "which" in got:
+        return {"status": "which_one", "question": "Mais de um favorecido corresponde a \"%s\". Qual deles?" % got["which"],
+                "mention": got["which"], "nth": got["nth"], "candidates": got["candidates"], "calls": 0}
+    words = got["text"]
     try:
         pv.assert_clean(json.dumps(words), deny, words)
     except pv.PrivacyError as e:
-        raise CorrectionError("the text holds %s: rephrase without it; nothing was sent" % str(e).replace(" in prompt", ""))
+        return _refused("privacy", "o texto ainda contém %s. Nada foi enviado ao modelo; escreva sem isso." % (
+            "um número parecido com CPF" if "CPF" in str(e) else "uma palavra que também é nome de pessoa"))
+    if client is None:
+        return _refused("no_model", "o modelo está desligado (--model claude liga); nada foi enviado")
     groups = {}
     for e in rows:
         g = groups.setdefault(e["dkey"], {"value": 0, "rows": 0, "e": e})
         g["value"] += e["cents"]
         g["rows"] += 1
-    top = sorted(groups, key=lambda k: (-groups[k]["value"], k))[:TEXT_LIMIT]
+    said = {t for t in pv.tokens(words) if t not in names.COMMON and t not in pv.PAYMENT_WORDS and len(t) > 2}
+    ranked = sorted(groups, key=lambda k: (-groups[k]["value"], k))
+    listed = set(ranked[:TEXT_LIMIT]) | got["keys"]
+    listed |= set([k for k in ranked if said & set(pv.tokens(groups[k]["e"]["name"]))][:50])
     refs, items = {}, []
-    for n, k in enumerate(sorted(top), 1):
+    for n, k in enumerate(sorted(listed), 1):
         e = groups[k]["e"]
-        act = dec.active(conn, k, cut)
         refs["K%d" % n] = k
-        items.append({"ref": "K%d" % n, "name": jd.display(conn, e, deny, cut), "direction": e["direction"],
-                      "label": act["label"] if act else "unknown", "rows": groups[k]["rows"]})
-    body = json.dumps({"request": words, "categories": sorted(jd.CATEGORIES), "refs": items}, ensure_ascii=False)
-    pv.assert_clean(body, deny, " ".join([words] + [it["name"] for it in items]))
-    r = client.call("haiku", TEXT_SYSTEM, body)
+        items.append({"ref": "K%d" % n, "name": e["name"], "direction": e["direction"], "type": e["tx_type"],
+                      "label": e["label"], "rows": groups[k]["rows"]})
+    body = json.dumps({"request": words, "last_month": last[:7], "refs": items,
+                       "categories": sorted(set(jd.CATEGORIES) | {e["label"] for e in rows}),
+                       "types": sorted({e["tx_type"] for e in rows if e["tx_type"]})}, ensure_ascii=False)
+    try:
+        pv.assert_clean(body, deny, " ".join([words] + [it["name"] for it in items]))
+    except pv.PrivacyError:
+        return _refused("privacy", "a lista de favorecidos não passou no filtro de privacidade. Nada foi enviado ao modelo.")
+    try:
+        r = client.call("haiku", TEXT_SYSTEM, body)
+    except BudgetExceeded as e:
+        return _refused("budget", "limite de uso do modelo atingido: %s" % e)
     call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
                         " tokens_in, tokens_out, cost_usd) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (cut, "haiku", r["model_id"], '["request", "refs", "categories"]', len(items), body, r["text"],
-                         int(r["ok"]), r["error"], r["tokens_in"], r["tokens_out"], r["cost_usd"])).lastrowid
+                        (cut, "haiku", r["model_id"], '["request", "last_month", "refs", "categories", "types"]', len(items),
+                         body, r["text"], int(r["ok"]), r["error"], r["tokens_in"], r["tokens_out"], r["cost_usd"])).lastrowid
     _proposals(conn)
+
+    def store(proposal, args, status):
+        pid = conn.execute("INSERT INTO correction_proposals (cut, text, proposal, args, status, llm_call) VALUES"
+                           " (?,?,?,?,?,?)", (cut, text, proposal, args, status, call)).lastrowid
+        conn.commit()
+        return pid
     try:
-        _need(r["ok"], "the model call failed")
+        _need(r["ok"], "a chamada ao modelo falhou")
         m = re.search(r"\{.*\}", r["text"], re.S)
         prop = json.loads(m.group()) if m else None
-        a = _to_args(prop, refs, rows, cut, text)
-        summary = correct(conn, a, dry=True)
+        a = _to_args(prop, refs, rows, deny, cut, text)
+        p, _ = _plan(mem, a)
+        dec.add_correction(mem, last, a.correct, p, None)
+        after_rows = jd.resolve(mem, last, None)
+        after = analyse(mem, after_rows, led)
+        hit = _hits(a.correct, p, rows, after)
+        _need(hit or a.correct == "track", "nenhum lançamento corresponde a esse filtro")
     except (CorrectionError, ValueError, TypeError) as e:
-        conn.execute("INSERT INTO correction_proposals (cut, text, proposal, args, status, llm_call) VALUES"
-                     " (?,?,?,?,?,?)", (cut, text, r["text"], None, "refused", call))
-        conn.commit()
-        raise CorrectionError("proposal refused, nothing applied: %s" % e)
-    pid = conn.execute("INSERT INTO correction_proposals (cut, text, proposal, args, status, llm_call) VALUES"
-                       " (?,?,?,?,?,?)", (cut, text, json.dumps(prop, sort_keys=True),
-                                          json.dumps(vars(a), sort_keys=True), "proposed", call)).lastrowid
-    conn.commit()
-    shown = {k: v for k, v in prop.items() if k != "reason"}
-    for k in ("ref",):
-        if shown.get(k):
-            shown[k] = "%s (%s)" % (shown[k], items[int(shown[k][1:]) - 1]["name"])
-    return "proposal #%d: %s; %s. Store it with --confirm %d" % (pid, json.dumps(shown, ensure_ascii=False), summary, pid)
+        store(r["text"], None, "refused")
+        return _refused("model_refused" if r["ok"] and '"refuse"' in r["text"] else "invalid",
+                        str(e) if isinstance(e, CorrectionError) else "a resposta do modelo não é JSON válido", 1)
+    pid = store(json.dumps(prop, sort_keys=True), json.dumps(vars(a), sort_keys=True), "proposed")
+    cats, months = _diff(before, after)
+    view = after["views"][-1] if a.correct == "view" else None
+    return {"status": "proposed", "id": pid, "kind": a.correct, "summary": _summary(a.correct, p, hit, view), "params": p,
+            "rows": [{"key": e["key"], "date": e["date"], "month": e["month"], "direction": e["direction"],
+                      "amount": brl(e["cents"]), "name": e["name"], "label": e["label"]} for e in hit[:200]],
+            "rows_total": len(hit), "calls": 1,
+            "preview": {"totals_before": before["totals"], "totals_after": after["totals"], "categories": cats,
+                        "months": months, "view": view, "theme": after["themes"][-1] if a.correct == "track" else None}}
+
+
+def _pending(conn, pid):
+    _proposals(conn)
+    row = conn.execute("SELECT args, status FROM correction_proposals WHERE id=?", (pid,)).fetchone()
+    return json.loads(row[0]) if row and row[1] == "proposed" else None
 
 
 def confirm(conn, pid):
-    """Store a proposal as a normal typed correction. Raises CorrectionError if it is not a pending proposal."""
-    _proposals(conn)
-    row = conn.execute("SELECT args, status FROM correction_proposals WHERE id=?", (pid,)).fetchone()
-    _need(row and row[1] == "proposed", "no pending proposal #%s" % pid)
-    out = correct(conn, argparse.Namespace(**json.loads(row[0])))
+    """Store a pending proposal as a normal typed correction; the next run of a cut applies it.
+    -> {"status": "confirmed", "id", "correction", "kind", "cut", "summary"} or refused."""
+    args = _pending(conn, pid)
+    if args is None:
+        return _refused("not_pending", "não há proposta pendente com o número %s" % pid)
+    a = argparse.Namespace(**args)
+    last = conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
+    mem, _ = _copy(conn, last)
+    try:
+        p, _ = _plan(mem, a)
+    except CorrectionError as e:
+        return _refused("invalid", "a proposta não vale mais: %s" % e)
+    finally:
+        mem.close()
+    cid = dec.add_correction(conn, a.cut, a.correct, p, a.text)
     conn.execute("UPDATE correction_proposals SET status='confirmed' WHERE id=?", (pid,))
     conn.commit()
-    return out
+    return {"status": "confirmed", "id": pid, "correction": cid, "kind": a.correct, "cut": a.cut,
+            "summary": "Correção nº %d guardada no corte %s. Vale deste corte em diante." % (cid, a.cut)}
+
+
+def discard(conn, pid):
+    """Drop a pending proposal. Nothing was applied, nothing is. -> {"status": "discarded", "id"} or refused."""
+    if _pending(conn, pid) is None:
+        return _refused("not_pending", "não há proposta pendente com o número %s" % pid)
+    conn.execute("UPDATE correction_proposals SET status='discarded' WHERE id=?", (pid,))
+    conn.commit()
+    return {"status": "discarded", "id": pid}

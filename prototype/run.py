@@ -6,6 +6,9 @@
   python3 prototype/run.py --user 1 --warm-check --cut 2026-02-28 [--model claude]
   python3 prototype/run.py --user 1 --cold-check --cut 2026-08-31 --model claude
   python3 prototype/run.py --user 1 --correct reclassify --cut 2026-04-30 --payee "<name>" --type PIX --label rent
+  python3 prototype/run.py --user 1 --model claude --correct-text "o PIX mensal pra <name> é meu aluguel"  # proposes
+  python3 prototype/run.py --user 1 --confirm 3              # stores proposal 3; --discard 3 drops it
+  python3 prototype/run.py --user 1 --trace --view 5         # the rows behind the view of correction 5
   python3 prototype/run.py --user 1 --trace --label groceries --month 2026-03     (or --tx <ledger key>)
   python3 prototype/run.py --user 1 --cut 2026-08-31 --trace --label rent --no-demo   # as the report: no demo corrections
   python3 prototype/run.py --user 1 --report --cut 2026-08-31 [--model claude]   # D2 analysis, prose cached (report.py)
@@ -164,6 +167,26 @@ def print_rec(r):
              100 * r["unknown"]["value_share"], r["wall_time_s"]))
 
 
+def print_answer(r):
+    """The answer of corrections.propose / confirm / discard, for the terminal."""
+    if r["status"] == "refused":
+        print("refused, nothing stored: %s" % r["reason"])
+    elif r["status"] == "which_one":
+        print(r["question"])
+        for c in r["candidates"]:
+            print("  %s: %s rows, in %s, out %s, last %s" % (c["choice"], c["rows"], c["total_in"], c["total_out"], c["last_date"]))
+        print("Nothing was sent. Run it again with --choose \"%s\"" % r["candidates"][0]["choice"])
+    elif r["status"] == "proposed":
+        print("proposal #%d (%s): %s" % (r["id"], r["kind"], r["summary"]))
+        for c in r["preview"]["categories"]:
+            print("  %s %s: %s -> %s" % (c["direction"], c["label"], c["before"], c["after"]))
+        for g in (r["preview"]["view"] or {"groups": []})["groups"]:
+            print("  %s: %s%s" % (g["group"], g["value"], " (%s%%)" % g["share"] if "share" in g else ""))
+        print("Store it with --confirm %d, or drop it with --discard %d" % (r["id"], r["id"]))
+    else:
+        print(r.get("summary") or "proposal #%d %s" % (r["id"], r["status"]))
+
+
 def warm_check(args, export, out_root, user, main_conn, main_base, client=None):
     k = args.cut
     p = prev_cut(k)
@@ -310,14 +333,18 @@ def main(argv=None):
     ap.add_argument("--theme")
     ap.add_argument("--words")
     ap.add_argument("--text", help="the person's own words, stored with the correction")
-    ap.add_argument("--correct-text", help="a correction in plain language: the model proposes one typed operation")
+    ap.add_argument("--correct-text", help="a correction or a new view in plain language, names allowed (resolved "
+                    "locally): the model proposes one typed operation")
+    ap.add_argument("--choose", action="append", help="with --correct-text: the answer to \"which one?\", e.g. \"Person A\"")
+    ap.add_argument("--discard", type=int, help="drop proposal <id>; nothing is applied")
+    ap.add_argument("--view", type=int, help="with --trace: the correction id of a view")
     ap.add_argument("--confirm", type=int, help="store proposal <id> from --correct-text as a typed correction")
     args = ap.parse_args(argv)
     if args.model != "none" and args.model != "claude" and not args.model.startswith("fake:"):
         ap.error("--model is none, claude or fake:<fixture>")
-    if args.trace and not (args.label or args.tx):
-        ap.error("--trace needs --label or --tx")
-    if not (args.cut or args.all_cuts or args.trace or args.correct_text or args.confirm):
+    if args.trace and not (args.label or args.tx or args.view):
+        ap.error("--trace needs --label, --tx or --view")
+    if not (args.cut or args.all_cuts or args.trace or args.correct_text or args.confirm or args.discard):
         ap.error("give --cut DATE or --all-cuts")
     if (args.warm_check or args.cold_check or args.correct or args.report) and not args.cut:
         ap.error("--warm-check, --cold-check, --correct and --report need --cut")
@@ -335,17 +362,17 @@ def main(argv=None):
         client = ClaudeCodeClient(os.path.join(args.runs_root, "model_budget.json"))
     elif args.model != "none":
         client = FakeClient(args.model[5:])
-    if args.correct_text or args.confirm:
+    if args.correct_text or args.confirm or args.discard:
         try:
             if args.confirm:
-                print(corrections.confirm(conn, args.confirm))
+                r = corrections.confirm(conn, args.confirm)
+            elif args.discard:
+                r = corrections.discard(conn, args.discard)
             else:
                 cut = args.cut or conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
-                print(corrections.propose(conn, cut, args.correct_text, client))
-            return 0
-        except (corrections.CorrectionError, pv.PrivacyError, BudgetExceeded) as e:
-            print("not stored: %s" % e)
-            return 2
+                r = corrections.propose(conn, cut, args.correct_text, client, args.choose or ())
+            print_answer(r)
+            return 2 if r["status"] == "refused" else 0
         finally:
             conn.close()
     if args.correct:
@@ -364,7 +391,8 @@ def main(argv=None):
             main_conn.close()
         led = build(conn, cut)
         rows = jd.resolve(conn, cut, None)
-        for line in trace(conn, rows, analyse(conn, rows, led), args.label, args.month, (args.tx or [None])[0]):
+        for line in trace(conn, rows, analyse(conn, rows, led), args.label, args.month, (args.tx or [None])[0],
+                          view=args.view):
             print(line)
         conn.close()
         return 0
