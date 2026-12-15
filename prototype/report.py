@@ -75,6 +75,11 @@ NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SCHEMA = """CREATE TABLE IF NOT EXISTS prose_cache (key TEXT PRIMARY KEY, section TEXT NOT NULL, model TEXT NOT NULL,
   prompt_version TEXT NOT NULL, facts TEXT NOT NULL, text TEXT NOT NULL, source TEXT NOT NULL, calls INTEGER NOT NULL,
   tokens_in INTEGER NOT NULL, tokens_out INTEGER NOT NULL, cost_usd REAL NOT NULL)"""  # noqa: E501 - SQL as stored
+LOCKS = [
+    "CREATE TRIGGER IF NOT EXISTS prose_cache_no_%s BEFORE %s ON prose_cache "
+    "BEGIN SELECT RAISE(ABORT, 'prose_cache is append-only'); END" % (op.lower(), op)
+    for op in ("UPDATE", "DELETE")
+]
 DEMO = "demo:"
 
 # Every fact a prompt may carry, with the one line the model gets. Noun phrases, so code can list
@@ -326,7 +331,8 @@ def prose(
         return fallback, "code", None
     tail = zero_sentence(facts)
     model_id = MODEL_IDS[tier]
-    conn.execute(SCHEMA)
+    for sql in (SCHEMA, *LOCKS):
+        conn.execute(sql)
     prompt = prompt_for(section, send)
     key = hashlib.sha256(
         ("%s|%s|%s|%s" % (PROMPT_VERSION, SYSTEM, model_id, prompt)).encode("utf-8")
