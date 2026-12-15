@@ -35,6 +35,7 @@ _none yet_
 - `build/2026-12-14-increment-2-judgment.md`: U2 and U3 run, cross-id CC/BT dedupe, judgment layer (rules → Haiku → Sonnet, append-only decisions), corrections, privacy allowlist; warm/cold determinism, flips, cost vs change, restatements. Status: reviewed
 - `build/2026-12-14-increment-3-analyses.md`: D2 report (`--report`): numbers from code with trace ids, cached prose checked against the numbers, masked analyses in `../analyses/`; privacy gate and customer_data scan. Status: reviewed-with-unresolved
 - `build/2026-12-15-increment-4-ui.md`: the local page (`prototype/ui.py`): seven views, traces, answers, plain-language requests and custom views that hold in later months. Status: draft
+- `build/2026-12-15-increment-5-engines.md`: the brief's three directions, rules only and ours on the same rows: cost, stability, sums, and five requests over three months. Ours loses to code written by the model on requests. Status: draft
 
 ## Verification (`verification/`)
 - `verification/2026-12-15-submission.md`: the final submission, PASS WITH ISSUES pending fixes (6 majors; 5 fixed and not yet confirmed, the video still to be recorded)
