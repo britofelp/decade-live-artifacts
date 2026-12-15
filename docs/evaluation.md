@@ -11,6 +11,8 @@
 
 The invented months ran three times with each engine that uses a model, and everything else once. Both AI engines (`regenerate`, `ai_code`) used Haiku. They also ran the invented months once on Sonnet. `ours` and `resolve_once` use Haiku, and Sonnet where Haiku is unsure. The request cases of four engines ran twice, for the reasons given below. In all: 388 calls and US$2.63. Every case run finished, and no call timed out [data: runs/benchmark, runs/benchmark-replaced, runs/benchmark-second; script: docs/research/scripts/inc6_benchmark_tables.py].
 
+**The version measured.** These results are of our engine before three faults they showed were corrected (`921dea1`, on `build/increment-10-bugs`), and before it could take a range of days or ask back. The benchmark has not been run again, so nothing here says what those changes are worth.
+
 **In short**
 - **Requests: ours loses.** It carried out 7 of 17, and 8 after its name lookup was corrected. Code written by the model carried out 12, and the model redoing everything 10.
 - **Ours mostly refuses when it cannot do something**, but not always: in the second run it once said a tax was spread from January when its code started in February.
@@ -41,7 +43,7 @@ Done, by kind of case:
 Their shared name lookup took ordinary words for names and stopped 4 requests before any call. The owner had met the same fault in the product, and it was corrected for that reason, not because of these cases. All 17 requests were then run again for both engines, not only the refused ones (52 calls, US$0.06).
 
 - **What the correction changed for ours:** of the 4 requests it used to stop, 1 is now right, 2 are refused because no operation fits, and 1 is done wrongly.
-- **What it did not change:** the other 13 requests got the very same question, to the letter. One of them still came out better: the dog's spending now holds in later months, because the model chose another operation. **That is chance, not the correction.** Two of the four later checks that failed in the first run passed for that reason alone.
+- **What it did not change:** the other 13 requests got the very same question, to the letter [script: `python3 docs/research/scripts/inc6_claims.py runs`]. One of them still came out better: the dog's spending now holds in later months, because the model chose another operation. **That is chance, not the correction.** Two of the four later checks that failed in the first run passed for that reason alone.
 - The merged branch also taught the product's chat to answer questions. The benchmark does not use that path, so it had no effect here.
 
 ### Why two runs of the AI engines
@@ -72,7 +74,7 @@ Right by rows, by kind of case:
 | Edge (tricky user) | 89.8% (318/354) | 88.4% (313/354; 86.4 to 89.8) | **96.6%** (342/354) | 85.6% (101/118) | **96.6%** (342/354) |
 
 - On the easy user, ours and `resolve_once` put one monthly leisure service under phone and internet in every run. A rule does that, so it repeats; `regenerate` gets it right.
-- On the tricky user, two thirds of what `regenerate` leaves open are moves between own accounts. Ours has a rule for them, which looks for the bank's own wording.
+- On the tricky user, two thirds of what `regenerate` leaves open are moves between own accounts (24 of 36 rows, 8 of 12 in each run) [script: `python3 docs/research/scripts/inc6_claims.py runs`]. Ours has a rule for them, which looks for the bank's own wording.
 - **Sonnet instead of Haiku** (one run): `regenerate` 94.2% of rows (323/343), `ai_code` 91.5% (314/343). Both lie within or at the edge of Haiku's range, and neither had a stated mistake.
 
 **Provided users.** Nobody has labelled them, so there is no accuracy for them. Of 21 rows the raw data settles, every engine got 2 right and left 19 open. The 19 are moves to the holder's own id. The rows all engines share do not say whose id that is, so this measures our feed, not the engines.
@@ -94,7 +96,7 @@ Three runs of the invented months and one of the provided users, added up.
 - The trace is missing from both AI engines because their answers do not have one, not because it was tried and failed.
 
 ## Cost and time
-Average per step, all runs. Dollars are list prices as Claude Code reports them. Seconds were measured with up to 24 calls side by side.
+Average per step, all runs. Dollars are list prices as Claude Code reports them. The runs of several engines and cases overlapped, so the seconds may be higher than on a quiet machine. How many calls overlapped was not recorded.
 
 | | regenerate | ai_code | resolve_once | rules_only | ours |
 |---|---|---|---|---|---|
@@ -106,10 +108,10 @@ Average per step, all runs. Dollars are list prices as Claude Code reports them.
 On Sonnet, `regenerate` cost US$0.0412 for a new month, about five times as much.
 
 ## Where ours loses
-- **Requests it cannot do.** In the second run, all 7 wrong refusals have one cause: we have no operation for it. Missing are weekends against weekdays, a range of days, leaving spending out, setting a refund against its purchase, asking back when something is unclear, and picking one payment by its amount or date (two requests). Every request is explained, with the line of code, in `build/2026-12-15-increment-6-benchmark.md`.
-- **Three faults in our own code.** None is corrected yet.
-  - A payment without an id is known only by the bank's words. When the bank reworded a mortgage payment, the correction no longer reached it, in both runs (`prototype/judgment.py:104`).
-  - A cost spread "from January" but paid in February starts in February. The preview says January (`prototype/analysis.py:35`).
+- **Requests it cannot do.** In the second run, all 7 wrong refusals have one cause: we have no operation for it. Missing are weekends against weekdays, a range of days, leaving spending out, setting a refund against its purchase, asking back when something is unclear, and picking one payment by its amount or date (two requests). Every request is explained, with the function it comes from, in `build/2026-12-15-increment-6-benchmark.md`.
+- **Three faults in our own code.** All three were corrected after these runs (`921dea1`). The results still show them.
+  - A payment without an id is known only by the bank's words. When the bank reworded a mortgage payment, the correction no longer reached it, in both runs (`prototype/judgment.py`, `decision_key`).
+  - A cost spread "from January" but paid in February starts in February. The preview says January (`prototype/analysis.py`, `placed`).
   - The preview of a view says "recalculated every month" even when the model set an end month (`prototype/corrections.py`, `_summary`).
 - **Changes that were wrong from the start.** In the first run the dog's figure had an end month nobody asked for. In both runs the share of salary was really a share of all income; rounding hid it for three months.
 - **The easy user.** One monthly leisure service is wrong every month, stated with confidence.

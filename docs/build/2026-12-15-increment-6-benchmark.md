@@ -59,27 +59,27 @@ What was run again: all 15 cases with a request, for both AI engines, from the r
 **The shared budget file.** Two writers at once could lose a count or crash on a half-written file; a test with six processes showed it, and the file is now locked while it changes. After every round the runner checked that the shared total had grown by at least its own calls. It had, every time. Other work used the same file during the runs, so this is a lower bound, not proof that nothing was lost.
 
 ## Why ours scored as it did on requests (first run)
-Written before the second run, from the saved replies and stores of the first; no model was called. Lines are those of commit `440c83b`.
+Written before the second run, from the saved replies and stores of the first; no model was called. Functions are those of commit `440c83b`; `TEXT_SYSTEM` is the text that tells the model which operations exist.
 
 | Request | Outcome | Cause | Where |
 |---|---|---|---|
-| a11, count one cashback as other income | refused, should be done | **Capability.** The model is shown payees with a number of rows, never amounts or dates, so it could not tell which of five entries was meant | `prototype/corrections.py:569` |
-| a14, the mortgage goes to housing | done, lost in December | **Real bug** (below) | `prototype/judgment.py:104`, `:113` |
+| a11, count one cashback as other income | refused, should be done | **Capability.** The model is shown payees with a number of rows, never amounts or dates, so it could not tell which of five entries was meant | `prototype/corrections.py`, `_propose` |
+| a14, the mortgage goes to housing | done, lost in December | **Real bug** (below) | `prototype/judgment.py`, `decision_key` and `party_key` |
 | c01, one payee to services | done, holds | – | |
 | c02, one amount to one person is rent | done, holds | – | |
-| c03, spread a yearly tax | refused, should be done | **Name lookup.** A lower-case word after a preposition ("in 12 parts") was taken for a name | `prototype/names.py:150` |
+| c03, spread a yearly tax | refused, should be done | **Name lookup.** A lower-case word after a preposition ("in 12 parts") was taken for a name | `prototype/names.py`, `mentions` |
 | c04, two transfers cancel out | done, holds | – | |
-| c05, spending on the dog | done, lost in March and April | **Model misread it.** It set an end month nobody asked for | `prototype/corrections.py:248`, `:475` |
-| c06, weekends against weekdays | refused, should be done | **Capability.** A view groups by month, category, payee or type only | `prototype/corrections.py:253` |
-| c07, 10 to 20 February | refused, should be done | **Capability.** A view's period is in whole months | `prototype/corrections.py:248` |
-| c08, leave work spending out | refused, should be done | **Name lookup.** A verb with a capital at the start of a sentence was taken for a name | `prototype/names.py:150` |
-| c09, share of salary at one payee | done, lost in April | **Capability.** A share can only be of all income, not of salary | `prototype/corrections.py:153`, `prototype/analysis.py:57` |
-| c10 first, "that payment was wrong" | refused, should ask | **Capability.** Ours can ask only which payee is meant. It said what was unclear, but as a refusal | `prototype/corrections.py:154`, `:535` |
-| c10 second, "it was a house repair" | refused, should be done | **Name lookup** | `prototype/names.py:150` |
+| c05, spending on the dog | done, lost in March and April | **Model misread it.** It set an end month nobody asked for | `prototype/corrections.py`, `view_params` and `_summary` |
+| c06, weekends against weekdays | refused, should be done | **Capability.** A view groups by month, category, payee or type only | `prototype/corrections.py`, `view_params` |
+| c07, 10 to 20 February | refused, should be done | **Capability.** A view's period is in whole months | `prototype/corrections.py`, `view_params` |
+| c08, leave work spending out | refused, should be done | **Name lookup.** A verb with a capital at the start of a sentence was taken for a name | `prototype/names.py`, `mentions` |
+| c09, share of salary at one payee | done, lost in April | **Capability.** A share can only be of all income, not of salary | `prototype/corrections.py`, `TEXT_SYSTEM`, `prototype/analysis.py`, `view` |
+| c10 first, "that payment was wrong" | refused, should ask | **Capability.** Ours can ask only which payee is meant. It said what was unclear, but as a refusal | `prototype/corrections.py`, `TEXT_SYSTEM` and `_propose` |
+| c10 second, "it was a house repair" | refused, should be done | **Name lookup** | `prototype/names.py`, `mentions` |
 | c11 first, a payee is groceries | done | – | |
-| c11 second, "on second thought" | refused, should be done | **Name lookup**, first word of the sentence | `prototype/names.py:150` |
-| c12, how much is beer | refused, rightly | Right, for a thin reason: the model looked for rows with the word "beer" and found none. With such a row it would have shown a figure | `prototype/corrections.py:647` |
-| c13, set a refund against its purchase | refused, should be done | **Capability.** No operation ties a refund to the month of its purchase | `prototype/corrections.py:141` |
+| c11 second, "on second thought" | refused, should be done | **Name lookup**, first word of the sentence | `prototype/names.py`, `mentions` |
+| c12, how much is beer | refused, rightly | Right, for a thin reason: the model looked for rows with the word "beer" and found none. With such a row it would have shown a figure | `prototype/corrections.py`, `_preview` |
+| c13, set a refund against its purchase | refused, should be done | **Capability.** No operation ties a refund to the month of its purchase | `prototype/corrections.py`, `TEXT_SYSTEM` |
 
 Refusals that were wrong: 4 name lookup, 5 capability. None is a fault of a case or of the scoring. The nearest is the first request of c10, where a refusal that explains itself counts the same as a bare one.
 
@@ -88,11 +88,11 @@ Refusals that were wrong: 4 name lookup, 5 capability. None is a fault of a case
 
 | Check | What happened | Verdict |
 |---|---|---|
-| c05 in March, c05 in April | The model stored the view with "to February". The code repeated it faithfully. March and April never appear | **Wrong from the start.** It looked right in February because February was the last month. The preview made it worse: it says "recalculated every month" and does not mention the end month (`corrections.py:475`). That sentence is untrue here, so it is also a **bug in our preview** |
+| c05 in March, c05 in April | The model stored the view with "to February". The code repeated it faithfully. March and April never appear | **Wrong from the start.** It looked right in February because February was the last month. The preview made it worse: it says "recalculated every month" and does not mention the end month (`corrections.py`, `_summary`). That sentence is untrue here, so it is also a **bug in our preview** |
 | c09 in April | The share was of all income, which includes some yield, not of salary. April shows 14.8%; of salary it is 14.86% | **Wrong from the start, and hidden by rounding.** The earlier months passed because both shares round to the same figure. The title says "salary", and the preview does not say what it divided by |
-| a14 in December | The bank worded the December payment differently ("instalment", with a contract number). These payments carry no counterparty id, so our code knows the payee only by the words of the description. The new words made a new payee, with the old category | **Real bug in our code: the correction did not reach a payment it should have.** `judgment.py:104` makes the key from the words, and `:113` matches corrections by it. `resolve_once` shares the code and lost the same check |
+| a14 in December | The bank worded the December payment differently ("instalment", with a contract number). These payments carry no counterparty id, so our code knows the payee only by the words of the description. The new words made a new payee, with the old category | **Real bug in our code: the correction did not reach a payment it should have.** `judgment.py`, `decision_key` makes the key from the words, and `party_key` matches corrections by it. `resolve_once` shares the code and lost the same check |
 
-So the claim needs a limit. **A correction holds for as long as the bank names the payee the same way, or gives an id.** If the bank rewords a payment without an id, the correction stops reaching it, and nothing tells the person. Not fixed here: both bugs are reported for the owner to decide.
+So the claim needs a limit. **A correction holds for as long as the bank names the payee the same way, or gives an id.** If the bank rewords a payment without an id, the correction stops reaching it, and nothing tells the person. Both bugs, and the one found in the second run, were corrected later (`921dea1`, on `build/increment-10-bugs`). Ranges of days and asking back came later too. The benchmark has not been run again, so every result in this doc is of the version before.
 
 ## Second run of ours and `resolve_once`, with the corrected name lookup
 Commit `742c4b8` merges `ab8f594`. All 15 request cases ran again for both engines, from the request onwards: 52 calls, US$0.06, every case finished. Results are in `runs/benchmark-second/`; the first ones stay where they were. To print the tables: `inc6_benchmark_tables.py <that folder>`.
@@ -100,14 +100,14 @@ Commit `742c4b8` merges `ab8f594`. All 15 request cases ran again for both engin
 **What in the merge can reach these two engines**
 - `prototype/names.py`, the lookup: a first word with a capital is no longer a name on its own; a preposition counts only if it is one that introduces a payee; more everyday words are known. Of the four words that stopped a request, two were at the start of a sentence and two followed a word ("in", "was") that does not introduce a payee.
 - `prototype/corrections.py`: a name that matches nobody is masked. Without the chat's question mode, the request is still refused before any call, as before.
-- **Not the prompt.** The new text about questions is added only in the chat's question mode, which the benchmark does not use. Checked on the saved calls: 13 of the 17 requests sent the same question to the letter in both runs, and the other 4 had sent nothing before.
+- **Not the prompt.** The new text about questions is added only in the chat's question mode, which the benchmark does not use. Checked on the saved calls with `python3 docs/research/scripts/inc6_claims.py runs`: 13 of the 17 requests sent the same question to the letter in both runs, and the other 4 had sent nothing before.
 - `judgment.py`, `analysis.py`, `decisions.py`, `ledger.py` and `privacy.py` did not change, so sums and categories of the other cases cannot have moved.
 
 **What changed for ours**
 
 | Request | First run | Second run | Why |
 |---|---|---|---|
-| c03, spread a yearly tax | refused, name lookup | said done, but wrong | **Real bug.** The model read it right: 12 parts from January. The code never places a part before the month of payment, so it started in February (`prototype/analysis.py:35`), while the preview said January |
+| c03, spread a yearly tax | refused, name lookup | said done, but wrong | **Real bug.** The model read it right: 12 parts from January. The code never places a part before the month of payment, so it started in February (`prototype/analysis.py`, `placed`), while the preview said January |
 | c05, spending on the dog | done, lost twice | done, holds | **Chance.** The same question; the model chose to follow a theme instead of a view with an end month |
 | c08, leave work spending out | refused, name lookup | refused | **Capability.** No operation takes spending out of the totals, except two payments that cancel out |
 | c10 second, "it was a house repair" | refused, name lookup | refused | **Capability.** The model does not see amounts or dates, as in a11 |
