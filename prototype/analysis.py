@@ -167,6 +167,20 @@ def counted_in(p: dec.Params, e: Row, spreads: Sequence[dec.Correction]) -> list
     return placed(e, spreads)[0]
 
 
+def payee_names(rows: Sequence[Row]) -> dict[str, str]:
+    """{payee with a bank id: its one name}: a masked one if any, else the one most rows have."""
+    found: dict[str, dict[str, int]] = {}
+    for e in rows:
+        if e["dkey"].startswith("id:"):
+            names = found.setdefault(jd.party_key(e["dkey"]), {})
+            names[e["name"]] = names.get(e["name"], 0) + 1
+
+    def rank(name: str, n: int) -> tuple[bool, int, str]:
+        return not (name.startswith("Person ") or name.endswith("(name withheld)")), -n, name
+
+    return {k: min(x, key=lambda name: rank(name, x[name])) for k, x in found.items()}
+
+
 def view(
     p: dec.Params,
     rows: Sequence[Row],
@@ -193,6 +207,7 @@ def view(
 
     keep = any(k in p for k in ("labels", "keys", "words")) and not p.get("share_of")
     groups: dict[str, list[int]] = {}  # name: [cents, rows]
+    names = payee_names(rows) if p["group_by"] == "payee" else {}
     hit: list[tuple[str, int]] = []
     left = {"rows": 0, "cents": 0}
     whole: dict[str | None, int] = {}
@@ -223,9 +238,11 @@ def view(
             continue
         hit.append((e["key"], sum(c for _, c in parts)))
         if p["group_by"] != "month":
-            name = {"category": e["label"], "payee": e["name"], "type": e["tx_type"] or "-"}[
-                p["group_by"]
-            ]
+            name = {
+                "category": e["label"],
+                "payee": names.get(jd.party_key(e["dkey"]), e["name"]),
+                "type": e["tx_type"] or "-",
+            }[p["group_by"]]
             parts = [(name, sum(c for _, c in parts))]
         for g, c in parts:
             cell = groups.setdefault(g, [0, 0])

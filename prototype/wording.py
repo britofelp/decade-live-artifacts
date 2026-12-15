@@ -296,6 +296,56 @@ def wrong_unit(text: str, known: dict[str, Any], names: list[str]) -> str | None
     return None
 
 
+USUAL = re.compile(
+    r"\b(recorrent\w*|fix[oa]s?|recurring|fixed|regular(ly|es|mente)?|habitua(l|is|lmente)|usual(ly)?"
+    r"|rotineir[oa]s?|routine)\b",
+    re.I,
+)
+TYPICAL = re.compile(
+    r"\bt[íi]pic[oa]s?\b|\btipicamente\b|\btypical(ly)?\b"
+    r"|\b(m[êe]s|gastos?|despesas?) (norma(l|is)|comu(m|ns)|habitua(l|is))\b|\bnormalmente\b"
+    r"|\b(normal|usual|ordinary) (month|spending|expenses)\b|\bnormally\b",
+    re.I,
+)
+BREAK = r"[,;:()]|\b(?:of which|dos quais|das quais|sendo|com|e|and|with|includ\w+|inclu\w+)\b"
+
+
+def of_everything(facts: Any, inside: bool = False) -> set[Decimal]:
+    """The averages of all spending among the facts: the one-offs are in them."""
+    out: set[Decimal] = set()
+    if isinstance(facts, dict):
+        for k, x in facts.items():
+            mine = k.startswith("average_of_all_spending") or inside and k.startswith("average_")
+            if mine and isinstance(x, str) and re.fullmatch(r"\d+\.\d\d", x):
+                out.add(Decimal(x))
+            elif k == "cash_flow":
+                means = [y for z, y in x.items() if z.startswith("average_per_month")]
+                out |= {Decimal(y["spending"]) for y in means if "spending" in y}
+            else:
+                out |= of_everything(x, k == "spending")
+    return out
+
+
+def called_usual(text: str, known: dict[str, Any], names: list[str]) -> str | None:
+    """An average of all spending called recurring, fixed or typical: the figure, or None."""
+    means = of_everything(known)
+    for sentence in re.split(r"(?<=[^\d])[.!?](?:\s|$)|(?<=\d)[.!?](?:\s|$)", plain(text, names)):
+        hits = list(re.finditer(r"(?<![\d.-])\d+\.\d\d\b", sentence))
+        for n, m in enumerate(hits):
+            if Decimal(m.group()) not in means:
+                continue
+            start = hits[n - 1].end() if n else 0
+            end = hits[n + 1].start() if n + 1 < len(hits) else len(sentence)
+            near = re.split(BREAK, sentence[start : m.start()], flags=re.I)[-1]
+            after = re.split(BREAK, sentence[m.end() : end], flags=re.I)[0]
+            if USUAL.search(near) or USUAL.search(after) or TYPICAL.search(sentence):
+                return (
+                    m.group()
+                    + " is the average of all spending, one-offs included, not a usual amount"
+                )
+    return None
+
+
 OWN = re.compile(r"_from_(\d{4}-\d\d)_to_(\d{4}-\d\d)$")
 DAY = r"(\d{4}-\d\d)(?:-\d\d)?(?![\d-])"
 TIMES = re.compile(
@@ -459,6 +509,9 @@ def rejected(
     unit = wrong_unit(text, known, names)
     if unit:
         why.append(unit)
+    usual = called_usual(text, known, names)
+    if usual:
+        why.append(usual)
     period = wrong_period(text, known, names)
     if period:
         why.append(period)

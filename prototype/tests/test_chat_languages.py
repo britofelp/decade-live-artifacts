@@ -187,6 +187,7 @@ SCHOOL = {
     "projection": {"months_ahead": 12, "sum_of_months_ahead": "63465.84"},
     "last_day_of_data": "2026-08-11",
 }
+AVERAGE = "average_of_all_spending_one_offs_included_per_month_from_2025-09_to_2026-07"
 COSTS = {
     "period": {"from": "2025-08", "to": "2026-08"},
     "costs": {
@@ -197,7 +198,7 @@ COSTS = {
             ],
         },
         "subscriptions": {"total_per_month": "5182.51"},
-        "recurring": {"average_spending_per_month": "78883.79"},
+        "all_spending": {AVERAGE: "78883.79"},
         "fees": {"sum_of_period": "9644.36", "interest": {"sum_of_period": "15.42"}},
     },
 }
@@ -205,8 +206,8 @@ RIGHT = [
     (
         COSTS,
         "In July 2026, Insurance was above its monthly average (R$281.50, against an average of"
-        " R$50.79 per month). Subscriptions come to R$5,182.51 per month, and average recurring"
-        " spending is R$78,883.79 a month. Interest came to R$15.42, and all the fees added up to"
+        " R$50.79 per month). Subscriptions come to R$5,182.51 per month, and all"
+        " spending averages R$78,883.79 a month. Interest came to R$15.42, and all the fees added up to"
         " R$9,644.36 from August 2025 to August 2026.",
     ),
     (PEOPLE, "On average it was R$18,560.53 per month, and the total was R$205,256.59."),
@@ -250,6 +251,9 @@ WRONG = [
     (PEOPLE, "The data covers an unknown period.", "period is unknown"),
     (PEOPLE, "The period is not specified in the data.", "period is unknown"),
     (COSTS, "It would be worth cutting Insurance.", "advice"),
+    (COSTS, "A typical month had R$78,883.79.", "one-offs included"),
+    (COSTS, "Recurring spending was R$78,883.79.", "one-offs included"),
+    (COSTS, "You spent R$78,883.79 a month on recurring expenses.", "one-offs included"),
     (COSTS, "You should look at Insurance.", "advice"),
     (COSTS, "Consider cancelling a subscription.", "advice"),
     (COSTS, "You could save on fees.", "advice"),

@@ -5,6 +5,7 @@ import pytest
 import ui_data as ud
 import wording
 
+AVERAGE = "average_of_all_spending_one_offs_included_per_month_from_2025-09_to_2026-07"
 COSTS = {
     "period": {"from": "2025-08", "to": "2026-08"},
     "costs": {
@@ -15,9 +16,13 @@ COSTS = {
             ],
         },
         "subscriptions": {"total_per_month": "5182.51"},
-        "recurring": {"average_spending_per_month": "78883.79"},
+        "all_spending": {AVERAGE: "78883.79"},
         "fees": {"sum_of_period": "9644.36", "interest": {"sum_of_period": "15.42"}},
     },
+}
+FLOW = {
+    "cash_flow": {"average_per_month": {"income": "90000.00", "spending": "70000.00"}},
+    "overview": {"spending": {"sum_of_month": "50000.00", "average_per_month": "81000.00"}},
 }
 SCHOOL = {
     "figures_are_only_of_categories": [{"category": "Educação"}],
@@ -53,8 +58,8 @@ TOP = {
         (
             COSTS,
             "Em julho de 2026, Seguros ficou acima da média mensal (R$ 281,50, contra média de"
-            " R$ 50,79 por mês). As assinaturas somam R$ 5.182,51 por mês, e a média de gastos"
-            " recorrentes é R$ 78.883,79 por mês. Os juros somaram R$ 15,42, e tudo somou"
+            " R$ 50,79 por mês). As assinaturas somam R$ 5.182,51 por mês, e a média de todas"
+            " as despesas é R$ 78.883,79 por mês. Os juros somaram R$ 15,42, e tudo somou"
             " R$ 9.644,36 de agosto de 2025 a agosto de 2026.",
         ),
         (
@@ -106,6 +111,12 @@ def test_a_right_reply_is_accepted(known, text):
         (SCHOOL, "A média recente de todas as saídas é R$ 5.288,82 por mês.", "not of all"),
         (PEOPLE, "O banco não informa a finalidade nem a renda.", "says the data lacks"),
         (COSTS, "Vale a pena cortar Seguros.", "advice"),
+        # the sentence a real reply had, and others that say the same
+        (COSTS, "O gasto recorrente foi de R$ 78.883,79.", "one-offs included"),
+        (COSTS, "A média de gastos recorrentes é R$ 78.883,79 por mês.", "one-offs included"),
+        (COSTS, "Em um mês típico saíram R$ 78.883,79.", "one-offs included"),
+        (COSTS, "Saem R$ 78.883,79 por mês em gastos fixos.", "one-offs included"),
+        (FLOW, "Num mês típico entram R$ 90.000,00 e saem R$ 70.000,00.", "one-offs included"),
         (COSTS, "Uma. Duas. Três. Quatro. Cinco.", "too long"),
     ],
 )

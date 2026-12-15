@@ -662,12 +662,12 @@ def insights(v):
         val, pay = sum(c for _, c in cats[k]), {}
         for e, c in cats[k]:
             if not e["dkey"].startswith(("row:", "label:")):
-                pay[e["dkey"]] = (pay.get(e["dkey"], (0, ""))[0] + c, e["name"])
+                pay.setdefault(e["party"], []).append((c, e))
         t = say("insight.largest.text", value=brl_pt(val), period=period, share=pct_pt(val / total))
         if pay:
-            c, nm = max(pay.values())
+            c, _, g = max((sum(c for c, _ in g), k, [e for _, e in g]) for k, g in pay.items())
             if c >= 0.3 * val:
-                t += " " + say("insight.largest.payee", name=name_pt(nm), share=pct_pt(c / val))
+                t += " " + say("insight.largest.payee", name=name_pt(shown_name(g)), share=pct_pt(c / val))
         out.append({"title": say("insight.largest.title", label=v.label(k)), "text": t, "scope": "label:out:" + k})
     if len(v.earlier) >= 3:
         best = None

@@ -201,7 +201,7 @@ def _payee(v: ud.View, want: Any) -> tuple[str, Any] | None:
     by: dict[str, list[Any]] = {}
     for e in v.live:
         if e["direction"] == "out" and e["label"] not in jd.INTERNAL:
-            by.setdefault(e["dkey"], []).append(e)
+            by.setdefault(jd.party_key(e["dkey"]), []).append(e)
     for key, es in sorted(by.items(), key=lambda x: (-sum(e["cents"] for e in x[1]), x[0])):
         name = ud.name_pt(es[0]["name"], key)
         if key.startswith(("label:", "row:")) or "(" in name or ud.masked(name) or not want(es):

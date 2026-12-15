@@ -1,6 +1,7 @@
 """Which spending is fixed, one-off or variable. One rule for the page, the conversation and views.
 
-One-off: a large row whose payee was paid in one month only, or that the bank does not identify. It
+One-off: a large row whose payee was paid in one month only, whatever the payment type, or that the
+bank does not identify. A payee is its bank id, or its description if it has none: never a name. It
 is worked out again at every cut, so a payee paid again later stops being one-off."""
 
 from __future__ import annotations
@@ -74,14 +75,15 @@ def split(
     inst = report._instalments(conn, live)
     keys, paid = {r[-1] for r in recs}, {}  # type: ignore[var-annotated]
     for e, _, _ in parts:
-        paid.setdefault(e["dkey"], set()).add(e["month"])
+        paid.setdefault(jd.party_key(e["dkey"]), set()).add(e["month"])
     spent = sum(c for e, m, c in parts if e["direction"] == "out" and m in window)
     threshold = int(ONE_OFF * average(spent, window))
     bucket = {}
     for e in live:
         if e["direction"] != "out":
             continue
-        once = e["dkey"].startswith(("row:", "label:")) or len(paid.get(e["dkey"], ())) == 1
+        payee = jd.party_key(e["dkey"])
+        once = payee.startswith(("row:", "label:")) or len(paid.get(payee, ())) == 1
         bucket[e["key"]] = (
             "fix"
             if e["key"] in inst or e["label"] == "loan_payment" or e["dkey"] in keys

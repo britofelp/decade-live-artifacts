@@ -26,6 +26,7 @@ Label = Callable[[str], str]
 
 ABOVE, AT_LEAST = 20, 10000  # "well above": 20% and R$ 100.00 above the category's own average
 TOP = 5
+ALL = "average_of_all_spending"  # how the name of that fact starts
 BANK_COSTS = ("bank_and_card_fees", "interest", "iof", "likely_iof_by_its_size")
 # What the data really lacks. A reply may name these as missing, and nothing else.
 MISSING = [
@@ -316,11 +317,13 @@ def subscriptions(v: ud.View, label: Label) -> Block:
 
 
 def recurring(v: ud.View, label: Label) -> Block:
-    """The average month by category, and how much of it is fixed, variable and one-off."""
+    """The average of all spending by category, and how much is fixed, variable and one-off.
+
+    The page calls it recurring; with the one-offs in it, a text may not (wording.called_usual)."""
     r = ud.recurring(v)
     avg = {k: v.avg(v.series(k), v.window) for k in ("fix", "var")}
     known: Facts = {
-        "average_spending_per_month": brl(r["total"]),
+        ALL + "_one_offs_included_per_month": brl(r["total"]),
         "months": r["n"],
         "from": r["from"],
         "to": r["to"],
@@ -505,6 +508,7 @@ BLOCKS: dict[str, Callable[[ud.View, Label], Block]] = {
     "unexplained": unexplained,
     "changes": changes,
 }
+SENT_AS = {"recurring": "all_spending"}  # the name of a block in the facts, where it is not its own
 COSTS = ("subscriptions", "recurring", "above_average", "fees")  # what "costs" stands for
 TITLES = (*BLOCKS, "instalments")  # each has a name, title.<block>
 

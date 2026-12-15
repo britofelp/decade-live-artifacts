@@ -41,3 +41,36 @@ All of it works in views and questions, in both languages. The benchmark measure
 ## Limits
 - Not done: weekends, the share of one income, picking a payment by amount or date in one message (a change that names only an amount is now asked about), matching a refund to its purchase, leaving something out of a sum.
 - The committed `analyses/u1.md` is older than a counting fix already merged, so a new U1 report differs from it. This increment does not change any of the three reports.
+
+## Correction: one-off payments and the cost answer (2026-12-15)
+
+**What was wrong.** The months in which a payee was paid were counted by decision key, which includes the payment type. A company paid by PIX in January and June and by TED in June had its TED called one-off. Months are now counted by payee: the bank id, or the description where there is no id. Two ids are never joined because the names match.
+
+One-off payments, sum of the period, latest month [data: `docs/research/scripts/one_off_check.py`]:
+
+| User | Before | After |
+|---|---|---|
+| U1 | 4, R$185,015.12 | 3, R$151,401.86 |
+| U2 | 11, R$2,487,745.33 | 10, R$2,404,509.54 |
+| U3 | 9, R$342,623.66 | 9, R$342,623.66 |
+
+Earlier months also had a wrong one: U1 from 2026-06, U2 from 2025-11 (two in 2026-03), U3 in 2026-03 and 2026-04. The money moves from one-off to variable; income, spending and every category stay as they were. No report and no saved benchmark result has these figures.
+
+**Every place that counts payees:**
+
+| Place | State |
+|---|---|
+| `oneoff.split`: page, chat, views of one-off payments | fixed |
+| `analysis.view`, by payee: one id under several descriptions was several groups | fixed; two ids printed with the same name still share a group |
+| `ui_data.insights`, the largest payee of a category (U1: 67.6% is 86.1%) | fixed |
+| `helping`, the payees in the examples | fixed |
+| `questions` rankings and repeated payments, `ui_data.asks`, `asking`, `pointing` | right, already by payee |
+| `report.commitments`, `ui_data.subscriptions` | right, by charge: one payee can have a fixed bill and other purchases. By payee, real fixed bills disappear and no new one is found |
+| `report.open_plans` | right: a plan is one purchase |
+| `report.top_unknown`, `run.py` | right: they list decision keys, which is what one answer covers |
+
+**The average of all spending** was sent to the model as "recurring", so a reply called it recurring and typical. Its name now says that it includes one-offs, and a reply that calls it recurring, fixed or typical is turned down.
+
+**A cost answer** has at most five sentences, with those added by code. The other figures stay in the list under it.
+
+`test_oneoff.py` checks every month of the three users when the exports are there (`BENCHMARK_DATA`), and an invented one always. Six real Haiku calls on a copy of U1, three questions about costs: each had four sentences, and none was turned down.

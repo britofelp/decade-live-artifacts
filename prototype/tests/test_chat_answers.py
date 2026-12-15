@@ -26,7 +26,7 @@ CUT = "como cortar custos? tem algum jeito? ali em transferencias pessoais?"
 WHAT = "o que tem em transferências pessoais? alguma maneira de cortar custos?"
 NO = {"op": "no_answer", "why": "advice"}
 CHOICE = "é escolha sua"
-PLACES = {"subscriptions", "recurring", "above_average", "fees"}
+PLACES = {"subscriptions", "all_spending", "above_average", "fees"}
 
 
 @pytest.fixture
@@ -220,6 +220,35 @@ def test_how_to_spend_less_alone_gets_the_places_to_look(chat, text, reply):
         assert bit in names
 
 
+THREE = {
+    "pt": "As saídas estão abaixo. Há contas na lista. Há pessoas na lista.",
+    "en": "The spending is below. There are bills in the list. There are people in the list.",
+}
+
+
+@pytest.mark.parametrize("words", [0, 1], ids=["model", "code"])
+@pytest.mark.parametrize("facts", [("costs",), ("costs", "total", "payees", "instalments", "one_offs")])
+@pytest.mark.parametrize(
+    "lang, text",
+    [
+        ("pt", "como cortar custos?"),
+        ("pt", "como cortar custos? tem algum jeito? ali em transferencias pessoais?"),
+        ("pt", "como cortar custos com o zumbrelo em transferencias pessoais?"),
+        ("en", "how can I cut costs?"),
+        ("en", "how can I cut costs, there in transfers with people?"),
+    ],
+)
+def test_a_cost_answer_has_at_most_five_sentences(chat, lang, text, facts, words):
+    chat.claude.plan = plan(*facts, cannot=["advice"])
+    chat.claude.words = [(THREE[lang], "63.")[words]]
+    with texts.use(lang):
+        m = chat.say(text)
+        assert m["status"] == "answer" and wording.sentences(m["text"]) <= 5, m["text"]
+        assert texts.say("said.your_choice") in m["text"]  # what must be said is never what is dropped
+        names = " ".join(x["name"] for x in m["numbers"])
+        assert texts.say("app.subs") in names or "IOF" in names  # the rest is in the list
+
+
 @pytest.mark.parametrize("text", ["devo investir em ações?", "vale a pena comprar um carro?"])
 def test_plain_advice_is_still_declined(chat, text):
     chat.claude.plan = NO
@@ -250,7 +279,7 @@ def test_the_places_to_look_are_right(chat):
     chat.say("como gastar menos?")
     k = facts(chat)["costs"]
     v = chat.app.views[(7, CUTS[4])]
-    assert k["recurring"]["average_spending_per_month"] == questions.brl(
+    assert k["all_spending"]["average_of_all_spending_one_offs_included_per_month"] == questions.brl(
         v.avg(v.series("out"), v.window)
     )
     up = {x["category"]: x for x in k["above_average"]["categories"]}

@@ -523,6 +523,8 @@ def commitments(
 ) -> tuple[list[Commitment], list[Plan]]:
     """What is paid regularly, as of month cm -> ([(kind, name, label, months paid, typical month in
     cents, cents in cm, decision ids, last month paid, decision key)], open card instalment plans).
+    Grouped by decision key and not by payee, on purpose: what repeats is a charge, and a payee can
+    have several. Added together, a fixed phone bill and one other purchase would hide the bill.
     The rule is stated in the report."""
     prev = _add_months(cm, -1)
     inst = _instalments(conn, live)

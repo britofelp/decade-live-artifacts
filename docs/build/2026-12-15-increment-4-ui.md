@@ -132,7 +132,7 @@ Both rows of amounts equal the headline tables, and the shares equal the "How su
 - Every page and detail response for three cuts per user was scanned: no holder word, no CPF-shaped number, no listed first name or surname taken from a person's row.
 
 ## Inconsistencies
-- The word "recurring" comes from the owner's view name, but the average includes one-off payments: R$215,933.14 of U2's R$294,685.15 a month. The page says so beside the total.
+- The word "recurring" comes from the owner's view name, but the average includes one-off payments: R$208,366.25 of U2's R$294,685.15 a month (R$215,933.14 before the correction of one-off payments in `2026-12-15-increment-10-chat.md`). The page says so beside the total.
 
 ## Unresolved
 - A pending proposal is lost when the page is reloaded; the request must be sent again. It stays in the store as pending.

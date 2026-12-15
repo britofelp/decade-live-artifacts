@@ -113,10 +113,10 @@ def known(chat):
 
 def has(k, fact):
     if fact == "costs":
-        return set(k.get("costs", ())) == set(picture.COSTS)
+        return set(k.get("costs", ())) == {picture.SENT_AS.get(x, x) for x in picture.COSTS}
     if fact == "by_month" and "asked_month" in k:
         return True
-    return KEY.get(fact, fact) in k
+    return KEY.get(fact, picture.SENT_AS.get(fact, fact)) in k
 
 
 MONEY = [q for q in cq.QUESTIONS if not q.get("bare")]
@@ -251,7 +251,7 @@ def test_one_offs_are_the_pages_and_follow_the_stated_rule(both):
     assert cents(o["definition"]["minimum_value"]) == page["monthly"]["threshold"]
     assert o["largest"][0]["value"] == "4000.00"
     for e, _, _ in v.parts_of("one"):
-        same = {x["month"] for x in v.rows if x["dkey"] == e["dkey"] and x["direction"] == "out"}
+        same = {x["month"] for x in v.rows if x["party"] == e["party"] and x["direction"] == "out"}
         assert (len(same) == 1 or e["dkey"].startswith(("row:", "label:"))) and e[
             "cents"
         ] >= v.threshold
@@ -268,11 +268,11 @@ def test_the_other_blocks_are_the_pages(both):
         len(s["items"]),
     )
     r = page["recurring"]
-    assert (cents(k["recurring"]["average_spending_per_month"]), k["recurring"]["months"]) == (
+    assert (cents(k["all_spending"]["average_of_all_spending_one_offs_included_per_month"]), k["all_spending"]["months"]) == (
         r["total"],
         r["n"],
     )
-    assert cents(k["recurring"]["largest"][0]["average_per_month"]) == r["items"][0]["cents"]
+    assert cents(k["all_spending"]["largest"][0]["average_per_month"]) == r["items"][0]["cents"]
     u = page["unexplained"]
     assert cents(k["unexplained"]["sum_of_period"]) == u["cents"]
     assert cents(k["total"]["sum_of_period"]) == page["totals"]["out"]
@@ -339,7 +339,7 @@ def test_the_text_carries_the_main_figure_of_every_part(chat):
     chat.claude.words = ["As pessoas estão na lista."]
     m = chat.say("ok, sobre corte de custos, da pra cortar alguma coisa?")
     for k in picture.COSTS:
-        assert wording.carries(m["text"], known(chat)["costs"][k].get("sum_of_period") or [], [])
+        assert wording.carries(m["text"], known(chat)["costs"][picture.SENT_AS.get(k, k)].get("sum_of_period") or [], [])
     v = chat.app.views[(7, CUTS[4])]
     for k in picture.COSTS:
         block = picture.BLOCKS[k](v, v.label)
