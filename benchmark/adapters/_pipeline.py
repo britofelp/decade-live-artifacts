@@ -1,8 +1,10 @@
-"""The three engines that decide each payee once and let code do the rest (prototype/judgment.py, analysis.py).
+"""The three engines that decide each payee once and let code do the rest (prototype/judgment.py,
+analysis.py).
 
-They differ in two things only: whether a model may decide what the rules cannot, and which requests have a place to go.
-A person would see a preview and confirm it. Here nobody looks, so every valid proposal is confirmed: a wrong reading of
-a request counts against the engine in full.
+They differ in two things only: whether a model may decide what the rules cannot, and which
+requests have a place to go. A person would see a preview and confirm it. Here nobody looks, so
+every valid proposal is confirmed: a wrong reading of a request counts against the engine in
+full.
 """
 
 from __future__ import annotations
@@ -25,7 +27,9 @@ class Pipeline(Adapter):
         result = None
         if step.do == "request":
             result, correction = self.request(step, conn, client)
-            requests.append({"id": step.request_id, "shape": step.answer_shape, "correction": correction})
+            requests.append(
+                {"id": step.request_id, "shape": step.answer_shape, "correction": correction}
+            )
             remember(step.workdir, "requests", requests)
         rows = judgment.resolve(conn, step.cut, client)
         notes: list[str] = []
@@ -33,7 +37,8 @@ class Pipeline(Adapter):
         return {**output, "request": result, "notes": notes}
 
     def request(self, step: Step, conn: Any, client: PaidCalls | None) -> tuple[Json, int | None]:
-        """Our own text-to-operation step -> (what the person is told, id of the correction stored)."""
+        """Our own text-to-operation step -> (what the person is told, id of the correction
+        stored)."""
         got = corrections.propose(conn, step.cut, step.text, client)
         if got["status"] == "which_one":
             return {"outcome": "asked", "message": got["question"]}, None

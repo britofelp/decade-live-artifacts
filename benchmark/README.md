@@ -11,10 +11,12 @@ python3 benchmark/run.py --engine <name> --case c03-spread-a-yearly-tax --model 
 uv run --offline pytest benchmark/tests
 python3 benchmark/authoring/check_key.py     # the key against the raw files and the ledger
 python3 benchmark/lock.py                    # has any answer changed?
-python3 benchmark/estimate.py                # calls and tokens for a full run
+python3 benchmark/estimate.py                # calls and tokens for a full run, guessed before the engines existed
+python3 benchmark/forecast.py                # the same from the engines' real prompts and recorded costs
 ```
-Results go to `runs/benchmark/` (git-ignored). The same command continues where it stopped; delete the engine's folder
-to start again, which you must do after changing an engine. Without the provided exports, cases on U1 to U3 are
+Results go to `runs/benchmark/` (git-ignored). The same command continues where it stopped; `--redo`
+works every step out again, which you must do after changing an engine: a question that did not change gets its paid
+reply again, and only new questions are asked. Without the provided exports, cases on U1 to U3 are
 reported as "not run" and their tests say so.
 
 ## What is measured
@@ -57,6 +59,37 @@ A case is one JSON file, checked against `case.schema.json`: `steps` (first_run,
 `expect` (a check, the step it looks at, and the answer). A request lists `effects` by step: the first step is when it
 is done, the later ones are where it must still hold. Cases are written by `authoring/build_cases.py`. After a
 deliberate change, run `check_key.py`, then `lock.py --write`, and say why in the commit.
+
+### The five engines
+| Name | What it is | What it cannot give |
+|---|---|---|
+| `regenerate` | the model gets every row at every step and returns the whole analysis | a trace |
+| `ai_code` | the model writes one function, which runs in a sandbox each month; a request means new code | a trace |
+| `resolve_once` | each payee decided once into fixed categories, then code | anything a fixed category cannot hold |
+| `rules_only` | rules and code, no model | reading a request |
+| `ours` | each payee decided once, typed corrections replayed by code | |
+
+All read the same rows, from `prototype/ledger.py`. Names are masked before any engine sends or stores a request; a name
+that fits several payees is sent as all of them. Choices that could move a result:
+- Both AI engines use the same model: Haiku, or the one in `--model claude:sonnet`.
+- Both AI prompts end with the counting rules and the same output format. The format adds what the contract asks for and
+  the engines did not say: an outcome per request, and rows that count differently because of one.
+- The AI engines are told the keys a figure needs. The others are not: code renames their own cells, or leaves them out.
+- `ours` and `resolve_once` confirm every valid proposal, since nobody is there to look at the preview. They use the
+  request box's change and view operations, not its question answers, which keep no standing figure.
+- A category made up for a request is outside the contract's list, so it is reported as `unknown`, with a note.
+
+### Real runs
+`--model claude` spends. Calls and dollars also count in the project's shared limit (`llm.py`), in the file
+`runs/model_budget.json` or the one named by `BENCHMARK_BUDGET`; only the owner raises it. `--max-calls` and `--max-cost`
+hold for one command. A call starts only if its likely cost still fits.
+
+Every reply is written to `steps/<step>/calls/` as it arrives, also when the step then stops or fails, and is never paid
+twice. A timed-out or interrupted call reports no cost: it counts as a call, and is listed under `without_cost`, so a
+total with any of those is a floor. If the model cannot be reached, the step is "not run", not wrong.
+
+To repeat only some cases: run them with `--runs 3`, then `--case all --runs 1`, then read both together with
+`--case all --runs 3 --max-calls 0`, which asks nothing and reports the rest of runs 2 and 3 as not run.
 
 ### Add an engine
 Add `adapters/<name>.py` with a class `ENGINE` that follows `contract.py`. It gets the export's folder, today's date, the

@@ -1,5 +1,6 @@
-"""The project's rules and code, with no model ever. What the rules cannot decide stays unknown, and it has no way to
-read a request written in plain language: it says so."""
+"""The project's rules and code, with no model ever. What the rules cannot decide stays unknown,
+and it has no way to read a request written in plain language: it says so.
+"""
 
 from __future__ import annotations
 
@@ -16,4 +17,7 @@ class ENGINE(Pipeline):
     uses_model = False
 
     def request(self, step: Step, conn: Any, client: PaidCalls | None) -> tuple[Json, int | None]:
-        return {"outcome": "refused", "message": "no model to read a request in plain language"}, None
+        return {
+            "outcome": "refused",
+            "message": "no model to read a request in plain language",
+        }, None

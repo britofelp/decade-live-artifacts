@@ -1,4 +1,6 @@
-"""Direction 1: the model gets every row at every step and returns the whole analysis. It keeps only the requests."""
+"""Direction 1: the model gets every row at every step and returns the whole analysis. It keeps
+only the requests.
+"""
 
 from __future__ import annotations
 
@@ -19,10 +21,16 @@ def changes(raw: Json, refs: dict[str, str], rows: list[Json]) -> dict[str, dict
         if not (isinstance(item, list) and len(item) == 4):
             raise ValueError("row_changes needs [ref, day, amount, {month: amount}]")
         ref, day, amount, parts = item
-        same = [r["key"] for r in rows if (r["dkey"], r["date"], r["cents"]) == (refs.get(ref), day, engines._int(amount, 100))
-                and r["key"] not in out]
+        same = [
+            r["key"]
+            for r in rows
+            if (r["dkey"], r["date"], r["cents"]) == (refs.get(ref), day, engines._int(amount, 100))
+            and r["key"] not in out
+        ]
         if not same:
-            raise ValueError("row_changes names a transaction that is not in the data: %s %s" % (ref, day))
+            raise ValueError(
+                "row_changes names a transaction that is not in the data: %s %s" % (ref, day)
+            )
         out[same[0]] = months_of(parts, 100)
     return out
 
@@ -33,12 +41,22 @@ class ENGINE(AiEngine):
     def answer(self, step: Step, conn: Any, led: Json, calls: PaidCalls) -> Output:
         rows, deny = counted(conn, step.cut)
         requests = self.requests(step, conn, rows, deny)
-        prompt, refs, names = engines.regenerate_prompt(rows, step.cut, deny, self.as_text(requests))
+        prompt, refs, names = engines.regenerate_prompt(
+            rows, step.cut, deny, self.as_text(requests)
+        )
 
         def usable(text: str) -> Answer:
             raw = engines.last_json(text)
             return Answer(engines.read_regenerated(text, refs, rows), raw, changes(raw, refs, rows))
 
-        got = self.ask(step, calls, engines.REGENERATE + FORMAT % (step.rules, BY_PAYEE), prompt,
-                       names + [r["text"] for r in requests if r["text"]], deny, usable, len(rows))
+        got = self.ask(
+            step,
+            calls,
+            engines.REGENERATE + FORMAT % (step.rules, BY_PAYEE),
+            prompt,
+            names + [r["text"] for r in requests if r["text"]],
+            deny,
+            usable,
+            len(rows),
+        )
         return self.translate(step, rows, got, requests)

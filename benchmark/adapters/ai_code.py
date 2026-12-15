@@ -1,5 +1,7 @@
-"""Direction 3: the model writes one function at the first step. It runs unchanged on every later month, in the project's
-sandbox (prototype/sandbox.py), and is rewritten only when the person makes a request."""
+"""Direction 3: the model writes one function at the first step. It runs unchanged on every later
+month, in the project's sandbox (prototype/sandbox.py), and is rewritten only when the person
+makes a request.
+"""
 
 from __future__ import annotations
 
@@ -24,7 +26,9 @@ def run(code: str, rows: list[Json], deny: set[str]) -> Answer:
     changed = raw.get("row_changes") or {}
     if not isinstance(changed, dict) or set(changed) - set(keys):
         raise ValueError("row_changes needs {row id: {month: cents}}")
-    shown = engines.normal(raw, {key: str(raw["labels"].get(i, "(no label)")) for i, key in keys.items()}, 1)
+    shown = engines.normal(
+        raw, {key: str(raw["labels"].get(i, "(no label)")) for i, key in keys.items()}, 1
+    )
     return Answer(shown, raw, {keys[i]: months_of(parts, 1) for i, parts in changed.items()})
 
 
@@ -48,7 +52,14 @@ class ENGINE(AiEngine):
             written = engines.code_block(text)
             return written, run(written, rows, deny)
 
-        code, got = self.ask(step, calls, engines.AI_CODE + FORMAT % (step.rules, BY_ROW), prompt,
-                             names + [r["text"] for r in requests if r["text"]], deny, usable)
+        code, got = self.ask(
+            step,
+            calls,
+            engines.AI_CODE + FORMAT % (step.rules, BY_ROW),
+            prompt,
+            names + [r["text"] for r in requests if r["text"]],
+            deny,
+            usable,
+        )
         remember(step.workdir, "code", code)
         return self.translate(step, rows, got, requests)

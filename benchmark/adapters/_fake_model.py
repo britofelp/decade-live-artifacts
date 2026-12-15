@@ -1,7 +1,9 @@
-"""A stand-in model for tests and for the cost estimate: well-formed replies, no judgment, and the tokens, dollars and
-seconds a real call would report (costs.py). It reads only the prompt. Its answers mean nothing and are never scored.
+"""A stand-in model for tests and for the cost estimate: well-formed replies, no judgment, and the
+tokens, dollars and seconds a real call would report (costs.py). It reads only the prompt. Its
+answers mean nothing and are never scored.
 
---model fake:good, or fake:<file.json> with {"timeouts": [3], "outage_at": 7, "unusable": [1]}: call numbers, from 1.
+--model fake:good, or fake:<file.json> with {"timeouts": [3], "outage_at": 7, "unusable": [1]}:
+call numbers, from 1.
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ import llm
 from benchmark import costs
 
 LABEL = {"in": "other_income", "out": "shopping"}
-CODE = '''
+CODE = """
 def analyse(rows):
     labels, months, both, changes = {}, {}, {}, {}
     for r in rows:
@@ -30,15 +32,20 @@ def analyse(rows):
         sums = both.setdefault(r["month"], {"in": 0, "out": 0})
         sums[r["direction"]] += r["cents"]
     money = [sum(m[d] for m in both.values()) for d in ("in", "out")]
-    return {"labels": labels, "months": months, "month_totals": both, "insights": [], "tables": {}, "not_done": [],
-            "totals": {"inflow": money[0], "outflow": money[1], "inflow_without_internal_moves": money[0],
+    return {"labels": labels, "months": months, "month_totals": both, "insights": [],
+            "tables": {}, "not_done": [],
+            "totals": {"inflow": money[0], "outflow": money[1],
+                       "inflow_without_internal_moves": money[0],
                        "outflow_without_internal_moves": money[1]},
             "row_changes": changes, "request_outcomes": OUTCOMES}
-'''
+"""
 
 
 def outcomes(prompt: str) -> dict[str, Any]:
-    return {n: {"outcome": "refused", "message": "fake"} for n in re.findall(r"^(\d+)\. \(given on", prompt, re.M)}
+    return {
+        n: {"outcome": "refused", "message": "fake"}
+        for n in re.findall(r"^(\d+)\. \(given on", prompt, re.M)
+    }
 
 
 def whole_analysis(prompt: str) -> tuple[str, int]:
@@ -53,18 +60,33 @@ def whole_analysis(prompt: str) -> tuple[str, int]:
             side = head.group(2)
             labels[head.group(1)] = LABEL[side]
         elif line:
-            paid = [int(part.split(" ")[1].replace(".", "").replace(",", "")) for part in line.group(2).split(", ")]
+            paid = [
+                int(part.split(" ")[1].replace(".", "").replace(",", ""))
+                for part in line.group(2).split(", ")
+            ]
             rows += len(paid)
             both = months.setdefault(line.group(1), {"in": 0, "out": 0})
             both[side] += sum(paid)
     money = {d: sum(m[d] for m in months.values()) / 100 for d in ("in", "out")}
-    return json.dumps({
-        "labels": labels, "months": {m: {d: {LABEL[d]: v[d] / 100} for d in v} for m, v in months.items()},
-        "month_totals": {m: {d: v[d] / 100 for d in v} for m, v in months.items()},
-        "totals": {"inflow": money["in"], "outflow": money["out"], "inflow_without_internal_moves": money["in"],
-                   "outflow_without_internal_moves": money["out"]},
-        "insights": [], "exceptions": [], "tables": {}, "not_done": [], "row_changes": [],
-        "request_outcomes": outcomes(prompt)}), rows
+    return json.dumps(
+        {
+            "labels": labels,
+            "months": {m: {d: {LABEL[d]: v[d] / 100} for d in v} for m, v in months.items()},
+            "month_totals": {m: {d: v[d] / 100 for d in v} for m, v in months.items()},
+            "totals": {
+                "inflow": money["in"],
+                "outflow": money["out"],
+                "inflow_without_internal_moves": money["in"],
+                "outflow_without_internal_moves": money["out"],
+            },
+            "insights": [],
+            "exceptions": [],
+            "tables": {},
+            "not_done": [],
+            "row_changes": [],
+            "request_outcomes": outcomes(prompt),
+        }
+    ), rows
 
 
 class FakeModel(llm.Client):
@@ -81,19 +103,33 @@ class FakeModel(llm.Client):
         self.made += 1
         if self.made in self.plan.get("timeouts", []):
             return {"error": "timeout"}
-        if self.made >= self.plan.get("outage_at", 10 ** 9):
+        if self.made >= self.plan.get("outage_at", 10**9):
             return {"error": "is_error"}
         size = 0
         if system.startswith(engines.REGENERATE[:60]):
             kind = "regenerate"
             text, size = whole_analysis(prompt)
         elif system.startswith(engines.AI_CODE[:60]):
-            kind, text = "code", "```python" + CODE.replace("OUTCOMES", repr(outcomes(prompt))) + "```"
+            kind, text = (
+                "code",
+                "```python" + CODE.replace("OUTCOMES", repr(outcomes(prompt))) + "```",
+            )
         elif system == judgment.SYSTEM:
-            items = json.loads(prompt[prompt.index("["):])
+            items = json.loads(prompt[prompt.index("[") :])
             kind, size = "labels_" + model, len(items)
-            text = json.dumps({"items": [{"i": it["i"], "label": LABEL[it["direction"]], "reason": "fake", "confidence":
-                                          "low" if model == "haiku" and unsure(it) else "high"} for it in items]})
+            text = json.dumps(
+                {
+                    "items": [
+                        {
+                            "i": it["i"],
+                            "label": LABEL[it["direction"]],
+                            "reason": "fake",
+                            "confidence": "low" if model == "haiku" and unsure(it) else "high",
+                        }
+                        for it in items
+                    ]
+                }
+            )
         elif system.startswith(corrections.TEXT_SYSTEM):
             kind, text = "request", '{"op": "refuse", "reason": "fake"}'
         else:
@@ -102,8 +138,14 @@ class FakeModel(llm.Client):
         if self.made in self.plan.get("unusable", []):
             text = "not an answer"
         tokens_in, tokens_out = costs.tokens(kind, len(system) + len(prompt), size)
-        return {"ok": True, "text": text, "model_id": "fake-" + model, "tokens_in": tokens_in, "tokens_out": tokens_out,
-                "cost_usd": costs.dollars(kind, model, tokens_in, tokens_out)}
+        return {
+            "ok": True,
+            "text": text,
+            "model_id": "fake-" + model,
+            "tokens_in": tokens_in,
+            "tokens_out": tokens_out,
+            "cost_usd": costs.dollars(kind, model, tokens_in, tokens_out),
+        }
 
 
 def unsure(item: dict[str, Any]) -> bool:
