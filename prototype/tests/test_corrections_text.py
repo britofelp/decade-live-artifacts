@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
+import judgment as jd  # noqa: E402
 import llm  # noqa: E402
 import names  # noqa: E402
 import privacy as pv  # noqa: E402
@@ -57,6 +58,17 @@ class Text(tj.Env):
         with mock.patch.object(llm.FakeClient, "_send", send):
             return corrections.propose(conn, cut, text, client, choices)
 
+    def about(self, text, about, reply):
+        sent = []
+
+        class Client:
+            def call(self, tier, system, body):
+                sent.append((system, json.loads(body)))
+                return {"ok": True, "text": json.dumps(reply), "model_id": "fake", "error": "", "tokens_in": 1, "tokens_out": 1, "cost_usd": 0}
+        conn = self.db()
+        cut = conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
+        return corrections.propose(conn, cut, text, Client(), about=about), sent
+
     def ref(self, body, name, direction="out"):
         return [i["ref"] for i in body["refs"] if i["name"].startswith(name) and i["direction"] == direction][0]
 
@@ -68,6 +80,42 @@ class Text(tj.Env):
             low = pv.fold(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False))
             for w in REAL:
                 self.assertNotIn(w, low)
+
+
+class About(Text):
+    """The payee is known (an answer to a question): the proposal can land on no other."""
+
+    def test_only_that_payee_is_listed_and_matched(self):
+        self.cut(CUTS[0])
+        rows = jd.resolve(self.db(), CUTS[0], None)
+        key = next(e["dkey"] for e in rows if e["name"].startswith("Person") and e["direction"] == "out")
+        r, sent = self.about("é meu aluguel", {"key": key}, {"op": "reclassify", "ref": "K1", "label": "housing"})
+        self.assertEqual((r["status"], r["params"]), ("proposed", {"key": key, "label": "housing"}))
+        self.assertEqual(len(sent[0][1]["refs"]), 1)
+        self.assertEqual(sent[0][0], corrections.TEXT_SYSTEM + corrections.ABOUT)
+        self.assertEqual({x["key"] for x in r["rows"]}, {e["key"] for e in rows if e["dkey"] == key})
+
+    def test_without_a_payee_the_prompt_is_as_before(self):
+        self.cut(CUTS[0])
+        _, sent = self.about("gastos por categoria", None, {"op": "refuse", "reason": "x"})
+        self.assertEqual(sent[0][0], corrections.TEXT_SYSTEM)
+        self.assertGreater(len(sent[0][1]["refs"]), 1)
+
+    def test_listed_transactions_keep_the_amount_limit_and_other_kinds_are_refused(self):
+        self.cut(CUTS[0])
+        rows = jd.counted_rows(self.db())
+        groups = {}
+        for e in rows:
+            if e["direction"] == "out":
+                groups.setdefault(e["dkey"], []).append(e)
+        g = max(groups.values(), key=lambda g: (len({e["cents"] for e in g}), g[0]["dkey"]))
+        self.assertGreater(len({e["cents"] for e in g}), 1)
+        top, about = max(e["cents"] for e in g), {"tx": [e["key"] for e in g]}
+        r, _ = self.about("o maior é moradia", about, {"op": "reclassify", "ref": "K1", "label": "housing", "min_amount": "%d.%02d" % divmod(top, 100)})
+        self.assertEqual(r["params"]["tx"], sorted(e["key"] for e in g if e["cents"] == top))
+        for reply in ({"op": "track", "theme": "casa", "ref": "K1"}, {"op": "reclassify", "ref": "K1", "label": "salary"}):
+            self.assertEqual(self.about("isso", about, reply)[0]["code"], "invalid")
+        self.assertEqual(self.about("isso", {"key": "nobody"}, {})[0]["code"], "about")
 
 
 class Names(Text):

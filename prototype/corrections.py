@@ -132,6 +132,8 @@ Operations:
   "min_amount": "200.00" (inclusive; for "above 200" use "200.01"); "max_amount": "500.00" (inclusive); "from": "YYYY-MM"; "to": "YYYY-MM".
   average is the average amount per transaction. share_of gives each group as a share of all income (in) or all spending (out), and needs measure sum.
 Use only refs, categories and types from the lists, and no other field. Pick the ref whose direction and type fit the request. If the request is unclear, matches several refs equally, or fits no operation, reply {"op": "refuse", "reason": "<short, in the request's language>"}. Never approximate a request that does not fit. Reply with the JSON object and nothing else."""
+ABOUT = """
+This request answers a question about ONE payee, the only ref in the list: the request says what those transactions are, and does not have to name the payee. Use only reclassify or spread. Reuse a category from the list when one fits the meaning (rent is housing); otherwise a short new label for the purpose, never the sentence itself."""
 TEXT_LIMIT = 150  # refs listed, by value; payees the request names or whose words it uses are listed as well
 MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 LABEL = re.compile(r"^[a-z][a-z_]{1,30}$")
@@ -218,12 +220,14 @@ def view_params(prop, refs, rows, deny):
     return p
 
 
-def _to_args(prop, refs, rows, deny, cut, text):
+def _to_args(prop, refs, rows, deny, cut, text, about=None):
     """Model proposal -> argparse-like namespace for _plan(). Raises CorrectionError on anything off."""
     _need(isinstance(prop, dict), "a resposta do modelo não é um objeto JSON")
     op = prop.get("op")
     _need(op != "refuse", "o modelo não encontrou uma operação que sirva: %s" % str(prop.get("reason", ""))[:200])
     _need(isinstance(op, str) and op in OP_FIELDS, "operação não suportada")
+    _need(not about or op in ("reclassify", "spread"), "a resposta precisa dizer o que é este pagamento. Para outro tipo de "
+          "pedido, use a caixa de correções")
     extra = set(prop) - OP_FIELDS[op]
     _need(not extra, "campo desconhecido: %s" % ", ".join(sorted(map(str, extra)))[:80])
     ref = prop.get("ref")
@@ -248,14 +252,24 @@ def _to_args(prop, refs, rows, deny, cut, text):
                    mcc=",".join(_mccs(prop["mcc"])) if prop.get("mcc") else None)
     _need(ref, "falta dizer qual favorecido")
     key = refs[ref]
-    _need(not key.startswith("label:"), "esse item é um rótulo genérico do cartão, não um favorecido")
+    _need(about or not key.startswith("label:"), "esse item é um rótulo genérico do cartão, não um favorecido")
     target = {"tx": [e["key"] for e in rows if e["dkey"] == key]} if key.startswith("row:") else {"key": key}
+    target = dict(about or target)
     if op == "spread":
         _need(type(prop.get("months")) is int and 2 <= prop["months"] <= 120, "o número de meses precisa ser de 2 a 120")
         _need(prop.get("start") is None or isinstance(prop["start"], str) and MONTH.match(prop["start"]), "mês inicial inválido")
         return _ns(cut, text, correct="spread", months=prop["months"], start=prop.get("start"), **target)
     _need(isinstance(prop.get("label"), str) and LABEL.match(prop["label"]), "categoria inválida")
     lim = {k: brl(_amount(prop[k], k)) for k in ("min_amount", "max_amount") if prop.get(k) is not None}
+    if about:
+        way = {e["direction"] for e in rows if jd.matches(about, e)}
+        ok = jd.CATEGORIES.get(prop["label"], ("", "in out"))[1].split()
+        _need(prop["label"] not in ("unknown", "transfer_person") and way <= set(ok),
+              "a categoria proposta não explica este pagamento")
+        if "tx" in about and lim:  # an amount range is not read together with a list of transactions: apply it here
+            lo, hi = cents(lim.pop("min_amount", "0")), cents(lim.pop("max_amount", "999999999"))
+            target["tx"] = [e["key"] for e in rows if e["key"] in about["tx"] and lo <= e["cents"] <= hi]
+            _need(target["tx"], "nenhuma destas transações está nessa faixa de valor")
     return _ns(cut, text, correct="reclassify", label=prop["label"], **dict(target, **lim))
 
 
@@ -314,12 +328,26 @@ def _refused(code, reason, calls=0):
     return {"status": "refused", "code": code, "reason": reason, "calls": calls}
 
 
-def propose(conn, cut, text, client, choices=()):
+def _resolve_about(mem, rows, deny, last, text, choices, name):
+    """names.resolve when the payee is already known: a name that may be that payee's is that payee's, unasked."""
+    taken, left = [], list(choices)
+    while True:
+        got = names.resolve(mem, rows, deny, last, text, taken)
+        options = [c["choice"] for c in got.get("candidates", ())]
+        pick = name if name in options else left.pop(0) if left and left[0] in options else None
+        if pick is None:
+            return got
+        taken.append(pick)
+
+
+def propose(conn, cut, text, client, choices=(), about=None):
     """One request in plain language. Stores nothing but a pending proposal; never prints, never raises on a bad request.
     -> {"status": "proposed", "id", "kind", "summary", "params", "rows", "rows_total", "preview", "calls": 1}
        {"status": "which_one", "question", "mention", "nth", "candidates": [...], "calls": 0}: call again with the same
            text and choices=[<"choice" of the candidate picked>], one per question, in the order asked
        {"status": "refused", "code", "reason", "calls": 0 or 1}
+    about: the request is about this payee and can land on no other: {"key": <decision key>}, or {"tx": [<ledger keys of
+    one decision key>]} when the bank identifies no payee. Only that payee is listed to the model.
     rows: key, date, month, direction, amount, name (masked), label. preview: totals before and after, the categories and
     category months that move, the view or theme it would add. The preview is computed on an in-memory copy."""
     last = conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
@@ -329,16 +357,20 @@ def propose(conn, cut, text, client, choices=()):
         return _refused("text", "escreva o pedido em até 1000 caracteres")
     mem, led = _copy(conn, last)
     try:
-        return _propose(conn, mem, led, last, cut, text, client, choices)
+        return _propose(conn, mem, led, last, cut, text, client, choices, about)
     finally:
         mem.close()
 
 
-def _propose(conn, mem, led, last, cut, text, client, choices):
+def _propose(conn, mem, led, last, cut, text, client, choices, about):
     rows = jd.resolve(mem, last, None)
     before = analyse(mem, rows, led)
     deny = pv.deny_words(mem)
-    got = names.resolve(mem, rows, deny, last, text, choices)
+    mine = [e for e in rows if jd.matches(about, e)] if about else []
+    if about and len({e["dkey"] for e in mine}) != 1:
+        return _refused("about", "este favorecido não está nos dados deste corte")
+    got = (_resolve_about(mem, rows, deny, last, text, choices, mine[0]["name"]) if about else
+           names.resolve(mem, rows, deny, last, text, choices))
     if "nobody" in got:
         return _refused("no_match", "nenhum favorecido dos seus dados corresponde a \"%s\". Nada foi enviado ao modelo. "
                         "Se não for um nome, escreva de outro jeito." % got["nobody"])
@@ -362,6 +394,9 @@ def _propose(conn, mem, led, last, cut, text, client, choices):
     ranked = sorted(groups, key=lambda k: (-groups[k]["value"], k))
     listed = set(ranked[:TEXT_LIMIT]) | got["keys"]
     listed |= set([k for k in ranked if said & set(pv.tokens(groups[k]["e"]["name"]))][:50])
+    if about:
+        listed = {mine[0]["dkey"]}
+        groups[mine[0]["dkey"]].update(e=mine[0], rows=len(mine))
     refs, items = {}, []
     for n, k in enumerate(sorted(listed), 1):
         e = groups[k]["e"]
@@ -376,7 +411,7 @@ def _propose(conn, mem, led, last, cut, text, client, choices):
     except pv.PrivacyError:
         return _refused("privacy", "a lista de favorecidos não passou no filtro de privacidade. Nada foi enviado ao modelo.")
     try:
-        r = client.call("haiku", TEXT_SYSTEM, body)
+        r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else ""), body)
     except BudgetExceeded as e:
         return _refused("budget", "limite de uso do modelo atingido: %s" % e)
     call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
@@ -394,7 +429,7 @@ def _propose(conn, mem, led, last, cut, text, client, choices):
         _need(r["ok"], "a chamada ao modelo falhou")
         m = re.search(r"\{.*\}", r["text"], re.S)
         prop = json.loads(m.group()) if m else None
-        a = _to_args(prop, refs, rows, deny, cut, text)
+        a = _to_args(prop, refs, rows, deny, cut, text, about)
         p, _ = _plan(mem, a)
         dec.add_correction(mem, last, a.correct, p, None)
         after_rows = jd.resolve(mem, last, None)
