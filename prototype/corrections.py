@@ -25,6 +25,7 @@ import json
 import re
 import sqlite3
 
+import asking
 import chat
 import dates
 import decisions as dec
@@ -540,7 +541,7 @@ def _resolve_about(mem, rows, deny, last, text, choices, name):
         taken.append(pick)
 
 
-def propose(conn, cut, text, client, choices=(), about=None, labels=(), questions=False, turns=()):
+def propose(conn, cut, text, client, choices=(), about=None, labels=(), questions=False, turns=(), chosen=None, again=False):
     """One request in plain language. Stores nothing but a pending proposal; never prints, never raises on a bad request.
     -> {"status": "proposed", "id", "kind", "summary", "params", "rows", "rows_total", "preview", "calls": 1}
        {"status": "which_one", "question", "mention", "nth", "candidates": [...], "calls": 0}: call again with the same
@@ -548,6 +549,8 @@ def propose(conn, cut, text, client, choices=(), about=None, labels=(), question
        {"status": "refused", "code", "reason", "calls": 0 or 1}
        {"status": "question", "id", "plan", "shown", "words", "made", "calls": 1} or {"status": "no_answer", "why", "calls": 1}:
            only with questions=True. Nothing is proposed; the caller computes and writes the answer (questions.py)
+       {"status": "unclear", "id", "about", "options", "calls": 1}: only with questions=True, when the request fits several things
+           (asking.py); no options if again is true, because the person was already asked. chosen: the option picked
        {"status": "changed", ...as proposed}: from confirm, when corrections were added since the preview
     about: the request is about this payee and can land on no other: {"party": <payee and direction>}, narrowed by
     "open" and "over" (see judgment.scoped), or {"tx": [<ledger keys of one decision key>]} when the bank identifies no
@@ -561,12 +564,12 @@ def propose(conn, cut, text, client, choices=(), about=None, labels=(), question
         return _refused("text", say("request.too_long"))
     mem, led = _copy(conn, last)
     try:
-        return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns)
+        return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, chosen, again)
     finally:
         mem.close()
 
 
-def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns):
+def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, chosen=None, again=False):
     rows = jd.resolve(mem, last, None)
     before = analyse(mem, rows, led)
     deny = pv.deny_words(mem)
@@ -581,6 +584,9 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
     if "which" in got:
         return {"status": "which_one", "question": say("which.question", mention=got["which"]),
                 "mention": got["which"], "nth": got["nth"], "candidates": got["candidates"], "calls": 0}
+    if chosen and "key" in chosen:  # the payee picked, by any means of payment, and no other
+        got = dict(got, allowed={e["dkey"] for e in rows if jd.party_key(e["dkey"]) == jd.party_key(chosen["key"])}, unknown=[])
+        got["keys"], nobody = set(got["keys"]) | got["allowed"], None
     basis = _basis(conn)
     made = {"C%d" % n: x for n, x in enumerate(sorted(({e["label"] for e in rows} | set(labels) | {
         x["params"]["label"] for x in dec.corrections(conn, "9999") if x["kind"] == "reclassify"}) - set(jd.CATEGORIES)), 1)}
@@ -633,16 +639,19 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
                 saved["V%d" % (len(saved) + 1)] = x["params"]
     more = dict({"earlier": earlier} if earlier else {}, **({"saved": [dict({"ref": r}, **_as_asked({"view": p}, key_ref, ref_of))
                                                                       for r, p in sorted(saved.items())]} if saved else {}))
+    if chosen:
+        more["chosen"] = asking.in_words(chosen, dict(ref_of, **key_ref))
     body = json.dumps({"request": words, "last_month": last[:7], "refs": items,
                        "categories": sorted(jd.CATEGORIES) + list(made),
                        "types": sorted({e["tx_type"] for e in rows if e["tx_type"]}), **more}, ensure_ascii=False)
     try:
         pv.assert_clean(body, deny, " ".join([words] + [t["request"] for t in earlier] + [
-            w for x in more.values() for t in x for w in t.get("filter", {}).get("words", ())] + [it["name"] for it in items]))
+            w for k in ("earlier", "saved") for t in more.get(k, ()) for w in t.get("filter", {}).get("words", ())] + [it["name"] for it in items]))
     except pv.PrivacyError:
         return _refused("privacy", say("request.list_unsafe"))
     try:
-        r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else ASK + (EARLIER if earlier else "") + (SAVED if saved else "") if questions else "") + (MADE if made else ""), body)
+        tell = ASK + (asking.NO_MORE if again else asking.PROMPT) + (asking.CHOSEN if chosen else "") + (EARLIER if earlier else "") + (SAVED if saved else "")
+        r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else tell if questions else "") + (MADE if made else ""), body)
     except BudgetExceeded as e:
         return _refused("budget", say("request.budget", why=e))
     call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
@@ -670,7 +679,18 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
             prop = dates.put(prop, span)
         elif not span and isinstance(prop, dict) and isinstance(prop.get("filter"), dict):
             prop["filter"] = {k: x for k, x in prop["filter"].items() if k not in ("first_day", "last_day")}  # code saw no days
+        prop = asking.keep(prop, chosen) if chosen else prop
         op = prop.get("op") if questions and not about and isinstance(prop, dict) else None
+        if op == "unclear" and intent.topics(text) and prop.get("about") == "meaning":  # the words themselves say which
+            op, prop = "ask", {"op": "ask", "filter": {"direction": "out"}, "facts": intent.topics(text)}
+        if op == "unclear":
+            if "labels" in prop and isinstance(prop["labels"], list):
+                prop["labels"] = [made.get(x, x) if isinstance(x, str) else x for x in prop["labels"]]
+            known = {e["label"] for e in rows} | set(jd.CATEGORIES)
+            opts = [] if again else asking.options(prop, refs, rows, got["allowed"], known, FACTS)
+            opts = opts if len(opts) > 1 else []
+            pid = store(json.dumps(prop, sort_keys=True), json.dumps({"options": opts, "shown": got["text"]}), "unclear")
+            return {"status": "unclear", "id": pid, "about": prop.get("about"), "options": opts, "calls": 1}
         if op == "no_answer":
             _need(prop.get("why") in WHY_NOT, say("request.no_why"))
             pid = store(json.dumps(prop, sort_keys=True), json.dumps({"shown": got["text"]}), "no_answer")
@@ -689,6 +709,8 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         a = _to_args(prop, refs, rows, deny, cut, text, about, got["allowed"], made, mine)
         if span and span.guessed and a.correct == "view":
             a.view["guessed"] = True
+        if chosen and "tx" in chosen and a.correct in ("reclassify", "spread"):  # the one payment picked
+            a.tx, a.key, a.party, a.tx_type, a.min_amount, a.max_amount = [chosen["tx"]], None, None, None, None, None
         out = _preview(mem, rows, led, before, a, last)
     except (CorrectionError, ValueError, TypeError) as e:
         pid = store(r["text"], None, "refused")

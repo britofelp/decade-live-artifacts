@@ -266,7 +266,7 @@ function vChat(d) {
     if (m.status === "proposed") return m.state === "proposed"
       ? box(m.asked && h("p", {class: "note"}, t("app.chat.as_change")), proposal(m, !!C.wait, y => decide(m, m.n, y)))
       : box(h("div", {class: "prop"}, h("h3", {lang}, m.title), h("p", {lang}, m.text), m.state === "confirmed" ? kept(!!m.block, m.cut) : h("p", {class: "note"}, t("app.chat.discarded"))));
-    if (m.status === "which_one") return box(h("p", {lang}, m.question), m.candidates.map(c => h("button", {lang, class: "pick" + (m.picked === c.choice ? " on" : ""), type: "button", disabled: !!m.picked || !!C.wait, onclick: () => pick(m, c)}, c.name, h("small", {}, c.facts))), !m.picked && h("p", {class: "note"}, t("app.not_sent")));
+    if (m.status === "which_one") return box(h("p", {lang}, m.question), m.candidates.map(c => h("button", {lang, class: "pick" + (m.picked === c.choice ? " on" : ""), type: "button", disabled: !!m.picked || !!C.wait, onclick: () => pick(m, c)}, c.name, c.facts && h("small", {}, c.facts))), !m.picked && !m.sent && h("p", {class: "note"}, t("app.not_sent")));
     if (m.status !== "answer") return box(h("p", {lang}, m.reason), m.status === "refused" && h("p", {class: "note"}, t("app.chat.nothing")));
     const mons = within(l, () => (m.months || []).map(x => h("tr", {}, h("td", {}, cap(monthL(x.m)) + (x.partial ? "*" : "")), h("td", {}, brl(x.cents))))), nums = m.numbers.map(x => h("tr", {}, h("td", {}, x.name), h("td", {}, x.value)));
     const G = m.suggest, p = (m.months || []).filter(x => x.partial);

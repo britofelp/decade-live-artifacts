@@ -849,7 +849,7 @@ def token(conn, pid):
     return ref("|".join(map(str, (pid, holder) + row))) if row else None
 
 
-def propose(store, cut, text, client, choices=(), about=None, questions=False, turns=()):
+def propose(store, cut, text, client, choices=(), about=None, questions=False, turns=(), chosen=None, again=False):
     """corrections.propose on a copy that stops at the cut; then the model call and the proposal go to the UI's own store,
     even when the reply was refused, so every prompt and its cost stay on record. Returns the engine's reply."""
     corrections._proposals(store)
@@ -857,7 +857,7 @@ def propose(store, cut, text, client, choices=(), about=None, questions=False, t
     try:
         calls, props = _last(ws, "llm_calls"), _last(ws, "correction_proposals")
         try:
-            r = corrections.propose(ws, cut, text, client, choices, about=about, questions=questions, turns=turns, labels=[
+            r = corrections.propose(ws, cut, text, client, choices, about=about, questions=questions, turns=turns, chosen=chosen, again=again, labels=[
                 c["params"]["label"] for c in dec.corrections(store, "9999") if c["kind"] == "reclassify"])
         finally:
             ids = {}
@@ -868,7 +868,7 @@ def propose(store, cut, text, client, choices=(), about=None, questions=False, t
                                     row[1:-1] + (ids.get(row[-1]),)).lastrowid
                 _basis(store, pid, basis)
             store.commit()
-        if r["status"] in ("question", "no_answer"):
+        if r["status"] in ("question", "no_answer", "unclear"):
             r = dict(r, id=pid)
         if r["status"] == "proposed":
             r = dict(r, id=pid, token=token(store, pid))
@@ -984,6 +984,13 @@ def days_note(v, p, keys, given=None):
 def notes(v, p, keys, given=None):
     """The sentences a view needs beside its filter: on a range of days, or on one-off payments."""
     return (days_note(v, p, keys, given) if "first_day" in p else []) + ([say("view.one_off")] if p.get("one_off") else [])
+
+
+def which_facts(hit):
+    """How a payee or category is told from the others offered beside it: rows, money each way, the last date."""
+    way = lambda d: brl_pt(sum(e["cents"] for e in hit if e["direction"] == d))  # noqa: E731
+    return say("which.facts", rows=texts.many("word.rows", len(hit)), inn=way("in"), out=way("out"),
+               date=texts.date(texts.now(), max(e["date"] for e in hit)))
 
 
 def filter_pt(v, kind, p):
