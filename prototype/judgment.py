@@ -1,0 +1,375 @@
+"""Judgment layer: decision keys, rules, the Haiku -> Sonnet cascade, replay. Assumes D-001 (proposed).
+
+Key, from the row alone (never from order or other rows), for every counted (posted, non-mirror) row:
+  id:<hash>|type|dir           structured counterparty id present (account rows)
+  desc:<hash>|type|dir         account row without id: words of the descriptor, digits dropped
+  merchant:<hash>|mcc|type|dir card row with a merchant descriptor
+  label:<text>|mcc|type|dir    card row whose descriptor is a generic category label. A class, NOT a payee: it can
+                               carry a category, but a correction on it is refused (it would hit unrelated payees)
+  row:<hash>                   nothing identifies the payee ("Pix", no id; generic label without MCC): never merged
+  fx|dir, loan_release         FX operations and unmatched loan releases
+  tx:<ledger key>              a user decision on one transaction; outranks the decision on the row's key
+Order for a key: user correction, stored decision, rule, Haiku in batches, Sonnet for items Haiku is unsure of,
+else `unknown` with a reason. A stored decision is replayed; it is superseded only by the user, or by new evidence
+that the counterparty is the account holder (the bank labels a transfer with that id "mesmo titular").
+Transfers to or from a person are `transfer_person`: the rule never asserts rent, loan or family.
+"""
+import json
+import statistics
+
+import decisions as dec
+import privacy as pv
+
+CATEGORIES = {  # label: (meaning, directions allowed)
+    "salary": ("payroll", "in"),
+    "investment_yield": ("interest, dividends, yield received", "in"),
+    "refund_cashback": ("refund, chargeback or cashback", "in"),
+    "other_income": ("other money in from a company with a clear purpose", "in"),
+    "transfer_person": ("transfer with a person; purpose not stated", "in out"),
+    "own_transfer": ("between the holder's own accounts", "in out"),
+    "investment_move": ("money put into or taken out of investments", "in out"),
+    "card_bill": ("card bill payment that matched no bill in the data", "out"),
+    "fx_remittance": ("currency exchange operation", "in out"),
+    "loan_payment": ("loan or financing instalment", "out"),
+    "housing": ("rent, condominium, home repair", "out"),
+    "utilities_telecom": ("power, water, gas, phone, internet", "out"),
+    "groceries": ("supermarket, bakery, convenience food", "out"),
+    "restaurants": ("restaurants, bars, delivery", "out"),
+    "transport": ("taxi, apps, fuel, parking, tolls, public transport, vehicle costs", "out"),
+    "travel": ("airlines, hotels, agencies, car rental", "out"),
+    "health": ("pharmacy, doctors, hospitals", "out"),
+    "education": ("schools, courses", "out"),
+    "shopping": ("goods: clothes, electronics, home, gifts, books, pet shops", "out"),
+    "leisure_subscriptions": ("entertainment, sport, streaming, software, digital goods", "out"),
+    "services": ("personal and professional services", "out"),
+    "insurance": ("insurance premiums", "out"),
+    "taxes_fees": ("taxes, bank fees, interest charged, card fees, IOF", "out"),
+    "cash": ("cash withdrawal or deposit", "in out"),
+    "unknown": ("not determinable from the evidence", "in out"),
+}
+INTERNAL = ("own_transfer", "investment_move", "card_bill", "fx_remittance")  # moves, not income or spending
+TRANSFER_TYPES = ("PIX", "TED", "DOC", "TRANSFERENCIA_MESMA_INSTITUICAO", "DEPOSITO")
+VAGUE_CARD = {"", "outros", "comercio", "compra", "pagamento", "servico", "servicos"}
+BATCH = 40
+INCOME_TYPES = {"FOLHA_PAGAMENTO": "salary", "PORTABILIDADE_SALARIO": "salary"}
+
+
+def _mcc_table():
+    t = {}
+    for label, spec in {
+        "groceries": "5411 5422 5441 5451 5462 5499", "restaurants": "5811-5814",
+        "transport": "4111 4112 4121 4131 4784 5511 5521 5531-5533 5541 5542 5571 7523 7531 7534 7535 7538 7542 7549",
+        "travel": "3000-3350 3351-3441 3501-3999 4411 4511 4582 4722 7011 7012 7512 7513",
+        "utilities_telecom": "4812 4814 4816 4899 4900",
+        "health": "4119 5047 5122 5912 5975 5976 8011 8021 8031 8041-8043 8049 8050 8062 8071 8099",
+        "education": "8211 8220 8241 8244 8249 8299 8351",
+        "shopping": "5200 5211 5231 5251 5261 5300 5309-5311 5331 5399 5611 5621 5631 5641 5651 5655 5661 5681 5691 5697-5699 "
+                    "5712-5714 5718 5719 5722 5732-5735 5921 5931 5932 5937 5940-5950 5970-5973 5977 5978 5992-5995",
+        "leisure_subscriptions": "5815-5818 5968 7372 7829 7832 7841 7911 7922 7929 7932 7933 7941 7991-7999",
+        "services": "742 7210 7211 7216 7217 7221 7230 7251 7296-7298", "insurance": "5960 6300",
+        "taxes_fees": "9211 9222 9311", "cash": "6010 6011",
+    }.items():
+        for part in spec.split():
+            lo, _, hi = part.partition("-")
+            for m in range(int(lo), int(hi or lo) + 1):
+                t[str(m)] = label
+    return t
+
+
+MCC = _mcc_table()
+
+SYSTEM = """You label groups of bank transactions from Brazil for a cashflow report. Each item is one group with one counterparty or merchant type. Descriptors are in Portuguese; names of people have been removed on purpose, and "name_withheld" means you must judge from the other fields only.
+Use exactly one label from this list, and only labels whose direction fits the item:
+%s
+Confidence: "high" when the descriptor or MCC settles it, "medium" when it is the most likely reading, "low" when you would be guessing. Use "unknown" when the fields do not say what the money was for: a visible unknown is better than a wrong label. Never infer rent, loan or family from amounts or timing.
+Reply with JSON only, no prose and no code fence: {"items":[{"i":<item number>,"label":"<label>","confidence":"high|medium|low","reason":"<at most 12 words>"}]} with every item exactly once.""" % (
+    "\n".join("- %s (%s): %s" % (k, d.replace(" ", "/"), m) for k, (m, d) in CATEGORIES.items()))
+
+
+# ------------------------------------------------------------------------------------------ keys
+def decision_key(kind, key, direction, tx_type, descriptor, cp_id, mcc):
+    tail = "%s|%s" % (tx_type or "-", direction)
+    if kind == "fx_op":
+        return "fx|" + direction
+    if kind == "loan_release":
+        return "loan_release"
+    toks = pv.tokens(descriptor)
+    text = " ".join(toks)
+    generic = not pv.unknown_words(toks)
+    if kind == "account":
+        if pv.digits(cp_id).strip("0"):
+            return "id:%s|%s" % (pv.short_hash(pv.digits(cp_id)), tail)
+        if generic and set(toks) <= pv.PAYMENT_WORDS:
+            return "row:" + pv.short_hash(key)
+        return "desc:%s|%s" % (pv.short_hash(text), tail)
+    brand = generic and any(t in pv.BRANDS for t in toks)
+    if generic and not brand:
+        if not mcc and (text in VAGUE_CARD or text == "comercio geral"):
+            return "row:" + pv.short_hash(key)
+        return "label:%s|%s|%s" % (text, mcc or "-", tail)
+    return "merchant:%s|%s|%s" % (pv.short_hash(text), mcc or "-", tail)
+
+
+ROW_COLS = ("key", "kind", "date", "month", "direction", "cents", "tx_type", "descriptor", "cp_id", "cp_person", "mcc",
+            "fx_check", "raw_id")
+
+
+def counted_rows(conn):
+    out = []
+    for r in conn.execute("SELECT %s FROM ledger_entries WHERE counted=1 ORDER BY date, key" % ", ".join(ROW_COLS)):
+        e = dict(zip(ROW_COLS, r))
+        e["dkey"] = decision_key(e["kind"], e["key"], e["direction"], e["tx_type"], e["descriptor"], e["cp_id"], e["mcc"])
+        out.append(e)
+    return out
+
+
+def display(conn, e, deny, cut):
+    """Masked counterparty name for outputs (D-008)."""
+    if e["kind"] == "fx_op":
+        return "Currency exchange"
+    if e["kind"] == "loan_release":
+        return "Loan payment"
+    cls, safe = pv.classify(e["kind"], e["descriptor"], e["cp_id"], e["cp_person"], deny)
+    if cls in ("person", "withheld"):
+        ref = pv.digits(e["cp_id"]) or " ".join(pv.tokens(e["descriptor"]))
+        return dec.pseudonym(conn, "person" if cls == "person" else "business", pv.short_hash(ref), cut)
+    return safe or "no description"
+
+
+# ------------------------------------------------------------------------------------------ rules (zero calls)
+def holder_ids(conn):
+    """Counterparty ids the bank itself marks as the holder's: a transfer descriptor saying 'mesmo titular'."""
+    out = set()
+    for d, i in conn.execute("SELECT descriptor, cp_id FROM ledger_entries WHERE kind='account' AND cp_id IS NOT NULL"):
+        toks = pv.tokens(d)
+        if pv.digits(i) and any(a in ("mesmo", "mesma") and b.startswith("titular") for a, b in zip(toks, toks[1:])):
+            out.add(pv.digits(i))
+    return out
+
+
+def rule(rows, holders, deny):
+    """-> (label, confidence, reason) or None. Plain code over structured fields and bank vocabulary."""
+    e = rows[0]
+    out, typ, mcc = e["direction"] == "out", e["tx_type"] or "", e["mcc"]
+    toks = pv.tokens(e["descriptor"])
+    has = lambda *w: any(t in toks for t in w)  # noqa: E731
+    if e["kind"] == "fx_op":
+        return "fx_remittance", "high", "exchange operation"
+    if e["kind"] == "loan_release":
+        return "loan_payment", "high", "loan payment listed by the lender"
+    if e["kind"] == "card":
+        if not out:
+            return "refund_cashback", "high", "credit on the card that is not a bill payment"
+        if typ == "TARIFA" or has("iof", "anuidade"):
+            return "taxes_fees", "high", "card fee or tax by type or descriptor"
+        if sum(1 for r in rows if r["fx_check"] == "tax_sized") * 2 > len(rows):
+            return "taxes_fees", "medium", "foreign rows whose BRL value is the size of the IOF tax"
+        if mcc in MCC:
+            return MCC[mcc], "high", "MCC %s" % mcc
+        if e["dkey"].startswith("row:"):
+            return "unknown", "low", "generic label and no MCC: nothing identifies the merchant"
+        return None
+    if pv.digits(e["cp_id"]) in holders or any(a in ("mesmo", "mesma") and b.startswith("titular")
+                                               for a, b in zip(toks, toks[1:])):
+        return "own_transfer", "high", "bank marks this counterparty as the same holder"
+    if typ in INCOME_TYPES and not out:
+        return INCOME_TYPES[typ], "high", "transaction type " + typ
+    if typ == "RENDIMENTO_APLIC_FINANCEIRA" and not out:
+        return "investment_yield", "high", "transaction type " + typ
+    if typ == "RESGATE_APLIC_FINANCEIRA":
+        return "investment_move", "high", "transaction type " + typ
+    if typ in ("ENCARGOS_JUROS_CHEQUE_ESPECIAL", "TARIFA_SERVICOS_AVULSOS") or (out and has("iof", "tarifa")):
+        return ("taxes_fees" if out else "refund_cashback"), "high", "bank charge by type or descriptor"
+    if out and has("seguro", "seguros"):
+        return "insurance", "high", "descriptor says insurance"
+    if typ == "OPERACAO_CREDITO" and out:
+        return "loan_payment", "high", "transaction type " + typ
+    if typ == "SAQUE" or (typ == "DEPOSITO" and has("dinheiro")):
+        return "cash", "high", "transaction type " + typ
+    if has("cashback", "estorno", "devolucao", "reembolso") and not out:
+        return "refund_cashback", "high", "descriptor says refund or cashback"
+    if typ == "OUTROS":
+        if not out and has("dividendos", "dividendo", "juros", "jcp", "rendimento", "rendimentos", "remuneracao", "remuner"):
+            return "investment_yield", "high", "descriptor says yield"
+        if has("aplicacao", "resgate", "cdb", "rdb", "lci", "lca", "cor", "corretora", "btc", "caixinha", "cotas", "fidc", "previdencia",
+               "brasilprev"):
+            return "investment_move", "high", "descriptor says investment or brokerage"
+    cls, _ = pv.classify("account", e["descriptor"], e["cp_id"], e["cp_person"], deny)
+    if cls == "person" and typ in TRANSFER_TYPES:
+        return "transfer_person", "high", "transfer with a person; purpose not stated"
+    if out and "cartao" in toks and has("pagamento", "fatura") and typ == "CARTAO":
+        return "card_bill", "medium", "card payment with no matching bill payment"
+    if e["dkey"].startswith("row:"):
+        return "unknown", "low", "generic descriptor and no counterparty id"
+    return None
+
+
+# ------------------------------------------------------------------------------------------ model payload
+def amount_band(c):
+    for lim, name in ((5000, "under 50"), (20000, "50-200"), (100000, "200-1000"), (500000, "1000-5000")):
+        if c < lim:
+            return name
+    return "over 5000"
+
+
+def cadence(rows):
+    months = sorted({r["month"] for r in rows})
+    if len(rows) == 1:
+        return "once"
+    if len(months) >= 3 and len(rows) <= 1.5 * len(months):
+        return "about monthly"
+    return "several in one month" if len(months) == 1 else "irregular"
+
+
+def payload(conn, i, rows, deny, cut):
+    e = rows[0]
+    cls, safe = pv.classify(e["kind"], e["descriptor"], e["cp_id"], e["cp_person"], deny)
+    it = {"i": i, "source": e["kind"], "type": e["tx_type"], "direction": e["direction"],
+          "amount_band": amount_band(statistics.median(r["cents"] for r in rows)), "count": len(rows),
+          "cadence": cadence(rows)}
+    if safe:
+        it["descriptor"] = safe
+    if cls in ("person", "withheld"):
+        it["name_withheld"] = display(conn, e, deny, cut).split(" (")[0]
+    if e["mcc"]:
+        it["mcc"] = e["mcc"]
+    return it
+
+
+def parse_reply(text, items):
+    """Strict check. -> {i: (label, confidence, reason)}; None if the reply as a whole is unusable. An item that is
+    missing, repeated or malformed is left out. One surrounding code fence is tolerated."""
+    t = text.strip()
+    if t.startswith("```") and t.endswith("```"):
+        t = t.strip("`").strip()
+        t = t[4:] if t.startswith("json") else t
+    try:
+        got = json.loads(t)["items"]
+        assert isinstance(got, list)
+    except (ValueError, KeyError, TypeError, AssertionError):
+        return None
+    dirs, out, seen = {it["i"]: it["direction"] for it in items}, {}, set()
+    for g in got:
+        if not isinstance(g, dict) or not isinstance(g.get("i"), int) or g["i"] not in dirs:
+            continue
+        if g["i"] in seen:
+            out.pop(g["i"], None)
+            continue
+        seen.add(g["i"])
+        lab, conf, why = g.get("label"), g.get("confidence"), g.get("reason")
+        if (isinstance(lab, str) and lab in CATEGORIES and dirs[g["i"]] in CATEGORIES[lab][1].split()
+                and conf in ("high", "medium", "low") and isinstance(why, str)):
+            out[g["i"]] = (lab, conf, why[:160])
+    return out
+
+
+def ask(conn, client, tier, keyed, deny, cut):
+    """One batch, at most two attempts (one retry on a failed or unusable reply). -> {key: (label, conf, reason, call)}."""
+    items = [payload(conn, i + 1, rows, deny, cut) for i, (_, rows) in enumerate(keyed)]
+    body = json.dumps(items, ensure_ascii=False)
+    pv.assert_clean(body, deny)
+    prompt = "Items:\n" + body
+    fields = json.dumps(sorted({k for it in items for k in it}))
+    parsed, call = None, None
+    for _ in range(2):
+        r = client.call(tier, SYSTEM, prompt)
+        call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
+                            " tokens_in, tokens_out, cost_usd) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                            (cut, tier, r["model_id"], fields, len(items), prompt, r["text"], int(r["ok"]), r["error"],
+                             r["tokens_in"], r["tokens_out"], r["cost_usd"])).lastrowid
+        conn.commit()
+        parsed = parse_reply(r["text"], items) if r["ok"] else None
+        if parsed is not None:
+            break
+    bad = ("unknown", "low", "invalid model reply")
+    return {k: (parsed or {}).get(i + 1, bad) + (call,) for i, (k, _) in enumerate(keyed)}
+
+
+# ------------------------------------------------------------------------------------------ user corrections
+def matches(params, e):
+    """Does a reclassify / spread / track target cover this row? All given conditions must hold."""
+    if "tx" in params:
+        return e["key"] in params["tx"]
+    if "key" in params and e["dkey"] != params["key"]:
+        return False
+    if "words" in params and not set(params["words"]) <= set(pv.tokens(e["descriptor"])):
+        return False
+    if "mcc" in params and e["mcc"] not in params["mcc"]:
+        return False
+    if "type" in params and e["tx_type"] != params["type"]:
+        return False
+    if "direction" in params and e["direction"] != params["direction"]:
+        return False
+    return params.get("min_cents", 0) <= e["cents"] <= params.get("max_cents", 10 ** 15)
+
+
+def apply_user(conn, rows, cut):
+    """Turn reclassify corrections into user decisions, including for rows and keys first seen at this cut."""
+    cors = [c for c in dec.corrections(conn, cut) if c["kind"] == "reclassify"]
+    want = {}
+    for c in cors:  # later corrections win
+        p = c["params"]
+        per_row = any(k in p for k in ("tx", "min_cents", "max_cents"))
+        for e in rows:
+            if matches(p, e):
+                # a class or row key never carries a payee decision, so those rows are corrected one by one
+                one = per_row or e["dkey"].startswith(("label:", "row:"))
+                want.setdefault("tx:" + e["key"] if one else e["dkey"], {"rows": []}).update(c=c)
+                want["tx:" + e["key"] if one else e["dkey"]]["rows"].append(e["key"])
+    for key in sorted(want):
+        c, cur = want[key]["c"], dec.active(conn, key, cut)
+        if not cur or (cur["correction"] or 0) < c["id"]:
+            dec.record(conn, key, c["params"]["label"], "high", "user correction #%d" % c["id"], want[key]["rows"],
+                       "user", cut, cur and cur["id"], None, c["id"])
+
+
+# ------------------------------------------------------------------------------------------ resolve one cut
+def resolve(conn, cut, client=None):
+    """Decide every unseen key, replay the rest. -> rows with label, decision id and masked name."""
+    rows = counted_rows(conn)
+    deny, holders = pv.deny_words(conn), holder_ids(conn)
+    names = [display(conn, e, deny, cut) for e in rows]
+    apply_user(conn, rows, cut)
+    groups = {}
+    for e in rows:
+        groups.setdefault(e["dkey"], []).append(e)
+    todo = []
+    for key in sorted(groups):
+        g = groups[key]
+        cur = dec.active(conn, key, cut)
+        refs = [e["key"] for e in g]
+        if cur:
+            if (cur["source"] != "user" and cur["label"] != "own_transfer" and g[0]["kind"] == "account"
+                    and pv.digits(g[0]["cp_id"]) in holders):
+                dec.record(conn, key, "own_transfer", "high", "new evidence: bank marks this counterparty as the same "
+                           "holder", refs, "rule", cut, cur["id"])
+            continue
+        hit = rule(g, holders, deny)
+        if hit:
+            dec.record(conn, key, hit[0], hit[1], hit[2], refs, "rule", cut)
+        else:
+            todo.append((key, g))
+    if client:
+        for tier, nxt in (("haiku", "sonnet"), ("sonnet", None)):
+            unsure = []
+            for b in range(0, len(todo), BATCH):
+                batch = todo[b:b + BATCH]
+                res = ask(conn, client, tier, batch, deny, cut)
+                for key, g in batch:
+                    label, conf, why, call = res[key]
+                    if why == "invalid model reply" or conf != "low":
+                        pass
+                    elif nxt:
+                        unsure.append((key, g))
+                        continue
+                    else:
+                        label, why = "unknown", "both models unsure: " + why
+                    model = conn.execute("SELECT model_id FROM llm_calls WHERE id=?", (call,)).fetchone()[0]
+                    dec.record(conn, key, label, conf, why, [e["key"] for e in g], model, cut, None, call)
+            todo = unsure
+    conn.commit()
+    for e, name in zip(rows, names):
+        d = dec.active(conn, "tx:" + e["key"], cut) or dec.active(conn, e["dkey"], cut)
+        e["name"] = name
+        e["label"], e["decision"], e["source"] = (d["label"], d["id"], d["source"]) if d else ("unknown", None, "none")
+    return rows

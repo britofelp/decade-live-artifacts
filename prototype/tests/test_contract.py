@@ -106,9 +106,9 @@ class WarmCheckCanFail(unittest.TestCase):
         real = run.render
         calls = []
 
-        def flaky(conn, user, cut, led):
+        def flaky(*a):
             calls.append(1)
-            return real(conn, user, cut, led) + ("<!-- %d -->" % len(calls))
+            return real(*a) + ("<!-- %d -->" % len(calls))
 
         with mock.patch.object(run, "render", flaky):
             rc, out = quiet_main(self.args + ["--warm-check", "--cut", C2])

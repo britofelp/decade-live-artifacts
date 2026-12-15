@@ -1,0 +1,6 @@
+{
+  "default": "services",
+  "labels": {"pix enviado zorblat pagamentos ltda": "shopping", "pix enviado quuxmart comercio ltda": "groceries"},
+  "low": ["pix enviado flimflam servicos ltda", "pix enviado gnarl solucoes ltda"],
+  "low_sonnet": ["pix enviado gnarl solucoes ltda"]
+}
