@@ -70,16 +70,30 @@ scoring: the perfect ones must score full marks, and each faulty one must lose o
 ## How the key was checked
 - Invented users: labels typed by hand next to each row, then rows and totals recomputed from the raw files by
   `second_route.py` and by the project's ledger. All three agree at all four cuts.
-- Provided users: the key comes from `second_route.py`, which shares no code with the ledger. Both agree on every counted
-  row and monthly total.
+- Provided users: the key comes from `second_route.py`, which shares no code with the ledger. Both agree on every named
+  row and every monthly total in the key but one: U1's December 2025 spending, where the ledger was R$ 0.78 too high
+  (below).
 - Request answers are found again by name, amount and date instead of by tag.
 
 ### One bank, two ids for one purchase (U3)
 The ledger leaves out bill-only card rows that repeat a purchase under another id: 73, 108 and 146 rows by the end of
 October, November and December 2025. **The ledger is right.** All 146 are on one card, whose bill and card list share no
 id at all. Each has one partner with the same card, name, cents, currency and day, and 145 of 146 have the same time.
-Moving one list by a day, a week or a month finds no pairs, so it is not chance. Both readers now agree on every row for
-all three users up to August 2026.
+Moving one list by a day, a week or a month finds no pairs, so it is not chance. Both readers agree on every card and
+account row for all three users up to August 2026.
+
+### Changes to the key
+**2026-12-15, before any engine had run: U1's December 2025 spending, R$ 256,934.63 to R$ 256,933.85.**
+- What was wrong: the key counted an overdraft charge of R$ 0.78 twice, once from the overdraft contract (1 December) and
+  once as the account debit (2 December). The ledger does the same, so the two routes agreed on a shared mistake.
+- Who found it: the key's author reported it for January's rows only and wrongly called it outside the benchmark's
+  months; another agent found the December one; the author then confirmed it from the raw rows.
+- Evidence: all five charges on that contract (December 2025 to March 2026) have a debit the next day, equal to the cent,
+  that the bank names as overdraft interest or IOF.
+- Changed: that total in `a01` and `a05`, the matching in `second_route.py`, and counting rule 7 in `contract.py`, which now
+  names overdraft charges. `check_key.py` allows the ledger exactly this R$ 0.78 and nothing else.
+- Looked for elsewhere: U2 has no such charges, U3's contract rows are mortgage instalments, and the invented users'
+  are car loan instalments. All of those already count once.
 
 ## Answers I am less sure of
 - **U3 spending in August and September 2025 is left out.** The two copies of some purchases have posting dates two days
