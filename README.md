@@ -34,7 +34,7 @@ python3 prototype/ui.py --model claude     # needs the Claude Code command line,
 
 Ask a question and you get an answer in words, with the numbers used, the filter, a link to the transactions and what could change it. Code computes every number; Claude picks which ones and writes the sentences, and a sentence with a digit that is not in those numbers is thrown away. A projection is only the recent average carried on, and is withheld when the months vary too much. Ask for a change or a view and you get a proposal: the transactions and totals before and after, then confirm or discard. There is one conversation per person; it is kept, and follow-ups like "and in June?" work.
 
-Claude is off by default, and is called only when you send a message. It gets your text and your last four messages with people's names replaced by pseudonyms, the list of payees (masked), categories and transaction types, and, to word an answer, the totals computed for it. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (900 calls, US$12).
+Claude is off by default, and is called only when you send a message or answer a question in a sentence. It gets your text and up to four of your earlier requests, with people's names replaced by pseudonyms, plus a list of payees (people masked, companies by name), your saved views, categories and transaction types. To word an answer, it also gets the figures code computed for it. Those are exact amounts, and can include single transactions. [What Claude sees](#where-the-data-goes) has the details. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (900 calls, US$12).
 
 ## How it works
 
@@ -76,7 +76,7 @@ The tests use invented data too. They need [uv](https://docs.astral.sh/uv/), whi
 uv run pytest -n auto     # a few seconds
 ```
 
-**2. Add the exports.** They are personal data, so `data/` is git-ignored and not in this repo. Use this layout, with exactly one folder at each `<uuid>` level:
+**2. Add the exports.** They are mocked data, and are not in this repo yet (`data/` is git-ignored). Use this layout, with exactly one folder at each `<uuid>` level:
 
 ```
 data/openfinance/openfinance-1/connection_raw_snapshot/br:openfinance:connection/<uuid>/<uuid>/
@@ -140,6 +140,8 @@ Other corrections:
 
 Each also needs `--user` and `--cut` (the latest month run). Ledger keys come from `--trace`. Run the month again to apply the correction.
 
+A fifth kind, `view`, is a table you ask for, such as "spending on restaurants by month". It has a filter, a grouping and a measure, is recomputed every month, and never changes a total. It is proposed only from plain language, on the page or with the command below.
+
 In plain language, with a model: `--correct-text "<your words>" --model claude` prints a proposed correction, and `--confirm <id>` stores it.
 
 **6. Check determinism.**
@@ -154,7 +156,7 @@ python3 prototype/run.py --user 1 --warm-check --cut 2026-08-31    # runs the mo
 |---|---|---|
 | **Cheap re-runs** | Only payees and transaction kinds not seen before can reach the model. Paragraphs are cached until their numbers change. | Sonnet is about 90% of the cost, because Haiku is unsure about half of its items. |
 | **Determinism** | Decisions are replayed, never asked again. A label changes only through a new record in the log. | A wrong label is as stable as a right one, until someone corrects it. |
-| **Flexibility** | Four kinds of correction, stored once and applied to past and future rows. New labels and themes are allowed. | A correction that fits none of the four is refused. |
+| **Flexibility** | Five kinds of correction, stored once and applied to past and future rows: relabel, spread, cancel, track a theme, and `view`, a custom table that changes no total. New labels and themes are allowed. | A request that fits none of the five is refused. |
 | **Verifiability** | Raw responses are kept unchanged. Every total traces to rows, decisions and the original response. | The check on the paragraphs covers digits, not meaning. |
 
 And the task requirements:
@@ -214,10 +216,10 @@ These would defeat the current design:
 
 - **Splitting one payment**, such as the dog's share of a supermarket purchase. The data has one amount and no items.
 - **Cancelling two different amounts**, such as a partial refund. It is refused.
-- **Undoing** a spread, a cancellation or a theme. A label can be replaced, but these three cannot be undone yet.
+- **Undoing** a spread, a cancellation, a theme or a view. A label can be replaced, but these four cannot be undone one by one yet.
 - **Changing the report itself**, such as a new section or another way of counting. The report's structure is code.
-- **Naming a person in plain-language text.** The privacy filter refuses to send it. Use the typed command, which stays on your machine.
-- **In plain-language text, a small payee.** The model sees only the 150 largest by value.
+- **Naming someone who is not in the data, in plain-language text.** A name that matches a payee is swapped for its pseudonym before anything is sent. A name that matches nobody stops the request. The typed command never calls Claude.
+- **In plain-language text, a small payee you only hint at.** Claude gets the 150 largest payees by value, plus those the request names or whose words it uses.
 
 A refused correction changes nothing and says why.
 
@@ -236,12 +238,27 @@ The design makes this possible because judgment is data. Each decision is a stor
 
 ## Where the data goes
 
-- **Raw data goes only to Anthropic.** Claude Code agents read the exports while building this. The prototype itself sends only what a decision needs.
-- **The prototype withholds** names of people, anything that might be one, the account holder's details, and any word containing digits, such as a CPF. The model sees the type, the merchant category code and an amount range instead. Report paragraphs are written from totals and labels only.
-- **Any other provider or web tool** gets a text only if it first passes a [privacy check](docs/process/scripts/privacy_gate.py). If it fails, nothing is sent.
-- **`data/` and `runs/` are never committed.**
+The exports are mocked. Masking names is a feature of the product, so it is built as if they were not.
 
-**One incident.** U1's account-holder name got past the filter, because it was part of a company-style description. It was in 3 distinct prompts, sent 5 times in all, only to Anthropic. The holder's details are now masked before any prompt is built, and the stored copies of those prompts were blanked. A later scan found no holder values in the prompts or pages of the main runs. One gap remains: a sole trader whose name looks like a company name, and who is not known from elsewhere in the data, could still be sent.
+**What Claude sees.** The product calls it in four places:
+
+| Call | What is sent |
+|---|---|
+| Label a payee | Transaction type, direction, merchant code, an amount range, how many rows and how often, and the bank's description if it passes the filter |
+| Write a report paragraph | Exact totals, counts, shares, months and category names, including any you made. No payee names and no list of transactions |
+| Read a request in plain language | Your text with names swapped for pseudonyms, and a list of payees with type, direction, category and number of rows. On the page, also earlier requests and saved views |
+| Word an answer in the chat | Your question, up to two earlier ones, and the exact amounts code computed for it. These can include single transactions and the largest payees, with people masked |
+
+- **Withheld:** names of people, anything that might be one, the account holder's details, account numbers, transaction ids and the bank's raw replies. Those payees appear as "Person A" or "Business A". Names the filter recognises as companies are sent.
+- **Digits:** any word with a digit is dropped from a bank description. In your own text, a number that looks like a CPF stops the request, and other numbers, such as an amount, are sent.
+- **A last check** runs on the text before every label, request and answer call, and stops the call if a listed name or a CPF-like number is still there.
+- **The comparison of approaches** (`prototype/engines.py`, not part of the product) sends more, because some approaches need it: transactions with their amounts and dates, with people masked the same way.
+
+**While building this**, Claude Code agents read the exports. Any other provider or web tool gets a text only if it first passes a [privacy check](docs/process/scripts/privacy_gate.py). `data/` and `runs/` are not in this repo.
+
+**One incident.** The mocked account holder's name for U1 got past the filter, because it was part of a company-style description. It was in 3 distinct prompts, sent 5 times in all, only to Anthropic. The holder's details are now masked before any prompt is built, and the stored copies of those prompts were blanked. A later scan found no holder values in the prompts or pages of the main runs.
+
+**Two gaps remain.** A sole trader whose name looks like a company's, and who is not known from elsewhere in the data, could still be sent. So could a name typed in lower case that is in no list and on no transaction.
 
 ## Known limits
 

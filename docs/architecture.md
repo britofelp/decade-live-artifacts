@@ -104,14 +104,14 @@ One SQLite file per person: `runs/u<N>/store.sqlite`. "Locked" means that databa
 | Table | What it holds | Changes allowed |
 |---|---|---|
 | `raw_responses` | Each reply from the bank, unchanged, with its SHA-256 | Locked |
-| `sync_log` | Each sync: dates asked for, calls used, monthly limit | Code only adds rows; no trigger |
+| `sync_log` | Each sync: dates asked for, calls used, monthly limit | **Nothing enforces append-only here.** The code only adds rows to the store |
 | `ledger_entries` | One row per transaction, with its status and whether it counts | Dropped and rebuilt from the raw replies on every run |
 | `ledger_links` | Pairs of rows that are the same payment, such as a card bill seen twice | Same |
 | `decisions` | Each label: confidence, reason, example rows, author, month, and the decision it replaces | Locked, plus the two rules below |
 | `corrections` | What the person asked for, as a typed operation and in their own words | Locked |
 | `llm_calls` | Each labelling, request and answer call: prompt, reply, tokens, cost | Locked |
 | `pseudonyms` | "Person A" and similar, so a name is masked the same way every month | Locked |
-| `prose_cache` | Report paragraphs, with the numbers they were written from and their cost | Code only adds rows; no trigger |
+| `prose_cache` | Report paragraphs, with the numbers they were written from and their cost | Locked; older stores get the lock at their next report |
 | `correction_proposals` | Requests waiting for a yes or no, and their outcome | Status and arguments are updated |
 | `chat_messages` | The conversation on the page, in the page's copy only | Edited, and cleared when the person asks |
 
@@ -168,20 +168,22 @@ Transaction `a-06` in that reply is a PIX of `45.00` on 2026-02-03. The SHA-256 
 | Call | Sent | Saved in |
 |---|---|---|
 | 1. Labels | For each payee: type, direction, merchant code, an amount range, how many rows and how often, and the description if it passes the filter | `llm_calls` |
-| 2. Paragraphs | Totals, counts, months and category names, with a definition of each | `prose_cache` (the numbers, not the full prompt) |
+| 2. Paragraphs | Totals, counts, months and category names, including any you made, with a definition of each | `prose_cache` (the numbers, not the full prompt) |
 | 3. Typed request | The request with names swapped for pseudonyms; up to 150 of the largest payees, plus any the request points to, under masked names; and on the page, recent requests and saved views | `llm_calls` |
 | 4. Answer | The question, masked, and the figures code computed for it, which can include exact amounts of single transactions | `llm_calls` |
+
+In this table, "masked" means that people and possible people are replaced by "Person A" or "Business A". Names the filter recognises as companies are sent.
 
 **Never sent by these four calls:**
 
 - The bank's raw replies, account numbers and transaction ids.
 - `customer_data.json`. It is read into memory only to mask the account holder's details.
-- Any word with digits in a description, such as a CPF.
+- Any word with digits in a bank description. In a typed request, a number that looks like a CPF stops the call; other numbers, such as an amount, are sent.
 - A name the filter recognises as a person's, or cannot rule out as one. The person's original words stay in the local store.
 
 Before calls 1, 3 and 4, `privacy.assert_clean` checks the text again and stops the call if something slipped through. Call 2 accepts only labels, months and numbers.
 
-**The filter is not perfect.** The account holder's name once got through, inside a company-style description, and was sent only to Anthropic. That is fixed, but two gaps remain: a sole trader whose name looks like a company's, and a name typed in lower case that is in no list and on no row. The README [describes the incident](../README.md#where-the-data-goes).
+**The filter is not perfect.** The data here is mocked, but the filter is built as if it were not. The mocked account holder's name once got through, inside a company-style description, and was sent only to Anthropic. That is fixed, but two gaps remain: a sole trader whose name looks like a company's, and a name typed in lower case that is in no list and on no row. The README [describes the incident](../README.md#where-the-data-goes).
 
 Calls go through the `claude` command line with its tools switched off. A shared budget stops them at 900 calls or US$12.
 
