@@ -163,9 +163,9 @@ def test_live_test_addresses_take_only_what_they_name(ask):
         ("qual a minha taxa de poupança?", "app", None),
         ("quanto custou o aluguel", "app", None),
         ("How much did I spend on groceries", "app", None),
-        ("quanto custa cada motor?", "explore", "scorecard"),
-        ("o custo", "explore", "scorecard"),
-        ("qual é mais estável?", "explore", "scorecard"),
+        ("quanto custa cada motor?", "explore", "found"),
+        ("o custo", "explore", "found"),
+        ("qual é mais estável?", "explore", "measures"),
         ("benchmark", "explore", "benchmark"),
         ("quero ver os motores", "explore", "engines"),
         ("compare as abordagens", "explore", "engines"),
@@ -202,3 +202,11 @@ def test_the_user_is_read_from_the_message_and_only_a_question_is_asked(text, us
 def test_a_greeting_is_not_kept_as_a_question():
     assert not explore.route("Olá!")["ask"]
     assert explore.route("quanto foi?")["ask"]
+
+
+def test_every_link_into_the_exploration_has_a_place_to_land():
+    with open(os.path.join(os.path.dirname(explore.__file__), "explore.html")) as f:
+        page = f.read()
+    places = set(re.findall(r'(?:id: |section\(|fold\()"([a-z-]+)"', page))
+    asked = set(json.loads(re.search(r'(\["found", "requests", "loses".*?\])\.map', page).group(1)))
+    assert asked | {name for name, _ in explore.TOPICS} <= places

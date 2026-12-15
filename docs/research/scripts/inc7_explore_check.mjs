@@ -48,6 +48,7 @@ function benchValue(k, only) {
   const {model, results: all} = benchRun.get(k[1]);
   if (k[2] === "model") return model;
   if (k[2] === "runs") return [...new Set(all.map(r => r.run))];
+  if (k[2] === "new_month") { const s = new Map(); for (const r of all) for (const [n, x] of Object.entries(r.steps)) if (x.do === "new_month") s.set(r.run + n, x.usage.cost_usd); return sum([...s.values()], x => x) / s.size; }
   if (k[2] === "by_run") return benchValue(["engines", k[1], "pooled", ...k.slice(4)], k[3]);
   if (k[2] === "pooled") { const l = all.filter(r => (k[3] === "all" || r.bucket === k[3]) && (!only || String(r.run) === only));
     if (k[4] === "status") return l.filter(r => r.status === k[5]).length || undefined;
@@ -110,7 +111,7 @@ function want(from, as) {
   const v = value(from);
   if (v === undefined || v === null) return undefined;
   if (as in want2) return want2[as](v);
-  return {usd: () => v === 0 ? pt("US$\u00a00", "US$0") : v < .001 ? pt("menos de ", "under ") + usd(.001, 3) : usd(v, 3), usd2: () => v > 0 && v < .01 ? pt("menos de ", "under ") + usd(.01, 2) : v === 0 ? pt("US$\u00a00", "US$0") : usd(v, 2), int: () => group(String(v)), brl: () => brl(cents(v)), text: () => String(v), secs: () => group(String(Math.round(v))) + "\u00a0" + pt("segundos", "seconds")}[as]();
+  return {usd: () => v === 0 ? pt("US$\u00a00", "US$0") : v < .001 ? pt("menos de ", "under ") + usd(.001, 3) : usd(v, 3), usd2: () => v > 0 && v < .01 ? pt("menos de ", "under ") + usd(.01, 2) : v === 0 ? pt("US$\u00a00", "US$0") : usd(v, 2), usd4: () => v === 0 ? pt("US$\u00a00", "US$0") : usd(v, 4), int: () => group(String(v)), brl: () => brl(cents(v)), text: () => String(v), secs: () => group(String(Math.round(v))) + "\u00a0" + pt("segundos", "seconds")}[as]();
 }
 
 // ---- the page, in every state its filters allow
@@ -130,8 +131,8 @@ const read = async l => JSON.parse((await call("Runtime.evaluate", {returnByValu
     for (const el of document.querySelectorAll("main [data-from]")) seen.set([el.dataset.from, el.dataset.as, el.textContent].join("\u0001"), 1);
     for (const t of document.querySelectorAll("main table")) { const b = [...t.querySelectorAll("[data-bar]")].map(x => [x.dataset.bar, x.dataset.as, parseFloat(x.style.width)]); if (b.length) bars.push(b); }
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (/\d/.test(n.data) && !p.closest("[data-from], script, style, #live-test")) loose.add(n.data); }
-    const user = document.querySelector("#scorecard [aria-pressed=true]").textContent;
-    document.querySelector("#scorecard table").querySelectorAll("tbody tr").forEach((r, i) => [...r.cells].slice(1).forEach((c, j) => cells.push([user, i, j, /^(Not run|Não rodou)/.test(c.textContent)]))); };
+    const user = document.querySelector("#earlier [aria-pressed=true]").textContent;
+    document.querySelector("#earlier table").querySelectorAll("tbody tr").forEach((r, i) => [...r.cells].slice(1).forEach((c, j) => cells.push([user, i, j, /^(Not run|Não rodou)/.test(c.textContent)]))); };
   const press = (where, n) => document.querySelectorAll(where + " .filters .seg")[n[0]].querySelectorAll("button")[n[1]].click();
   const set = (i, v) => { const s = document.querySelector(`[data-side="${i}"]`); s.value = v; s.dispatchEvent(new Event("change")); };
   const E = [...document.querySelectorAll("[data-side='0'] option")].map(o => o.value);
