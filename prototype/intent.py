@@ -1,0 +1,143 @@
+"""What a typed question says by itself, read by code so that an answer does not hang on the model.
+
+The model plans the answer. This module adds the facts a question plainly asks for, finds the
+nearest facts when the model gives up, and lets a single month through only if it was named.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+import privacy as pv
+
+Plan = dict[str, Any]
+
+MONTH_WORDS = [
+    "janeiro january",
+    "fevereiro february",
+    "marco march",
+    "abril april",
+    "maio may",
+    "junho june",
+    "julho july",
+    "agosto august",
+    "setembro september",
+    "outubro october",
+    "novembro november",
+    "dezembro december",
+]
+MONTHS = {w: n for n, ws in enumerate(MONTH_WORDS, 1) for w in ws.split()}
+ONE_MONTH = re.compile(
+    r"\b(n?est[ea]|n?ess[ea]|dest[ea]|dess[ea]|do|no|ultimo) mes\b(?! que vem)"
+    r"|\bmes (atual|corrente|passado|anterior|retrasado)\b|\b(this|last|current|past|previous)"
+    r" month\b"
+)
+RANGE = re.compile(
+    r"\b20\d\d\b|\bultim[oa]s\b|\b(last|past) \d+|\bdesde\b|\bsince\b|\ba partir\b|\bentre\b"
+    r"|\bbetween\b"
+    r"|\b(bi|tri|se)mestre\b|\bquarter\b|\b(este|esse|neste|nesse|deste|ultimo) ano\b|\bano"
+    r" passado\b"
+    r"|\b(this|last) year\b|\bate\b|\buntil\b"
+)
+FOLLOWS = re.compile(
+    r"^\W*(e|mas|and|but|what about|how about)\b|\b(ali|ai|la|nisso|disso|ness[ea]|dess[ea]"
+    r"|there)\b"
+)
+# The facts each kind of question plainly asks for. First match first; several may hold.
+TOPICS = [
+    (
+        "overview",
+        r"\bfinanc(as|es)\b|\bfinancial (health|situation)\b|\bresumo\b|\bvisao geral\b"
+        r"|\boverview\b"
+        r"|\bminha situacao\b|\b(indo|estou|to) (bem|mal)\b|\bo que mudou\b|\boq mudou\b",
+    ),
+    (
+        "cash_flow",
+        r"\bsobr(a|ou|am|aram|ando)\b|\bno vermelho\b|\b(receitas?|entradas?) menos\b|\bpoupanca\b"
+        r"|\bsavings? rate\b|\beconomizei\b|\b(did|have) i saved?\b|\bmais do (que|q) (gasto"
+        r"|recebo|ganho)\b"
+        r"|\bentra e quanto sai\b|\bincome (minus|vs)\b",
+    ),
+    (
+        "one_offs",
+        r"\besporadic|\bpontua(l|is)\b|\bavuls[oa]s?\b|\beventua(l|is)\b|\b(so )?uma( unica)? vez\b"
+        r"|\bone[- ]?(off|time)s?\b|\bnao (terei|vou ter|se repet)",
+    ),
+    (
+        "instalments",
+        r"\bparcel(a|as|ado|ados|ada|adas)\b|\binstall?ments?\b|\bnao (terei|vou ter)\b",
+    ),
+    ("subscriptions", r"\bassinaturas?\b|\bsubscriptions?\b"),
+    ("fees", r"\btarifas?\b|\bjuros\b|\biof\b|\b(bank|card) fees?\b|\binterest\b"),
+    ("above_average", r"\bacima (do normal|da media)\b|\babove (average|normal)\b"),
+    ("recurring", r"\b(custos?|gastos?|despesas?) fix[oa]s?\b|\bfixed (costs?|expenses?)\b"),
+    (
+        "unexplained",
+        r"\bsem (explicacao|categoria)\b|\bfalta explicar\b|\bunexplained\b|\buncategori[sz]ed\b",
+    ),
+    ("changes", r"\bcorrigi\b|\bminhas (correcoes|mudancas)\b|\bi (corrected|changed)\b"),
+]
+MONEY = re.compile(
+    r"\b(gast|cust|despes|rend[ai]|receb|receit|salari|ganh|sobr|poup|economi|financ|dinheir"
+    r"|gran[a]\b"
+    r"|contas\b|parcel|carta[o]\b|cartoes|assinatur|pag(o|a|ar|uei|amento)|pix\b|transfer"
+    r"|invest|aplica|saldo"
+    r"|juros|tarif|iof\b|boleto|divid|emprest|compr[aeo]|banco|limite|patrimoni|spen[dt]|cost"
+    r"|expens|income"
+    r"|money|sav(e|ing)|bills?\b|subscri|pa(y|id)|budget|financ|bank|balance|buy|afford|debt"
+    r"|loan|salary"
+    r"|credit|earn)|\b\d{3,}\b|r\$|\breais\b"
+)
+
+ADVISE = re.compile(
+    r"\b(devo|deveria|vale a pena|worth|melhor|better|should|invist\w*|invest\w*)\b"
+)
+
+
+def fold(text: str) -> str:
+    return " ".join(str(pv.fold(text)).split())
+
+
+def topics(text: str) -> list[str]:
+    """The facts a question plainly asks for."""
+    t = fold(text)
+    return [k for k, pattern in TOPICS if re.search(pattern, t)]
+
+
+def about_money(text: str) -> bool:
+    return bool(MONEY.search(fold(text)) or topics(text))
+
+
+def named_months(text: str) -> set[int]:
+    """The months a message names, as numbers."""
+    t = fold(text)
+    found = {MONTHS[w] for w in re.findall(r"[a-z]+", t) if w in MONTHS}
+    found |= {int(m) for m in re.findall(r"\b(0?[1-9]|1[0-2])/20\d\d\b", t)}
+    return found | {int(m) for m in re.findall(r"\b20\d\d-(0[1-9]|1[0-2])\b", t)}
+
+
+def keep_period(plan: Plan, text: str, last: Plan, months: list[str]) -> Plan:
+    """The plan with no single month and no limits of time that nobody asked for.
+
+    A month counts if the message names it, or if the message follows up on an answer about it.
+    A question that names one month and nothing else about time is about that month."""
+    t, named = fold(text), named_months(text)
+    follows = bool(FOLLOWS.search(t))
+    out = dict(plan, view=dict(plan["view"]))
+    m = plan.get("month")
+    if m:
+        said = int(m[5:]) in named if named else bool(ONE_MONTH.search(t))
+        if not (said or follows and not named and m == last.get("month")):
+            out["month"] = None
+    if not plan.get("saved"):
+        before = last.get("view") or {}
+        for k in ("from", "to"):
+            said = bool(named or ONE_MONTH.search(t) or RANGE.search(t))
+            if not (said or follows and out["view"].get(k) == before.get(k)):
+                out["view"].pop(k, None)
+    limited = {"from", "to"} & set(out["view"])
+    if len(named) == 1 and not out["month"] and not limited and not RANGE.search(t):
+        hit = [x for x in months if int(x[5:]) in named]
+        out["month"] = hit[-1] if hit else None
+    return out

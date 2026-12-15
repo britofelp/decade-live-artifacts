@@ -156,6 +156,11 @@ OWN = {"llm_calls": "*", "corrections": "*", "correction_proposals": "id, cut, t
        "chat_messages": "*"}  # a proposal's status moves
 
 
+def asked_of(args):
+    """The filters behind an answer, and whether only its one-off payments were counted."""
+    return [args["view"]] + ([args["also"]] if args.get("also") else []), bool(args.get("only_one_offs"))
+
+
 def table(conn, t, cols="*"):
     ok = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (t,)).fetchone()
     return conn.execute("SELECT %s FROM %s ORDER BY id" % (cols, t)).fetchall() if ok else []
@@ -257,7 +262,7 @@ class View:
         self.cors = dec.corrections(self.conn, cut)
         # what the person typed; a request sent as text is shown as it was sent, with its names already replaced
         corrections._proposals(self.conn)
-        self.asked = {i: json.loads(a)["view"] for i, a in self.conn.execute(  # {number of a question: the filter of its answer}
+        self.asked = {i: asked_of(json.loads(a)) for i, a in self.conn.execute(  # {number of a question: the filters of its answer}
             "SELECT id, args FROM correction_proposals WHERE status='question'")}
         sent = {(t, c): json.loads(a or "{}").get("shown") or json.loads(p)["request"] for t, c, a, p in self.conn.execute(
             "SELECT p.text, p.cut, p.args, l.prompt FROM correction_proposals p JOIN llm_calls l ON l.id=p.llm_call")}
@@ -319,8 +324,9 @@ class View:
         """The rows of "view:<id>" or "theme:<id>" -> (title, {ledger key}, months shown), or None."""
         kind, _, n = s.partition(":")
         if kind == "asked" and n.isdigit() and int(n) in self.asked:
-            p = self.asked[int(n)]
-            return "Transações da resposta", set(self.view(p)["rows"]), (p.get("from", ""), p.get("to", "9999"))
+            views, one = self.asked[int(n)]
+            p, keys = views[0], set().union(*(self.view(q)["rows"] for q in views))
+            return "Transações da resposta", {k for k in keys if not one or self.bucket.get(k) == "one"}, (p.get("from", ""), p.get("to", "9999"))
         c = next((c for c in self.cors if str(c["id"]) == n and c["kind"] == {"view": "view", "theme": "track"}.get(kind)), None)
         if not c:
             return None
@@ -364,7 +370,8 @@ class View:
             return "Última parcela lançada de cada compra parcelada", one, lambda e: e["key"] in keys
         mine = self._custom(s)
         if mine:
-            return mine[0], one, lambda e: e["key"] in mine[1]
+            two = s.startswith("asked:") and len(self.asked[int(s[6:])][0]) > 1  # income and spending: a difference
+            return mine[0], fixed["net"][1] if two else one, lambda e: e["key"] in mine[1]
         kind, _, rest = s.partition(":")
         if kind == "label":
             d, _, lab = rest.partition(":")
