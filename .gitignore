@@ -22,6 +22,7 @@ runs/
 !benchmark/case.schema.json
 !benchmark/cases/*.json
 !benchmark/keys/*.json
+!benchmark/results/*/*.jsonl
 !benchmark/users/*/export/*.json
 .ruff_cache/
 # Test and lint caches

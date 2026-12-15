@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 import sys
 import threading
 
@@ -13,6 +12,7 @@ sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
 
 import engines  # noqa: E402
 import explore  # noqa: E402
+import llm  # noqa: E402
 
 
 def test_missing_results_stay_missing(tmp_path):
@@ -67,7 +67,7 @@ def result(name, run, right, status="ok", usage=None, bucket="happy"):
     use = {"calls": 1, "cost_usd": 0.5} if usage is None else usage
     return {
         "case": name, "run": run, "status": status, "why": None, "bucket": bucket,
-        "steps": {"same-opening": {"do": "first_run", "usage": use}},
+        "steps": {"same-opening": {"do": "first_run", "usage": use}}, "answers": {},
         "measures": {"totals": {"right": right, "cells": 2}} if status == "ok" else {},
     }  # fmt: skip
 
@@ -80,13 +80,13 @@ def bench(tmp_path):
         path = tmp_path / "benchmark" / "cases" / (one["id"] + ".json")
         path.write_text(json.dumps(one), encoding="utf-8")
 
-    def write(engine, model, *results):
-        for r in results:
-            folder = tmp_path / "runs" / engine / model / ("run-%d" % r["run"]) / "results"
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / (r["case"] + ".json")).write_text(json.dumps(r), encoding="utf-8")
+    def write(engine, model, *results, where="main"):
+        path = tmp_path / "results" / where / (engine + ".jsonl")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lines = [{"engine": engine, "model": model}, *results]
+        path.write_text("\n".join(map(json.dumps, lines)), encoding="utf-8")
 
-    write.read = lambda: explore.benchmark(str(tmp_path / "benchmark"), str(tmp_path / "runs"))
+    write.read = lambda: explore.benchmark(str(tmp_path / "benchmark"), str(tmp_path / "results"))
     return write
 
 
@@ -151,16 +151,12 @@ class Invented:
         return {"right": 1, "of": 1}
 
 
-class Limited:
-    """A client with a budget, like the real one."""
-
-    max_calls, max_cost = 10, 1.0
-
-    def __init__(self, calls=0, cost=0.0):
-        self.used = {"calls": calls, "cost_usd": cost}
-
-    def _spent(self):
-        return self.used
+def limited(tmp_path, calls=0, cost=0.0):
+    """The real client with a budget of its own. These tests never make it call."""
+    path = tmp_path / "budget.json"
+    spent = {"calls": calls, "cost_usd": cost, "tokens_in": 0, "tokens_out": 0}
+    path.write_text(json.dumps(spent))
+    return llm.ClaudeCodeClient(str(path), max_calls=10, max_cost=1.0)
 
 
 @pytest.fixture
@@ -168,13 +164,6 @@ def live(tmp_path):
     made = explore.LiveTest(object(), "fake", threading.Lock(), str(tmp_path / "live"), Invented())
     made.folder = tmp_path / "live"
     return made
-
-
-def test_without_cases_it_is_off_and_says_what_is_missing(tmp_path):
-    off = explore.LiveTest(object(), "claude", threading.Lock(), str(tmp_path / "live"))
-    assert not off.status()["on"] and off.status()["missing"]
-    with pytest.raises(explore.Refused):
-        off.run("x")
 
 
 def test_without_a_model_it_is_refused(tmp_path):
@@ -232,29 +221,69 @@ def test_a_second_run_is_refused_while_one_is_out(live):
     assert live.cases.ran == [("c1", "ours"), ("c2", "ours")]
 
 
-@pytest.mark.parametrize("client", [Limited(calls=9), Limited(cost=0.9)])
-def test_a_run_that_would_pass_the_shared_limit_is_refused(live, client):
-    live.client = client
+@pytest.mark.parametrize("spent", [{"calls": 9}, {"cost": 0.9}])
+def test_a_run_that_would_pass_the_shared_limit_is_refused(live, tmp_path, spent):
+    live.client = limited(tmp_path, **spent)
     with pytest.raises(explore.Refused, match="live.error.limit"):
         live.estimate("c1", "ours")
 
 
-def test_what_is_left_of_the_shared_limit_is_shown(live):
-    live.client = Limited(calls=4, cost=0.5)
+def test_what_is_left_of_the_shared_limit_is_shown(live, tmp_path):
+    live.client = limited(tmp_path, calls=4, cost=0.5)
     assert live.estimate("c1", "ours")["left"] == {"calls": 6, "cost_usd": 0.5}
 
 
-def test_results_kept_beside_the_main_ones_are_read_apart(bench, tmp_path):
-    bench("ours", "claude", result("a", 1, 2), result("b", 1, 1, bucket="edge"), result("a", 2, 0))
-    folder = next((tmp_path / "runs").glob("*/claude")).parent
-    shutil.copytree(folder / "claude", folder / "claude-sonnet")
-    shutil.copytree(folder, tmp_path / "benchmark-second" / folder.name)
+def test_results_kept_beside_the_main_ones_are_read_apart(bench):
+    lines = result("a", 1, 2), result("b", 1, 1, bucket="edge"), result("a", 2, 0)
+    bench("ours", "claude", *lines)
     alone = bench.read()["engines"]
+    bench("ours", "claude-sonnet", *lines, where="sonnet")
+    bench("ours", "claude", *lines, where="second")
     got = bench.read()
     assert got["engines"] == alone and got["other"] == []
-    beside = got["beside"][folder.name]
+    beside = got["beside"]["ours"]
     assert set(beside) == {"sonnet", "after_names_fix"}
-    assert beside["after_names_fix"]["cases"] == alone[folder.name]["cases"]
+    assert beside["after_names_fix"]["cases"] == alone["ours"]["cases"]
+
+
+# ------------------------------------------------------------ the committed results
+def test_a_checkout_without_runs_shows_every_result():
+    """Read from benchmark/results/, never from runs/."""
+    b = explore.page()["benchmark"]
+    assert set(b["engines"]) == set(engines.ENGINES)
+    assert {(e, k) for e, x in b["beside"].items() for k in x} == {
+        ("regenerate", "sonnet"),
+        ("ai_code", "sonnet"),
+        ("regenerate", "before_wording_fix"),
+        ("ai_code", "before_wording_fix"),
+        ("ours", "after_names_fix"),
+        ("resolve_once", "after_names_fix"),
+    }
+    done = {e: x["pooled"]["all"]["measures"]["requests"].get("done") for e, x in b["engines"].items()}
+    # rules_only did none: the counter is absent beside its total of 17, and the page shows 0 of 17
+    want = {"ours": 7, "ai_code": 12, "regenerate": 10, "resolve_once": 3, "rules_only": None}
+    assert done == want
+
+
+def test_a_result_that_is_not_there_is_absent_and_never_zero(tmp_path):
+    b = explore.benchmark(results=str(tmp_path))
+    assert b["engines"] == {} and b["beside"] == {} and len(b["cases"]) == 42
+
+
+def test_the_committed_results_are_few_sorted_and_hold_no_reply_prompt_or_row():
+    paths = [
+        os.path.join(folder, name)
+        for folder, _, names in os.walk(explore.BENCH_RESULTS)
+        for name in names
+    ]
+    assert len(paths) == 11
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        _, *lines = map(json.loads, text.splitlines())
+        order = [(x["run"], x["case"]) for x in lines]
+        assert order == sorted(order) and len(order) == len(set(order))
+        assert not [k for k in ('"text":', '"rows": [', '"message":', '"prompt') if k in text], path
 
 
 def test_the_old_request_results_carry_their_warning():

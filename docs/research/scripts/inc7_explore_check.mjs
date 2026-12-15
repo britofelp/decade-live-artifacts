@@ -2,7 +2,7 @@
 // in English, the language of a first visit, and in Portuguese.
 //
 //   python3 prototype/ui.py --port 8790 &
-//   node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790 [folder with benchmark/ and runs/benchmark] [path to Chrome]
+//   node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790 [folder with the results: benchmark/results, or runs] [path to Chrome]
 //
 // It shares no code with the page or with prototype/engines.py: it reads the JSON files by itself and formats them again.
 // Each figure carries the address it was read from. Checked: (1) the text equals the value in the file; (2) bars are in
@@ -11,7 +11,7 @@
 // same value once the text is read back as a number. Exit code 1 if anything differs.
 import {spawn} from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import {fileURLToPath} from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "prototype");
-const url = process.argv[2] || "http://127.0.0.1:8765", home = process.argv[3] || path.join(root, ".."), chrome = process.argv[4] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const url = process.argv[2] || "http://127.0.0.1:8765", home = path.join(root, ".."), saved = process.argv[3] || path.join(home, "benchmark", "results"), chrome = process.argv[4] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 // ---- the files, read without the project's own reader
 const lines = JSON.parse(fs.readFileSync(path.join(root, "engine_results.json"), "utf8")), flat = new Map(lines);
@@ -21,13 +21,17 @@ const cuts = [...new Set(lines.map(l => (l[0].match(/^\/engines\/ours\/U1\/([\d-
 const files = d => fs.existsSync(d) ? fs.readdirSync(d).sort() : [], json = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const cases = files(path.join(home, "benchmark", "cases")).filter(f => f.endsWith(".json")).map(f => json(path.join(home, "benchmark", "cases", f)));
 const benchRun = new Map();  // engine, or "engine/what" for results kept beside the main ones -> {model, results: [{base, ...result}]}
-const beside = {sonnet: ["benchmark", "claude-sonnet"], before_wording_fix: ["benchmark-replaced"], after_names_fix: ["benchmark-second"]};
+// Read from the packed files, or from the folders benchmark/run.py wrote: there an answer is looked up in its step's own file.
+const isPacked = fs.existsSync(path.join(saved, "main")), beside = {sonnet: ["benchmark", "claude-sonnet", "sonnet"], before_wording_fix: ["benchmark-replaced", null, "replaced"], after_names_fix: ["benchmark-second", null, "second"]};
+const known = r => cases.some(c => c.id === r.case);
 function gather(key, d, model) { if (!model) return; const out = [];
-  for (const run of files(path.join(d, model)).filter(x => x.startsWith("run-"))) for (const f of files(path.join(d, model, run, "results"))) { const r = json(path.join(d, model, run, "results", f)); if (cases.some(c => c.id === r.case)) out.push({base: path.join(d, model, run), ...r}); }
+  for (const run of files(path.join(d, model)).filter(x => x.startsWith("run-"))) for (const f of files(path.join(d, model, run, "results"))) { const r = json(path.join(d, model, run, "results", f)); if (known(r)) out.push({base: path.join(d, model, run), ...r}); }
   if (out.length) benchRun.set(key, {model, results: out}); }
+function unpack(key, f) { if (!fs.existsSync(f)) return; const [about, ...l] = fs.readFileSync(f, "utf8").trim().split("\n").map(x => JSON.parse(x)); benchRun.set(key, {model: about.model, results: l.filter(known)}); }
 const modelOf = d => ["claude", "none"].find(m => fs.existsSync(path.join(d, m)));
-for (const e of files(path.join(home, "runs", "benchmark"))) { const d = path.join(home, "runs", "benchmark", e); gather(e, d, modelOf(d));
-  for (const [what, [folder, model]] of Object.entries(beside)) { const b = path.join(home, "runs", folder, e); gather(`${e}/${what}`, b, model || modelOf(b)); } }
+const ran = isPacked ? files(path.join(saved, "main")).map(f => f.replace(/\.jsonl$/, "")) : files(path.join(saved, "benchmark"));
+for (const e of ran) { const d = path.join(saved, "benchmark", e); if (isPacked) unpack(e, path.join(saved, "main", e + ".jsonl")); else gather(e, d, modelOf(d));
+  for (const [what, [folder, model, set]] of Object.entries(beside)) { const b = path.join(saved, folder, e); if (isPacked) unpack(`${e}/${what}`, path.join(saved, set, e + ".jsonl")); else gather(`${e}/${what}`, b, model || modelOf(b)); } }
 const walk = (x, keys) => keys.reduce((y, k) => y === undefined || y === null ? undefined : y[k], x);
 const sum = (l, f) => { const v = l.map(f).filter(x => x !== undefined && x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : undefined; };
 function benchValue(k, only) {
@@ -39,7 +43,7 @@ function benchValue(k, only) {
       if (k[4] === "views") return walk(e.effects[k[5]].find(x => x.kind === "view").values, k.slice(6)); }
     return v !== null && typeof v === "object" ? Object.keys(v).length : v;
   }
-  if (k[0] === "other") return files(path.join(home, "runs", "benchmark")).filter(e => !benchRun.has(e) || !got.E.includes(e))[+k[1]];
+  if (k[0] === "other") return ran.filter(e => !benchRun.has(e) || !got.E.includes(e))[+k[1]];
   if (k[0] === "beside") return benchValue(["engines", `${k[1]}/${k[2]}`, ...k.slice(3)], only);
   const {model, results: all} = benchRun.get(k[1]);
   if (k[2] === "model") return model;
@@ -52,6 +56,7 @@ function benchValue(k, only) {
     return k[5].endsWith("_not_reported") ? [...steps.values()].filter(u => (u[k[5].slice(0, -13)] ?? null) === null).length || undefined : sum([...steps.values()], u => u[k[5]]); }
   const r = all.find(x => x.case === k[3] && String(x.run) === k[4]);
   if (k[5] !== "answers") return walk(r, k.slice(5));
+  if (isPacked) return walk(r, k.slice(5));
   const c = cases.find(x => x.id === k[3]), step = c.steps.find(s => s.id === k[6]);  // the step's file: the one shared folder named by its opening
   const o = openings.get([k[1], k[3], k[4], k[6]].join("/")), file = path.join(r.base, "steps", o, "step.json"), made = json(file);
   if (!(o in r.steps) || made.do !== step.do) bad.push("answer read from another step: " + k.join("/"));
@@ -97,7 +102,7 @@ function want(from, as) {
   if (as === "share") { const [a, b] = from.split("benchmark/").filter(Boolean).map(p => value("benchmark/" + p.replace(/\|$/, ""))); return want2.pct((a || 0) / b); }
   if (as === "zero") return group(String(value(from) || 0));
   if (as === "cell") { const [m, d] = from.split("/").pop().split("|"); return want2.month(m) + " " + pt({in: "entradas", out: "saídas"}[d], d); }
-  if (as === "key") { const k = from.split("/").pop(); return /^\d{4}-/.test(k) ? want2.month(k) : k; }
+  if (as === "key") { const k = from.split("/").pop(); return /^\d{4}-/.test(k) ? want2.month(k) : pt({weekend: "fim de semana", weekday: "dia útil", total: "total"}[k], k); }
   if (as.startsWith("bucket:")) return String(cases.filter(c => c.bucket === as.slice(7)).length);
   if (as === "len" && from.startsWith("benchmark/")) return String(value(from).length);
   if (as === "len") return String(outcomes(from).length);
@@ -111,6 +116,7 @@ function want(from, as) {
 // ---- the page, in every state its filters allow
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "explore-check-")), port = 9377, sleep = t => new Promise(r => setTimeout(r, t));
 const child = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, "--user-data-dir=" + profile, "about:blank"], {stdio: "ignore"});
+process.on("exit", () => child.kill());  // also when the check itself fails: a browser left open would answer the next run
 let tab; for (let i = 0; i < 60 && !tab; i++) { await sleep(250); try { tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === "page"); } catch {} }
 const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0; const wait = {}, errors = [];
@@ -152,6 +158,13 @@ let nbars = 0, figures = 0;
 for (lang of ["en", "pt"]) { got = both[lang];
   for (const [from, as, text] of got.seen) { figures++;
     if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
+    if (as === "said") {  // a sentence recorded in English: itself in English; in Portuguese, another sentence with the same figures
+      const v = value(from), figs = (s, f) => (s.match(/\d[\d.,]*/g) || []).map(x => f(x.replace(/[.,]$/, ""))).sort().join(" ");
+      const same = x => { const [a, b] = x.replace(/,/g, "").split("."); return group(a) + (b ? "," + b : ""); };
+      const dated = v.replace(/\b\d{4}-\d\d\b/g, "@"), months = (v.match(/\b\d{4}-\d\d\b/g) || []).map(m => want2.month(m));
+      if (lang === "en" ? text !== v : text === v || !months.every(m => text.includes(m)) || figs(months.reduce((s, m) => s.replace(m, "@"), text), x => x) !== figs(dated, same)) bad.push(`${lang} ${from} (said): page "${text}", file "${v}"`);
+      continue;
+    }
     const w = want(from, as); if (w !== text) bad.push(`${lang} ${from} (${as}): page "${text}", file "${w}"`);
   }
   for (const b of got.bars) { const v = b.map(([f, as]) => as.startsWith("count:") ? Number(want(f, as)) : Math.abs(Number(value(f)))), hi = Math.max(...v); b.forEach(([f, , w], i) => { nbars++; if (Math.abs(w - 100 * v[i] / hi) > .05) bad.push(`bar ${f}: ${w}%, should be ${100 * v[i] / hi}%`); }); }

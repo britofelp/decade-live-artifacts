@@ -40,6 +40,12 @@ node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790    # nee
 node docs/research/scripts/inc9_app_check.mjs http://127.0.0.1:8790 5
 ```
 
+### `/explore` in Portuguese, the rest
+On the Portuguese page, only the quoted prompts stay in English.
+- **The benchmark's cases are locked,** so the Portuguese of their titles, reasons and events is in `prototype/texts/pt.json`, by case id. A test fails if a case has none, or if the English copy differs from the case file.
+- **What code recorded in English** (measurements, reasons, and the sentences of three engines) is kept as 23 patterns, each with its Portuguese. The figures come from the recorded sentence. A test fails if a recorded sentence matches no pattern; the browser check compares the figures of both versions.
+- **What the AI engines wrote to the person** was already in Portuguese, and stays as written on both pages.
+
 ### Part 2: the product
 - **The language belongs to the request.** `/app` sends the same `X-Lang` header, and `texts.py` holds the language while that request is answered. Cached pages hold codes and no sentences, so one copy serves both languages.
 - **Codes, not labels.** Who decided a row, why a month is incomplete and what went wrong when new months arrived are stored or sent as codes and named when shown.
