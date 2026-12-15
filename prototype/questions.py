@@ -13,6 +13,7 @@ import re
 from decimal import Decimal
 
 import corrections
+import decisions as dec
 import intent
 import judgment as jd
 import picture
@@ -279,8 +280,9 @@ def write(store, v, r, known, names, spare, client):
             break
         calls += 1
         store.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error, tokens_in, tokens_out,"
-                      " cost_usd) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (v.cut, "haiku", x["model_id"], ud.ANSWER_FIELDS, 1, body, x["text"],
-                                                                     int(x["ok"]), x["error"], x["tokens_in"], x["tokens_out"], x["cost_usd"]))
+                      " cost_usd, ms, claude_ms, api_ms, tokens_new, tokens_cache_write, tokens_cache_read)"
+                      " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (v.cut, "haiku", x["model_id"], ud.ANSWER_FIELDS, 1, body, x["text"],
+                                                                     int(x["ok"]), x["error"], x["tokens_in"], x["tokens_out"], x["cost_usd"]) + dec.measured(x))
         store.commit()
         text = " ".join(str(x["text"]).split())
         if x["ok"] and text and len(text) < 1500 and said_ok(text, known, names):

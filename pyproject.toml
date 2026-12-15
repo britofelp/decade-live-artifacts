@@ -1,0 +1,121 @@
+[project]
+name = "cashflow"
+version = "0.1.0"
+description = "Live cashflow analysis from Open Finance data"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []  # standard library only
+
+[dependency-groups]
+dev = [
+    "coverage==7.10.7",
+    "mypy==1.19.1",
+    "pytest==8.4.2",
+    "pytest-cov==7.1.0",
+    "pytest-xdist==3.8.0",
+    "ruff==0.17.7",
+]
+
+[tool.uv]
+package = false  # run from the repo root with python3; nothing to build or install
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+extend-exclude = [
+    "*.md",  # prose, and the generated analyses
+    # Scripts behind the numbers in docs/, and spikes: kept as they were run.
+    "docs",
+    "spikes",
+    # Not yet formatted or linted. Remove each file as it is cleaned up; new files are checked from the start.
+    "prototype/analysis.py",
+    "prototype/chat.py",
+    "prototype/corrections.py",
+    "prototype/decisions.py",
+    "prototype/engines.py",
+    "prototype/judgment.py",
+    "prototype/names.py",
+    "prototype/privacy.py",
+    "prototype/questions.py",
+    "prototype/report.py",
+    "prototype/run.py",
+    "prototype/sandbox.py",
+    "prototype/ui.py",
+    "prototype/ui_data.py",
+    "prototype/tests",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "W",
+    "F",    # pyflakes
+    "I",    # import order
+    "B",    # bugbear
+    "UP",   # pyupgrade
+    "SIM",  # simplify
+    "S",    # security: SQL built from strings, subprocess, unsafe parsers
+    "RUF100",  # a noqa that silences nothing
+]
+ignore = ["UP031"]  # this code formats with %; S608 still flags SQL built that way
+
+[tool.ruff.lint.per-file-ignores]
+"prototype/tests/*" = ["S101"]  # assert is how pytest tests
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+files = ["prototype"]
+exclude = ["^prototype/tests/"]
+mypy_path = "prototype"
+untyped_calls_exclude = ["decisions", "run"]  # called by views and rebuild; go away once typed
+
+# Not yet typed: only what can be checked without annotations. Remove each module as it is typed.
+[[tool.mypy.overrides]]
+module = [
+    "analysis",
+    "chat",
+    "corrections",
+    "decisions",
+    "engines",
+    "judgment",
+    "names",
+    "privacy",
+    "questions",
+    "report",
+    "run",
+    "sandbox",
+    "ui",
+    "ui_data",
+]
+allow_untyped_calls = true
+allow_untyped_defs = true
+allow_incomplete_defs = true
+check_untyped_defs = false
+allow_any_generics = true
+
+[[tool.mypy.overrides]]
+module = ["corrections"]
+disable_error_code = ["misc"]  # `e` is both an exception and a loop variable in propose()
+
+[[tool.mypy.overrides]]
+module = ["privacy"]
+disable_error_code = ["var-annotated"]  # HOLDER
+
+[[tool.mypy.overrides]]
+module = ["sandbox"]
+disable_error_code = ["misc"]  # MODULES is rebuilt from strings into lists under the same name
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["prototype/tests"]
+addopts = ["--strict-markers", "--strict-config"]
+
+[tool.coverage.run]
+branch = true
+source = ["prototype"]
+omit = ["prototype/tests/*"]
+
+[tool.coverage.report]
+skip_empty = true
+exclude_also = ["if TYPE_CHECKING:"]

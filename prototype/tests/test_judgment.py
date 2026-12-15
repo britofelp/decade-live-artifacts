@@ -1,26 +1,23 @@
 """Judgment layer: keys, cascade, replay, privacy, decision log, corrections, trace. Synthetic rows, fake model."""
-import io
 import json
 import os
 import re
 import sqlite3
-import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
 from unittest import mock
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
-FIX = os.path.join(HERE, "fixtures")
-REPLIES = os.path.join(FIX, "model_replies.json")
+import pytest
 
-import decisions as dec  # noqa: E402
-import judgment as jd  # noqa: E402
-import llm  # noqa: E402
-import metrics  # noqa: E402
-import privacy as pv  # noqa: E402
-import run  # noqa: E402
+import decisions as dec
+import judgment as jd
+import llm
+import metrics
+import privacy as pv
+import run
+from builders import FIX, quiet_main
+
+REPLIES = os.path.join(FIX, "model_replies.json")
 
 CUTS = ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31"]
 CPF, CNPJ = "11122233344", "11222333000144"
@@ -60,343 +57,404 @@ def export():
     return tx, cards
 
 
-class Env(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.dir = os.path.join(self.tmp.name, "export")
+class World:
+    """One synthetic person (user 7) with an export and a runs folder under root, driven through the command line. Every
+    prompt the fake model gets is kept in prompts. The env fixture (conftest.py) builds it and cleans it up."""
+
+    def build(self, root):
+        self.root, self.prompts, self.opened = str(root), [], []
+        self.dir = os.path.join(self.root, "export")
         os.makedirs(self.dir)
         tx, cards = export()
-        for name, data in (("accounts", [{"id": "A", "transactions": tx}]),
-                           ("credit_cards", [{"id": "K", "transactions": cards, "bills": []}])):
-            with open(os.path.join(self.dir, name + ".json"), "w", encoding="utf-8") as f:
-                json.dump(data, f)
-        self.prompts = []
-        real = llm.FakeClient._send
-        patcher = mock.patch.object(llm.FakeClient, "_send", lambda s, m, sy, p: (self.prompts.append((m, p)), real(s, m, sy, p))[1])
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        self.write("accounts", [{"id": "A", "transactions": tx}])
+        self.write("credit_cards", [{"id": "K", "transactions": cards, "bills": []}])
+        return self
 
-    def tearDown(self):
-        self.tmp.cleanup()
+    def write(self, name, data):
+        with open(os.path.join(self.dir, name + ".json"), "w", encoding="utf-8") as f:
+            json.dump(data, f)
+
+    def recording(self):
+        """A patch, to start and stop: the fake model answers as usual and the prompt is kept."""
+        real = llm.FakeClient._send
+        return mock.patch.object(llm.FakeClient, "_send",
+                                 lambda s, m, sy, p: (self.prompts.append((m, p)), real(s, m, sy, p))[1])
 
     def main(self, *a, model="fake:" + REPLIES):
-        out = io.StringIO()
-        with redirect_stdout(out):
-            rc = run.main(["--user", "7", "--export-dir", self.dir, "--runs-root", self.tmp.name, "--model", model] + list(a))
-        return rc, out.getvalue()
+        return quiet_main(["--user", "7", "--export-dir", self.dir, "--runs-root", self.root, "--model", model] + list(a))
 
     def cut(self, c, **kw):
-        rc, _ = self.main("--cut", c, **kw)
-        self.assertEqual(rc, 0)
+        rc, out = self.main("--cut", c, **kw)
+        assert rc == 0, out
         return self.analysis(c)
 
     def analysis(self, c):
-        with open(os.path.join(self.tmp.name, "u7", "cut-" + c, "analysis.json"), encoding="utf-8") as f:
+        with open(os.path.join(self.root, "u7", "cut-" + c, "analysis.json"), encoding="utf-8") as f:
             return json.load(f)
 
     def label(self, an, tid):
         return [r for r in an["rows"] if r["row"].endswith("|" + tid)][0]["label"]
 
+    def html(self, c):
+        with open(os.path.join(self.root, "u7", "cut-" + c, "index.html"), encoding="utf-8") as f:
+            return f.read()
+
     def db(self):
-        c = sqlite3.connect(os.path.join(self.tmp.name, "u7", "store.sqlite"))
-        self.addCleanup(c.close)
+        c = sqlite3.connect(os.path.join(self.root, "u7", "store.sqlite"))
+        self.opened.append(c)
         return c
 
-
-class Keys(unittest.TestCase):
-    def key(self, kind="account", key="acc|A|1", typ="PIX", name="Pix", cp=None, mcc=None, direction="out"):
-        return jd.decision_key(kind, key, direction, typ, name, cp, mcc)
-
-    def test_key_ignores_digits_accents_case_and_row_id(self):
-        a = self.key(name="Pagamento Loja Pão 12/03", typ="OUTROS")
-        self.assertEqual(a, self.key(name="PAGAMENTO LOJA PAO 15/04 99", typ="OUTROS", key="acc|A|2"))
-
-    def test_id_wins_over_descriptor_and_hides_the_number(self):
-        a = self.key(name="Pix enviado ALFA", cp="111.222.333-44")
-        self.assertEqual(a, self.key(name="Pix enviado BETA", cp=CPF))
-        self.assertNotIn(CPF, a)
-        self.assertNotEqual(a, self.key(cp=CPF, direction="in"))
-
-    def test_generic_rows_never_merge(self):
-        self.assertNotEqual(self.key(key="acc|A|1"), self.key(key="acc|A|2"))
-        a = self.key("card", "card|K|1", "PAGAMENTO", "Comercio Geral")
-        self.assertNotEqual(a, self.key("card", "card|K|2", "PAGAMENTO", "Comercio Geral"))
-
-    def test_generic_card_label_is_split_by_mcc(self):
-        self.assertNotEqual(self.key("card", typ="PAGAMENTO", name="Mercado", mcc="5411"),
-                            self.key("card", typ="PAGAMENTO", name="Mercado", mcc="5999"))
+    def close(self):
+        for c in self.opened:
+            c.close()
 
 
-class Cascade(Env):
-    def test_labels_and_sources(self):
-        an = self.cut(CUTS[0])
-        want = {"rent-0": "transfer_person", "shop-0": "shopping", "bare-0": "unknown", "low-0": "services",
-                "low-1": "unknown", "vet-0": "services"}
-        self.assertEqual({k: self.label(an, k) for k in want}, want)
-        self.assertEqual([m for m, _ in self.prompts], ["haiku", "sonnet"])
-        sent = json.loads(self.prompts[1][1].split("\n", 1)[1])
-        self.assertEqual(len(sent), 2)  # only the two low-confidence items go up
+class Env(World, unittest.TestCase):
+    """The same world for the test files still written as TestCase (test_ui, test_ui_review, test_chat,
+    test_corrections_text). Goes away with the last of them."""
 
-    def test_replay_makes_no_call_and_only_new_keys_are_asked(self):
-        self.cut(CUTS[0])
-        n = len(self.prompts)
-        self.cut(CUTS[0])
-        self.cut(CUTS[1])  # off-b is a new key (direction in)
-        asked = [json.loads(p.split("\n", 1)[1]) for _, p in self.prompts[n:]]
-        self.assertEqual([[i["direction"] for i in a] for a in asked], [["in"]])
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.build(self.tmp.name)
+        patcher = self.recording()
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(self.close)
 
-    def test_invalid_replies_become_unknown(self):
-        fx = {"default": "services", "raw": ["not json", '{"items": "no"}']}
-        p = os.path.join(self.tmp.name, "bad.json")
-        with open(p, "w", encoding="utf-8") as f:
-            json.dump(fx, f)
-        an = self.cut(CUTS[0], model="fake:" + p)
-        self.assertEqual(self.label(an, "shop-0"), "unknown")
-        self.assertEqual(len(self.prompts), 2)  # one retry, then give up
-        self.assertEqual({r[0] for r in self.db().execute("SELECT reason FROM decisions WHERE llm_call IS NOT NULL")},
-                         {"invalid model reply"})
-
-    def test_parse_reply_drops_bad_items(self):
-        items = [{"i": n, "direction": "out"} for n in range(1, 7)]
-        good = {"label": "services", "confidence": "high", "reason": "x"}
-        reply = {"items": [dict(good, i=1), dict(good, i=2, label="rent"), dict(good, i=3, label="salary"),
-                           dict(good, i=4, confidence="sure"), dict(good, i=5), dict(good, i=5), dict(good, i=99)]}
-        self.assertEqual(set(jd.parse_reply(json.dumps(reply), items)), {1})
-
-    def test_category_totals_reconcile(self):
-        self.assertTrue(self.cut(CUTS[1])["reconciles_with_ledger"])
+    def tearDown(self):
+        self.tmp.cleanup()
 
 
-class Privacy(Env):
-    def test_no_name_or_cpf_in_any_prompt_html_or_call_log(self):
-        for c in CUTS:
-            self.cut(c)
-        self.assertTrue(self.prompts)
-        html = open(os.path.join(self.tmp.name, "u7", "cut-" + CUTS[-1], "index.html"), encoding="utf-8").read()
-        logged = [r[0] for r in self.db().execute("SELECT prompt FROM llm_calls")]
-        for text in [p for _, p in self.prompts] + logged + [html]:
-            for word in PERSON.split() + MEI.split():
-                self.assertNotIn(word.lower(), text.lower())
-            self.assertIsNone(pv.CPF_LIKE.search(re.sub(r"[0-9a-f]{16,}", "", text)))
-        self.assertIn("Business", "".join(p for _, p in self.prompts))  # the sole trader went as a pseudonym
-        self.assertIn("Person A", html)
-
-    def test_holder_name_in_a_boleto_is_masked_in_prompt_and_html(self):
-        holder = "GLORBIN VEXWORTH"  # invented; company-marked, so only the holder list can catch it
-        with open(os.path.join(self.dir, "customer_data.json"), "w", encoding="utf-8") as f:
-            json.dump({"identifications": {"data": [{"civilName": holder, "documents": {"cpfNumber": CPF}}]}}, f)
-        tx, cards = export()
-        tx.append(acc("bol-0", "2026-01-16", "Boleto %s LTDA" % holder, "250.00", "BOLETO", cp="66777888000199"))
-        with open(os.path.join(self.dir, "accounts.json"), "w", encoding="utf-8") as f:
-            json.dump([{"id": "A", "transactions": tx}], f)
-        self.cut(CUTS[0])
-        html = open(os.path.join(self.tmp.name, "u7", "cut-" + CUTS[0], "index.html"), encoding="utf-8").read()
-        sent = "".join(p for _, p in self.prompts)
-        for text in (sent, html):
-            for word in holder.split():
-                self.assertNotIn(word.lower(), text.lower())
-        self.assertIn("boleto holder ltda", sent.lower())
-        pv.load_holder(None)
-
-    def test_gate_refuses_a_name_or_a_cpf(self):
-        for bad in ("maria", "quimby", "111.222.333-44", CPF):
-            with self.assertRaises(pv.PrivacyError):
-                pv.assert_clean(bad, {"quimby"})
-        pv.assert_clean('{"direction": "out"}', {"out"}, "pix enviado")
-        pv.assert_clean('{"direction": "out"}', {"out"}, "")  # structure is not a name
-
-    def test_unsure_descriptor_is_withheld(self):
-        self.assertEqual(pv.classify("account", "Pix enviado FOO BAR", None, None, set()), ("person", "pix enviado"))
-        self.assertEqual(pv.classify("account", "Pix enviado FOO BAR", CNPJ, None, set())[0], "withheld")
-        self.assertEqual(pv.classify("card", "PAG*JOAOSILVA", None, None, set()), ("withheld", "pag"))
-        self.assertEqual(pv.classify("card", "MP*XYZZY", None, None, set())[0], "withheld")
-        self.assertEqual(pv.classify("card", "XYZZYSILVA", None, None, set())[0], "withheld")
+# ------------------------------------------------------------------------------------------ keys
+def key_of(kind="account", key="acc|A|1", typ="PIX", name="Pix", cp=None, mcc=None, direction="out"):
+    return jd.decision_key(kind, key, direction, typ, name, cp, mcc)
 
 
-class Log(Env):
-    def test_append_only_and_superseding_chain(self):
-        self.cut(CUTS[0])
-        c = self.db()
-        for sql in ("UPDATE decisions SET label='x'", "DELETE FROM decisions", "UPDATE llm_calls SET reply=''",
-                    "DELETE FROM corrections WHERE 1" if c.execute("SELECT COUNT(*) FROM corrections").fetchone()[0] else
-                    "DELETE FROM pseudonyms"):
-            with self.assertRaises(sqlite3.DatabaseError):
-                c.execute(sql)
-        d = dec.all_until(c, CUTS[0])[0]
-        with self.assertRaises(sqlite3.DatabaseError):  # no silent second opinion
-            dec.record(c, d["key"], "travel", "high", "x", [], "rule", CUTS[1])
-        new = dec.record(c, d["key"], "travel", "high", "x", [], "user", CUTS[1], d["id"])
-        with self.assertRaises(sqlite3.DatabaseError):  # a model or rule never outranks the user
-            dec.record(c, d["key"], "shopping", "high", "x", [], "rule", CUTS[1], new)
-
-    def test_trace_links_total_rows_decision_call_and_raw(self):
-        self.cut(CUTS[0])
-        rc, out = self.main("--trace", "--label", "shopping", "--month", "2026-01")
-        self.assertEqual(rc, 0)
-        for bit in ("TOTAL out shopping 2026-01: 100.00", "ROW acc|A|shop-0", "raw response ", "decision ", "model call "):
-            self.assertIn(bit, out)
-        call = int(re.search(r"model call (\d+)", out).group(1))
-        raw = int(re.search(r"raw response (\d+)", out).group(1))
-        c = self.db()
-        self.assertEqual(c.execute("SELECT COUNT(*) FROM llm_calls WHERE id=?", (call,)).fetchone()[0], 1)
-        self.assertIn(b"shop-0", bytes(c.execute("SELECT body FROM raw_responses WHERE id=?", (raw,)).fetchone()[0]))
+def test_key_ignores_digits_accents_case_and_row_id():
+    a = key_of(name="Pagamento Loja Pão 12/03", typ="OUTROS")
+    assert a == key_of(name="PAGAMENTO LOJA PAO 15/04 99", typ="OUTROS", key="acc|A|2")
 
 
-class Corrections(Env):
-    def fix(self, kind, *a):
-        rc, out = self.main("--correct", kind, "--cut", CUTS[1], *a)
-        self.assertEqual(rc, 0, out)
-        self.assertNotIn(PERSON.split()[1], out)
-
-    def test_reclassify_outranks_and_holds_three_cuts(self):
-        self.cut(CUTS[0])
-        self.cut(CUTS[1])
-        self.fix("reclassify", "--payee", PERSON, "--type", "PIX", "--direction", "out", "--min-amount", "1000",
-                 "--label", "rent")
-        self.fix("reclassify", "--payee", "ZORBLAT", "--direction", "out", "--label", "leisure_subscriptions")
-        self.assertEqual(self.label(self.cut(CUTS[1]), "rent-1"), "rent")
-        for n in (2, 3, 4):
-            an = self.cut(CUTS[n])
-            for k in range(n + 1):
-                self.assertEqual(self.label(an, "rent-%d" % k), "rent")
-                self.assertEqual(self.label(an, "gift-%d" % k), "transfer_person")  # other PIX keep their label
-                self.assertEqual(self.label(an, "shop-%d" % k), "leisure_subscriptions")
-
-    def test_spread_cancel_track(self):
-        self.cut(CUTS[0])
-        self.cut(CUTS[1])
-        self.fix("spread", "--tx", "acc|A|tax-0", "--months", "12", "--start", "2026-01")
-        self.fix("cancel", "--tx", "acc|A|off-a", "--tx", "acc|A|off-b")
-        self.fix("track", "--theme", "dog", "--mcc", "742,5995")
-        for n in (1, 2, 3, 4):
-            an = self.cut(CUTS[n])
-            self.assertTrue(an["reconciles_with_ledger"])
-            self.assertEqual(an["cancelled"], {"in": "333.00", "out": "333.00"})
-            self.assertEqual(an["spread_into_later_months"]["out"], "%.2f" % (100.0 * (12 - n - 1)))
-            self.assertEqual([(t["theme"], t["rows"]) for t in an["themes"]], [("dog", n + 2)])
-
-    def test_spread_later_rows_anchor_at_their_own_month(self):
-        self.cut(CUTS[0])
-        self.cut(CUTS[1])
-        self.fix("spread", "--payee", PERSON, "--min-amount", "1000", "--months", "2", "--start", "2026-01")
-        an = self.cut(CUTS[2])
-        # Jan row -> Jan, Feb; Feb row -> Feb, Mar (never before its month); Mar row (later) -> Mar, Apr
-        self.assertEqual(an["spread_into_later_months"]["out"], "750.00")
-        self.assertTrue(an["reconciles_with_ledger"])
-
-    def test_unsupported_corrections_are_refused(self):
-        self.cut(CUTS[0])
-        self.cut(CUTS[1])
-        for a in (["cancel", "--tx", "acc|A|off-b", "--tx", "acc|A|bare-0"], ["reclassify", "--payee", "Pix", "--label", "rent"],
-                  ["reclassify", "--key", "label:mercado|5411|PAGAMENTO|out", "--label", "pets"]):
-            rc, out = self.main("--correct", a[0], "--cut", CUTS[1], *a[1:])
-            self.assertEqual(rc, 2)
-            self.assertIn("not stored", out)
-
-    def test_correction_is_not_a_flip(self):
-        a = {"cut": "1", "rows": [{"row": r, "key": r, "label": "x"} for r in "abc"]}
-        b = {"cut": "2", "rows": [{"row": "a", "key": "a", "label": "y", "source": "user", "decision": 1},
-                                  {"row": "b", "key": "b", "label": "y", "source": "rule", "decision": 2},
-                                  {"row": "c", "key": "c", "label": "y", "source": "rule", "decision": 3},
-                                  {"row": "d", "key": "c", "label": "y", "source": "rule", "decision": 3}]}
-        f = metrics.flips(a, b)
-        self.assertEqual((len(f["flips"]), len(f["changed_with_new_rows_on_key"]), f["changed_by_correction"]), (1, 1, 1))
+def test_id_wins_over_descriptor_and_hides_the_number():
+    a = key_of(name="Pix enviado ALFA", cp="111.222.333-44")
+    assert a == key_of(name="Pix enviado BETA", cp=CPF)
+    assert CPF not in a
+    assert a != key_of(cp=CPF, direction="in")
 
 
-class TextCorrections(Env):
-    def say(self, text, *replies):
-        fx = os.path.join(self.tmp.name, "text.json")
-        with open(fx, "w", encoding="utf-8") as f:
-            json.dump({"raw": [json.dumps(r) for r in replies], "default": "unknown"}, f)
-        return self.main("--correct-text", text, model="fake:" + fx)
-
-    def stored(self):
-        return self.db().execute("SELECT COUNT(*) FROM corrections").fetchone()[0]
-
-    def test_proposal_needs_confirm_then_stores_a_typed_correction(self):
-        self.cut(CUTS[0])
-        self.prompts.clear()
-        rc, out = self.say("the big monthly payment is my rent", {"op": "reclassify", "ref": "K1", "label": "rent"})
-        self.assertEqual(rc, 0, out)
-        pid = re.search(r"--confirm (\d+)", out).group(1)
-        self.assertEqual(self.stored(), 0)  # printed for confirmation, not applied
-        sent = self.prompts[-1][1]
-        self.assertIn('"ref": "K1"', sent)
-        self.assertNotIn("acc|", sent)  # pseudonymised refs, no keys or row ids
-        rc, out = self.main("--confirm", pid)
-        self.assertEqual((rc, self.stored()), (0, 1), out)
-        self.assertEqual(self.main("--confirm", pid)[0], 2)  # a proposal is stored once
-
-    def test_ambiguous_invalid_or_unsupported_proposals_are_refused(self):
-        self.cut(CUTS[0])
-        for reply in ({"op": "refuse", "reason": "two payees fit"}, {"op": "reclassify", "ref": "K999", "label": "rent"},
-                      {"op": "delete", "ref": "K1"}, {"op": "reclassify", "ref": "K1", "label": "Not A Label"},
-                      {"op": "cancel", "refs": ["K1", "K2"], "amount": "1.23"}, "not json"):
-            rc, out = self.say("do something", reply)
-            self.assertEqual(rc, 2, out)
-            self.assertIn("refused", out)
-        self.assertEqual(self.stored(), 0)
-        status = {r[0] for r in self.db().execute("SELECT status FROM correction_proposals")}
-        self.assertEqual(status, {"refused"})
-
-    def test_text_with_a_name_is_never_sent(self):
-        self.cut(CUTS[0])
-        self.prompts.clear()
-        rc, out = self.say("payments to %s are rent" % PERSON, {"op": "refuse", "reason": "x"})
-        self.assertEqual(rc, 2, out)
-        self.assertEqual(len(self.prompts), 1)
-        for word in PERSON.lower().split():
-            self.assertNotIn(word, self.prompts[0][1].lower())
-
-    def test_model_off_refuses(self):
-        self.cut(CUTS[0])
-        rc, out = self.main("--correct-text", "rent", model="none")
-        self.assertEqual(rc, 2, out)
+def test_generic_rows_never_merge():
+    assert key_of(key="acc|A|1") != key_of(key="acc|A|2")
+    a = key_of("card", "card|K|1", "PAGAMENTO", "Comercio Geral")
+    assert a != key_of("card", "card|K|2", "PAGAMENTO", "Comercio Geral")
 
 
-class Measured(Env):
-    def test_warm_run_2_makes_no_call(self):
-        self.cut(CUTS[0])
-        rc, out = self.main("--warm-check", "--cut", CUTS[1])
-        self.assertEqual(rc, 0, out)
-        self.assertIn("model calls: 1 (run-1 1, run-2 0)", out)
-
-    def test_warm_check_fails_if_run_2_calls_the_model(self):
-        self.cut(CUTS[0])
-        real = jd.resolve
-
-        def leaky(conn, cut, client=None):
-            if client:
-                client.call("haiku", "s", "Items:\n[]")
-            return real(conn, cut, client)
-
-        with mock.patch.object(run.jd, "resolve", leaky):
-            rc, out = self.main("--warm-check", "--cut", CUTS[1])
-        self.assertEqual(rc, 1)
-        self.assertIn("WARM CHECK FAIL", out)
-
-    def test_cold_check_counts_differing_labels(self):
-        rc, out = self.main("--cold-check", "--cut", CUTS[0])
-        self.assertEqual(rc, 0)
-        self.assertIn("differing 0", out)
-
-    def test_claude_client_command_tokens_and_budget(self):
-        budget = os.path.join(self.tmp.name, "b.json")
-        reply = {"result": "{}", "is_error": False, "total_cost_usd": 0.01, "modelUsage": {"m-1": {}}, "usage": {
-            "input_tokens": 1, "cache_creation_input_tokens": 20, "cache_read_input_tokens": 300, "output_tokens": 7}}
-        with mock.patch.object(llm.subprocess, "run", return_value=mock.Mock(stdout=json.dumps(reply))) as sp:
-            c = llm.ClaudeCodeClient(budget, max_calls=1)
-            r = c.call("haiku", "sys", "the prompt")
-            with self.assertRaises(llm.BudgetExceeded):
-                c.call("haiku", "sys", "again")
-        self.assertEqual((r["tokens_in"], r["tokens_out"], r["cost_usd"], r["model_id"]), (321, 7, 0.01, "m-1"))
-        (cmd,), kw = sp.call_args
-        self.assertNotIn("the prompt", cmd)
-        self.assertNotIn("shell", kw)
-        self.assertEqual((kw["input"], kw["env"]["DISABLE_OMC"], os.listdir(kw["cwd"])), ("the prompt", "1", []))
-        self.assertFalse(kw["cwd"].startswith(run.ROOT))
-        self.assertEqual(c.stats["calls"], {"haiku": 1})
+def test_generic_card_label_is_split_by_mcc():
+    assert key_of("card", typ="PAGAMENTO", name="Mercado", mcc="5411") != key_of(
+        "card", typ="PAGAMENTO", name="Mercado", mcc="5999")
 
 
-if __name__ == "__main__":
-    unittest.main()
+# ------------------------------------------------------------------------------------------ cascade
+def test_labels_and_sources(env):
+    an = env.cut(CUTS[0])
+    want = {"rent-0": "transfer_person", "shop-0": "shopping", "bare-0": "unknown", "low-0": "services",
+            "low-1": "unknown", "vet-0": "services"}
+    assert {k: env.label(an, k) for k in want} == want
+    assert [m for m, _ in env.prompts] == ["haiku", "sonnet"]
+    sent = json.loads(env.prompts[1][1].split("\n", 1)[1])
+    assert len(sent) == 2  # only the two low-confidence items go up
+
+
+def test_replay_makes_no_call_and_only_new_keys_are_asked(env):
+    env.cut(CUTS[0])
+    n = len(env.prompts)
+    env.cut(CUTS[0])
+    env.cut(CUTS[1])  # off-b is a new key (direction in)
+    asked = [json.loads(p.split("\n", 1)[1]) for _, p in env.prompts[n:]]
+    assert [[i["direction"] for i in a] for a in asked] == [["in"]]
+
+
+def test_invalid_replies_become_unknown(env, tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"default": "services", "raw": ["not json", '{"items": "no"}']}), encoding="utf-8")
+    an = env.cut(CUTS[0], model="fake:%s" % bad)
+    assert env.label(an, "shop-0") == "unknown"
+    assert len(env.prompts) == 2  # one retry, then give up
+    reasons = {r[0] for r in env.db().execute("SELECT reason FROM decisions WHERE llm_call IS NOT NULL")}
+    assert reasons == {"invalid model reply"}
+
+
+def test_parse_reply_drops_bad_items():
+    items = [{"i": n, "direction": "out"} for n in range(1, 7)]
+    good = {"label": "services", "confidence": "high", "reason": "x"}
+    reply = {"items": [dict(good, i=1), dict(good, i=2, label="rent"), dict(good, i=3, label="salary"),
+                       dict(good, i=4, confidence="sure"), dict(good, i=5), dict(good, i=5), dict(good, i=99)]}
+    assert set(jd.parse_reply(json.dumps(reply), items)) == {1}
+
+
+def test_category_totals_reconcile(env):
+    assert env.cut(CUTS[1])["reconciles_with_ledger"]
+
+
+# ------------------------------------------------------------------------------------------ privacy
+def test_no_name_or_cpf_in_any_prompt_html_or_call_log(env):
+    for c in CUTS:
+        env.cut(c)
+    assert env.prompts
+    html = env.html(CUTS[-1])
+    logged = [r[0] for r in env.db().execute("SELECT prompt FROM llm_calls")]
+    for text in [p for _, p in env.prompts] + logged + [html]:
+        for word in PERSON.split() + MEI.split():
+            assert word.lower() not in text.lower()
+        assert pv.CPF_LIKE.search(re.sub(r"[0-9a-f]{16,}", "", text)) is None
+    assert "Business" in "".join(p for _, p in env.prompts)  # the sole trader went as a pseudonym
+    assert "Person A" in html
+
+
+@pytest.fixture
+def no_holder_after():
+    yield
+    pv.load_holder(None)
+
+
+def test_holder_name_in_a_boleto_is_masked_in_prompt_and_html(env, no_holder_after):
+    holder = "GLORBIN VEXWORTH"  # invented; company-marked, so only the holder list can catch it
+    env.write("customer_data", {"identifications": {"data": [{"civilName": holder, "documents": {"cpfNumber": CPF}}]}})
+    tx, _ = export()
+    tx.append(acc("bol-0", "2026-01-16", "Boleto %s LTDA" % holder, "250.00", "BOLETO", cp="66777888000199"))
+    env.write("accounts", [{"id": "A", "transactions": tx}])
+    env.cut(CUTS[0])
+    sent = "".join(p for _, p in env.prompts)
+    for text in (sent, env.html(CUTS[0])):
+        for word in holder.split():
+            assert word.lower() not in text.lower()
+    assert "boleto holder ltda" in sent.lower()
+
+
+@pytest.mark.parametrize("bad", ["maria", "quimby", "111.222.333-44", CPF])
+def test_gate_refuses_a_name_or_a_cpf(bad):
+    with pytest.raises(pv.PrivacyError):
+        pv.assert_clean(bad, {"quimby"})
+
+
+@pytest.mark.parametrize("descriptors", ["pix enviado", ""])
+def test_gate_accepts_structure(descriptors):
+    pv.assert_clean('{"direction": "out"}', {"out"}, descriptors)  # structure is not a name
+
+
+def test_unsure_descriptor_is_withheld():
+    assert pv.classify("account", "Pix enviado FOO BAR", None, None, set()) == ("person", "pix enviado")
+    assert pv.classify("account", "Pix enviado FOO BAR", CNPJ, None, set())[0] == "withheld"
+    assert pv.classify("card", "PAG*JOAOSILVA", None, None, set()) == ("withheld", "pag")
+    assert pv.classify("card", "MP*XYZZY", None, None, set())[0] == "withheld"
+    assert pv.classify("card", "XYZZYSILVA", None, None, set())[0] == "withheld"
+
+
+# ------------------------------------------------------------------------------------------ decision log and trace
+def test_append_only_and_superseding_chain(env):
+    env.cut(CUTS[0])
+    c = env.db()
+    for sql in ("UPDATE decisions SET label='x'", "DELETE FROM decisions", "UPDATE llm_calls SET reply=''",
+                "DELETE FROM corrections WHERE 1" if c.execute("SELECT COUNT(*) FROM corrections").fetchone()[0] else
+                "DELETE FROM pseudonyms"):
+        with pytest.raises(sqlite3.DatabaseError):
+            c.execute(sql)
+    d = dec.all_until(c, CUTS[0])[0]
+    with pytest.raises(sqlite3.DatabaseError):  # no silent second opinion
+        dec.record(c, d["key"], "travel", "high", "x", [], "rule", CUTS[1])
+    new = dec.record(c, d["key"], "travel", "high", "x", [], "user", CUTS[1], d["id"])
+    with pytest.raises(sqlite3.DatabaseError):  # a model or rule never outranks the user
+        dec.record(c, d["key"], "shopping", "high", "x", [], "rule", CUTS[1], new)
+
+
+def test_trace_links_total_rows_decision_call_and_raw(env):
+    env.cut(CUTS[0])
+    rc, out = env.main("--trace", "--label", "shopping", "--month", "2026-01")
+    assert rc == 0
+    for bit in ("TOTAL out shopping 2026-01: 100.00", "ROW acc|A|shop-0", "raw response ", "decision ", "model call "):
+        assert bit in out
+    call = int(re.search(r"model call (\d+)", out).group(1))
+    raw = int(re.search(r"raw response (\d+)", out).group(1))
+    c = env.db()
+    assert c.execute("SELECT COUNT(*) FROM llm_calls WHERE id=?", (call,)).fetchone()[0] == 1
+    assert b"shop-0" in bytes(c.execute("SELECT body FROM raw_responses WHERE id=?", (raw,)).fetchone()[0])
+
+
+# ------------------------------------------------------------------------------------------ typed corrections
+@pytest.fixture
+def two_cuts(env):
+    env.cut(CUTS[0])
+    env.cut(CUTS[1])
+    return env
+
+
+def fix(env, kind, *a):
+    """Give one correction at the second cut; the name in it is never printed back."""
+    rc, out = env.main("--correct", kind, "--cut", CUTS[1], *a)
+    assert rc == 0, out
+    assert PERSON.split()[1] not in out
+
+
+def test_reclassify_outranks_and_holds_three_cuts(two_cuts):
+    env = two_cuts
+    fix(env, "reclassify", "--payee", PERSON, "--type", "PIX", "--direction", "out", "--min-amount", "1000",
+        "--label", "rent")
+    fix(env, "reclassify", "--payee", "ZORBLAT", "--direction", "out", "--label", "leisure_subscriptions")
+    assert env.label(env.cut(CUTS[1]), "rent-1") == "rent"
+    for n in (2, 3, 4):
+        an = env.cut(CUTS[n])
+        for k in range(n + 1):
+            assert env.label(an, "rent-%d" % k) == "rent"
+            assert env.label(an, "gift-%d" % k) == "transfer_person"  # other PIX keep their label
+            assert env.label(an, "shop-%d" % k) == "leisure_subscriptions"
+
+
+def test_spread_cancel_track(two_cuts):
+    env = two_cuts
+    fix(env, "spread", "--tx", "acc|A|tax-0", "--months", "12", "--start", "2026-01")
+    fix(env, "cancel", "--tx", "acc|A|off-a", "--tx", "acc|A|off-b")
+    fix(env, "track", "--theme", "dog", "--mcc", "742,5995")
+    for n in (1, 2, 3, 4):
+        an = env.cut(CUTS[n])
+        assert an["reconciles_with_ledger"]
+        assert an["cancelled"] == {"in": "333.00", "out": "333.00"}
+        assert an["spread_into_later_months"]["out"] == "%.2f" % (100.0 * (12 - n - 1))
+        assert [(t["theme"], t["rows"]) for t in an["themes"]] == [("dog", n + 2)]
+
+
+def test_spread_later_rows_anchor_at_their_own_month(two_cuts):
+    fix(two_cuts, "spread", "--payee", PERSON, "--min-amount", "1000", "--months", "2", "--start", "2026-01")
+    an = two_cuts.cut(CUTS[2])
+    # Jan row -> Jan, Feb; Feb row -> Feb, Mar (never before its month); Mar row (later) -> Mar, Apr
+    assert an["spread_into_later_months"]["out"] == "750.00"
+    assert an["reconciles_with_ledger"]
+
+
+@pytest.mark.parametrize("a", [
+    ["cancel", "--tx", "acc|A|off-b", "--tx", "acc|A|bare-0"],
+    ["reclassify", "--payee", "Pix", "--label", "rent"],
+    ["reclassify", "--key", "label:mercado|5411|PAGAMENTO|out", "--label", "pets"],
+], ids=["cancel unequal amounts", "payee too generic", "key not a payee"])
+def test_unsupported_corrections_are_refused(two_cuts, a):
+    rc, out = two_cuts.main("--correct", a[0], "--cut", CUTS[1], *a[1:])
+    assert rc == 2
+    assert "not stored" in out
+
+
+def test_correction_is_not_a_flip():
+    a = {"cut": "1", "rows": [{"row": r, "key": r, "label": "x"} for r in "abc"]}
+    b = {"cut": "2", "rows": [{"row": "a", "key": "a", "label": "y", "source": "user", "decision": 1},
+                              {"row": "b", "key": "b", "label": "y", "source": "rule", "decision": 2},
+                              {"row": "c", "key": "c", "label": "y", "source": "rule", "decision": 3},
+                              {"row": "d", "key": "c", "label": "y", "source": "rule", "decision": 3}]}
+    f = metrics.flips(a, b)
+    assert (len(f["flips"]), len(f["changed_with_new_rows_on_key"]), f["changed_by_correction"]) == (1, 1, 1)
+
+
+# ------------------------------------------------------------------------------------------ corrections in text
+@pytest.fixture
+def one_cut(env):
+    env.cut(CUTS[0])
+    env.prompts.clear()
+    return env
+
+
+def say(env, text, *replies):
+    """One request in plain language; the fake model gives these replies in order."""
+    fx = os.path.join(env.root, "text.json")
+    with open(fx, "w", encoding="utf-8") as f:
+        json.dump({"raw": [json.dumps(r) for r in replies], "default": "unknown"}, f)
+    return env.main("--correct-text", text, model="fake:" + fx)
+
+
+def stored(env):
+    return env.db().execute("SELECT COUNT(*) FROM corrections").fetchone()[0]
+
+
+def test_proposal_needs_confirm_then_stores_a_typed_correction(one_cut):
+    env = one_cut
+    rc, out = say(env, "the big monthly payment is my rent", {"op": "reclassify", "ref": "K1", "label": "rent"})
+    assert rc == 0, out
+    pid = re.search(r"--confirm (\d+)", out).group(1)
+    assert stored(env) == 0  # printed for confirmation, not applied
+    sent = env.prompts[-1][1]
+    assert '"ref": "K1"' in sent
+    assert "acc|" not in sent  # pseudonymised refs, no keys or row ids
+    rc, out = env.main("--confirm", pid)
+    assert (rc, stored(env)) == (0, 1), out
+    assert env.main("--confirm", pid)[0] == 2  # a proposal is stored once
+
+
+@pytest.mark.parametrize("reply", [
+    {"op": "refuse", "reason": "two payees fit"},
+    {"op": "reclassify", "ref": "K999", "label": "rent"},
+    {"op": "delete", "ref": "K1"},
+    {"op": "reclassify", "ref": "K1", "label": "Not A Label"},
+    {"op": "cancel", "refs": ["K1", "K2"], "amount": "1.23"},
+    "not json",
+], ids=["model refuses", "unknown ref", "unknown operation", "bad label", "amount not found", "not json"])
+def test_ambiguous_invalid_or_unsupported_proposals_are_refused(one_cut, reply):
+    rc, out = say(one_cut, "do something", reply)
+    assert rc == 2, out
+    assert "refused" in out
+    assert stored(one_cut) == 0
+    status = {r[0] for r in one_cut.db().execute("SELECT status FROM correction_proposals")}
+    assert status == {"refused"}
+
+
+def test_text_with_a_name_is_never_sent(one_cut):
+    rc, out = say(one_cut, "payments to %s are rent" % PERSON, {"op": "refuse", "reason": "x"})
+    assert rc == 2, out
+    assert len(one_cut.prompts) == 1
+    for word in PERSON.lower().split():
+        assert word not in one_cut.prompts[0][1].lower()
+
+
+def test_model_off_refuses(one_cut):
+    rc, out = one_cut.main("--correct-text", "rent", model="none")
+    assert rc == 2, out
+
+
+# ------------------------------------------------------------------------------------------ what is measured
+def test_warm_run_2_makes_no_call(one_cut):
+    rc, out = one_cut.main("--warm-check", "--cut", CUTS[1])
+    assert rc == 0, out
+    assert "model calls: 1 (run-1 1, run-2 0)" in out
+
+
+def test_warm_check_fails_if_run_2_calls_the_model(one_cut, monkeypatch):
+    real = jd.resolve
+
+    def leaky(conn, cut, client=None):
+        if client:
+            client.call("haiku", "s", "Items:\n[]")
+        return real(conn, cut, client)
+
+    monkeypatch.setattr(run.jd, "resolve", leaky)
+    rc, out = one_cut.main("--warm-check", "--cut", CUTS[1])
+    assert rc == 1
+    assert "WARM CHECK FAIL" in out
+
+
+def test_cold_check_counts_differing_labels(env):
+    rc, out = env.main("--cold-check", "--cut", CUTS[0])
+    assert rc == 0
+    assert "differing 0" in out
+
+
+def test_claude_client_command_tokens_and_budget(tmp_path, monkeypatch):
+    reply = {"result": "{}", "is_error": False, "total_cost_usd": 0.01, "modelUsage": {"m-1": {}}, "usage": {
+        "input_tokens": 1, "cache_creation_input_tokens": 20, "cache_read_input_tokens": 300, "output_tokens": 7}}
+    sp = mock.Mock(return_value=mock.Mock(stdout=json.dumps(reply)))
+    monkeypatch.setattr(llm.subprocess, "run", sp)
+    c = llm.ClaudeCodeClient(str(tmp_path / "b.json"), max_calls=1)
+    r = c.call("haiku", "sys", "the prompt")
+    with pytest.raises(llm.BudgetExceeded):
+        c.call("haiku", "sys", "again")
+    assert (r["tokens_in"], r["tokens_out"], r["cost_usd"], r["model_id"]) == (321, 7, 0.01, "m-1")
+    sp.assert_called_once()
+    (cmd,), kw = sp.call_args
+    assert "the prompt" not in cmd
+    assert "shell" not in kw
+    assert (kw["input"], kw["env"]["DISABLE_OMC"], os.listdir(kw["cwd"])) == ("the prompt", "1", [])
+    assert not kw["cwd"].startswith(run.ROOT)
+    assert c.stats["calls"] == {"haiku": 1}

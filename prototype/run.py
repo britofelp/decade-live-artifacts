@@ -1,34 +1,39 @@
-"""CLI: sync one user's cut(s) from the in-process mock transmitter, rebuild the ledger, write outputs.
+"""CLI: sync one user's cut(s) from the in-process mock bank, rebuild the ledger, write outputs.
 
-  python3 prototype/run.py --user 1 --cut 2026-01-31
-  python3 prototype/run.py --user 1 --all-cuts              # monthly cuts across the export window (D-003)
-  python3 prototype/run.py --user 1 --all-cuts --model claude   # real calls; the default, none, never spends
-  python3 prototype/run.py --user 1 --warm-check --cut 2026-02-28 [--model claude]
-  python3 prototype/run.py --user 1 --cold-check --cut 2026-08-31 --model claude
-  python3 prototype/run.py --user 1 --correct reclassify --cut 2026-04-30 --payee "<name>" --type PIX --label rent
-  python3 prototype/run.py --user 1 --model claude --correct-text "o PIX mensal pra <name> é meu aluguel"  # proposes
-  python3 prototype/run.py --user 1 --confirm 3              # stores proposal 3; --discard 3 drops it
-  python3 prototype/run.py --user 1 --trace --view 5         # the rows behind the view of correction 5
-  python3 prototype/run.py --user 1 --trace --label groceries --month 2026-03     (or --tx <ledger key>)
-  python3 prototype/run.py --user 1 --cut 2026-08-31 --trace --label rent --no-demo   # as the report: no demo corrections
-  python3 prototype/run.py --user 1 --report --cut 2026-08-31 [--model claude]   # D2 analysis, prose cached (report.py)
+Every command starts with  python3 prototype/run.py --user 1
+  --cut 2026-01-31
+  --all-cuts                       monthly cuts across the export window (D-003)
+  --all-cuts --model claude        real calls; the default, none, never spends
+  --warm-check --cut 2026-02-28 [--model claude]
+  --cold-check --cut 2026-08-31 --model claude
+  --correct reclassify --cut 2026-04-30 --payee "<name>" --type PIX --label rent
+  --model claude --correct-text "o PIX mensal pra <name> é meu aluguel"      proposes
+  --confirm 3                      stores proposal 3; --discard 3 drops it
+  --trace --view 5                 the rows behind the view of correction 5
+  --trace --label groceries --month 2026-03                (or --tx <ledger key>)
+  --cut 2026-08-31 --trace --label rent --no-demo          as the report: no demo corrections
+  --report --cut 2026-08-31 [--model claude]               D2 analysis, prose cached (report.py)
 
-Outputs (git-ignored, D-008):
-  runs/u<N>/store.sqlite                raw landing store + sync_log + derived ledger tables
-  runs/u<N>/mock_counters.json          the mock transmitter's monthly call counters (its own state)
-  runs/u<N>/cut-<date>/ledger.json      canonical JSON (sorted keys); no timestamps
-  runs/u<N>/cut-<date>/analysis.json    category x month, unknown share, and the decision behind every row
-  runs/u<N>/metrics.json                flips, cost vs change, unknown share, warm and cold determinism
-  runs/model_budget.json                running total of real calls and reported cost (hard stop: 900 calls, US$12)
-  runs/u<N>/cut-<date>/index.html       static view (views.py)
-  runs/u<N>/cut-<date>/ledger_meta.json build time and wall time (the only timestamps)
-  runs/u<N>/ledger.jsonl                one record per run: totals, new rows, model calls, tokens, cost, wall time
+Outputs (git-ignored, D-008), under runs/u<N>/ unless the path says otherwise:
+  store.sqlite                raw landing store + sync_log + derived ledger tables
+  mock_counters.json          the mock transmitter's monthly call counters (its own state)
+  cut-<date>/ledger.json      canonical JSON (sorted keys); no timestamps
+  cut-<date>/analysis.json    category x month, unknown share, and the decision behind every row
+  cut-<date>/index.html       static view (views.py)
+  cut-<date>/ledger_meta.json build time and wall time (the only timestamps)
+  metrics.json                flips, cost vs change, unknown share, warm and cold determinism
+  ledger.jsonl                one record per run: totals, new rows, model calls, tokens, cost, times
+  runs/model_budget.json      running total of real calls and their cost
+                              (hard stop: 900 calls, US$12)
+
 Warm check: copies the raw rows and sync log of cuts < k from the main store into
-runs/u<N>/warm-check/cut-<k>/store.sqlite (a scratch copy, rebuilt each check), runs cut k twice on it
-(run-1, run-2) against a fresh mock, and compares ledger.json, analysis.json and index.html byte-for-byte. Run-1 may
-call the model for keys new at k; run-2 must make 0 calls, as counted by the model client.
-Cold check: runs cut k twice from an empty store and reports how many labels differ.
+runs/u<N>/warm-check/cut-<k>/store.sqlite (a scratch copy, rebuilt each check), runs cut k twice on
+it (run-1, run-2) against a fresh mock, and compares ledger.json, analysis.json and index.html
+byte-for-byte. Run-1 may call the model for keys new at k; run-2 must make 0 calls, as counted by
+the model client. Cold check: runs cut k twice from an empty store and reports how many labels
+differ.
 """
+
 import argparse
 import datetime
 import hashlib
@@ -52,16 +57,24 @@ from ledger import build  # noqa: E402
 from llm import COST_NOTE, BudgetExceeded, ClaudeCodeClient, FakeClient  # noqa: E402
 from ofb_mock.server import Transmitter, start  # noqa: E402
 from sync import http_get, open_store, sync_cut  # noqa: E402
+from telemetry import Recorder  # noqa: E402
 from util import canonical, month_end, month_ends, parse_day  # noqa: E402
 from views import render  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
-STATE = {"raw_responses": "cut<?", "sync_log": "cut<?", "llm_calls": "cut<?", "corrections": "cut<=?",
-         "decisions": "cut<?", "pseudonyms": "cut<?"}  # what exists when cut k starts
+STATE = {
+    "raw_responses": "cut<?",
+    "sync_log": "cut<?",
+    "llm_calls": "cut<?",
+    "corrections": "cut<=?",
+    "decisions": "cut<?",
+    "pseudonyms": "cut<?",
+}  # what exists when cut k starts
 
 
 def find_export(data_root, n):
-    """openfinance-<n>/connection_raw_snapshot/<type>/<uuid>/<uuid>/ (paths hold ':', walked with listdir)."""
+    """openfinance-<n>/connection_raw_snapshot/<type>/<uuid>/<uuid>/ (paths hold ':', walked with
+    listdir)."""
     cur = os.path.join(data_root, "openfinance-%d" % n, "connection_raw_snapshot")
     for _ in range(3):
         subs = sorted(x for x in os.listdir(cur) if os.path.isdir(os.path.join(cur, x)))
@@ -79,6 +92,7 @@ def set_as_of(base, cut):
 
 def http_get_put(url):
     import urllib.request
+
     req = urllib.request.Request(url, method="PUT")
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(req, timeout=10) as r:
@@ -88,25 +102,37 @@ def http_get_put(url):
 def run_cut(conn, base, user, cut, out_root, mode, jsonl_path, client=None):
     """Sync + rebuild + write outputs for one cut. Returns (record, ledger_bytes, html_bytes)."""
     t0 = time.perf_counter()
-    set_as_of(base, cut)
-    summary = sync_cut(conn, base, cut)
-    led = build(conn, cut)
+    # goes to ledger.jsonl only, never to a compared output
+    timed = Recorder(client.records if client else ())
+    with timed.stage("sync") as s:
+        set_as_of(base, cut)
+        summary = sync_cut(conn, base, cut)
+        s.rows = summary["raw_rows"]
+    with timed.stage("ledger") as s:
+        led = build(conn, cut)
+        s.rows = led["counts"]["transactions_total"]
     led["user"] = user
     ledger_bytes = canonical(led)
     dec.init(conn)
     before = client.snapshot() if client else None
     known = {r[0] for r in conn.execute("SELECT DISTINCT key FROM decisions")}
-    rows = jd.resolve(conn, cut, client)
-    an = analyse(conn, rows, led)
-    analysis_bytes = canonical(an)
-    html_bytes = render(conn, user, cut, led, an, rows).encode("utf-8")
+    with timed.stage("decisions") as s:
+        rows = jd.resolve(conn, cut, client)
+        s.rows = len(rows)
+    with timed.stage("analysis") as s:
+        an = analyse(conn, rows, led)
+        analysis_bytes = canonical(an)
+        html_bytes = render(conn, user, cut, led, an, rows).encode("utf-8")
+        s.rows = len(rows)
     spent = {"calls": {}, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
     if client:  # measured by the client wrapper, the only way to reach a model
         now = client.snapshot()
         spent = {k: now[k] - before[k] for k in ("tokens_in", "tokens_out", "cost_usd")}
         spent["calls"] = {m: n - before["calls"].get(m, 0) for m, n in now["calls"].items()}
     keys = {e["dkey"] for e in rows}
-    model_keys = {r[0] for r in conn.execute("SELECT key FROM decisions WHERE llm_call IS NOT NULL")}
+    model_keys = {
+        r[0] for r in conn.execute("SELECT key FROM decisions WHERE llm_call IS NOT NULL")
+    }
     wall = round(time.perf_counter() - t0, 3)
     d = os.path.join(out_root, "cut-%s" % cut)
     os.makedirs(d, exist_ok=True)
@@ -118,30 +144,57 @@ def run_cut(conn, base, user, cut, out_root, mode, jsonl_path, client=None):
         f.write(analysis_bytes)
     caps = {}
     for ep, cap, used in conn.execute(
-            "SELECT endpoint, MAX(cap), MAX(used_in_month) FROM sync_log WHERE sync_run=? GROUP BY endpoint"
-            " ORDER BY endpoint", (summary["sync_run"],)):
+        "SELECT endpoint, MAX(cap), MAX(used_in_month) FROM sync_log WHERE sync_run=? GROUP BY "
+        "endpoint ORDER BY endpoint",
+        (summary["sync_run"],),
+    ):
         caps[ep] = {"cap": cap, "max_used_in_month": used}
     c = led["counts"]
     rec = {
-        "user": user, "cut": cut, "mode": mode,
-        "transactions_total": c["transactions_total"], "new_since_previous_cut": c["new_since_previous_cut"],
-        "pending": c["pending"], "replaced": c["replaced_by_id"] + c["replaced_linked"], "matured": c["matured"],
-        "mirrors": c["mirrors"], "totals": led["totals"],
-        "restated_closed_months": led["restated_closed_months"], "fx_missing_brl": c["fx_missing_brl"],
-        "bill_only_fx_check": c["bill_only_fx_check"], "card_cross_id_duplicates": c["card_cross_id_duplicates"],
+        "user": user,
+        "cut": cut,
+        "mode": mode,
+        "transactions_total": c["transactions_total"],
+        "new_since_previous_cut": c["new_since_previous_cut"],
+        "pending": c["pending"],
+        "replaced": c["replaced_by_id"] + c["replaced_linked"],
+        "matured": c["matured"],
+        "mirrors": c["mirrors"],
+        "totals": led["totals"],
+        "restated_closed_months": led["restated_closed_months"],
+        "fx_missing_brl": c["fx_missing_brl"],
+        "bill_only_fx_check": c["bill_only_fx_check"],
+        "card_cross_id_duplicates": c["card_cross_id_duplicates"],
         "model_calls": {m: spent["calls"].get(m, 0) for m in ("haiku", "sonnet", "opus")},
-        "tokens_in": spent["tokens_in"], "tokens_out": spent["tokens_out"], "cost_usd": round(spent["cost_usd"], 6),
-        "cost_note": COST_NOTE, "keys_total": len(keys), "new_keys": len(keys - known),
-        "new_keys_to_model": len((keys - known) & model_keys), "unknown": an["unknown"],
+        "tokens_in": spent["tokens_in"],
+        "tokens_out": spent["tokens_out"],
+        "cost_usd": round(spent["cost_usd"], 6),
+        "cost_note": COST_NOTE,
+        "keys_total": len(keys),
+        "new_keys": len(keys - known),
+        "new_keys_to_model": len((keys - known) & model_keys),
+        "unknown": an["unknown"],
         "purpose_not_stated": an["purpose_not_stated"],
-        "wall_time_s": wall, "sync": summary, "calls_vs_caps": caps,
+        "wall_time_s": wall,
+        "sync": summary,
+        "calls_vs_caps": caps,
         "ledger_sha256": hashlib.sha256(ledger_bytes).hexdigest(),
         "analysis_sha256": hashlib.sha256(analysis_bytes).hexdigest(),
         "html_sha256": hashlib.sha256(html_bytes).hexdigest(),
+        "telemetry": timed.run(),
     }
     with open(os.path.join(d, "ledger_meta.json"), "w", encoding="utf-8") as f:
-        json.dump({"built_at_utc": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
-                   "wall_time_s": wall, "mode": mode, "sync": summary}, f, sort_keys=True, indent=1)
+        json.dump(
+            {
+                "built_at_utc": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+                "wall_time_s": wall,
+                "mode": mode,
+                "sync": summary,
+            },
+            f,
+            sort_keys=True,
+            indent=1,
+        )
     with open(jsonl_path, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, sort_keys=True) + "\n")
     return rec, ledger_bytes, html_bytes
@@ -159,12 +212,29 @@ def prev_cut(cut):
 
 
 def print_rec(r):
-    print("cut %s  mode %-11s tx %5d  new %5d  pending %3d  replaced %3d  matured %3d  mirrors %s  calls %d (+%d pages)"
-          "  new keys %d  model calls %d  cost $%.4f  unknown %.1f%%/%.1f%%  wall %.2fs"
-          % (r["cut"], r["mode"], r["transactions_total"], r["new_since_previous_cut"], r["pending"], r["replaced"],
-             r["matured"], json.dumps(r["mirrors"], sort_keys=True), r["sync"]["calls"], r["sync"]["pages"],
-             r["new_keys"], sum(r["model_calls"].values()), r["cost_usd"], 100 * r["unknown"]["rows_share"],
-             100 * r["unknown"]["value_share"], r["wall_time_s"]))
+    print(
+        "cut %s  mode %-11s tx %5d  new %5d  pending %3d  replaced %3d  matured %3d  mirrors %s  "
+        "calls %d (+%d pages)"
+        "  new keys %d  model calls %d  cost $%.4f  unknown %.1f%%/%.1f%%  wall %.2fs"
+        % (
+            r["cut"],
+            r["mode"],
+            r["transactions_total"],
+            r["new_since_previous_cut"],
+            r["pending"],
+            r["replaced"],
+            r["matured"],
+            json.dumps(r["mirrors"], sort_keys=True),
+            r["sync"]["calls"],
+            r["sync"]["pages"],
+            r["new_keys"],
+            sum(r["model_calls"].values()),
+            r["cost_usd"],
+            100 * r["unknown"]["rows_share"],
+            100 * r["unknown"]["value_share"],
+            r["wall_time_s"],
+        )
+    )
 
 
 def print_answer(r):
@@ -174,16 +244,25 @@ def print_answer(r):
     elif r["status"] == "which_one":
         print(r["question"])
         for c in r["candidates"]:
-            print("  %s: %s rows, in %s, out %s, last %s" % (c["choice"], c["rows"], c["total_in"], c["total_out"], c["last_date"]))
-        print("Nothing was sent. Run it again with --choose \"%s\"" % r["candidates"][0]["choice"])
+            print(
+                "  %s: %s rows, in %s, out %s, last %s"
+                % (c["choice"], c["rows"], c["total_in"], c["total_out"], c["last_date"])
+            )
+        print('Nothing was sent. Run it again with --choose "%s"' % r["candidates"][0]["choice"])
     elif r["status"] in ("proposed", "changed"):
         if r["status"] == "changed":
-            print("other corrections were stored since this preview: nothing was applied. This is how it looks now:")
+            print(
+                "other corrections were stored since this preview: nothing was applied. This is "
+                "how it looks now:"
+            )
         print("proposal #%d (%s): %s" % (r["id"], r["kind"], r["summary"]))
         for c in r["preview"]["categories"]:
             print("  %s %s: %s -> %s" % (c["direction"], c["label"], c["before"], c["after"]))
         for g in (r["preview"]["view"] or {"groups": []})["groups"]:
-            print("  %s: %s%s" % (g["group"], g["value"], " (%s%%)" % g["share"] if "share" in g else ""))
+            print(
+                "  %s: %s%s"
+                % (g["group"], g["value"], " (%s%%)" % g["share"] if "share" in g else "")
+            )
         print("Store it with --confirm %d, or drop it with --discard %d" % (r["id"], r["id"]))
     else:
         print(r.get("summary") or "proposal #%d %s" % (r["id"], r["status"]))
@@ -194,10 +273,22 @@ def warm_check(args, export, out_root, user, main_conn, main_base, client=None):
     p = prev_cut(k)
     cuts = cuts_for(main_base)
     have = {r[0] for r in main_conn.execute("SELECT DISTINCT cut FROM sync_log")}
-    if p >= cuts[0] and p not in have:  # bootstrap: build the state of k-1 incrementally in the main store
+    if (
+        p >= cuts[0] and p not in have
+    ):  # bootstrap: build the state of k-1 incrementally in the main store
         for c in [c for c in cuts if c <= p and c not in have]:
-            print_rec(run_cut(main_conn, main_base, user, c, out_root, "bootstrap", os.path.join(out_root, "ledger.jsonl"),
-                              client)[0])
+            print_rec(
+                run_cut(
+                    main_conn,
+                    main_base,
+                    user,
+                    c,
+                    out_root,
+                    "bootstrap",
+                    os.path.join(out_root, "ledger.jsonl"),
+                    client,
+                )[0]
+            )
     wdir = os.path.join(out_root, "warm-check", "cut-%s" % k)
     os.makedirs(wdir, exist_ok=True)
     spath = os.path.join(wdir, "store.sqlite")
@@ -234,27 +325,51 @@ def warm_check(args, export, out_root, user, main_conn, main_base, client=None):
             ml = f.read()
         with open(os.path.join(main_dir, "index.html"), "rb") as f:
             mh = f.read()
-        vs_main = "ledger.json %s, index.html %s" % ("identical" if ml == l1 else "DIFFERENT",
-                                                     "identical" if mh == h1 else "DIFFERENT")
+        vs_main = "ledger.json %s, index.html %s" % (
+            "identical" if ml == l1 else "DIFFERENT",
+            "identical" if mh == h1 else "DIFFERENT",
+        )
     print("warm check cut %s from state of %s" % (k, p))
-    print("  raw rows: state %d, after run-1 %d (+%d), after run-2 %d (+%d)" % (n0, n1, n1 - n0, n2, n2 - n1))
-    print("  ledger.json run-1 vs run-2: %s (sha256 %s)" % ("identical" if same_l else "DIFFERENT", r1["ledger_sha256"][:16]))
-    print("  index.html  run-1 vs run-2: %s (sha256 %s)" % ("identical" if same_h else "DIFFERENT", r1["html_sha256"][:16]))
+    print(
+        "  raw rows: state %d, after run-1 %d (+%d), after run-2 %d (+%d)"
+        % (n0, n1, n1 - n0, n2, n2 - n1)
+    )
+    print(
+        "  ledger.json run-1 vs run-2: %s (sha256 %s)"
+        % ("identical" if same_l else "DIFFERENT", r1["ledger_sha256"][:16])
+    )
+    print(
+        "  index.html  run-1 vs run-2: %s (sha256 %s)"
+        % ("identical" if same_h else "DIFFERENT", r1["html_sha256"][:16])
+    )
     print("  analysis.json run-1 vs run-2: %s" % ("identical" if same_a else "DIFFERENT"))
     print("  run-1 vs main all-cuts output: %s" % vs_main)
     print("  model calls: %d (run-1 %d, run-2 %d)" % (c1 + c2, c1, c2))
     ok = same_l and same_h and same_a and c2 == 0
-    model = args.model.split(":")[0]  # one result per model (none, fake, claude); a check never overwrites another's
+    model = args.model.split(":")[
+        0
+    ]  # one result per model (none, fake, claude); a check never overwrites another's
     with open(os.path.join(wdir, "result-%s.json" % model), "w", encoding="utf-8") as f:
-        json.dump({"cut": k, "pass": ok, "identical": same_l and same_h and same_a, "calls_run_1": c1,
-                   "calls_run_2": c2, "calls_counted_by": "client" if client else "none (model off)",
-                   "model": model}, f, sort_keys=True)
+        json.dump(
+            {
+                "cut": k,
+                "pass": ok,
+                "identical": same_l and same_h and same_a,
+                "calls_run_1": c1,
+                "calls_run_2": c2,
+                "calls_counted_by": "client" if client else "none (model off)",
+                "model": model,
+            },
+            f,
+            sort_keys=True,
+        )
     print("WARM CHECK %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
 
 def cold_check(args, export, out_root, user, client):
-    """Cut k twice, each from an empty store. Measures the label variation that stored decisions protect against."""
+    """Cut k twice, each from an empty store. Measures the label variation that stored decisions
+    protect against."""
     k = args.cut
     wdir = os.path.join(out_root, "cold-check", "cut-%s" % k)
     shutil.rmtree(wdir, ignore_errors=True)
@@ -265,11 +380,19 @@ def cold_check(args, export, out_root, user, client):
         conn = open_store(os.path.join(d, "store.sqlite"))
         srv, base = start(Transmitter(export))
         try:
-            recs.append(run_cut(conn, base, user, k, d, "cold-" + n, os.path.join(wdir, "ledger.jsonl"), client)[0])
+            recs.append(
+                run_cut(
+                    conn, base, user, k, d, "cold-" + n, os.path.join(wdir, "ledger.jsonl"), client
+                )[0]
+            )
             with open(os.path.join(d, "cut-%s" % k, "analysis.json"), encoding="utf-8") as f:
                 rows = json.load(f)["rows"]
-            by_model = {r[0] for r in conn.execute("SELECT key FROM decisions WHERE llm_call IS NOT NULL")}
-            labels.append({r["row"]: (r["key"], r["label"], r["cents"], r["key"] in by_model) for r in rows})
+            by_model = {
+                r[0] for r in conn.execute("SELECT key FROM decisions WHERE llm_call IS NOT NULL")
+            }
+            labels.append(
+                {r["row"]: (r["key"], r["label"], r["cents"], r["key"] in by_model) for r in rows}
+            )
         finally:
             srv.shutdown()
             srv.server_close()
@@ -279,15 +402,33 @@ def cold_check(args, export, out_root, user, client):
     diff = [r for r in a if a[r][1] != b[r][1]]
     keys = {v[0] for v in a.values()}
     mkeys = {v[0] for v in a.values() if v[3]}
-    res = {"cut": k, "model": args.model, "rows": len(a), "rows_differing": len(diff),
-           "value_share_differing": round(sum(a[r][2] for r in diff) / max(1, sum(v[2] for v in a.values())), 4),
-           "keys": len(keys), "keys_differing": len({a[r][0] for r in diff}), "keys_decided_by_model": len(mkeys),
-           "label_pairs": sorted({"%s / %s" % (a[r][1], b[r][1]) for r in diff}),
-           "calls": [sum(r["model_calls"].values()) for r in recs], "cost_usd": [r["cost_usd"] for r in recs]}
+    res = {
+        "cut": k,
+        "model": args.model,
+        "rows": len(a),
+        "rows_differing": len(diff),
+        "value_share_differing": round(
+            sum(a[r][2] for r in diff) / max(1, sum(v[2] for v in a.values())), 4
+        ),
+        "keys": len(keys),
+        "keys_differing": len({a[r][0] for r in diff}),
+        "keys_decided_by_model": len(mkeys),
+        "label_pairs": sorted({"%s / %s" % (a[r][1], b[r][1]) for r in diff}),
+        "calls": [sum(r["model_calls"].values()) for r in recs],
+        "cost_usd": [r["cost_usd"] for r in recs],
+    }
     with open(os.path.join(wdir, "result.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, sort_keys=True, indent=1)
-    print("COLD CHECK rows %d, differing %d; keys %d (model %d), differing %d" % (
-        res["rows"], res["rows_differing"], res["keys"], res["keys_decided_by_model"], res["keys_differing"]))
+    print(
+        "COLD CHECK rows %d, differing %d; keys %d (model %d), differing %d"
+        % (
+            res["rows"],
+            res["rows_differing"],
+            res["keys"],
+            res["keys_decided_by_model"],
+            res["keys_differing"],
+        )
+    )
     return 0
 
 
@@ -298,27 +439,48 @@ def metrics_if_any(out_root):
 
 
 def check_order(conn, cut):
-    """Cuts run forward in time. Re-running a cut already done is fine; a never-run cut in the past is not."""
+    """Cuts run forward in time. Re-running a cut already done is fine; a never-run cut in the past
+    is not."""
     done = {r[0] for r in conn.execute("SELECT DISTINCT cut FROM sync_log")}
     if done and cut < max(done) and cut not in done:
-        raise SystemExit("cut %s is before the store's latest cut %s and was never run" % (cut, max(done)))
+        raise SystemExit(
+            "cut %s is before the store's latest cut %s and was never run" % (cut, max(done))
+        )
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description="Mock transmitter -> raw store -> ledger -> decisions -> analysis")
+def main(argv=None, client=None):
+    """client: use this one instead of the one --model names (rebuild.py counts and limits calls
+    this way)."""
+    ap = argparse.ArgumentParser(
+        description="Mock transmitter -> raw store -> ledger -> decisions -> analysis"
+    )
     ap.add_argument("--user", type=int, required=True)
     ap.add_argument("--cut")
     ap.add_argument("--all-cuts", action="store_true")
     ap.add_argument("--warm-check", action="store_true")
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
-    ap.add_argument("--export-dir", help="override the export directory (tests use synthetic fixtures)")
+    ap.add_argument(
+        "--export-dir", help="override the export directory (tests use synthetic fixtures)"
+    )
     ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
-    ap.add_argument("--model", default="none", help="none (default, never spends), claude, or fake:<fixture.json>")
+    ap.add_argument(
+        "--model",
+        default="none",
+        help="none (default, never spends), claude, or fake:<fixture.json>",
+    )
     ap.add_argument("--cold-check", action="store_true")
     ap.add_argument("--trace", action="store_true")
-    ap.add_argument("--no-demo", action="store_true",
-                    help="with --trace: leave out demonstration corrections, as the report does (an in-memory copy)")
-    ap.add_argument("--report", action="store_true", help="write runs/u<N>/report/analysis.md and .html for --cut")
+    ap.add_argument(
+        "--no-demo",
+        action="store_true",
+        help="with --trace: leave out demonstration corrections, as the report does (an in-memory "
+        "copy)",
+    )
+    ap.add_argument(
+        "--report",
+        action="store_true",
+        help="write runs/u<N>/report/analysis.md and .html for --cut",
+    )
     ap.add_argument("--correct", choices=("reclassify", "spread", "cancel", "track"))
     ap.add_argument("--month")
     ap.add_argument("--label")
@@ -335,18 +497,29 @@ def main(argv=None):
     ap.add_argument("--theme")
     ap.add_argument("--words")
     ap.add_argument("--text", help="the person's own words, stored with the correction")
-    ap.add_argument("--correct-text", help="a correction or a new view in plain language, names allowed (resolved "
-                    "locally): the model proposes one typed operation")
-    ap.add_argument("--choose", action="append", help="with --correct-text: the answer to \"which one?\", e.g. \"Person A\"")
+    ap.add_argument(
+        "--correct-text",
+        help="a correction or a new view in plain language, names allowed (resolved "
+        "locally): the model proposes one typed operation",
+    )
+    ap.add_argument(
+        "--choose",
+        action="append",
+        help='with --correct-text: the answer to "which one?", e.g. "Person A"',
+    )
     ap.add_argument("--discard", type=int, help="drop proposal <id>; nothing is applied")
     ap.add_argument("--view", type=int, help="with --trace: the correction id of a view")
-    ap.add_argument("--confirm", type=int, help="store proposal <id> from --correct-text as a typed correction")
+    ap.add_argument(
+        "--confirm", type=int, help="store proposal <id> from --correct-text as a typed correction"
+    )
     args = ap.parse_args(argv)
     if args.model != "none" and args.model != "claude" and not args.model.startswith("fake:"):
         ap.error("--model is none, claude or fake:<fixture>")
     if args.trace and not (args.label or args.tx or args.view):
         ap.error("--trace needs --label, --tx or --view")
-    if not (args.cut or args.all_cuts or args.trace or args.correct_text or args.confirm or args.discard):
+    if not (
+        args.cut or args.all_cuts or args.trace or args.correct_text or args.confirm or args.discard
+    ):
         ap.error("give --cut DATE or --all-cuts")
     if (args.warm_check or args.cold_check or args.correct or args.report) and not args.cut:
         ap.error("--warm-check, --cold-check, --correct and --report need --cut")
@@ -354,13 +527,15 @@ def main(argv=None):
         args.cut = parse_day(args.cut).isoformat()
     user = "U%d" % args.user
     export = args.export_dir or find_export(args.data_root, args.user)
-    pv.load_holder(os.path.join(export, "customer_data.json"))  # memory only: never stored, served or sent
+    # memory only: never stored, served or sent
+    pv.load_holder(os.path.join(export, "customer_data.json"))
     out_root = os.path.join(args.runs_root, "u%d" % args.user)
     os.makedirs(out_root, exist_ok=True)
     conn = open_store(os.path.join(out_root, "store.sqlite"))
     dec.init(conn)
-    client = None
-    if args.model == "claude":
+    if client:
+        pass
+    elif args.model == "claude":
         client = ClaudeCodeClient(os.path.join(args.runs_root, "model_budget.json"))
     elif args.model != "none":
         client = FakeClient(args.model[5:])
@@ -393,14 +568,30 @@ def main(argv=None):
             main_conn.close()
         led = build(conn, cut)
         rows = jd.resolve(conn, cut, None)
-        for line in trace(conn, rows, analyse(conn, rows, led), args.label, args.month, (args.tx or [None])[0],
-                          view=args.view):
+        for line in trace(
+            conn,
+            rows,
+            analyse(conn, rows, led),
+            args.label,
+            args.month,
+            (args.tx or [None])[0],
+            view=args.view,
+        ):
             print(line)
         conn.close()
         return 0
     if args.report:
         try:
-            print(report.write(conn, user, args.user, args.cut, out_root, client))
+            timed = Recorder(client.records if client else ())
+            with timed.stage("report"):
+                line = report.write(conn, user, args.user, args.cut, out_root, client)
+            with open(
+                os.path.join(out_root, "telemetry.jsonl"), "a", encoding="utf-8"
+            ) as f:  # ledger.jsonl holds cuts only
+                f.write(
+                    json.dumps(dict(timed.run(), user=user, cut=args.cut), sort_keys=True) + "\n"
+                )
+            print(line)
             return 0
         except BudgetExceeded as e:
             print("STOPPED: %s" % e)
@@ -414,7 +605,9 @@ def main(argv=None):
         except BudgetExceeded as e:
             print("STOPPED: %s" % e)
             return 3
-    srv, base = start(Transmitter(export, counters_path=os.path.join(out_root, "mock_counters.json")))
+    srv, base = start(
+        Transmitter(export, counters_path=os.path.join(out_root, "mock_counters.json"))
+    )
     try:
         if args.warm_check:
             rc = warm_check(args, export, out_root, user, conn, base, client)
@@ -423,8 +616,18 @@ def main(argv=None):
         cuts = cuts_for(base) if args.all_cuts else [args.cut]
         for c in cuts:
             check_order(conn, c)
-            print_rec(run_cut(conn, base, user, c, out_root, "all-cuts" if args.all_cuts else "cut",
-                              os.path.join(out_root, "ledger.jsonl"), client)[0])
+            print_rec(
+                run_cut(
+                    conn,
+                    base,
+                    user,
+                    c,
+                    out_root,
+                    "all-cuts" if args.all_cuts else "cut",
+                    os.path.join(out_root, "ledger.jsonl"),
+                    client,
+                )[0]
+            )
         metrics_if_any(out_root)
         return 0
     except BudgetExceeded as e:

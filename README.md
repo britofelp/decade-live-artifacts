@@ -61,16 +61,20 @@ The code is in [`prototype/`](prototype/). The decisions behind it are in [docs/
 
 You need Python 3.9 or later. There is nothing to install. Run everything from the repo root.
 
-**1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
+**1. Try it without any data.** This small demo uses invented transactions and a fake model, so it is free.
 
 ```sh
-python3 -m pytest prototype/tests     # 306 tests, about five minutes; needs pytest, nothing else here does
-
 python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
   --all-cuts --model fake:prototype/tests/fixtures/model_replies.json
 ```
 
-Run the second command twice. The fake model is called in the first run and not in the second.
+Run it twice. The fake model is called in the first run and not in the second.
+
+The tests use invented data too. They need [uv](https://docs.astral.sh/uv/), which fetches pytest on first use:
+
+```sh
+uv run pytest -n auto     # a few seconds
+```
 
 **2. Add the exports.** They are personal data, so `data/` is git-ignored and not in this repo. Use this layout, with exactly one folder at each `<uuid>` level:
 
@@ -99,6 +103,15 @@ python3 prototype/run.py --user 1 --report --cut 2026-08-31 --model claude   # o
 ```
 
 Output goes to `runs/u1/report/analysis.md` and `.html`. `runs/` is git-ignored and created on the first run. Each month also gets a page with its ledger and decisions, such as `runs/u1/cut-2026-08-31/index.html`.
+
+After a change to the ledger code, rebuild all three people at once. It counts the model calls first, on a throwaway copy, and stops if they are more than `--limit`:
+
+```bash
+uv run prototype/rebuild.py --limit 8                  # count only: no call, nothing changed
+uv run prototype/rebuild.py --limit 8 --model claude   # back up to runs/backup-<time>/, count, rebuild
+```
+
+Stored decisions and cached paragraphs are reused. If it stops halfway, run it again: it keeps what was already answered. To undo it, copy the folders in the backup over the ones in `runs/`. The committed analyses are copies: after a rebuild, copy each `runs/u<N>/report/analysis.md` to `analyses/u<N>.md`.
 
 **5. Correct it, then move time forward.** This uses its own folder, so it does not touch the runs above.
 
@@ -241,6 +254,21 @@ The design makes this possible because judgment is data. Each decision is a stor
 - **Paragraph checks cover digits, not meaning.** A correct number described wrongly would pass.
 - **Updates come only from dates inside one export**, such as pending rows that post later. No bank edit or deletion was simulated.
 - **The trace commands printed in `analyses/` need the original `runs/` folder**, which is not committed. Your own run prints its own, and a few labels may differ, as in the cold check.
+
+## Working on the code
+
+The checks use [uv](https://docs.astral.sh/uv/), which installs the pinned tools into `.venv` on first use. The project itself needs none of them.
+
+```sh
+uv sync                         # once: ruff, mypy, pytest, at the versions in uv.lock
+uv run ruff check               # lint
+uv run ruff format              # format; add --check to only look
+uv run mypy                     # types
+uv run pytest -n auto           # tests, a few seconds
+uv run pytest -n auto --cov     # tests with coverage
+```
+
+GitHub runs the same checks on every pull request, on Python 3.9 and 3.13. They need no bank data and no Claude. Files not yet formatted, linted or typed are listed by name in `pyproject.toml`; take a file off the list when you clean it up.
 
 ## Where things are
 

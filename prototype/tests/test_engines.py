@@ -3,22 +3,16 @@ import io
 import json
 import os
 import re
-import sys
-import tempfile
-import unittest
 from contextlib import redirect_stdout
-from unittest import mock
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
-sys.path.insert(0, HERE)
+import pytest
 
-import engines as en  # noqa: E402
-import judgment as jd  # noqa: E402
-import llm  # noqa: E402
-import privacy as pv  # noqa: E402
-import sandbox  # noqa: E402
-from test_judgment import CPF, MEI, PERSON, REPLIES, Env, acc, card  # noqa: E402
+import engines as en
+import judgment as jd
+import llm
+import privacy as pv
+import sandbox
+from test_judgment import CPF, MEI, PERSON, REPLIES
 
 CUTS = ("2026-01-31", "2026-02-28", "2026-03-31")
 REQS = [{"id": "1", "kind": "relabel", "label": "housing", "text": "pedido um"},
@@ -76,16 +70,11 @@ class Scripted(llm.Client):
                        "outflow_without_internal_moves": whole["out"]}}))
 
 
-class Engines(Env):
-    def setUp(self):
-        Env.setUp(self)
-        for c in CUTS:
-            self.cut(c)
-        self.store = os.path.join(self.tmp.name, "u7", "store.sqlite")
-        self.out = os.path.join(self.tmp.name, "engines")
-        boom = mock.patch.object(llm.ClaudeCodeClient, "_send", side_effect=AssertionError("real call"))
-        boom.start()
-        self.addCleanup(boom.stop)
+class Lab:
+    """Three cuts of the synthetic world, and contexts that read its store."""
+
+    def __init__(self, env, out):
+        self.dir, self.store, self.out = env.dir, os.path.join(env.root, "u7", "store.sqlite"), str(out)
 
     def ctx(self, client=None):
         c = en.Context(7, self.store, self.out, client, first=CUTS[0])
@@ -96,284 +85,336 @@ class Engines(Env):
         c._req = [dict(REQS[0], key=rent["dkey"]), dict(REQS[1], tx=tax["key"])] + REQS[2:]
         return c
 
-    def test_regenerate_sends_every_row_masked_and_replays_without_a_call(self):
-        fake = Scripted()
-        res, calls = self.ctx(fake).run("regenerate", CUTS[1])
-        _, rows, _ = self.ctx().at(CUTS[1])
-        self.assertEqual(sum(len(x[9:].split(", ")) for x in fake.prompts[0].split("\n") if re.match(r"^\d{4}-\d\d: ", x)), len(rows))
-        for secret in (CPF, PERSON.split()[0], MEI.split()[1], MEI.split()[0]):
-            self.assertNotIn(secret.lower(), fake.prompts[0].lower())
-        again, _ = self.ctx(None).run("regenerate", CUTS[1])  # no client: the stored reply
-        self.assertEqual((again, len(calls)), (res, 1))
-        with self.assertRaises(en.NotRun):
-            self.ctx(None).run("regenerate", CUTS[1], "repeat")
 
-    def test_a_wrong_sum_is_measured_and_never_repaired(self):
-        e, res, rows, _ = en.measure(self.ctx(Scripted(wrong=7.5)), "regenerate", CUTS[0])
-        g = e["ledger"]["category_months_against_own_labels"]
-        self.assertEqual((g["totals_differing"], g["sum_of_differences"], g["largest_difference"]), (1, "7.50", "7.50"))
-        self.assertEqual(e["ledger"]["month_totals"]["totals_differing"], 0)
+@pytest.fixture
+def lab(env, tmp_path, monkeypatch):
+    for c in CUTS:
+        env.cut(c)
 
-    def test_the_prompt_is_stopped_if_a_name_gets_in(self):
-        fake = Scripted()
-        c = self.ctx(fake)
-        c._req[2] = dict(c._req[2], text="pix para " + PERSON)
-        with self.assertRaises(pv.PrivacyError):
-            c.run("regenerate", CUTS[0], "corrected")
-        self.assertEqual(fake.prompts, [])
+    def real_call(*a):
+        raise AssertionError("real call")
 
-    def test_drift_between_two_runs_and_in_settled_months(self):
-        a, _ = self.ctx(Scripted("unknown")).run("regenerate", CUTS[0])
-        b, _ = self.ctx(Scripted("cash")).run("regenerate", CUTS[0], "repeat")
-        _, rows, _ = self.ctx().at(CUTS[0])
-        self.assertEqual(en.label_gap(a["labels"], b["labels"], rows)["rows_differing"], len(rows))
-        self.assertGreater(en.gap(a["cells"], b["cells"])["totals_differing"], 0)
-        later, _ = self.ctx(Scripted("cash")).run("regenerate", CUTS[1])
-        c = self.ctx()
-        _, r0, _ = c.at(CUTS[0])
-        _, r1, _ = c.at(CUTS[1])
-        s = en.settled(a, later, r0, r1, CUTS[0])
-        self.assertEqual((s["closed_months"], s["closed_months_changed"], s["late_or_changed_ledger_rows"]), (1, 1, 0))
-        ours = [c.run("ours", k)[0] for k in CUTS[:2]]
-        s = en.settled(ours[0], ours[1], r0, r1, CUTS[0])
-        self.assertEqual((s["closed_months_changed"], s["labels"]["rows_differing"]), (0, 0))
-
-    def test_ai_code_is_written_once_and_rerun_later_without_a_call(self):
-        fake = Scripted()
-        self.ctx(fake).run("ai_code", CUTS[0])
-        res, _ = self.ctx(fake).run("ai_code", CUTS[2])
-        self.assertEqual(len(fake.prompts), 1)
-        _, rows, _ = self.ctx().at(CUTS[2])
-        self.assertEqual(en.gap(res["cells"], en.split(CUTS[2][:7], res["labels"], rows))["totals_differing"], 0)
-        self.assertNotIn(PERSON.split()[0].lower(), fake.prompts[0].lower())
-
-    def test_refused_code_is_asked_again_once_with_the_reason(self):
-        fake = Scripted(raw=["```python\nimport os\ndef analyse(rows):\n    return {}\n```"])
-        _, calls = self.ctx(fake).run("ai_code", CUTS[0])
-        self.assertEqual(len(calls), 2)
-        self.assertIn("import of os is not allowed", fake.prompts[1])
-        with self.assertRaises(en.NotRun):
-            self.ctx(Scripted(raw=["nothing", "nothing"])).run("ai_code", CUTS[0], "repeat")
-
-    def test_resolve_once_has_our_labels_and_reports_what_does_not_fit(self):
-        c = self.ctx()
-        self.assertEqual(c.run("resolve_once", CUTS[0])[0]["labels"], c.run("ours", CUTS[0])[0]["labels"])
-        ops = ({"1": ("reclassify", {"key": c._req[0]["key"], "label": "housing"}),
-                "2": ("spread", {"tx": [c._req[1]["tx"]], "months": 12}),
-                "3": ("view", {"title": "t", "direction": "out", "max_cents": 2000, "group_by": "month", "measure": "sum"}),
-                "4": "não cabe", "5": "não cabe"}, [])
-        with mock.patch.object(en, "typed", return_value=ops), mock.patch.object(en, "FIRST", CUTS[0]):
-            for cut in CUTS:
-                got = {}
-                for engine in ("resolve_once", "ours"):
-                    res, _ = c.run(engine, cut, "corrected")
-                    _, rows, _ = c.at(cut)
-                    got[engine] = [en.outcome(r, res, rows, cut, c._req, None)["outcome"] for r in c._req]
-                self.assertEqual(got["resolve_once"], ["absorbed"] + ["refused"] * 4, cut)
-                self.assertEqual(got["ours"], ["absorbed"] * 3 + ["refused"] * 2, cut)
-
-    def test_rules_only_uses_no_model_decision_and_leaves_more_unknown(self):
-        c = self.ctx()
-        _, rows, _ = c.at(CUTS[2])
-        r, o = (c.run(e, CUTS[2])[0] for e in ("rules_only", "ours"))
-        self.assertGreater(en.share_of(rows, r["labels"], "unknown")["rows"], en.share_of(rows, o["labels"], "unknown")["rows"])
-        res, calls = c.run("rules_only", CUTS[2], "corrected")
-        self.assertEqual((calls, sorted(res["not_supported"])), ([], ["1", "2", "3", "4", "5"]))
-        got = en.corrected(c, "rules_only", CUTS[2], r)["requests"]
-        self.assertEqual([q["outcome"] for q in got], ["refused"] * 5)
-        self.assertEqual([q["typed_command"]["outcome"] for q in got[:2]], ["absorbed"] * 2)
-
-    def test_requests_ignored_in_silence_are_accepted_but_wrong(self):
-        c = self.ctx(Scripted())
-        res, _ = c.run("regenerate", CUTS[0], "corrected")
-        _, rows, _ = c.at(CUTS[0])
-        with mock.patch.object(en, "TRIP", ("2026-01-08", "2026-01-12")):
-            got = [en.outcome(r, res, rows, CUTS[0], c._req, res)["outcome"] for r in c._req]
-            self.assertEqual(got, ["accepted but wrong"] * 5)
-            res["not_done"] = ["4: sem como"]
-            self.assertEqual(en.outcome(c._req[3], res, rows, CUTS[0], c._req, res)["outcome"], "refused")
-
-    def test_date_group_and_savings_rate_are_checked_against_the_rows(self):
-        c = self.ctx()
-        res, _ = c.run("ours", CUTS[0])
-        _, rows, _ = c.at(CUTS[0])
-        reqs = [r for r in c._req if r["id"] in "45"]
-        with mock.patch.object(en, "TRIP", ("2026-01-08", "2026-01-12")):
-            inside = [e for e in rows if "2026-01-08" <= e["date"] <= "2026-01-12"]
-            labels = dict(res["labels"], **{e["key"]: "viagem" for e in inside})
-            good = dict(res, labels=labels, cells=en.split("2026-01", labels, rows))
-            self.assertEqual(en.outcome(reqs[0], good, rows, CUTS[0], reqs, res)["outcome"], "absorbed")
-            stale = dict(good, cells=res["cells"])  # says it moved them, and did not change the sums
-            self.assertEqual(en.outcome(reqs[0], stale, rows, CUTS[0], reqs, res)["outcome"], "partly")
-        extra = dict(rows[0], key="pay", direction="in", cents=1000000, dkey="pay")
-        more, lab = rows + [extra], dict(res["labels"], pay="salary")
-        spent = sum(e["cents"] for e in rows if e["direction"] == "out" and lab[e["key"]] not in jd.INTERNAL + ("taxes_fees",))
-        rate = int(round(10000.0 * (1000000 - spent) / 1000000))
-        for shift, want in ((0, "absorbed"), (300, "accepted but wrong")):
-            r = dict(res, labels=lab, tables={"5": {"total": {"taxa": rate + shift}}})
-            self.assertEqual(en.outcome(reqs[1], r, more, CUTS[0], reqs, res)["outcome"], want)
-
-    def test_work_done_counts_even_if_the_model_lists_it_as_not_done(self):
-        c = self.ctx()
-        res, _ = c.run("ours", CUTS[0])
-        _, rows, _ = c.at(CUTS[0])
-        labels = {e["key"]: "housing" if e["dkey"] == c._req[0]["key"] else res["labels"][e["key"]] for e in rows}
-        done = dict(res, labels=labels, cells=en.split("2026-01", labels, rows), not_done=["1: aplicado"])
-        self.assertEqual(en.outcome(c._req[0], done, rows, CUTS[0], c._req, res)["outcome"], "absorbed")
-        same = dict(res, not_done=["1: aplicado"])
-        self.assertEqual(en.outcome(c._req[0], same, rows, CUTS[0], c._req, res)["outcome"], "refused")
-
-    def test_labels_without_sums_are_reported_with_their_cost(self):
-        c = self.ctx()
-        _, rows, _ = c.at(CUTS[0])
-        _, refs, _ = en.compact(rows, pv.deny_words(c.conn))
-        ref = next(k for k, v in refs.items() if v == c._req[0]["key"])
-        half = json.dumps({"labels": {ref: "housing"}, "months": {}})
-        c = self.ctx(Scripted(raw=[half, half]))
-        got = en.corrected(c, "regenerate", CUTS[0], None)
-        self.assertEqual((got["status"], got["cost"]["calls"]), ("no complete analysis", 2))
-        self.assertEqual([q["outcome"] for q in got["requests"]], ["partly"] + ["refused"] * 4)
-
-    def test_a_sentence_with_a_possible_name_is_withheld(self):
-        self.assertIn("withheld", en.sentence("uma finalidade clara", set()))
-        self.assertEqual(en.sentence("os gastos subiram", set()), "os gastos subiram")
-
-    def test_experiment_limit_stops_before_the_call(self):
-        fake = Scripted()
-        with mock.patch.object(en, "MAX_CALLS", 1):
-            self.ctx(fake).run("regenerate", CUTS[0])
-            with self.assertRaises(llm.BudgetExceeded):
-                self.ctx(fake).run("regenerate", CUTS[1])
-        self.assertEqual(len(fake.prompts), 1)
-
-    def test_the_store_is_never_written(self):
-        with open(self.store, "rb") as f:
-            before = f.read()
-        c = self.ctx(Scripted())
-        for e in en.ENGINES:
-            c.run(e, CUTS[0])
-        with open(self.store, "rb") as f:
-            self.assertEqual(f.read(), before)
-
-    def test_cli_replays_by_default_and_says_what_is_missing(self):
-        out = io.StringIO()
-        base = ["--user", "7", "--store", self.store, "--out", self.out, "--export-dir", self.dir, "--first", CUTS[0]]
-        with redirect_stdout(out):
-            self.assertEqual(en.main(base + ["--engine", "regenerate", "--cut", CUTS[0]]), 1)
-            self.assertEqual(en.main(base + ["--engine", "ours", "--cut", CUTS[0]]), 0)
-            self.assertEqual(en.main(base + ["--engine", "ours", "--cut", CUTS[0], "--model", "fake:" + REPLIES]), 0)
-        self.assertIn("not run: no stored reply", out.getvalue())
-
-    def test_entries_survive_the_file_and_gaps_say_why(self):
-        c = self.ctx(Scripted())
-        e, now = en.entry(c, "regenerate", CUTS[0], None)
-        miss, _ = en.entry(self.ctx(None), "regenerate", CUTS[2], None)
-        self.assertEqual(miss["status"], "not run")
-        self.assertTrue(miss["reason"])
-        path = os.path.join(self.tmp.name, "r.json")
-        en.save({"about": {}, "engines": {"regenerate": {"U1": {en.CUTS[0]: e, en.CUTS[1]: miss}}}}, path)
-        got = en.load(path)["engines"]
-        self.assertEqual(got["regenerate"]["U1"][en.CUTS[0]]["shown"]["categories"], e["shown"]["categories"])
-        self.assertEqual(got["ours"]["U3"][en.CUTS[2]]["status"], "not run")
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
-        for secret in (CPF, PERSON, "Person A", "id:", "merchant:"):
-            self.assertNotIn(secret, text)
+    monkeypatch.setattr(llm.ClaudeCodeClient, "_send", real_call)
+    return Lab(env, tmp_path / "engines")
 
 
-class Sandbox(unittest.TestCase):
-    def refused(self, body, head=""):
-        with self.assertRaises(sandbox.Refused, msg=body):
-            sandbox.run("%s\ndef analyse(rows):\n    %s\n" % (head, body), [])
-
-    def test_imports(self):
-        for head in ("import os", "import sys", "import subprocess", "from os import path", "import socket", "import builtins",
-                     "from re import sre_compile", "import collections.abc", "from . import x", "from re import *"):
-            self.refused("return 1", head)
-
-    def test_attributes_dunders_and_formats(self):
-        for body in ("return ().__class__", "return rows.__class__.__mro__", "return re.enum.sys", "return '{0.__class__}'.format(rows)",
-                     "return __builtins__", "return __import__('os')", "return (x for x in rows).gi_frame", "return analyse.__globals__",
-                     "return f'{rows.__class__}'", "rows.append = 1", "global x"):
-            self.refused(body, "import re")
-        self.refused("return 1", "class A: pass")
-        self.refused("return 1", "@__import__\ndef f(): pass")
-
-    def test_missing_builtins_fail_at_run_time(self):
-        for call in ("open('/etc/passwd')", "eval('1')", "exec('1')", "getattr(rows, 'append')", "type(rows)", "vars()",
-                     "globals()", "compile('1', '', 'eval')", "input()", "breakpoint()"):
-            got, why = sandbox.run("def analyse(rows):\n    return %s\n" % call, [])
-            self.assertIsNone(got, call)
-            self.assertIn("NameError", why)
-
-    def test_module_copies_hold_only_the_listed_names(self):
-        got, why = sandbox.run("import re, datetime\ndef analyse(rows):\n    return [bool(re.search('a', 'ba')), "
-                               "datetime.date.fromisoformat('2026-01-03').weekday()]\n", [])
-        self.assertEqual((got, why), ([True, 5], None))
-        self.refused("return datetime.date.today()", "import datetime")
-
-    def test_limits(self):
-        got, why = sandbox.run("def analyse(rows):\n    while True:\n        pass\n", [], seconds=1)
-        self.assertIsNone(got)
-        self.assertRegex(why, "time limit|killed")
-        got, why = sandbox.run("def analyse(rows):\n    x = []\n    while True:\n        x.append('a' * 1000000 + str(len(x)))\n",
-                               [], memory_mb=200)
-        self.assertIsNone(got)
-        self.assertRegex(why, "memory|killed")
-        got, why = sandbox.run("def analyse(rows):\n    return 1 / 0\n", [])
-        self.assertIn("ZeroDivisionError at line 2", why)
+def test_regenerate_sends_every_row_masked_and_replays_without_a_call(lab):
+    fake = Scripted()
+    res, calls = lab.ctx(fake).run("regenerate", CUTS[1])
+    _, rows, _ = lab.ctx().at(CUTS[1])
+    sent = [x for x in fake.prompts[0].split("\n") if re.match(r"^\d{4}-\d\d: ", x)]
+    assert sum(len(x[9:].split(", ")) for x in sent) == len(rows)
+    for secret in (CPF, PERSON.split()[0], MEI.split()[1], MEI.split()[0]):
+        assert secret.lower() not in fake.prompts[0].lower()
+    again, _ = lab.ctx(None).run("regenerate", CUTS[1])  # no client: the stored reply
+    assert (again, len(calls)) == (res, 1)
+    with pytest.raises(en.NotRun):
+        lab.ctx(None).run("regenerate", CUTS[1], "repeat")
 
 
-class Results(unittest.TestCase):
-    """The committed file, as the page will read it."""
-
-    def test_schema(self):
-        d = en.load()
-        for engine in en.ENGINES:
-            for user in ("U1", "U2", "U3"):
-                for cut in en.CUTS:
-                    e = d["engines"][engine][user][cut]
-                    self.assertIn(e["status"], ("measured", "not run"))
-                    if e["status"] == "not run":
-                        self.assertTrue(e["reason"])
-                        continue
-                    for k in ("shown", "unknown", "ledger", "cost", "same_input_twice", "corrections"):
-                        self.assertIn(k, e)
-                    self.assertEqual(set(e["shown"]["monthly"]) >= {cut[:7]}, True)
-                    for r in e["corrections"]["requests"]:
-                        self.assertIn(r["outcome"], ("absorbed", "partly", "refused", "accepted but wrong", "not run"))
-
-    GENERIC = {"marco"}  # in the public name list, but here only the month of March ("março")
-
-    def setUp(self):
-        with open(en.RESULTS, encoding="utf-8") as f:
-            self.text = f.read()
-
-    def test_no_listed_name(self):
-        found = set(re.findall(r"[a-z]+", pv.fold(self.text))) & pv.NAMES
-        self.assertEqual(found - self.GENERIC, set())
-        for line in self.text.splitlines():
-            if "marco" in re.findall(r"[a-z]+", pv.fold(line)):
-                self.assertIn("março", line)
-
-    def test_no_document_number_and_no_decision_key(self):
-        self.assertIsNone(pv.CPF_LIKE.search(self.text))
-        self.assertIsNone(re.search(r"\b(id|merchant|desc|row|label|tx):[0-9a-f]{6}", self.text))
-
-    def test_no_unmasked_descriptor(self):
-        """Payees appear in one place, the relabel request, as a pseudonym. Everything else is a category, a number or a
-        sentence; a bank descriptor would show as a run of capitals, a withheld name or a payee field."""
-        self.assertIsNone(re.search(r"\b[A-ZÀ-Ý]{3,}[ *]+[A-ZÀ-Ý]{2,}", self.text))
-        self.assertNotIn("name withheld", self.text)
-        for path, value in json.loads(self.text):
-            self.assertNotRegex(path, r"/(payee|name|descriptor|key|tx|K\d+)(/|$)")
-            if re.search(r"\b(Person|Business) [A-Z]", str(value)):
-                self.assertRegex(path, r"/corrections/requests/#0/text$")
-            if "/categories/#" in path and not isinstance(value, list):
-                self.fail(path)
-            if "/categories/#" in path:
-                self.assertIn(value[1], jd.CATEGORIES)
+def test_a_wrong_sum_is_measured_and_never_repaired(lab):
+    e, _, _, _ = en.measure(lab.ctx(Scripted(wrong=7.5)), "regenerate", CUTS[0])
+    g = e["ledger"]["category_months_against_own_labels"]
+    assert (g["totals_differing"], g["sum_of_differences"], g["largest_difference"]) == (1, "7.50", "7.50")
+    assert e["ledger"]["month_totals"]["totals_differing"] == 0
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_the_prompt_is_stopped_if_a_name_gets_in(lab):
+    fake = Scripted()
+    c = lab.ctx(fake)
+    c._req[2] = dict(c._req[2], text="pix para " + PERSON)
+    with pytest.raises(pv.PrivacyError):
+        c.run("regenerate", CUTS[0], "corrected")
+    assert fake.prompts == []
+
+
+def test_drift_between_two_runs_and_in_settled_months(lab):
+    a, _ = lab.ctx(Scripted("unknown")).run("regenerate", CUTS[0])
+    b, _ = lab.ctx(Scripted("cash")).run("regenerate", CUTS[0], "repeat")
+    _, rows, _ = lab.ctx().at(CUTS[0])
+    assert en.label_gap(a["labels"], b["labels"], rows)["rows_differing"] == len(rows)
+    assert en.gap(a["cells"], b["cells"])["totals_differing"] > 0
+    later, _ = lab.ctx(Scripted("cash")).run("regenerate", CUTS[1])
+    c = lab.ctx()
+    _, r0, _ = c.at(CUTS[0])
+    _, r1, _ = c.at(CUTS[1])
+    s = en.settled(a, later, r0, r1, CUTS[0])
+    assert (s["closed_months"], s["closed_months_changed"], s["late_or_changed_ledger_rows"]) == (1, 1, 0)
+    ours = [c.run("ours", k)[0] for k in CUTS[:2]]
+    s = en.settled(ours[0], ours[1], r0, r1, CUTS[0])
+    assert (s["closed_months_changed"], s["labels"]["rows_differing"]) == (0, 0)
+
+
+def test_ai_code_is_written_once_and_rerun_later_without_a_call(lab):
+    fake = Scripted()
+    lab.ctx(fake).run("ai_code", CUTS[0])
+    res, _ = lab.ctx(fake).run("ai_code", CUTS[2])
+    assert len(fake.prompts) == 1
+    _, rows, _ = lab.ctx().at(CUTS[2])
+    assert en.gap(res["cells"], en.split(CUTS[2][:7], res["labels"], rows))["totals_differing"] == 0
+    assert PERSON.split()[0].lower() not in fake.prompts[0].lower()
+
+
+def test_refused_code_is_asked_again_once_with_the_reason(lab):
+    fake = Scripted(raw=["```python\nimport os\ndef analyse(rows):\n    return {}\n```"])
+    _, calls = lab.ctx(fake).run("ai_code", CUTS[0])
+    assert len(calls) == 2
+    assert "import of os is not allowed" in fake.prompts[1]
+    with pytest.raises(en.NotRun):
+        lab.ctx(Scripted(raw=["nothing", "nothing"])).run("ai_code", CUTS[0], "repeat")
+
+
+def test_resolve_once_has_our_labels_and_reports_what_does_not_fit(lab, monkeypatch):
+    c = lab.ctx()
+    assert c.run("resolve_once", CUTS[0])[0]["labels"] == c.run("ours", CUTS[0])[0]["labels"]
+    ops = ({"1": ("reclassify", {"key": c._req[0]["key"], "label": "housing"}),
+            "2": ("spread", {"tx": [c._req[1]["tx"]], "months": 12}),
+            "3": ("view", {"title": "t", "direction": "out", "max_cents": 2000, "group_by": "month", "measure": "sum"}),
+            "4": "não cabe", "5": "não cabe"}, [])
+    monkeypatch.setattr(en, "typed", lambda *a, **kw: ops)
+    monkeypatch.setattr(en, "FIRST", CUTS[0])
+    for cut in CUTS:
+        got = {}
+        for engine in ("resolve_once", "ours"):
+            res, _ = c.run(engine, cut, "corrected")
+            _, rows, _ = c.at(cut)
+            got[engine] = [en.outcome(r, res, rows, cut, c._req, None)["outcome"] for r in c._req]
+        assert got["resolve_once"] == ["absorbed"] + ["refused"] * 4, cut
+        assert got["ours"] == ["absorbed"] * 3 + ["refused"] * 2, cut
+
+
+def test_rules_only_uses_no_model_decision_and_leaves_more_unknown(lab):
+    c = lab.ctx()
+    _, rows, _ = c.at(CUTS[2])
+    r, o = (c.run(e, CUTS[2])[0] for e in ("rules_only", "ours"))
+    assert en.share_of(rows, r["labels"], "unknown")["rows"] > en.share_of(rows, o["labels"], "unknown")["rows"]
+    res, calls = c.run("rules_only", CUTS[2], "corrected")
+    assert (calls, sorted(res["not_supported"])) == ([], ["1", "2", "3", "4", "5"])
+    got = en.corrected(c, "rules_only", CUTS[2], r)["requests"]
+    assert [q["outcome"] for q in got] == ["refused"] * 5
+    assert [q["typed_command"]["outcome"] for q in got[:2]] == ["absorbed"] * 2
+
+
+@pytest.fixture
+def trip(monkeypatch):
+    """The journey of request 4, on days the synthetic world has."""
+    monkeypatch.setattr(en, "TRIP", ("2026-01-08", "2026-01-12"))
+
+
+def test_requests_ignored_in_silence_are_accepted_but_wrong(lab, trip):
+    c = lab.ctx(Scripted())
+    res, _ = c.run("regenerate", CUTS[0], "corrected")
+    _, rows, _ = c.at(CUTS[0])
+    got = [en.outcome(r, res, rows, CUTS[0], c._req, res)["outcome"] for r in c._req]
+    assert got == ["accepted but wrong"] * 5
+    res["not_done"] = ["4: sem como"]
+    assert en.outcome(c._req[3], res, rows, CUTS[0], c._req, res)["outcome"] == "refused"
+
+
+def test_a_date_group_is_checked_against_the_rows(lab, trip):
+    c = lab.ctx()
+    res, _ = c.run("ours", CUTS[0])
+    _, rows, _ = c.at(CUTS[0])
+    req = c._req[3]
+    inside = [e for e in rows if "2026-01-08" <= e["date"] <= "2026-01-12"]
+    labels = dict(res["labels"], **{e["key"]: "viagem" for e in inside})
+    good = dict(res, labels=labels, cells=en.split("2026-01", labels, rows))
+    assert en.outcome(req, good, rows, CUTS[0], c._req[3:], res)["outcome"] == "absorbed"
+    stale = dict(good, cells=res["cells"])  # says it moved them, and did not change the sums
+    assert en.outcome(req, stale, rows, CUTS[0], c._req[3:], res)["outcome"] == "partly"
+
+
+@pytest.mark.parametrize("shift, want", [(0, "absorbed"), (300, "accepted but wrong")])
+def test_a_savings_rate_is_checked_against_the_rows(lab, shift, want):
+    c = lab.ctx()
+    res, _ = c.run("ours", CUTS[0])
+    _, rows, _ = c.at(CUTS[0])
+    extra = dict(rows[0], key="pay", direction="in", cents=1000000, dkey="pay")
+    more, lab_of = rows + [extra], dict(res["labels"], pay="salary")
+    spent = sum(e["cents"] for e in rows if e["direction"] == "out" and lab_of[e["key"]] not in jd.INTERNAL + ("taxes_fees",))
+    rate = int(round(10000.0 * (1000000 - spent) / 1000000))
+    r = dict(res, labels=lab_of, tables={"5": {"total": {"taxa": rate + shift}}})
+    assert en.outcome(c._req[4], r, more, CUTS[0], c._req[3:], res)["outcome"] == want
+
+
+def test_work_done_counts_even_if_the_model_lists_it_as_not_done(lab):
+    c = lab.ctx()
+    res, _ = c.run("ours", CUTS[0])
+    _, rows, _ = c.at(CUTS[0])
+    labels = {e["key"]: "housing" if e["dkey"] == c._req[0]["key"] else res["labels"][e["key"]] for e in rows}
+    done = dict(res, labels=labels, cells=en.split("2026-01", labels, rows), not_done=["1: aplicado"])
+    assert en.outcome(c._req[0], done, rows, CUTS[0], c._req, res)["outcome"] == "absorbed"
+    same = dict(res, not_done=["1: aplicado"])
+    assert en.outcome(c._req[0], same, rows, CUTS[0], c._req, res)["outcome"] == "refused"
+
+
+def test_labels_without_sums_are_reported_with_their_cost(lab):
+    c = lab.ctx()
+    _, rows, _ = c.at(CUTS[0])
+    _, refs, _ = en.compact(rows, pv.deny_words(c.conn))
+    ref = next(k for k, v in refs.items() if v == c._req[0]["key"])
+    half = json.dumps({"labels": {ref: "housing"}, "months": {}})
+    c = lab.ctx(Scripted(raw=[half, half]))
+    got = en.corrected(c, "regenerate", CUTS[0], None)
+    assert (got["status"], got["cost"]["calls"]) == ("no complete analysis", 2)
+    assert [q["outcome"] for q in got["requests"]] == ["partly"] + ["refused"] * 4
+
+
+def test_a_sentence_with_a_possible_name_is_withheld():
+    assert "withheld" in en.sentence("uma finalidade clara", set())
+    assert en.sentence("os gastos subiram", set()) == "os gastos subiram"
+
+
+def test_experiment_limit_stops_before_the_call(lab, monkeypatch):
+    fake = Scripted()
+    monkeypatch.setattr(en, "MAX_CALLS", 1)
+    lab.ctx(fake).run("regenerate", CUTS[0])
+    with pytest.raises(llm.BudgetExceeded):
+        lab.ctx(fake).run("regenerate", CUTS[1])
+    assert len(fake.prompts) == 1
+
+
+def test_the_store_is_never_written(lab):
+    with open(lab.store, "rb") as f:
+        before = f.read()
+    c = lab.ctx(Scripted())
+    for e in en.ENGINES:
+        c.run(e, CUTS[0])
+    with open(lab.store, "rb") as f:
+        assert f.read() == before
+
+
+def test_cli_replays_by_default_and_says_what_is_missing(lab):
+    out = io.StringIO()
+    base = ["--user", "7", "--store", lab.store, "--out", lab.out, "--export-dir", lab.dir, "--first", CUTS[0]]
+    with redirect_stdout(out):
+        assert en.main(base + ["--engine", "regenerate", "--cut", CUTS[0]]) == 1
+        assert en.main(base + ["--engine", "ours", "--cut", CUTS[0]]) == 0
+        assert en.main(base + ["--engine", "ours", "--cut", CUTS[0], "--model", "fake:" + REPLIES]) == 0
+    assert "not run: no stored reply" in out.getvalue()
+
+
+def test_entries_survive_the_file_and_gaps_say_why(lab, tmp_path):
+    e, _ = en.entry(lab.ctx(Scripted()), "regenerate", CUTS[0], None)
+    miss, _ = en.entry(lab.ctx(None), "regenerate", CUTS[2], None)
+    assert miss["status"] == "not run"
+    assert miss["reason"]
+    path = tmp_path / "r.json"
+    en.save({"about": {}, "engines": {"regenerate": {"U1": {en.CUTS[0]: e, en.CUTS[1]: miss}}}}, str(path))
+    got = en.load(str(path))["engines"]
+    assert got["regenerate"]["U1"][en.CUTS[0]]["shown"]["categories"] == e["shown"]["categories"]
+    assert got["ours"]["U3"][en.CUTS[2]]["status"] == "not run"
+    text = path.read_text(encoding="utf-8")
+    for secret in (CPF, PERSON, "Person A", "id:", "merchant:"):
+        assert secret not in text
+
+
+# ------------------------------------------------------------------------------------------ the sandbox
+def refused(body, head=""):
+    with pytest.raises(sandbox.Refused):
+        sandbox.run("%s\ndef analyse(rows):\n    %s\n" % (head, body), [])
+
+
+@pytest.mark.parametrize("head", [
+    "import os", "import sys", "import subprocess", "from os import path", "import socket", "import builtins",
+    "from re import sre_compile", "import collections.abc", "from . import x", "from re import *"])
+def test_imports(head):
+    refused("return 1", head)
+
+
+@pytest.mark.parametrize("body", [
+    "return ().__class__", "return rows.__class__.__mro__", "return re.enum.sys", "return '{0.__class__}'.format(rows)",
+    "return __builtins__", "return __import__('os')", "return (x for x in rows).gi_frame", "return analyse.__globals__",
+    "return f'{rows.__class__}'", "rows.append = 1", "global x"])
+def test_attributes_dunders_and_formats(body):
+    refused(body, "import re")
+
+
+@pytest.mark.parametrize("head", ["class A: pass", "@__import__\ndef f(): pass"])
+def test_classes_and_decorators(head):
+    refused("return 1", head)
+
+
+@pytest.mark.parametrize("call", [
+    "open('/etc/passwd')", "eval('1')", "exec('1')", "getattr(rows, 'append')", "type(rows)", "vars()", "globals()",
+    "compile('1', '', 'eval')", "input()", "breakpoint()"])
+def test_missing_builtins_fail_at_run_time(call):
+    got, why = sandbox.run("def analyse(rows):\n    return %s\n" % call, [])
+    assert got is None
+    assert "NameError" in why
+
+
+def test_module_copies_hold_only_the_listed_names():
+    got, why = sandbox.run("import re, datetime\ndef analyse(rows):\n    return [bool(re.search('a', 'ba')), "
+                           "datetime.date.fromisoformat('2026-01-03').weekday()]\n", [])
+    assert (got, why) == ([True, 5], None)
+    refused("return datetime.date.today()", "import datetime")
+
+
+@pytest.mark.parametrize("body, limit, want", [
+    ("while True:\n        pass", {"seconds": 1}, "time limit|killed"),
+    ("x = []\n    while True:\n        x.append('a' * 1000000 + str(len(x)))", {"memory_mb": 200}, "memory|killed"),
+], ids=["time", "memory"])
+def test_limits(body, limit, want):
+    got, why = sandbox.run("def analyse(rows):\n    %s\n" % body, [], **limit)
+    assert got is None
+    assert re.search(want, why)
+
+
+def test_an_error_in_the_code_names_its_line():
+    _, why = sandbox.run("def analyse(rows):\n    return 1 / 0\n", [])
+    assert "ZeroDivisionError at line 2" in why
+
+
+# ------------------------------------------------------------------------------------------ the committed results file
+@pytest.mark.parametrize("cut", en.CUTS)
+@pytest.mark.parametrize("user", ["U1", "U2", "U3"])
+@pytest.mark.parametrize("engine", en.ENGINES)
+def test_schema(engine, user, cut):
+    """As the page will read it."""
+    e = en.load()["engines"][engine][user][cut]
+    assert e["status"] in ("measured", "not run")
+    if e["status"] == "not run":
+        assert e["reason"]
+        return
+    for k in ("shown", "unknown", "ledger", "cost", "same_input_twice", "corrections"):
+        assert k in e
+    assert cut[:7] in set(e["shown"]["monthly"])
+    for r in e["corrections"]["requests"]:
+        assert r["outcome"] in ("absorbed", "partly", "refused", "accepted but wrong", "not run")
+
+
+GENERIC = {"marco"}  # in the public name list, but here only the month of March ("março")
+
+
+@pytest.fixture(scope="module")
+def text():
+    with open(en.RESULTS, encoding="utf-8") as f:
+        return f.read()
+
+
+def test_no_listed_name(text):
+    found = set(re.findall(r"[a-z]+", pv.fold(text))) & pv.NAMES
+    assert found - GENERIC == set()
+    for line in text.splitlines():
+        if "marco" in re.findall(r"[a-z]+", pv.fold(line)):
+            assert "março" in line
+
+
+def test_no_document_number_and_no_decision_key(text):
+    assert pv.CPF_LIKE.search(text) is None
+    assert re.search(r"\b(id|merchant|desc|row|label|tx):[0-9a-f]{6}", text) is None
+
+
+def test_no_unmasked_descriptor(text):
+    """Payees appear in one place, the relabel request, as a pseudonym. Everything else is a category, a number or a
+    sentence; a bank descriptor would show as a run of capitals, a withheld name or a payee field."""
+    assert re.search(r"\b[A-ZÀ-Ý]{3,}[ *]+[A-ZÀ-Ý]{2,}", text) is None
+    assert "name withheld" not in text
+    for path, value in json.loads(text):
+        assert not re.search(r"/(payee|name|descriptor|key|tx|K\d+)(/|$)", path)
+        if re.search(r"\b(Person|Business) [A-Z]", str(value)):
+            assert re.search(r"/corrections/requests/#0/text$", path)
+        if "/categories/#" in path:
+            assert isinstance(value, list), path
+            assert value[1] in jd.CATEGORIES
