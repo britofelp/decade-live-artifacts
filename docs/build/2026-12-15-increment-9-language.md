@@ -1,13 +1,13 @@
-# Build increment 9: Portuguese and English, part 1 (the mechanism, the opening and the comparison)
+# Build increment 9: Portuguese and English
 - Phase: build
 - Date: 2026-12-15
 - Status: draft
-- Question / scope: Can a visitor read the pages in Portuguese or English without any figure, decision or stored text changing? Part 1 covers `/` and `/explore`. The product at `/app` is part 2.
+- Question / scope: Can a visitor read the pages in Portuguese or English without any figure, decision or stored text changing? Part 1 covers `/` and `/explore`; part 2 covers the product at `/app` and its conversation.
 - Depends on: D-004, D-006; `build/2026-12-15-increment-7-pages.md`
 - Agents: executor (builder: code, tests, this doc); review rounds: none yet
 
 ## Answer
-Yes, for the two pages. A PT | EN selector changes the wording and the formats in place, with no request to the server and no model call. `/app` has no selector yet and stays in Portuguese.
+Yes, on the three pages. A PT | EN selector changes the wording and the formats and calls no model. On `/app` the figures, rows, decisions and stored texts are the same in both languages. The conversation answers in the language the person writes in.
 
 ## Body
 
@@ -18,7 +18,7 @@ Yes, for the two pages. A PT | EN selector changes the wording and the formats i
 - **One formatter per kind** of figure or date, in `texts.py` and in `page.js`: `R$ 1.986,05` and `R$1,986.05`, "agosto de 2026" and "August 2026".
 - **A first visit is in English,** for everyone: the browser's own language is not looked at. A choice is saved in the browser, always wins, and carries from page to page. The page's title and `lang` follow it.
 - **The product is called "Cashflow" in both languages,** in the brand and the browser tab of the three pages. Portuguese headings and sentences still say "fluxo de caixa".
-- **The server's own errors** follow a header, `X-Lang`. The data it sends is the same in both languages.
+- **The server's own errors** follow a header, `X-Lang`. The figures it sends are the same in both languages.
 - **The opening's word rules** read both languages, whichever is selected.
 
 ### What is not translated
@@ -37,15 +37,49 @@ At 390 px, figures in the comparison's tables used to break in the middle of a n
 python3 -m pytest prototype/tests
 python3 prototype/ui.py --port 8790 &
 node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790    # needs Chrome and Node 22 or later
+node docs/research/scripts/inc9_app_check.mjs http://127.0.0.1:8790 5
 ```
 
-### For part 2: the chat
+### Part 2: the product
+- **The language belongs to the request.** `/app` sends the same `X-Lang` header, and `texts.py` holds the language while that request is answered. Cached pages hold codes and no sentences, so one copy serves both languages.
+- **Codes, not labels.** Who decided a row, why a month is incomplete and what went wrong when new months arrived are stored or sent as codes and named when shown.
+- **Saved views and created categories** keep the words they were made with, in both languages.
+- **Bank descriptions** stay as the bank wrote them.
+
+### The conversation
 Decided by the owner on 2026-12-15: an answer uses the language the person writes in, and the selected language when that is unclear. Fixed text around the answer follows the selector.
 
+- **The message decides,** by its small words (`texts.language_of`). A reply is stored with its language and is not translated later. A reply stored before this has no mark and is in Portuguese.
+- **Everything in a reply is in that language:** the model's text, the sentences code adds, the names of the figures, money, dates, the filter and the limits.
+- **Units are named in both:** "média por mês" and "monthly average" are never called a total.
+- **The checks on the model's text read both languages.** They cover figures and dates in that language's format, false claims that the data lacks something, advice, a monthly average called a total and the reverse, and the limit on length. A new check turns down a reply with a sentence in the other language. After two refusals, code writes the answer.
+- **A category is recognised by its name in either language,** and so are the words that name a fact, a month or a follow-up.
+
+**What changed in the prompts.** Only the prompt that words an answer. Four places now depend on the language of the answer:
+
+| Place | Before | Now, English / Portuguese |
+|---|---|---|
+| Language | "in the language of the question (Brazilian Portuguese if unsure)" | "in English, every sentence of it," / "in Brazilian Portuguese, every sentence of it," |
+| Amounts | `R$ 1.234,56` | `R$1,234.56` / `R$ 1.234,56` |
+| Projection | "se o nível recente continuar" | "if the recent level continues" / "se o nível recente continuar" |
+| Masked names | "Pessoa A" and "Empresa B" | "Person A" and "Business B" / "Pessoa A" and "Empresa B" |
+
+The facts sent with it name the categories, and the reason for no projection, in the language of the answer. The note that asks for a second try can now also say "not every sentence is in English". The prompts that plan an answer or read a request did not change.
+
+### Checks of part 2, 2026-12-15
+- `docs/research/scripts/inc9_app_check.mjs`: three users, five months each, both languages, at 1280 and 390 px: 180 sections, 4,003 and 3,925 figures, 491 figures opened and 656 row histories per width, 0 problems [doc: ../research/scripts/inc9_app_check.mjs]. One centavo added on purpose to some English amounts was found.
+- `prototype/tests/test_chat_languages.py`: the 52 questions and a twin of each in the other language, with ideal invented plans, whichever language the page is in. Each pair gets the same facts and figures, and every text of the reply is in the language of the question.
+- English versions of the real replies of 2026-12-15, right and wrong, with English figures and dates.
+- The Portuguese data of the page before and after, 3,259 entries: the same but for one corrected phrase ("no último mês completo") and one list joined with commas. The conversation's figures got clearer names, with their unit.
+- A browser run with an invented model: questions, a saved view, an answered question, the selector in the middle of a conversation, going back to the original and undoing it, for three users in both languages at both widths.
+
+No real model was called. The English answers of the real model are still to be tested: `docs/research/scripts/chat_questions_check.py --twins` asks each question in the other language.
+
 ## Inconsistencies
-- In English, the link from the comparison to the product says the product is in Portuguese for now. Part 2 removes that note.
+None.
 
 ## Unresolved
+- The real model has not answered in English with these checks yet, so how often a right reply is turned down is not known.
 - The word rules were tried on phrases written by the builder. A person will find others.
 - No one has used the selector with a screen reader. Roles, labels and focus were checked by script.
 

@@ -28,7 +28,7 @@ async function inPage(months) {
       const x = Object.keys(a), y = Object.keys(b);
       if (x.join() !== y.join()) { bad.push(at + ": other fields"); return; }
       for (const k of x) same(a[k], b[k], at + "/" + k);
-    } else if (a !== b) { const keys = at.split("/"); if (typeof a !== "string" || typeof b !== "string" || !keys.some(k => said.has(k))) bad.push(`${at}: ${a} / ${b}`); }
+    } else if (a !== b) { const keys = at.split("/"); if (keys[keys.length - 1] === "confidence" ? {alta: "high", "média": "medium", baixa: "low"}[a] !== b : typeof a !== "string" || typeof b !== "string" || !keys.some(k => said.has(k))) bad.push(`${at}: ${a} / ${b}`); }
   };
   const read = (s, l) => {  // the figures of a text, with nothing left of the language; a date keeps its day
     if (l === "pt") s = s.replace(/\b(\d\d)\/(\d\d)(?=\D|$)/g, (m, d) => String(+d));
