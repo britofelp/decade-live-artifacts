@@ -28,6 +28,12 @@ Rules (Q-008 count-once, D-003 / D-012 pending):
      restriction keeps tiny amount coincidences out, Q-008 section 7): release
      `mirror_loan_release`, excluded (the account debit carries it); an unmatched release is counted
      as an outflow.
+  5. release of an overdraft contract (CHEQUE_ESPECIAL) <-> the account's own interest or IOF debit:
+     also `mirror_loan_release`. Amounts are tiny, so every condition is strict: the same cents, at
+     most one day apart, a debit marked as overdraft interest or IOF (_overdraft_charge), and no
+     second candidate on either side. A release does not name its account, so the account is known
+     only when the person has one. If a candidate exists but the pair is not certain, all stay
+     counted and `counts.overdraft_releases_ambiguous` (present only then) reports the releases.
 - Other posted account rows: CREDITO inflow, DEBITO outflow. Other posted card rows: DEBITO outflow
   (PAGAMENTO + DEBITO is a purchase), CREDITO inflow (refunds, cashback).
 - Foreign currency: a row in another currency without brazilianAmount has no BRL value: role
@@ -60,8 +66,10 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import sqlite3
 import statistics
+from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any, Optional, TypedDict, cast
 
@@ -69,6 +77,7 @@ from util import Json, brl, cents, date_of, is_sentinel, money
 
 PENDING_STATUS = "TRANSACAO_PROCESSANDO"
 MATCH_CENTS, MATCH_DAYS, LINK_DAYS = 1, 7, 3
+OVERDRAFT, OVERDRAFT_DAYS = "CHEQUE_ESPECIAL", 1
 
 DERIVED = """
 DROP TABLE IF EXISTS ledger_entries;
@@ -174,6 +183,7 @@ class _Counts(TypedDict):
 
 class Counts(_Counts, total=False):
     no_date: int  # only when there is one
+    overdraft_releases_ambiguous: int  # only when there is one
 
 
 class Restatement(TypedDict):
@@ -228,6 +238,17 @@ def _labels(ids: Iterable[str], prefix: str) -> dict[str, str]:
 
 def _iso(d: datetime.date | None) -> str | None:
     return d.isoformat() if d else None
+
+
+def _overdraft_charge(e: Entry) -> bool:
+    """Is this account row marked as interest or IOF on an overdrawn balance? The description says
+    so, or the type does. The type alone is not enough for an IOF row: banks also use it for the IOF
+    on a purchase abroad."""
+    text = (e.get("descriptor") or "").upper()
+    iof = re.search(r"\bI\.?O\.?F\b", text) is not None
+    if (iof or "JUROS" in text) and ("SALDO DEVEDOR" in text or "CHEQUE ESPECIAL" in text):
+        return True
+    return e.get("tx_type") == "ENCARGOS_JUROS_CHEQUE_ESPECIAL" and not iof
 
 
 def greedy(
@@ -318,6 +339,7 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
     acc_ids: set[str] = set()
     card_ids: set[str] = set()
     con_ids: set[tuple[str, str]] = set()
+    overdrafts: set[str] = set()
     for r in raw:
         ep, res, data = r["endpoint"], r["resource"], r["data"]
         if ep == "accounts.list":
@@ -326,6 +348,7 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
             card_ids.update(c["creditCardAccountId"] for c in data)
         elif ep in ("loans.list", "financings.list"):
             con_ids.update((ep.split(".")[0], c["contractId"]) for c in data)
+            overdrafts.update(c["contractId"] for c in data if c.get("productSubType") == OVERDRAFT)
         elif ep in ("accounts.transactions", "accounts.transactions-current"):
             src = "tx" if ep == "accounts.transactions" else "cur"
             for row in data:
@@ -684,10 +707,32 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
         if e["role"] == "normal" and e["direction"] == "out" and e["tx_type"] == "OPERACAO_CREDITO"
     ]
     dated_releases = [e for e in rel_entries if e["date"] is not None]
-    for rel, debit, dc, dd in greedy(dated_releases, free, lambda r, a: True, _day):
+    loans = [e for e in dated_releases if e["res"] not in overdrafts]
+    for rel, debit, dc, dd in greedy(loans, free, lambda r, a: True, _day):
         rel["role"] = "mirror_loan_release"
         debit["role"] = "loan_payment"
         links.append(("mirror_loan_release", rel["key"], debit["key"], dd, dc))
+    free = [
+        e
+        for e in acc_posted
+        if e["role"] == "normal" and e["direction"] == "out" and _overdraft_charge(e)
+    ]
+    pairs = [
+        (rel, debit, abs((_day(rel) - _day(debit)).days))
+        for rel in dated_releases
+        if rel["res"] in overdrafts
+        for debit in free
+        if rel["cents"] == debit["cents"] and abs((_day(rel) - _day(debit)).days) <= OVERDRAFT_DAYS
+    ]
+    one_account = len(acc_ids | {k[0] for k in acc_v}) == 1
+    candidates = Counter(e["key"] for rel, debit, _ in pairs for e in (rel, debit))
+    ambiguous: set[str] = set()
+    for rel, debit, dd in pairs:
+        if one_account and candidates[rel["key"]] == candidates[debit["key"]] == 1:
+            rel["role"] = "mirror_loan_release"
+            links.append(("mirror_loan_release", rel["key"], debit["key"], dd, 0))
+        else:
+            ambiguous.add(rel["key"])
 
     # ------------------------------------------------------------ totals
     allents = entries + pays + fx_entries + rel_entries
@@ -746,6 +791,8 @@ def compute(conn: sqlite3.Connection, cut: datetime.date | str) -> Computed:
     }
     if undated:  # absent otherwise, so output that has none is byte-identical
         counts["no_date"] = len(undated)
+    if ambiguous:
+        counts["overdraft_releases_ambiguous"] = len(ambiguous)
     excluded = {
         "mirror_bill_payment": 0,
         "mirror_card_payment": 0,

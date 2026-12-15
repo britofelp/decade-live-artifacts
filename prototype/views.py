@@ -249,15 +249,23 @@ def render(
                     "ok" if not bad else "%d failed" % bad,
                 )
             )
-    undated = []
+    warnings: list[tuple[str, int, str]] = []
     if "no_date" in led["counts"]:
-        undated = [
+        warnings = [
             (
                 "rows the bank sent without a date (kept, in no month or total)",
                 led["counts"]["no_date"],
                 led["totals"]["excluded"]["no_date"],
             )
         ]
+    if "overdraft_releases_ambiguous" in led["counts"]:
+        warnings.append(
+            (
+                "overdraft charges that may be counted twice (no single account debit fits)",
+                led["counts"]["overdraft_releases_ambiguous"],
+                "kept",
+            )
+        )
     return "\n".join(
         [
             "<!DOCTYPE html>",
@@ -304,7 +312,7 @@ def render(
                         led["counts"]["fx_missing_brl"],
                         "unknown",
                     ),
-                    *undated,
+                    *warnings,
                     (
                         "card rows dropped as the same event under two ids (CC copy kept)",
                         led["counts"]["card_cross_id_duplicates"]["pairs"],
