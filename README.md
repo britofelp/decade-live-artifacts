@@ -1,0 +1,223 @@
+# Live cashflow analysis from Open Finance data
+
+This prototype turns one person's raw Open Finance export into a cashflow analysis, then keeps it current month after month. A model decides what a new kind of transaction is **once**. The decision is stored, and plain code replays it on every later run.
+
+It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31).
+
+| | Result |
+|---|---|
+| Labelling a user's 13 months, one month at a time | 21 to 26 model calls, US$0.08 to 0.10 in total |
+| Re-running a month with nothing new | 0 calls, US$0, byte-identical output |
+| Settled labels that changed without new data or a correction | 0 |
+| Example corrections still holding three months later | 8 of 8 |
+| Weakest result | 28.2% of U2's money is labelled `unknown` |
+
+**The three analyses:** [U1](analyses/u1.md), [U2](analyses/u2.md), [U3](analyses/u3.md). Names of people are masked.
+
+## How it works
+
+```
+mock Open Finance server   serves the export as it looked on a given date
+        |
+raw store                  keeps every response exactly as received, never edited
+        |
+ledger                     counts each payment once; rebuilt from raw every run
+        |
+decisions                  your correction > stored decision > rule > Haiku > Sonnet > "unknown"
+        |                  made once per payee or kind of transaction, in an append-only log
+analysis                   code computes every number; a model only writes the paragraphs
+```
+
+- **Time is simulated.** The server shows only what existed at each month end. Pending card rows appear first as pending, then as posted.
+- **Each payment is counted once.** A card bill payment shows up in the checking account and on the card. The purchases on that bill are already counted, so the payment is not.
+- **A decision covers a payee or a kind of transaction**, not a single row. The next payment to the same place costs nothing.
+- **The model never writes a number of its own.** A paragraph is accepted only if every digit in it is one of the numbers the code computed.
+
+The code is in [`prototype/`](prototype/). The decisions behind it are in [docs/decisions.md](docs/decisions.md).
+
+## Run it
+
+You need Python 3.9 or later. There is nothing to install. Run everything from the repo root.
+
+**1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
+
+```sh
+(cd prototype && python3 -m unittest discover -s tests)     # 94 tests, about 90 seconds
+
+python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
+  --all-cuts --model fake:prototype/tests/fixtures/model_replies.json
+```
+
+Run the second command twice. The fake model is called in the first run and not in the second.
+
+**2. Add the exports.** They are personal data, so `data/` is git-ignored and not in this repo. Use this layout, with exactly one folder at each `<uuid>` level:
+
+```
+data/openfinance/openfinance-1/connection_raw_snapshot/br:openfinance:connection/<uuid>/<uuid>/
+    accounts.json  credit_cards.json  credit_operations.json  customer_data.json  exchanges.json
+data/openfinance/openfinance-2/...    (U2)
+data/openfinance/openfinance-3/...    (U3)
+```
+
+**3. First run, then re-run.**
+
+```sh
+python3 prototype/run.py --user 1 --all-cuts --model claude   # first run: about US$0.10
+python3 prototype/run.py --user 1 --all-cuts --model claude   # re-run: 0 calls
+```
+
+`--model claude` calls Claude through a logged-in [Claude Code](https://claude.com/claude-code) command line, not an API key. It stops at 300 calls or US$5. `--model none` is the default and is free: rules and stored decisions still apply, and everything else stays `unknown`. On a fresh clone that leaves 18.8% of U1's money unknown, against 2.1% with the model.
+
+Start with `--all-cuts`. A first sync reaches back only 12 months, so starting at the last cut misses the first month's rows.
+
+**4. Write the report.** The month must already have been run.
+
+```sh
+python3 prototype/run.py --user 1 --report --cut 2026-08-31 --model claude   # or leave --model out: template sentences
+```
+
+Output goes to `runs/u1/report/analysis.md` and `.html`. `runs/` is git-ignored and created on the first run. Each month also gets a page with its ledger and decisions, such as `runs/u1/cut-2026-08-31/index.html`.
+
+**5. Correct it, then move time forward.** This uses its own folder, so it does not touch the runs above.
+
+```sh
+python3 prototype/run.py --user 1 --runs-root runs/correction-demo --cut 2026-04-30
+python3 prototype/run.py --user 1 --runs-root runs/correction-demo --cut 2026-04-30 \
+  --correct reclassify --mcc 5812 --label eating_out
+for cut in 2026-04-30 2026-05-31 2026-06-30 2026-07-31; do
+  python3 prototype/run.py --user 1 --runs-root runs/correction-demo --cut $cut
+done
+python3 prototype/run.py --user 1 --runs-root runs/correction-demo --trace --label eating_out --month 2026-07
+```
+
+The last command traces a July total to its rows, the bank response each row came from, and the correction given in April.
+
+Other corrections:
+
+```sh
+--correct reclassify --payee "<name>" --type PIX --label rent     # a monthly PIX to a person is rent
+--correct spread --tx <ledger key> --months 12                    # spread an annual tax bill
+--correct cancel --tx <ledger key> --tx <ledger key>              # two transactions cancel out
+--correct track --theme dog --mcc 0742,5995                       # start tracking the dog
+```
+
+Each also needs `--user` and `--cut` (the latest month run). Ledger keys come from `--trace`. Run the month again to apply the correction.
+
+In plain language, with a model: `--correct-text "<your words>" --model claude` prints a proposed correction, and `--confirm <id>` stores it.
+
+**6. Check determinism.**
+
+```sh
+python3 prototype/run.py --user 1 --warm-check --cut 2026-08-31    # runs the month twice and compares every byte
+```
+
+## How each property was approached
+
+| Property | Approach | Where it falls short |
+|---|---|---|
+| **Cheap re-runs** | Only payees and transaction kinds not seen before can reach the model. Paragraphs are cached until their numbers change. | Sonnet is about 90% of the cost, because Haiku is unsure about half of its items. |
+| **Determinism** | Decisions are replayed, never asked again. A label changes only through a new record in the log. | A wrong label is as stable as a right one, until someone corrects it. |
+| **Flexibility** | Four kinds of correction, stored once and applied to past and future rows. New labels and themes are allowed. | A correction that fits none of the four is refused. |
+| **Verifiability** | Raw responses are kept unchanged. Every total traces to rows, decisions and the original response. | The check on the paragraphs covers digits, not meaning. |
+
+And the task requirements:
+
+- **It runs, and takes a position:** use the model for judgment and code for everything repeated.
+- **Each run takes in new data and updates the analysis.** A run asks the server only for recent data, with a few days of overlap.
+- **Ambiguous transactions get a policy.** If neither model is confident, the label is `unknown`, and the report shows how much money that covers. Money sent to people is listed apart, as "purpose not stated".
+- **Corrections arrive as text or as a command** and are not repeated by the person.
+- **Time is simulated** with 13 monthly cuts per user.
+
+## What was measured
+
+Costs are the list price Claude Code reports per call, including its own overhead. They are not an API bill.
+
+| | U1 | U2 | U3 |
+|---|---|---|---|
+| Transactions at the last cut | 3,617 | 1,836 | 4,025 |
+| **First run, whole history at once** | 5 calls, US$0.063 | 4 calls, US$0.066 | 5 calls, US$0.057 |
+| **First run, month by month** (13 cuts) | 24 calls, US$0.097 | 26 calls, US$0.101 | 21 calls, US$0.082 |
+| Most expensive month | US$0.012 | US$0.015 | US$0.024 |
+| Last month (new transactions / cost) | 315 / US$0 | 63 / US$0.004 | 343 / US$0 |
+| **Re-run of a month** | 0 calls | 0 calls | 0 calls |
+| Report paragraphs, first run / re-run | US$0.011 / US$0 | US$0.011 / US$0 | US$0.011 / US$0 |
+| **Warm check** (same stored decisions) | identical | identical | identical |
+| **Cold check** (store emptied, model asked again): rows labelled differently | 24 of 3,329 | 40 of 1,673 | 11 of 3,806 |
+| Cold check: share of money labelled differently | 6.9% | 0.5% | 0.3% |
+| **Flips** between months | 0 | 0 | 0 |
+| **Unknown**, share of money | 2.1% | 28.2% | 8.4% |
+| To or from people, purpose not stated, share of money | 10.6% | 36.3% | 34.0% |
+
+How to read it:
+
+- **Cost follows what is new.** The last month added 315 transactions for U1 and cost nothing, because no new payee needed the model.
+- **The cold check shows what storing decisions buys.** Asked twice from scratch, the model moves up to 6.9% of a user's money to another label. With stored decisions, nothing moves.
+- **Zero flips is by design**, since decisions are replayed. U3 had one label change, on an item that also received a new transaction.
+- **Warm checks on all three users used a fake model** that counts calls: one in the first run, none in the second. The check with Claude, on U1, had nothing new to ask.
+
+Sources: [increment 2](docs/build/2026-12-14-increment-2-judgment.md) (labels, cost, stability), [increment 3](docs/build/2026-12-14-increment-3-analyses.md) (report). The per-run records are in `runs/`, which is not committed.
+
+## Corrections: what holds, what breaks
+
+Eight example corrections were chosen by a script, not by a person. Each was given at 2026-04-30 and checked three cuts later; all eight held. They are left out of the main numbers in the analyses, and an appendix shows what each one changes.
+
+| Example | U1 | U2 | U3 |
+|---|---|---|---|
+| A monthly PIX to a person is rent | yes, new months included | yes | no candidate found |
+| Spread a tax bill over 12 months | yes | not tried | not tried |
+| Two transactions cancel out | yes | yes | yes |
+| Track spending on the dog | yes | yes | not tried |
+
+These would defeat the current design:
+
+- **Splitting one payment**, such as the dog's share of a supermarket purchase. The data has one amount and no items.
+- **Cancelling two different amounts**, such as a partial refund. It is refused.
+- **Undoing** a spread, a cancellation or a theme. A label can be replaced, but these three cannot be undone yet.
+- **Changing the report itself**, such as a new section or another way of counting. The report's structure is code.
+- **Naming a person in plain-language text.** The privacy filter refuses to send it. Use the typed command, which stays on your machine.
+- **In plain-language text, a small payee.** The model sees only the 150 largest by value.
+
+A refused correction changes nothing and says why.
+
+## How I would evaluate it
+
+**1. Is a run correct?** There are two separate questions.
+
+- *Are the numbers right?* Code can check this. Category totals must add up to the ledger (`reconciles_with_ledger` in `analysis.json`), each payment must count once, and any total must trace to bank responses. Tests with invented data cover the counting rules.
+- *Are the labels right?* This needs a person. I would label a sample by hand, weighted towards large amounts, and report accuracy by money as well as by row. I would score `unknown` separately from wrong, because a wrong guess costs more. **This has not been done**, so the prototype has no accuracy figure.
+
+**2. Did a re-run silently change a settled conclusion?** Run the same month twice and compare every byte (`--warm-check`). Then compare labels between consecutive months (`flips` in `metrics.json`). A change is allowed only with a new transaction or a correction behind it, and the append-only log records which. Any other change fails. Totals of past months can still move when late data arrives, so the report lists each one with its cause.
+
+**3. Does a correction still hold three runs later?** Give it at month *k*, run three more months, and check that the corrected rows, and new rows that match, still follow it. Also check that nothing else moved. Step 5 above does the first part by hand. The eight example corrections were checked this way.
+
+The design makes this possible because judgment is data. Each decision is a stored record with a date, an author and a reason, so a test can compare it, trace it or replay it.
+
+## Where the data goes
+
+- **Raw data goes only to Anthropic.** Claude Code agents read the exports while building this. The prototype itself sends only what a decision needs.
+- **The prototype withholds** names of people, anything that might be one, the account holder's details, and any word containing digits, such as a CPF. The model sees the type, the merchant category code and an amount range instead. Report paragraphs are written from totals and labels only.
+- **Any other provider or web tool** gets a text only if it first passes a [privacy check](docs/process/scripts/privacy_gate.py). If it fails, nothing is sent.
+- **`data/` and `runs/` are never committed.**
+
+**One incident.** U1's account-holder name got past the filter, because it was part of a company-style description. It was in 3 distinct prompts, sent 5 times in all, only to Anthropic. The holder's details are now masked before any prompt is built, and the stored copies of those prompts were blanked. A later scan found no holder values in the prompts or pages of the main runs. One gap remains: a sole trader whose name looks like a company name, and who is not known from elsewhere in the data, could still be sent.
+
+## Known limits
+
+- **U2 is 28.2% unknown.** Withheld names are the likely main cause, but I have not measured that.
+- **No accuracy figure.** Nobody has labelled a sample to compare against.
+- **The cold check is one sample per user, on an earlier build.** It also starts at the last cut, so it misses the first month's rows. That, and for U3 a later fix to duplicate counting, is why its row counts differ from the current ones.
+- **Totals of past months can move.** The largest change at one cut was R$202,111.76 (U3). The report lists these changes, but does not mark recent months as provisional.
+- **The last fixes to the report were not reviewed again.** They corrected the card instalment figures. The tests pass and the U2 figures match the reviewer's estimate.
+- **Paragraph checks cover digits, not meaning.** A correct number described wrongly would pass.
+- **Updates come only from dates inside one export**, such as pending rows that post later. No bank edit or deletion was simulated.
+- **The trace commands printed in `analyses/` need the original `runs/` folder**, which is not committed. Your own run prints its own, and a few labels may differ, as in the cold check.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| [`analyses/`](analyses/) | The three generated analyses |
+| [`prototype/`](prototype/) | The code and its tests |
+| [`docs/video-log.md`](docs/video-log.md) | Every path taken or rejected, with the reason |
+| [`docs/build/`](docs/build/) | What was built and measured, with open problems |
+| [`docs/README.md`](docs/README.md) | Index of all the documents |
