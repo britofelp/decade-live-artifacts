@@ -267,7 +267,7 @@ def ask(conn, client, tier, keyed, deny, cut):
     """One batch, at most two attempts (one retry on a failed or unusable reply). -> {key: (label, conf, reason, call)}."""
     items = [payload(conn, i + 1, rows, deny, cut) for i, (_, rows) in enumerate(keyed)]
     body = json.dumps(items, ensure_ascii=False)
-    pv.assert_clean(body, deny)
+    pv.assert_clean(body, deny, " ".join(it.get("descriptor", "") for it in items))
     prompt = "Items:\n" + body
     fields = json.dumps(sorted({k for it in items for k in it}))
     parsed, call = None, None

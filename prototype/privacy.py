@@ -148,9 +148,10 @@ class PrivacyError(Exception):
     pass
 
 
-def assert_clean(text, deny):
-    """Last gate before a prompt is sent: no CPF-like number, no denied or listed name. Raises instead of sending."""
+def assert_clean(text, deny, values=None):
+    """Last gate before a prompt is sent: no CPF-like number anywhere, no denied or listed name in the data values
+    (values; the whole text if not given: JSON keys and enums like "out" may collide with a deny word). Raises."""
     if CPF_LIKE.search(text):
         raise PrivacyError("CPF-like number in prompt")
-    if any(t not in SAFE and (t in NAMES or t in deny) for t in re.findall(r"[a-z]+", fold(text))):
+    if any(t not in SAFE and (t in NAMES or t in deny) for t in re.findall(r"[a-z]+", fold(text if values is None else values))):
         raise PrivacyError("person name in prompt")

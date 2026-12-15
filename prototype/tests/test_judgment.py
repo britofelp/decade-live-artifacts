@@ -185,6 +185,8 @@ class Privacy(Env):
         for bad in ("maria", "quimby", "111.222.333-44", CPF):
             with self.assertRaises(pv.PrivacyError):
                 pv.assert_clean(bad, {"quimby"})
+        pv.assert_clean('{"direction": "out"}', {"out"}, "pix enviado")
+        pv.assert_clean('{"direction": "out"}', {"out"}, "")  # structure is not a name
 
     def test_unsure_descriptor_is_withheld(self):
         self.assertEqual(pv.classify("account", "Pix enviado FOO BAR", None, None, set()), ("person", "pix enviado"))
