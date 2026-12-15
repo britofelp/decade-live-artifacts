@@ -294,6 +294,55 @@ class Corrections(Env):
         self.assertEqual((len(f["flips"]), len(f["changed_with_new_rows_on_key"]), f["changed_by_correction"]), (1, 1, 1))
 
 
+class TextCorrections(Env):
+    def say(self, text, *replies):
+        fx = os.path.join(self.tmp.name, "text.json")
+        with open(fx, "w", encoding="utf-8") as f:
+            json.dump({"raw": [json.dumps(r) for r in replies], "default": "unknown"}, f)
+        return self.main("--correct-text", text, model="fake:" + fx)
+
+    def stored(self):
+        return self.db().execute("SELECT COUNT(*) FROM corrections").fetchone()[0]
+
+    def test_proposal_needs_confirm_then_stores_a_typed_correction(self):
+        self.cut(CUTS[0])
+        self.prompts.clear()
+        rc, out = self.say("the big monthly payment is my rent", {"op": "reclassify", "ref": "K1", "label": "rent"})
+        self.assertEqual(rc, 0, out)
+        pid = re.search(r"--confirm (\d+)", out).group(1)
+        self.assertEqual(self.stored(), 0)  # printed for confirmation, not applied
+        sent = self.prompts[-1][1]
+        self.assertIn('"ref": "K1"', sent)
+        self.assertNotIn("acc|", sent)  # pseudonymised refs, no keys or row ids
+        rc, out = self.main("--confirm", pid)
+        self.assertEqual((rc, self.stored()), (0, 1), out)
+        self.assertEqual(self.main("--confirm", pid)[0], 2)  # a proposal is stored once
+
+    def test_ambiguous_invalid_or_unsupported_proposals_are_refused(self):
+        self.cut(CUTS[0])
+        for reply in ({"op": "refuse", "reason": "two payees fit"}, {"op": "reclassify", "ref": "K999", "label": "rent"},
+                      {"op": "delete", "ref": "K1"}, {"op": "reclassify", "ref": "K1", "label": "Not A Label"},
+                      {"op": "cancel", "refs": ["K1", "K2"], "amount": "1.23"}, "not json"):
+            rc, out = self.say("do something", reply)
+            self.assertEqual(rc, 2, out)
+            self.assertIn("refused", out)
+        self.assertEqual(self.stored(), 0)
+        status = {r[0] for r in self.db().execute("SELECT status FROM correction_proposals")}
+        self.assertEqual(status, {"refused"})
+
+    def test_text_with_a_name_is_never_sent(self):
+        self.cut(CUTS[0])
+        self.prompts.clear()
+        rc, out = self.say("payments to %s are rent" % PERSON, {"op": "reclassify", "ref": "K1", "label": "rent"})
+        self.assertEqual(rc, 2, out)
+        self.assertEqual(self.prompts, [])
+
+    def test_model_off_refuses(self):
+        self.cut(CUTS[0])
+        rc, out = self.main("--correct-text", "rent", model="none")
+        self.assertEqual(rc, 2, out)
+
+
 class Measured(Env):
     def test_warm_run_2_makes_no_call(self):
         self.cut(CUTS[0])

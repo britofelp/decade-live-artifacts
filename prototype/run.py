@@ -304,12 +304,14 @@ def main(argv=None):
     ap.add_argument("--theme")
     ap.add_argument("--words")
     ap.add_argument("--text", help="the person's own words, stored with the correction")
+    ap.add_argument("--correct-text", help="a correction in plain language: the model proposes one typed operation")
+    ap.add_argument("--confirm", type=int, help="store proposal <id> from --correct-text as a typed correction")
     args = ap.parse_args(argv)
     if args.model != "none" and args.model != "claude" and not args.model.startswith("fake:"):
         ap.error("--model is none, claude or fake:<fixture>")
     if args.trace and not (args.label or args.tx):
         ap.error("--trace needs --label or --tx")
-    if not (args.cut or args.all_cuts or args.trace):
+    if not (args.cut or args.all_cuts or args.trace or args.correct_text or args.confirm):
         ap.error("give --cut DATE or --all-cuts")
     if (args.warm_check or args.cold_check or args.correct) and not args.cut:
         ap.error("--warm-check, --cold-check and --correct need --cut")
@@ -327,6 +329,19 @@ def main(argv=None):
         client = ClaudeCodeClient(os.path.join(args.runs_root, "model_budget.json"))
     elif args.model != "none":
         client = FakeClient(args.model[5:])
+    if args.correct_text or args.confirm:
+        try:
+            if args.confirm:
+                print(corrections.confirm(conn, args.confirm))
+            else:
+                cut = args.cut or conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
+                print(corrections.propose(conn, cut, args.correct_text, client))
+            return 0
+        except (corrections.CorrectionError, pv.PrivacyError, BudgetExceeded) as e:
+            print("not stored: %s" % e)
+            return 2
+        finally:
+            conn.close()
     if args.correct:
         try:
             print(corrections.correct(conn, args))
