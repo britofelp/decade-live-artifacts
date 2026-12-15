@@ -52,6 +52,10 @@ def _target(a):
         p["words"] = words
     if getattr(a, "party", None):  # a payee and direction, across payment types
         p["party"] = a.party
+    if getattr(a, "open", None):  # its rows with no stated purpose
+        p["open"] = True
+    if getattr(a, "over", None):  # and what these earlier corrections decide
+        p["over"] = sorted(a.over)
     if a.key:
         _need(not a.key.startswith(("label:", "row:")), "this key is a generic label, not a payee: use --payee or --tx")
         p["key"] = a.key
@@ -103,7 +107,8 @@ def _plan(conn, a):
         else:
             _need(a.label and re.match(r"^[a-z][a-z_]{1,30}$", a.label), "reclassify needs --label in lower_snake_case")
             p["label"] = a.label
-        hit = [e for e in rows if jd.matches(p, e)]
+        hit = [e for e in rows if jd.matches(p, e)] if not jd.scoped(p) else jd.covers(conn, rows, last, p)
+        _need(hit or not jd.scoped(p), "nenhum lançamento corresponde a esse filtro")
         if kind == "reclassify" and a.label in jd.CATEGORIES:
             wrong = {e["direction"] for e in hit} - set(jd.CATEGORIES[a.label][1].split())
             _need(not wrong, "esta categoria é só para dinheiro que %s" % (
@@ -163,7 +168,7 @@ def _proposals(conn):
 
 
 def _ns(cut, text, **kw):
-    a = argparse.Namespace(**{k: None for k in ("payee", "key", "party", "mcc", "tx", "tx_type", "direction", "min_amount",
+    a = argparse.Namespace(**{k: None for k in ("payee", "key", "party", "open", "over", "mcc", "tx", "tx_type", "direction", "min_amount",
                                                 "max_amount", "months", "start", "theme", "words", "label", "view")})
     a.cut, a.text = cut, text
     for k, v in kw.items():
@@ -234,13 +239,17 @@ def view_params(prop, refs, rows, deny):
 
 
 def _made(text, made):
-    """The request with every category the person made replaced by its ref. made: {ref: label}."""
+    """The request with every category the person made replaced by its ref, and so is any word of one that is not an
+    ordinary word: it could be a name the local check does not know. made: {ref: label}."""
+    odd = {}
+    for r in sorted(made, reverse=True):
+        odd.update({w: r for w in pv.unknown_words(made[r].split("_")) if w not in names.COMMON and len(w) > 2})
     ws = [(m.start(), m.end(), pv.fold(m.group())) for m in re.finditer(r"[^\W\d_]+", text)]
     out, at, n = [], 0, 0
     while n < len(ws):
         fit = [(len(lab.split("_")), r) for r, lab in made.items()
                if [w[2] for w in ws[n:n + len(lab.split("_"))]] == lab.split("_")]
-        size, r = max(fit) if fit else (1, None)
+        size, r = max(fit) if fit else (1, odd.get(ws[n][2]))
         if r:
             out += [text[at:ws[n][0]], r]
             at = ws[n + size - 1][1]
@@ -248,9 +257,8 @@ def _made(text, made):
     return "".join(out + [text[at:]])
 
 
-def _named_type(text, party, rows):
+def _named_type(text, have):
     """The payment type the person limits the request to, or None: "os pix para X" is not "o que mando para X"."""
-    have = {e["tx_type"] for e in rows if jd.party_key(e["dkey"]) == party}
     said = {TYPE_WORDS[t] for t in pv.tokens(text) if t in TYPE_WORDS}
     said = {t for t in said if t in have or t in ("PIX", "TED")}
     return said.pop() if len(said) == 1 else None
@@ -265,8 +273,8 @@ def _only_chosen(prop, refs, allowed):
     _need(used or prop.get("op") not in ("track", "view"), "a resposta do modelo deixou de fora a pessoa que você indicou")
 
 
-def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=None):
-    """Model proposal -> argparse-like namespace for _plan(). Raises CorrectionError on anything off.
+def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=None, mine=()):
+    """Model proposal -> argparse-like namespace for _plan(). Raises CorrectionError on anything off. mine: the rows about covers.
     allowed: the decision keys of whoever the request names; made: {ref: category the person made}."""
     _need(isinstance(prop, dict), "a resposta do modelo não é um objeto JSON")
     prop, made = dict(prop), made or {}
@@ -301,6 +309,8 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
         _need(isinstance(prop.get("theme"), str) and LABEL.match(prop["theme"]), "o tema precisa de um nome simples")
         _need(not any(set(pv.tokens(w)) <= pv.PAYMENT_WORDS for w in words), "palavra genérica demais para um tema")
         _need(words or prop.get("mcc") or ref, "o tema precisa de palavras, códigos ou um favorecido")
+        if allowed is not None:  # someone was named: words or codes would bring in other people's rows
+            return _ns(cut, text, correct="track", theme=prop["theme"], key=refs[ref])
         return _ns(cut, text, correct="track", theme=prop["theme"], key=refs.get(ref), words=",".join(words) or None,
                    mcc=",".join(_mccs(prop["mcc"])) if prop.get("mcc") else None)
     _need(ref, "falta dizer qual favorecido")
@@ -309,6 +319,8 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
     target = {"tx": [e["key"] for e in rows if e["dkey"] == key]} if key.startswith("row:") else {"key": key}
     target = dict(about or target)
     if op == "spread":
+        if about:  # the rows the question lists, and no other
+            target = {"tx": [e["key"] for e in mine]}
         _need(type(prop.get("months")) is int and 2 <= prop["months"] <= 120, "o número de meses precisa ser de 2 a 120")
         _need(prop.get("start") is None or isinstance(prop["start"], str) and MONTH.match(prop["start"]), "mês inicial inválido")
         return _ns(cut, text, correct="spread", months=prop["months"], start=prop.get("start"), **target)
@@ -316,9 +328,9 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
     lim = {k: brl(_amount(prop[k], k)) for k in ("min_amount", "max_amount") if prop.get(k) is not None}
     if "tx" not in target:  # the payee by any means of payment, unless the person names one
         party = jd.party_key(key)
-        typ = None if about and "key" in about else _named_type(text, party, rows)
-        if about and typ and typ not in {e["tx_type"] for e in rows if jd.matches(about, e)}:
-            typ = None
+        have = {e["tx_type"] for e in mine or rows if jd.party_key(e["dkey"]) == party}
+        typ = _named_type(text, have)
+        typ = typ if not about or typ in have else None
         target = dict(about or {"party": party}, **({"tx_type": typ} if typ else {}))
     if about:
         _need(prop["label"] not in ("unknown", "transfer_person"), "a categoria proposta não explica este pagamento")
@@ -356,6 +368,16 @@ def _diff(a, b):
     return [x for x in out if not x["month"]], [x for x in out if x["month"]]
 
 
+def moved(hit, label):
+    """[(category, rows, cents)] of the rows that already had a category and get another."""
+    by = {}
+    for e in hit:
+        if e["label"] not in jd.OPEN and e["label"] != label:
+            n, c = by.get(e["label"], (0, 0))
+            by[e["label"]] = n + 1, c + e["cents"]
+    return [(k, n, c) for k, (n, c) in sorted(by.items(), key=lambda x: (-x[1][1], x[0]))]
+
+
 def _summary(kind, p, hit, view):
     """One Portuguese sentence for the person to confirm. Names are masked."""
     who = sorted({e["name"] for e in hit})
@@ -367,7 +389,8 @@ def _summary(kind, p, hit, view):
     if kind == "reclassify":
         return "Marcar %s (%s%s) como \"%s\": %s, %s. Vale também para %s." % (
             who, " e ".join(way[d] for d in sorted({e["direction"] for e in hit})), lim, p["label"], n, tot,
-            "nenhum outro lançamento" if "tx" in p else "os próximos iguais")
+            "nenhum outro lançamento" if "tx" in p else "os próximos iguais") + "".join(
+                " Já tinham categoria e mudam: %d de \"%s\", R$ %s." % (n, lab, brl(c)) for lab, n, c in moved(hit, p["label"]))
     if kind == "spread":
         return "Distribuir %s (%s, %s) em %d parcelas mensais%s. O valor pago não muda, só os meses em que ele conta." % (
             who, n, tot, p["months"], " a partir de %s" % p["start"] if p.get("start") else "")
@@ -396,16 +419,17 @@ def _resolve_about(mem, rows, deny, last, text, choices, name):
         taken.append(pick)
 
 
-def propose(conn, cut, text, client, choices=(), about=None):
+def propose(conn, cut, text, client, choices=(), about=None, labels=()):
     """One request in plain language. Stores nothing but a pending proposal; never prints, never raises on a bad request.
     -> {"status": "proposed", "id", "kind", "summary", "params", "rows", "rows_total", "preview", "calls": 1}
        {"status": "which_one", "question", "mention", "nth", "candidates": [...], "calls": 0}: call again with the same
            text and choices=[<"choice" of the candidate picked>], one per question, in the order asked
        {"status": "refused", "code", "reason", "calls": 0 or 1}
        {"status": "changed", ...as proposed}: from confirm, when corrections were added since the preview
-    about: the request is about this payee and can land on no other: {"party": <payee and direction>}, {"key": <decision
-    key>}, or {"tx": [<ledger keys of one decision key>]} when the bank identifies no payee. Only that payee is listed to the model.
-    rows: key, date, month, direction, amount, name (masked), label. preview: totals before and after, the categories and
+    about: the request is about this payee and can land on no other: {"party": <payee and direction>}, narrowed by
+    "open" and "over" (see judgment.scoped), or {"tx": [<ledger keys of one decision key>]} when the bank identifies no
+    payee. Only that payee is listed to the model. labels: categories the person made in other months, masked like the rest.
+    keys: every row covered. rows: the first 200: key, date, month, direction, amount, name (masked), label. preview: totals before and after, the categories and
     category months that move, the view or theme it would add. The preview is computed on an in-memory copy."""
     last = conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
     if not last or cut < last:
@@ -414,16 +438,16 @@ def propose(conn, cut, text, client, choices=(), about=None):
         return _refused("text", "escreva o pedido em até 1000 caracteres")
     mem, led = _copy(conn, last)
     try:
-        return _propose(conn, mem, led, last, cut, text, client, choices, about)
+        return _propose(conn, mem, led, last, cut, text, client, choices, about, labels)
     finally:
         mem.close()
 
 
-def _propose(conn, mem, led, last, cut, text, client, choices, about):
+def _propose(conn, mem, led, last, cut, text, client, choices, about, labels):
     rows = jd.resolve(mem, last, None)
     before = analyse(mem, rows, led)
     deny = pv.deny_words(mem)
-    mine = [e for e in rows if jd.matches(about, e)] if about else []
+    mine = jd.covers(mem, rows, last, about) if about else []
     if about and len({jd.party_key(e["dkey"]) for e in mine}) != 1:
         return _refused("about", "este favorecido não está nos dados deste corte")
     got = (_resolve_about(mem, rows, deny, last, text, choices, mine[0]["name"]) if about else
@@ -435,7 +459,8 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about):
         return {"status": "which_one", "question": "Mais de um favorecido corresponde a \"%s\". Qual deles?" % got["which"],
                 "mention": got["which"], "nth": got["nth"], "candidates": got["candidates"], "calls": 0}
     basis = _basis(conn)
-    made = {"C%d" % n: x for n, x in enumerate(sorted({e["label"] for e in rows} - set(jd.CATEGORIES)), 1)}
+    made = {"C%d" % n: x for n, x in enumerate(sorted(({e["label"] for e in rows} | set(labels) | {
+        x["params"]["label"] for x in dec.corrections(conn, "9999") if x["kind"] == "reclassify"}) - set(jd.CATEGORIES)), 1)}
     ref_of = {x: r for r, x in made.items()}
     words = _made(got["text"], made)
     try:
@@ -491,14 +516,14 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about):
         _need(r["ok"], "a chamada ao modelo falhou")
         m = re.search(r"\{.*\}", r["text"], re.S)
         prop = json.loads(m.group()) if m else None
-        a = _to_args(prop, refs, rows, deny, cut, text, about, got["allowed"], made)
+        a = _to_args(prop, refs, rows, deny, cut, text, about, got["allowed"], made, mine)
         out = _preview(mem, rows, led, before, a, last)
     except (CorrectionError, ValueError, TypeError) as e:
         store(r["text"], None, "refused")
         return _refused("model_refused" if r["ok"] and '"refuse"' in r["text"] else "invalid",
                         str(e) if isinstance(e, CorrectionError) else "a resposta do modelo não é JSON válido", 1)
     # shown: the request as typed, names replaced; basis: the last correction this preview knew about
-    pid = store(json.dumps(prop, sort_keys=True), json.dumps(dict(vars(a), shown=got["text"], basis=basis), sort_keys=True), "proposed")
+    pid = store(json.dumps(prop, sort_keys=True), json.dumps(dict(vars(a), shown=got["text"], basis=basis, keys=out["keys"] if about else None), sort_keys=True), "proposed")
     return dict(out, status="proposed", id=pid, calls=1)
 
 
@@ -509,16 +534,21 @@ def _basis(conn):
 def _preview(mem, rows, led, before, a, last):
     """Apply a typed correction to the in-memory copy -> what it covers and the totals before and after."""
     p, _ = _plan(mem, a)
-    dec.add_correction(mem, last, a.correct, p, None)
-    after = analyse(mem, jd.resolve(mem, last, None), led)
+    cid = dec.add_correction(mem, last, a.correct, p, None)
+    new = jd.resolve(mem, last, None)
+    after = analyse(mem, new, led)
     hit = _hits(a.correct, p, rows, after)
+    if a.correct == "reclassify":  # the rows it decides, not all it fits
+        ids = {i for i, in mem.execute("SELECT id FROM decisions WHERE correction=?", (cid,))}
+        keys = {e["key"] for e in new if e["decision"] in ids}
+        hit = [e for e in rows if e["key"] in keys]
     _need(hit or a.correct == "track", "nenhum lançamento corresponde a esse filtro")
     cats, months = _diff(before, after)
     view = after["views"][-1] if a.correct == "view" else None
     return {"kind": a.correct, "summary": _summary(a.correct, p, hit, view), "params": p,
             "rows": [{"key": e["key"], "date": e["date"], "month": e["month"], "direction": e["direction"],
                       "amount": brl(e["cents"]), "name": e["name"], "label": e["label"]} for e in hit[:200]],
-            "rows_total": len(hit),
+            "rows_total": len(hit), "keys": [e["key"] for e in hit],
             "preview": {"totals_before": before["totals"], "totals_after": after["totals"], "categories": cats,
                         "months": months, "view": view, "theme": after["themes"][-1] if a.correct == "track" else None}}
 
