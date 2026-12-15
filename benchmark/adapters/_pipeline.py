@@ -40,6 +40,8 @@ class Pipeline(Adapter):
         """Our own text-to-operation step -> (what the person is told, id of the correction
         stored)."""
         got = corrections.propose(conn, step.cut, step.text, client)
+        if got.get("code") == "invalid" and got["calls"]:  # the one retry every engine gets
+            got = corrections.propose(conn, step.cut, step.text, client)
         if got["status"] == "which_one":
             return {"outcome": "asked", "message": got["question"]}, None
         if got["status"] != "proposed":

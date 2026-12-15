@@ -18,6 +18,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 import traceback
@@ -57,7 +58,24 @@ def opening(case: Json, upto: int, fake: bool) -> str:
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def frozen_code() -> str:
+    """The last commit that changed the engines or the benchmark. A paid run needs both committed,
+    so every result names the code, prompts and cases it came from."""
+
+    def git(*args: str) -> str:
+        cmd = ["git", "-C", os.path.dirname(HERE), *args, "--", "prototype", "benchmark"]
+        return subprocess.run(  # noqa: S603 - fixed arguments
+            cmd, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    if git("status", "--porcelain"):
+        raise SystemExit("commit the changes in prototype/ and benchmark/ before a paid run")
+    return git("log", "-1", "--format=%H")
+
+
 class Runner:
+    code: str | None = None  # frozen_code(), for paid runs
+
     def __init__(
         self,
         engine: Any,
@@ -144,7 +162,7 @@ class Runner:
                 "why": "%s: %s" % (type(error).__name__, error),
                 "where": traceback.format_exc(limit=-3),
             }
-            write(done, result)
+            write(done, dict(result, code=self.code))
             self.redone.add(folder)
             return result
         bad = problems(output, step["do"])
@@ -164,9 +182,9 @@ class Runner:
             if bad
             else {"status": "ok", "do": step["do"], "output": output}
         )
-        write(done, result)
+        write(done, dict(result, code=self.code))
         self.redone.add(folder)
-        return dict(result, opening=os.path.basename(folder))
+        return dict(result, code=self.code, opening=os.path.basename(folder))
 
     def one_case(self, case: Json, run: int) -> Json:
         base = os.path.join(self.out, "run-%d" % run)
@@ -182,6 +200,7 @@ class Runner:
         }
         outputs: Json = {}
         steps: Json = {}
+        code: set[str] = set()  # the commits its steps ran on
         status, why = "ok", None
         try:
             export = export_for(case["user"])
@@ -190,6 +209,7 @@ class Runner:
         else:
             for number, step in enumerate(case["steps"]):
                 got = self.one_step(case, key, number, run, base, export)
+                code |= {got["code"]} if got.get("code") else set()
                 if got["status"] != "ok":
                     status, why = got["status"], "%s: %s" % (step["id"], got["why"])
                     break
@@ -200,6 +220,7 @@ class Runner:
             status=status,
             why=why,
             steps=steps,
+            code=sorted(code),
             measures={name: dict(counts) for name, counts in measures.items()},
         )
         write(os.path.join(base, "results", case["id"] + ".json"), result)
@@ -230,6 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--max-cost", type=float, help="stop when this command has spent this many US dollars"
     )
+    parser.add_argument("--only-run", type=int, help="this run alone, instead of 1 to --runs")
     parser.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "runs", "benchmark"))
     args = parser.parse_args(argv)
     if args.model not in ("none", "claude") and not args.model.startswith(("fake:", "claude:")):
@@ -245,9 +267,11 @@ def main(argv: list[str] | None = None) -> int:
     model_folder = re.sub(r"[^A-Za-z0-9.-]+", "-", args.model)
     out = os.path.join(args.out, args.engine, model_folder)
     runner = Runner(engine, args.model, out, args.max_calls, args.max_cost, args.redo)
+    if args.model.startswith("claude") and engine.uses_model:
+        runner.code = frozen_code()
     runs = args.runs if engine.uses_model else 1
     results = []
-    for run in range(1, runs + 1):
+    for run in [args.only_run] if args.only_run else range(1, runs + 1):
         for case in cases:
             result = runner.one_case(case, run)
             results.append(result)

@@ -309,8 +309,10 @@ def test_the_shared_budget_stops_the_run_without_a_trace(tmp_path: Any) -> None:
     import llm
 
     budget = tmp_path / "budget.json"
-    budget.write_text(json.dumps({"calls": 300, "cost_usd": 0.0, "tokens_in": 0, "tokens_out": 0}))
-    client = paid.PaidCalls(str(tmp_path / "calls"), llm.ClaudeCodeClient(str(budget)), None, None)
+    budget.write_text(json.dumps({"calls": 7, "cost_usd": 0.0, "tokens_in": 0, "tokens_out": 0}))
+    client = paid.PaidCalls(
+        str(tmp_path / "calls"), llm.ClaudeCodeClient(str(budget), max_calls=7), None, None
+    )
     with pytest.raises(LimitReached, match="shared budget"):
         client.call("haiku", "s", "p")
     assert paid.records(str(tmp_path / "calls")) == []
@@ -322,3 +324,29 @@ def test_a_real_run_needs_the_shared_budget_file(
     monkeypatch.setenv(_shared.BUDGET, os.path.join(str(tmp_path), "absent.json"))
     with pytest.raises(SystemExit, match="no shared budget file"):
         _shared.client("claude")
+
+
+@pytest.mark.parametrize("name", ["regenerate", "ai_code", "resolve_once", "ours"])
+def test_an_unusable_reply_to_a_request_is_asked_once_more(name: str, tmp_path: Any) -> None:
+    engine = adapters.load(name)
+    engine.step(told(tmp_path))
+    asks = {"do": "request", "request_id": "r1", "text": "Mostre o total de mercado por mês"}
+    before = len(paid.records(str(tmp_path / "step" / "calls")))
+    engine.step(told(tmp_path, **asks, model=plan(tmp_path, unusable=[1])))
+    asked = [r["sha256"] for r in paid.records(str(tmp_path / "step" / "calls"))[before:]]
+    assert len(asked) == 2
+
+
+def test_every_paid_result_names_the_commit_it_ran_on(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any
+) -> None:
+    monkeypatch.setattr(run, "frozen_code", lambda: "abc")
+    monkeypatch.setattr(_shared, "client", lambda model: _shared.FakeModel("good"))
+    args = ["--engine", "ours", "--case", "b02-easy-same-input", "--model", "claude"]
+    run.main([*args, "--only-run", "2", "--out", str(tmp_path)])
+    folder = tmp_path / "ours" / "claude"
+    assert [p.name for p in folder.glob("run-*")] == ["run-2"]
+    for path in (folder / "run-2").glob("*/*.json"):
+        assert json.loads(path.read_text())["code"] == ["abc"]
+    for path in (folder / "run-2").glob("steps/*/step.json"):
+        assert json.loads(path.read_text())["code"] == "abc"

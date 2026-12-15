@@ -93,6 +93,9 @@ total with any of those is a floor. If the model cannot be reached, the step is 
 To repeat only some cases: run them with `--runs 3`, then `--case all --runs 1`, then read both together with
 `--case all --runs 3 --max-calls 0`, which asks nothing and reports the rest of runs 2 and 3 as not run.
 
+`campaign.py` runs the approved design in rounds: one case for every engine at once, so a limit would stop them all at
+the same place. The rules it follows are in `docs/build/2026-12-15-increment-6-benchmark.md`.
+
 ### Add an engine
 Add `adapters/<name>.py` with a class `ENGINE` that follows `contract.py`. It gets the export's folder, today's date, the
 request text and the counting rules, never the case or the answer. It must keep all its memory in `workdir`, with no
