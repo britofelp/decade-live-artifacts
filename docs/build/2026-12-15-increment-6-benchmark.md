@@ -40,4 +40,6 @@ Written and committed before the first paid call. The commit that adds this sect
 **Scoring** is plain code and starts after the runs. No model judges an answer.
 
 ## Run log
-Filled in after the runs.
+**Pilot, 2026-12-15.** Two cases, all engines, every case run finished: 26 calls, US$0.19. Calls were as estimated or one fewer. Cost per engine was 0.85 to 1.37 times the estimate. Projection for the whole design: 280 to 365 calls and US$4.80 to US$6.60, under the limits, so the rest was started.
+
+**Change to the order, made before the rest was started.** One round at a time would take about four hours, since one `regenerate` call takes about a minute and a half. So up to six rounds now run at once, one per user (`docs/research/scripts/inc6_campaign_waves.py`). The drawn order, the phases, the limits and the frozen code stay the same, and all engines of a round still run together. The recorded seconds may be higher than on a quiet machine.
