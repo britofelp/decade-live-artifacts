@@ -116,6 +116,15 @@ def test_names_in_a_request_are_masked_before_an_ai_engine_stores_or_sends_them(
     assert "Zuleide" not in memory and "Quaresma" not in memory
 
 
+def test_everyday_words_reach_the_ai_engines_as_typed(tmp_path: Any) -> None:
+    engine = adapters.load("regenerate")
+    engine.step(told(tmp_path))
+    text = "Resumindo: a limpeza do carro, em quatro fatias, é serviço"
+    engine.step(told(tmp_path, "request", request_id="r1", text=text))
+    memory = json.loads((tmp_path / "step" / "work" / "requests.json").read_text())
+    assert memory[0]["text"] == text
+
+
 def row(key: str = "acc|a|1", cents: int = 100) -> dict[str, Any]:
     return {
         "key": key,

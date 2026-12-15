@@ -162,27 +162,48 @@ class AiEngine(Adapter):
 
 
 def masked(step: Step, conn: Any, rows: list[Json], deny: set[str]) -> str | None:
-    """Names leave this machine only as pseudonyms, with the lookup our own engine uses
-    (prototype/names.py). It decides nothing here: a name that fits several payees becomes
-    all of them, and the model may ask which one is meant."""
-    text = step.text or ""
-    for _ in range(20):
-        got = engines.names.resolve(conn, rows, deny, step.cut, text)
+    """Names leave this machine only as pseudonyms, with our own engine's lookup (names.py).
+
+    That lookup stops a request at a word it cannot place, and takes a lone everyday word for a
+    business that has it in its name. Both are our engine's own limits, so they are not passed on:
+    such a word stays as typed, unless it stands where a name would or the privacy gate refuses it.
+    A name that fits several payees becomes all of them, and the model may ask which one is meant."""
+    names, held, text = engines.names, [], step.text or ""
+
+    def hold(word: str, instead: str) -> None:  # out of the lookup's sight until the end
+        nonlocal text
+        text = re.sub(r"\b%s\b" % re.escape(word), chr(0xE000 + len(held)), text)
+        held.append(instead)
+
+    known = names.payees(conn, rows, deny, step.cut)
+    for start, end, words, transfer in reversed(names.mentions(text, *known, deny)):
+        word = text[start:end]
+        opens = start == 0 or text[:start].rstrip()[-1:] in tuple(".!?:")
+        everyday = len(words) == 1 and not transfer and (word.islower() or opens)
+        if everyday and passes(word, deny):
+            hold(word, word)
+    for _ in range(50):
+        got = names.resolve(conn, rows, deny, step.cut, text)
         if "which" in got:
-            text = text.replace(
-                got["which"], "(%s)" % " ou ".join(c["name"] for c in got["candidates"])
-            )
+            hold(got["which"], "(%s)" % " ou ".join(c["name"] for c in got["candidates"]))
         elif "nobody" in got:
-            text = text.replace(got["nobody"], "(um nome que nenhum favorecido tem)")
+            hold(got["nobody"], "(nome que nenhum favorecido tem)")
         else:
             break
     else:
         return None
+    out = str(got["text"])
+    for n, word in enumerate(held):
+        out = out.replace(chr(0xE000 + n), word)
+    return out if passes(out, deny) else None
+
+
+def passes(text: str, deny: set[str]) -> bool:
     try:
-        engines.pv.assert_clean(got["text"], deny, got["text"])
+        engines.pv.assert_clean(text, deny, text)
     except engines.pv.PrivacyError:
-        return None
-    return str(got["text"])
+        return False
+    return True
 
 
 def number(request: Json) -> str:

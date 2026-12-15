@@ -70,10 +70,12 @@ deliberate change, run `check_key.py`, then `lock.py --write`, and say why in th
 | `ours` | each payee decided once, typed corrections replayed by code | |
 
 All read the same rows, from `prototype/ledger.py`. Names are masked before any engine sends or stores a request; a name
-that fits several payees is sent as all of them. Choices that could move a result:
+that fits several payees is sent as all of them. Every step says which ledger and which models it used. Choices that could move a result:
 - Both AI engines use the same model: Haiku, or the one in `--model claude:sonnet`.
 - Both AI prompts end with the counting rules and the same output format. The format adds what the contract asks for and
   the engines did not say: an outcome per request, and rows that count differently because of one.
+- Our name lookup stops a request at an everyday word it cannot place, such as "conserto". That costs `ours` and
+  `resolve_once` a refusal before any call (4 of the 17 requests). It is our limit, so the AI engines get such words as typed.
 - The AI engines are told the keys a figure needs. The others are not: code renames their own cells, or leaves them out.
 - `ours` and `resolve_once` confirm every valid proposal, since nobody is there to look at the preview. They use the
   request box's change and view operations, not its question answers, which keep no standing figure.

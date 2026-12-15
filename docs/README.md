@@ -37,6 +37,7 @@ _none yet_
 - `build/2026-12-15-increment-4-corrections.md`: corrections in plain language that accept names, and custom views in a fixed language; what is sent, the real requests, limits. Status: draft
 - `build/2026-12-15-increment-4-ui.md`: the local page (`prototype/ui.py`): seven views, traces, answers, plain-language requests and custom views that hold in later months. Status: draft
 - `build/2026-12-15-increment-5-engines.md`: the brief's three directions, rules only and ours on the same rows: cost, stability, sums, and five requests over three months. Ours loses to code written by the model on requests. Status: draft
+- `../benchmark/README.md`: the same five engines against 42 cases whose answers were locked first; how to run it, what each engine cannot give, and what a real run costs. No real run yet
 - `build/2026-12-15-telemetry-wiring.md`: timing and token records: the migration of old stores, the call sites, and what the page does when a copy fails. Status: draft
 
 ## Verification (`verification/`)

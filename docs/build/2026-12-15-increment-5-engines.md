@@ -13,6 +13,8 @@ Ours leaves the least money unlabelled (3.5% in April, against 9.0% for `ai_code
 
 This is one user and a few runs. It is an illustration, not a rate.
 
+**Measured before the overdraft fix of 2026-12-15.** U1's outflow here is R$ 10.12 too high over the whole period, for every engine alike. The results are kept as they were: the fix changes the prompts for U1, so the paid replies no longer match. `engines.py --collect` now refuses to overwrite them. The independent benchmark (`benchmark/README.md`) runs on the fixed ledger.
+
 ## Body
 
 ### What was built

@@ -14,6 +14,7 @@ import time
 from typing import Any
 
 import decisions
+import engines
 import judgment
 import ledger
 import llm
@@ -80,6 +81,8 @@ class Adapter:
         finally:
             conn.close()
         output["usage"] = calls.usage(time.monotonic() - started)
+        output["ledger"] = engines.LEDGER
+        output["model_ids"] = sorted({c["model_id"] for c in calls.used})
         return output
 
     def answer(self, step: Step, conn: Any, led: Json, calls: PaidCalls) -> Output:
