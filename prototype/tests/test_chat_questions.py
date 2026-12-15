@@ -98,8 +98,17 @@ def ask(chat, item, reply):
     return chat.say(item["text"])
 
 
+def undated(x):
+    """The facts without the months that the names of averages carry."""
+    if isinstance(x, list):
+        return [undated(y) for y in x]
+    if isinstance(x, dict):
+        return {wording.OWN.sub("", k): undated(y) for k, y in x.items()}
+    return x
+
+
 def known(chat):
-    return chat.claude.facts[-1]["facts"]
+    return undated(chat.claude.facts[-1]["facts"])
 
 
 def has(k, fact):

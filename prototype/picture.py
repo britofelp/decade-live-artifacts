@@ -7,6 +7,7 @@ by code with the main figures, used when the model's text leaves them out. Nothi
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -65,6 +66,27 @@ def against(now: int, avg: int) -> Facts:
     return out
 
 
+def over(months: list[str]) -> str:
+    """The months an average covers, in words."""
+    ends = {"a": ud.month_pt(months[0]), "b": ud.month_pt(months[-1])}
+    return many("fact.over", len(months), **ends)
+
+
+def dated(known: Any, months: list[str]) -> Any:
+    """The facts with the months of each average in its name, not to be taken for another."""
+    if isinstance(known, list):
+        return [dated(x, months) for x in known]
+    if not isinstance(known, dict) or not months:
+        return known
+    end = "_from_%s_to_%s" % (months[0], months[-1])
+    is_mean = re.compile(r"average_.*|.*_per_month")
+    return {k + end if is_mean.fullmatch(k) else k: dated(x, months) for k, x in known.items()}
+
+
+def covers(months: list[str]) -> Facts:
+    return {"from": months[0], "to": months[-1], "complete_months": len(months)} if months else {}
+
+
 def left(cents: int) -> str:
     return say("said.left" if cents >= 0 else "said.short", value=ud.brl_pt(abs(cents)))
 
@@ -91,9 +113,10 @@ def overview(v: ud.View, label: Label) -> Block:
     known: Facts = {
         "month": v.ref_month,
         "month_complete": v.ref_month in v.complete,
-        "compared_with_months": len(v.earlier),
+        "averages_cover": covers(v.earlier),
     }
     show = []
+    when = over(v.earlier) if v.earlier else ""
     for k, c in (("income", inn), ("spending", out)):
         known[k] = {"sum_of_month": brl(c["value"])}
         if c["avg"] is not None:
@@ -101,19 +124,21 @@ def overview(v: ud.View, label: Label) -> Block:
         show.append(
             (
                 say("fact.in_month", what=c["title"], month=month),
-                ud.brl_pt(c["value"]) + average(c["avg"]),
+                ud.brl_pt(c["value"]) + average(c["avg"], when),
             )
         )
     known["income_minus_spending"] = left_fact(net["value"])
     if net["avg"] is not None:
         known["income_minus_spending"]["average_per_month"] = left_fact(net["avg"])
-    show.append((say("fact.balance", month=month), ud.brl_pt(net["value"]) + average(net["avg"])))
+    show.append(
+        (say("fact.balance", month=month), ud.brl_pt(net["value"]) + average(net["avg"], when))
+    )
     if rate["value"] is not None:
         known["savings_rate"] = {"percent": report.pct(rate["value"])}
         text = ud.pct_pt(rate["value"])
         if rate["avg"] is not None:
             known["savings_rate"]["average_percent"] = report.pct(rate["avg"])
-            text += say("fact.average", value=ud.pct_pt(rate["avg"]))
+            text += say("fact.average", value=ud.pct_pt(rate["avg"]), when=when)
         show.append((say("fact.savings_rate", month=month), text))
     if v.earlier:
         moved = changes_by_category(v)[:3]
@@ -128,15 +153,24 @@ def overview(v: ud.View, label: Label) -> Block:
         ]
         for _, d, lab, now, avg in moved:
             name = say("fact.change", label=v.label(lab), way=say("filter." + d))
-            show.append((name, ud.brl_pt(now) + average(avg)))
+            show.append((name, ud.brl_pt(now) + average(avg, when)))
     known["unexplained_percent"] = report.pct(u["both"])
     show.append((say("fact.unexplained_all"), ud.pct_pt(u["both"])))
     main = [known["income"]["sum_of_month"], known["spending"]["sum_of_month"]]
-    return Block(known, ud.lead(v).replace(" " + say("lead.apart"), ""), main, show)
+    return Block(
+        dated(known, v.earlier), ud.lead(v).replace(" " + say("lead.apart"), ""), main, show
+    )
 
 
-def average(avg: int | None) -> str:
-    return "" if avg is None else say("fact.average", value=ud.brl_pt(avg))
+def lead(known: Facts) -> tuple[list[str], list[str]]:
+    """The figures an overview starts with, and those of which the comparison needs one."""
+    both = [known["income"], known["spending"]]
+    means = [x for one in both for k, x in one.items() if k.startswith("average_")]
+    return [x["sum_of_month"] for x in both], means
+
+
+def average(avg: int | None, when: str) -> str:
+    return "" if avg is None else say("fact.average", value=ud.brl_pt(avg), when=when)
 
 
 def cash_flow(v: ud.View, label: Label) -> Block:
@@ -156,6 +190,7 @@ def cash_flow(v: ud.View, label: Label) -> Block:
             }
             for m in v.months
         ],
+        "averages_cover": covers(months),
         "average_per_month": {
             "of_months": len(months),
             "income": brl(a_in),
@@ -170,14 +205,14 @@ def cash_flow(v: ud.View, label: Label) -> Block:
         return say("said.flow", inn=ud.brl_pt(i), out=ud.brl_pt(o), left=left(rest))
 
     show = [
-        (say("fact.average_of", months=n), flow(a_in, a_out, a_net)),
+        (say("fact.average_of", months=n) + ", " + over(months), flow(a_in, a_out, a_net)),
         (say("fact.short_months"), say("word.of", a=len(short), b=len(months))),
     ]
     total = sum(inn[m] for m in months)
     if total > 0:
         rate = Decimal(sum(net[m] for m in months)) / total
         known["average_per_month"]["savings_rate_percent"] = report.pct(rate)
-        show.append((say("fact.savings_rate_of"), ud.pct_pt(rate)))
+        show.append((say("fact.savings_rate_of") + ", " + over(months), ud.pct_pt(rate)))
     for m in v.months:
         name = ud.cap(ud.month_pt(m)) + ("*" if m in v.partial else "")
         show.append((name, flow(inn[m], out[m], net[m])))
@@ -185,7 +220,7 @@ def cash_flow(v: ud.View, label: Label) -> Block:
         "said.cash_flow", months=n, flow=flow(a_in, a_out, a_net), x=len(short), y=len(months)
     )
     main = [brl(abs(net[m])) for m in v.months] + [brl(abs(a_net)), brl(a_in), brl(a_out)]
-    return Block(known, line, main, show)
+    return Block(dated(known, months), line, main, show)
 
 
 def one_offs(v: ud.View, label: Label) -> Block:
@@ -213,6 +248,7 @@ def one_offs(v: ud.View, label: Label) -> Block:
         "payments": len(top),
         "sum_of_period": brl(total),
         "seen_only_in_the_last_two_months_so_may_be_new": len(newest),
+        "averages_cover": covers(v.window),
         "average_per_month": {
             "one_off": brl(avg["one"]),
             "fixed": brl(avg["fix"]),
@@ -223,15 +259,16 @@ def one_offs(v: ud.View, label: Label) -> Block:
         "largest": [],
     }
     rule = say("said.one_off_rule", n=len(v.months), value=ud.brl_pt(v.threshold))
+    when = ", " + over(v.window) if v.window else ""
     show = [
         (say("fact.one_off_rule"), rule),
         (say("fact.one_offs"), say("fact.count_total", n=len(top), value=ud.brl_pt(total))),
         (say("fact.one_offs_vague"), str(len(vague))),
         (say("fact.one_offs_new"), str(len(newest))),
-        (say("fact.one_month"), ud.brl_pt(avg["one"])),
-        (say("fact.fix_month"), ud.brl_pt(avg["fix"])),
-        (say("fact.var_month"), ud.brl_pt(avg["var"])),
-        (say("fact.without_one_offs"), ud.brl_pt(without)),
+        (say("fact.one_month") + when, ud.brl_pt(avg["one"])),
+        (say("fact.fix_month") + when, ud.brl_pt(avg["fix"])),
+        (say("fact.var_month") + when, ud.brl_pt(avg["var"])),
+        (say("fact.without_one_offs") + when, ud.brl_pt(without)),
     ]
     names = []
     for c, m, e in top[:TOP]:
@@ -250,7 +287,7 @@ def one_offs(v: ud.View, label: Label) -> Block:
             rest=ud.brl_pt(without),
         )
     main = [brl(total), brl(without)] + [x["value"] for x in known["largest"][:1]]
-    return Block(known, line, main, show, names)
+    return Block(dated(known, v.window), line, main, show, names)
 
 
 def subscriptions(v: ud.View, label: Label) -> Block:
@@ -287,19 +324,20 @@ def recurring(v: ud.View, label: Label) -> Block:
         "largest": [],
     }
     when = {"a": ud.month_pt(r["from"]), "b": ud.month_pt(r["to"])}
+    span = ", " + over(v.window) if v.window else ""
     show = [
         (say("fact.recurring", months=many("word.months", r["n"]), **when), ud.brl_pt(r["total"])),
-        (say("fact.fixed_part"), ud.brl_pt(avg["fix"])),
-        (say("fact.variable_part"), ud.brl_pt(avg["var"])),
-        (say("fact.one_off_part"), ud.brl_pt(r["one"])),
+        (say("fact.fixed_part") + span, ud.brl_pt(avg["fix"])),
+        (say("fact.variable_part") + span, ud.brl_pt(avg["var"])),
+        (say("fact.one_off_part") + span, ud.brl_pt(r["one"])),
     ]
     for i in r["items"][:TOP]:
         lab = i["scope"].split(":")[2]
         row = {"category": label(lab), "average_per_month": brl(i["cents"])}
         known["largest"].append(dict(row, **purpose(lab)))
-        show.append((say("fact.average_month", name=i["name"]), ud.brl_pt(i["cents"])))
+        show.append((say("fact.average_month", name=i["name"]) + span, ud.brl_pt(i["cents"])))
     line = say("said.recurring", value=ud.brl_pt(r["total"]), fixed=ud.brl_pt(avg["fix"]))
-    return Block(known, line, [brl(r["total"])], show)
+    return Block(dated(known, v.window), line, [brl(r["total"])], show)
 
 
 def above_average(v: ud.View, label: Label) -> Block:
@@ -316,7 +354,7 @@ def above_average(v: ud.View, label: Label) -> Block:
     ]
     known = {
         "month": v.ref_month,
-        "compared_with_months": len(v.earlier),
+        "averages_cover": covers(v.earlier),
         "listed_from_percent": ABOVE,
         "listed_from_value": brl(AT_LEAST),
         "count": len(up),
@@ -336,12 +374,12 @@ def above_average(v: ud.View, label: Label) -> Block:
         show.append((say("fact.in_month", what=v.label(lab), month=month), text))
     if not up:
         line = say("said.none_above", month=month, rule=rule)
-        return Block(known, line, [], show)
+        return Block(dated(known, v.earlier), line, [], show)
     first = [say("said.above_one", label=v.label(x), gap=ud.brl_pt(n - a)) for x, n, a in up[:2]]
     key = "said.above" if len(up) <= 2 else "said.above_of"
     line = say(key, month=month, names=texts.join(first, "word.and"), n=len(up))
     top = up[0]
-    return Block(known, line, [brl(top[1]), brl(top[1] - top[2])], show)
+    return Block(dated(known, v.earlier), line, [brl(top[1]), brl(top[1] - top[2])], show)
 
 
 def charge(e: Facts, descriptor: str) -> str | None:

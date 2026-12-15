@@ -15,6 +15,7 @@ import names  # noqa: E402
 import picture  # noqa: E402
 import questions  # noqa: E402
 import test_chat as tc  # noqa: E402
+import test_chat_questions as tq  # noqa: E402
 import texts  # noqa: E402
 import ui_data as ud  # noqa: E402
 import wording  # noqa: E402
@@ -40,7 +41,7 @@ def chat():
 
 
 def facts(chat):
-    return chat.claude.facts[-1]["facts"]
+    return tq.undated(chat.claude.facts[-1]["facts"])
 
 
 def plan(*want, **more):

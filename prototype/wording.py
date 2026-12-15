@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from decimal import Decimal
 from typing import Any
 
@@ -51,7 +52,7 @@ REASON = re.compile(
 # "Os dados não cobrem ...": a sentence that says something is missing. Read on folded text.
 NOT = r"\b(nao|nem|sem|nenhum|nenhuma|faltam?|not|no|without|lacks?|missing|\w+n't|cannot)\b"
 PASSIVE = (
-    r"\b(est(a|ao)|apare\w+|consta|constam|disponive\w+|informad\w+|inclui?d[oa]s?|available|shown"
+    r"\b(est(a|ao)|apare\w+|consta|constam|disponive\w+|informad\w+|inclui?d[oa]s?|cobert[oa]s?|available|shown"
     r"|listed|given|included|recorded|stated|covered|present|found|in the (data|statements?))\b"
 )
 ACTIVE = (
@@ -87,7 +88,7 @@ PURPOSE = re.compile(
     r" (was|were|is|are) for\b|\bpara que (serv\w+|fo(i|ram)|sao)\b"
 )
 OF_PURPOSE = re.compile(
-    r"\b(transferencias?|pessoas?|pagamentos?|lancamentos?|transac\w+|categorias?|enviad\w+"
+    r"\b(transferencias?|envios?|remessas?|pessoas?|pagamentos?|lancamentos?|transac\w+|categorias?|enviad\w+"
     r"|recebid\w+"
     r"|dinheiro|gastos?|pessoais|transfers?|people|payments?|money|sent|received|category"
     r"|valor(es)?|transactions?|entries|uncategori[sz]ed|categories|spending|personal|amounts?)\b"
@@ -116,8 +117,11 @@ def plain(text: str, names: list[str]) -> str:
     def number(word: str) -> int:
         return next(n for n, x in enumerate(NAMES[lang], 1) if x[:3] == word.lower()[:3])
 
+    codes = re.findall(r"\bMCC (\d{4})\b", " ".join(names))
     for n in sorted(set(names), key=len, reverse=True):
         text = text.replace(n, " ")
+    for code in codes:  # part of a payee's name, said without the rest of it
+        text = re.sub(r"\bMCC:? %s\b" % code, " ", text)
     text = re.sub(r"\bC\d+\b", " ", text)
     if lang == "en":  # 15 August 2026 and August 15, 2026, then R$1,234.56
         text = re.sub("[–—]", ";", text)
@@ -162,10 +166,36 @@ def plain(text: str, names: list[str]) -> str:
     return re.sub(r"(?<=\s)[-–—](?=\s)", ";", text)
 
 
-def false_lack(text: str) -> str | None:
+ASIDE = re.compile(r"\(([^()]*)\)")
+# "agosto não está coberto por inteiro" is true of a month that misses days, and of no other
+IN_PART = re.compile(
+    r"\b(por inteiro|por completo|totalmente|inteiramente|completamente|fully|entirely|completely"
+    r"|in full)\b"
+)
+
+
+def apart(text: str) -> str:
+    """The text with each aside that holds a figure, or a claim of its own, as its own sentence.
+
+    "A (R$ 10,00, sem finalidade informada) e B": what is said of A is not said of B."""
+    found: list[str] = []
+
+    def take(m: re.Match[str]) -> str:
+        if not re.search(r"\d", m.group(1)) and not LACKS.search(intent.fold(m.group(1))):
+            return m.group()
+        found.append(m.group(1))
+        return " "
+
+    return ". ".join([ASIDE.sub(take, text)] + found)
+
+
+def false_lack(text: str, short: Iterable[str] = ()) -> str | None:
     """The part of a sentence that says the data lacks something it has, or None.
 
-    Whatever is left of the claim once the things truly missing are taken out must be nothing."""
+    Whatever is left of the claim once the things truly missing are taken out must be nothing.
+    short: the months that miss days, "2026-08"."""
+    lang, text = texts.now(), apart(text)
+    missing_days = [intent.fold(NAMES[lang][int(m[5:]) - 1]) for m in short]
     text = re.sub(
         r"(?i)\bwith(out)? no category\b|\bwithout (a )?category\b", "uncategorised", text
     )
@@ -182,6 +212,10 @@ def false_lack(text: str) -> str | None:
                 # the bank gives no purpose for anything; what follows only says of what
                 claim = re.split(r"\b(?:que|del[ea]s?|which|them)\b", claim)[0]
                 claim = OF_PURPOSE.sub(" ", PURPOSE.sub(" ", claim))
+            if IN_PART.search(claim):
+                claim = IN_PART.sub(" ", claim)
+                for month in missing_days:
+                    claim = claim.replace(month, " ")
             for pattern in TRULY:
                 claim = re.sub(pattern, " ", claim)
             claim = re.sub(ACTIVE, " ", re.sub(PASSIVE, " ", claim))
@@ -251,6 +285,93 @@ def wrong_unit(text: str, known: dict[str, Any], names: list[str]) -> str | None
     return None
 
 
+OWN = re.compile(r"_from_(\d{4}-\d\d)_to_(\d{4}-\d\d)$")
+DAY = r"(\d{4}-\d\d)(?:-\d\d)?(?![\d-])"
+TIMES = re.compile(
+    r"%s\s+(?:a|ate|até|to|until|till|through)\s+(?:the end of\s+)?%s"
+    r"|\b(?:entre|between)\s+%s\s+(?:e|and)\s+%s|(?<![\d-])%s" % ((DAY,) * 5),
+    re.I,
+)
+Span = tuple[str, str]
+
+
+def periods(facts: Any, own: Span | None = None, whole: Span | None = None) -> dict[Any, set[Any]]:
+    """{amount: the periods it is the figure of}; a period of None means that the facts do not say.
+
+    An average has its months in its name (picture.dated); the rest have them beside them."""
+    out: dict[Any, set[Any]] = {}
+    if isinstance(facts, dict):
+        ends = [facts.get(k) for k in ("from", "to")]
+        p = facts.get("period")
+        if isinstance(p, dict) and p.get("from"):
+            whole = (p["from"], p["to"])
+        if all(isinstance(x, str) for x in ends):
+            own = (str(ends[0])[:7], str(ends[1])[:7])
+        elif isinstance(facts.get("month"), str):
+            own = (facts["month"], facts["month"])
+        for k, x in facts.items():
+            m = OWN.search(k)
+            mine: Span | None = own
+            if m:
+                mine = (m.group(1), m.group(2))
+            elif k == "sum_of_period" and (own is None or own[0] == own[1]):
+                mine = whole
+            elif "average" in k and own and own[0] == own[1]:
+                mine = None
+            for amount, found in periods(x, mine, whole).items():
+                out.setdefault(amount, set()).update(found)
+    elif isinstance(facts, list):
+        for x in facts:
+            for amount, found in periods(x, own, whole).items():
+                out.setdefault(amount, set()).update(found)
+    elif isinstance(facts, str) and re.fullmatch(r"-?\d+\.\d\d", facts):
+        out[abs(Decimal(facts))] = {own}
+    return out
+
+
+def wrong_period(text: str, known: dict[str, Any], names: list[str]) -> str | None:
+    """A figure said of months it is not the figure of, or None.
+
+    The months of a figure are those named last before it in the sentence, or first after it and
+    before the next figure. One of the two must fit."""
+    of, text = periods(known), plain(text, names)
+
+    def with_year(m: re.Match[str]) -> str:  # "de abril a 2026-07"
+        n = next(i for i, x in enumerate(NAMES[texts.now()], 1) if x[:3] == m.group(1).lower()[:3])
+        year = int(m.group(3)) - (n > int(m.group(4)))
+        return "%d-%02d %s %s-%s" % (year, n, m.group(2), m.group(3), m.group(4))
+
+    text = re.sub(
+        r"\b(%s)\s+(a|e|até|to|and|through|until)\s+(\d{4})-(\d\d)" % MONTHS[texts.now()],
+        with_year,
+        text,
+        flags=re.I,
+    )
+    for sentence in re.split(r"(?<=[^\d])[.!?](?:\s|$)|(?<=\d)[.!?](?:\s|$)", text):
+        times = []
+        for m in TIMES.finditer(sentence):
+            got = [x for x in m.groups() if x]
+            times.append((m.start(), m.end(), (got[0], got[-1])))
+        hits = list(re.finditer(r"(?<![\d.-])\d+\.\d\d\b", sentence))
+        for n, m in enumerate(hits):
+            allowed = of.get(Decimal(m.group()), {None})
+            if None in allowed or not times:
+                continue
+            until = hits[n + 1].start() if n + 1 < len(hits) else len(sentence)
+            near = [t for a, b, t in times if b <= m.start()][-1:]
+            near += [t for a, b, t in times if m.end() <= a < until][:1]
+            if all(a == b for a, b in allowed):  # a month's own figure
+                said = [t for _, _, t in times] if all(a == b for _, _, (a, b) in times) else []
+            else:
+                said = [t for t in near if t[0] != t[1]]
+            if said and not set(said) & allowed:
+                a, b = sorted(allowed)[0]
+                right = a if a == b else "%s to %s" % (a, b)
+                return "%s is the figure of %s, not of %s" % (
+                    m.group(), right, " to ".join(dict.fromkeys(said[0])))  # fmt: skip
+    return None
+
+
 LANGUAGES = {"pt": "Brazilian Portuguese", "en": "English"}
 
 
@@ -262,22 +383,28 @@ def foreign(text: str, names: list[str]) -> bool:
     return any(x not in (None, texts.now()) for x in found)
 
 
+END_OF_ONE = r"(?<=[^\d\s][.!?])\s+|(?<=\d[.!?])\s+(?=[A-ZÀ-Ý])"
+
+
 def sentences(text: str) -> int:
-    return len(
-        [
-            x
-            for x in re.split(r"(?<=[^\d\s][.!?])\s+|(?<=\d[.!?])\s+(?=[A-ZÀ-Ý])", text)
-            if x.strip()
-        ]
-    )
+    return len([x for x in re.split(END_OF_ONE, text) if x.strip()])
+
+
+END = {"from": "first", "to": "last"}
 
 
 def rejected(
-    text: str, known: dict[str, Any], names: list[str], full: Any = (), most: int = 4
+    text: str,
+    known: dict[str, Any],
+    names: list[str],
+    full: Any = (),
+    most: int = 4,
+    lead: Any = (),
 ) -> str | None:
     """Every reason why a text may not be shown, or None.
 
-    full: the amounts of a ranking, all needed. most: the sentences allowed."""
+    full: the amounts of a ranking, all needed. most: the sentences allowed. lead: of an overview,
+    the figures the first sentence needs one of, and the averages the text needs one of."""
     if not text:
         return "empty"
     text, why = text.replace("’", "'"), []
@@ -290,7 +417,9 @@ def rejected(
         why.append("the rule of %d%% given as how much the months vary" % ud.TOLERANCE)
     if NO_PERIOD.search(text):
         why.append("it says the period is unknown")
-    advice, lack = ADVICE.search(text), false_lack(text)
+    p = known.get("period") or {}
+    short = [p[k] for k in ("from", "to") if p.get(END[k] + "_month_complete") is False]
+    advice, lack = ADVICE.search(text), false_lack(text, short)
     if advice:
         why.append("a word of advice: " + advice.group())
     if lack:
@@ -303,9 +432,16 @@ def rejected(
         why.append("the list is not complete: give all its entries, each with its amount")
     if known.get("figures_are_only_of_categories") and "share" not in known and WHOLE.search(text):
         why.append("the figures are of the category asked about, not of all the spending")
+    if lead and not carries(re.split(END_OF_ONE, text)[0], lead[0], names):
+        why.append("the first sentence must be about the last complete month")
+    if lead and not carries(text, lead[1], names):
+        why.append("it does not compare the month with the average")
     unit = wrong_unit(text, known, names)
     if unit:
         why.append(unit)
+    period = wrong_period(text, known, names)
+    if period:
+        why.append(period)
     return "; ".join(why) or None
 
 
