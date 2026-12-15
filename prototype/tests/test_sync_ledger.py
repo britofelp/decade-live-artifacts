@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 FIX = os.path.join(HERE, "fixtures")
 
+import analysis  # noqa: E402
+import judgment as jd  # noqa: E402
 import run  # noqa: E402
 from ledger import build  # noqa: E402
 from ofb_mock.server import Transmitter, start  # noqa: E402
@@ -46,6 +48,24 @@ class Env(unittest.TestCase):
     @staticmethod
     def month(led, m):
         return [x for x in led["months"] if x["month"] == m][0]
+
+
+class TraceRaw(Env):
+    def test_loan_and_exchange_rows_trace_to_the_response_that_lists_them(self):
+        for c in (C1, C2, C3):
+            self.cut(c)
+        rows = {r["key"]: r for r in jd.counted_rows(self.conn)}
+        loans = [r for r in rows.values() if r["kind"] == "loan_release"]
+        fx = [r for r in rows.values() if r["kind"] == "fx_op"]
+        self.assertTrue(loans and fx)
+        for r, endpoint, needle in [(x, "loans.payments", x["key"].split("|")[3]) for x in loans] + [
+                (x, "exchanges.detail", "operationDate") for x in fx]:
+            self.assertIsNone(r["raw_id"])
+            ep, cut, body = self.conn.execute("SELECT endpoint, cut, body FROM raw_responses WHERE id=?",
+                                              (analysis.raw_id(self.conn, r, C3),)).fetchone()
+            self.assertEqual(ep, endpoint)
+            self.assertIn(needle, bytes(body).decode())
+            self.assertGreaterEqual(cut, r["date"])
 
 
 class RawStore(Env):

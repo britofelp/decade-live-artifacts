@@ -140,6 +140,36 @@ class Plans(unittest.TestCase):
                                 ("k1", 10045, 6, 6, "2026-06-10", "2026-07")])
         self.assertEqual(report.open_plans(rows, inst, ("2026-08", "2026-07")), [])
 
+    def tops(self, spec, months=("2026-08", "2026-07")):
+        rows, inst = self.rows(spec)
+        return sorted((e["dkey"], i, t) for i, t, e in report.open_plans(rows, inst, months))
+
+    def test_instalments_dated_a_month_apart_are_one_plan(self):
+        dated = [("k1", 9916, 1, 12, "2026-05-05", "2026-05"), ("k1", 9920, 2, 12, "2026-05-11", "2026-05"),
+                 ("k1", 9916, 3, 12, "2026-06-11", "2026-06"), ("k1", 9916, 4, 12, "2026-07-11", "2026-07"),
+                 ("k1", 9916, 5, 12, "2026-08-11", "2026-08")]
+        self.assertEqual(self.tops(dated), [("k1", 5, 12)])
+        self.assertEqual(self.tops(dated[:2], ("2026-05", "2026-04")), [("k1", 2, 12)])
+        last = [("k1", 9916, 11, 12, "2026-07-11", "2026-07"), ("k1", 9916, 12, 12, "2026-08-11", "2026-08")]
+        self.assertEqual(self.tops(last), [])  # the plan ended, so its earlier instalment is not open either
+
+    def test_separate_plans_stay_separate(self):
+        a = ("k1", 9916, 1, 12, "2026-07-11", "2026-07")
+        for other in (("k1", 9916, 1, 12, "2026-08-11", "2026-08"),    # a second purchase a month later
+                      ("k1", 9916, 3, 12, "2026-08-11", "2026-08"),    # numbers do not follow
+                      ("k1", 5000, 2, 12, "2026-08-11", "2026-08"),    # another amount
+                      ("k1", 9916, 2, 10, "2026-08-11", "2026-08"),    # another length
+                      ("k2", 9916, 2, 12, "2026-08-11", "2026-08"),    # another payee
+                      ("k1", 9916, 2, 12, "2026-08-25", "2026-08")):   # too far apart
+            self.assertEqual(len(self.tops([a, other])), 2, other)
+        # two plans, each with its own purchase date on every instalment
+        self.assertEqual(self.tops([("k1", 100, n, 6, d, m) for d, first in (("2026-06-01", 6), ("2026-07-01", 7))
+                                    for n, m in ((i + 1, "2026-%02d" % (first + i)) for i in range(9 - first))]),
+                         [("k1", 2, 6), ("k1", 3, 6)])
+        # two plans of the same amount, every instalment dated on its own, ten days apart
+        self.assertEqual(self.tops([("k1", 100, n, 6, "2026-%02d-%s" % (5 + n, day), "2026-%02d" % (5 + n))
+                                    for day in ("01", "11") for n in (1, 2, 3)]), [("k1", 3, 6), ("k1", 3, 6)])
+
 
 def section(md, title):
     return md.split("## " + title, 1)[1].split("\n## ", 1)[0]
@@ -213,7 +243,9 @@ class Report(Env):
         md, _, _ = self.report(self.fixture([OK] * 9))
         md = md.decode()
         summ = section(md, "Summary")
-        self.assertRegex(summ, r"How sure: [\d.]+% of value is labelled unknown, [\d.]+% rests on low-confidence "
+        self.assertRegex(summ, r"How sure: leaving out internal moves, [\d.]+% of the money is not explained: [\d.]+% is "
+                               r"labelled unknown and [\d.]+% moved to or from people with no stated purpose\. Counting "
+                               r"every move, [\d.]+% of value is labelled unknown, [\d.]+% rests on low-confidence "
                                r"decisions, and the cold re-run has not been measured for this cut\.")
         out = section(md, "Outflow by category")
         self.assertNotIn("transfer_person", out)
@@ -272,10 +304,69 @@ class ColdGapTest(unittest.TestCase):
         self.assertEqual(self.gap(["a", "b", "c"], months), "")
         only_window = self.gap(["b", "c"], months)
         self.assertIn("misses 1 rows of 2025-08", only_window)
-        self.assertNotIn("earlier build", only_window)
         both = self.gap(["b", "c", "x"], months)
         self.assertIn("misses 1 rows of 2025-08", both)
-        self.assertIn("earlier build", both)
+        self.assertIn("it has 3 rows, this report 3", both)
+        self.assertEqual(self.gap(["a", "b", "x"], months), "it has 3 rows, this report 3")  # no cause is claimed
+
+    def test_each_run_is_compared_with_the_report_on_shared_rows(self):
+        with tempfile.TemporaryDirectory() as d:
+            for n, labels in ((1, {"a": "x", "b": "y", "z": "x"}), (2, {"a": "x", "b": "x"})):
+                p = os.path.join(d, "run-%d" % n, "cut-C")
+                os.makedirs(p)
+                with open(os.path.join(p, "analysis.json"), "w", encoding="utf-8") as f:
+                    json.dump({"rows": [{"row": k, "label": v, "cents": 100} for k, v in labels.items()]}, f)
+            rows = [{"key": "a", "label": "x"}, {"key": "b", "label": "x"}, {"key": "only-here", "label": "x"}]
+            self.assertEqual(report.cold_vs_report(os.path.join(d, "result.json"), "C", rows),
+                             [(1, 1, 2, 100, 200), (2, 0, 2, 0, 200)])
+
+
+class LoanJoin(unittest.TestCase):
+    """A loan instalment seen only in the credit operations joins the one account loan it continues."""
+
+    @staticmethod
+    def row(month, cents):
+        return {"month": month, "cents": cents, "label": "loan_payment"}
+
+    def groups(self, *loans):
+        g = {"loan-%d" % i: [self.row(m, c) for m in ("2026-06", "2026-07")] for i, c in enumerate(loans)}
+        g["loan_release"] = [self.row("2026-08", 10000)]
+        return g
+
+    def test_one_match_joins(self):
+        g = self.groups(10100, 50000)
+        report.join_loan_releases(g)
+        self.assertEqual({k: len(v) for k, v in g.items()}, {"loan-0": 3, "loan-1": 2})
+
+    def test_two_candidates_do_not_join(self):
+        g = self.groups(10100, 9950)
+        report.join_loan_releases(g)
+        self.assertEqual({k: len(v) for k, v in g.items()}, {"loan-0": 2, "loan-1": 2, "loan_release": 1})
+
+    def test_a_month_the_loan_already_has_does_not_join(self):
+        g = self.groups(10000)
+        g["loan_release"] = [self.row("2026-07", 10000)]
+        report.join_loan_releases(g)
+        self.assertEqual({k: len(v) for k, v in g.items()}, {"loan-0": 2, "loan_release": 1})
+
+
+class TopUnknown(unittest.TestCase):
+    @staticmethod
+    def row(dkey, name, cents, month="2026-08", decision=7, label="unknown"):
+        return {"key": "acc|%s|%d" % (dkey, cents), "dkey": dkey, "name": name, "cents": cents, "month": month,
+                "label": label, "decision": decision}
+
+    def test_largest_first_and_a_hidden_name_gives_no_key(self):
+        rows = [self.row("id:aa|PIX|in", "Business A (name withheld)", 500, "2026-07"),
+                self.row("id:aa|PIX|in", "pix", 600), self.row("id:bb|PIX|out", "pix zorblat ltda", 300, decision=8),
+                self.row("id:cc|PIX|out", "Person B", 200, decision=9), self.row("id:dd|PIX|out", "pix", 100),
+                self.row("id:ee|PIX|out", "pix zorblat ltda", 9999, label="services")]
+        got = [(name, len(g), how) for name, g, how in report.top_unknown(rows)]
+        self.assertEqual(got, [("Business A (name withheld)", 2, ("2026-07", 7)),
+                               ("pix zorblat ltda", 1, "id:bb|PIX|out"), ("Person B", 1, ("2026-08", 9)),
+                               ("pix", 1, ("2026-08", 7))])
+        self.assertEqual(len(report.top_unknown(rows, 2)), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

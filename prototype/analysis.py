@@ -4,6 +4,8 @@ Every total is a sum of ledger rows; every row names its decision; a model decis
 restructure (spread, cancel) act here, on the view; the ledger and raw store never change, and the totals reconcile:
 shown + cancelled + spread into months after the cut = ledger.
 """
+import json
+
 import decisions as dec
 import judgment as jd
 from util import brl
@@ -92,6 +94,23 @@ def analyse(conn, rows, led):
     }
 
 
+def raw_id(conn, e, cut):
+    """The raw response behind a row. Account and card rows carry it; for a loan payment it is the first response that
+    lists it, for an exchange the last detail response up to the cut (the one the ledger reads)."""
+    if e["raw_id"] is not None:
+        return e["raw_id"]
+    part = e["key"].split("|")
+    if e["kind"] == "fx_op":
+        return conn.execute("SELECT MAX(id) FROM raw_responses WHERE endpoint='exchanges.detail' AND resource=? AND "
+                            "http_status=200 AND cut<=?", (part[1], cut)).fetchone()[0]
+    for i, body in conn.execute("SELECT id, body FROM raw_responses WHERE endpoint=? AND resource=? AND http_status=200 "
+                                "AND cut<=? ORDER BY id", (part[1] + ".payments", part[2], cut)):
+        for r in json.loads(bytes(body))["data"].get("releases") or []:
+            if [str(r.get(k)) for k in ("paymentId", "instalmentId", "paidDate", "paidAmount")] == part[3:]:
+                return i
+    return None
+
+
 def trace(conn, rows, an, label=None, month=None, tx=None, limit=20):
     """Printed lines: category total -> rows -> decision chain -> model call -> raw Open Finance response id."""
     out, cut = [], an["cut"]
@@ -111,9 +130,12 @@ def trace(conn, rows, an, label=None, month=None, tx=None, limit=20):
         out.append("ROW %s  %s %s %s  %s%s%s" % (e["key"], e["date"], e["direction"], brl(e["cents"]), e["name"],
                    "  [cancelled by correction %d]" % f["cancelled_by"] if f["cancelled_by"] else "",
                    "  [spread by correction %d]" % f["spread_by"] if f["spread_by"] else ""))
-        raw = conn.execute("SELECT endpoint, cut, sha256 FROM raw_responses WHERE id=?", (e["raw_id"],)).fetchone()
-        out.append("  raw response %s: %s, synced at cut %s, sha256 %s" % ((e["raw_id"],) + (raw[0], raw[1], raw[2][:16])
-                                                                           if raw else (e["raw_id"], "-", "-", "-")))
+        rid = raw_id(conn, e, cut)
+        raw = conn.execute("SELECT endpoint, cut, sha256 FROM raw_responses WHERE id=?", (rid,)).fetchone()
+        out.append("  raw response %s: %s, synced at cut %s, sha256 %s" % ((rid,) + (raw[0], raw[1], raw[2][:16])
+                                                                           if raw else (rid, "-", "-", "-")))
+        out.append("  decision key %s%s" % (e["dkey"], " (not a payee: correct this row with --tx and its ledger key)"
+                                            if e["dkey"].startswith(("label:", "row:")) else ""))
         for k in (e["dkey"], "tx:" + e["key"]):
             for d in dec.chain(conn, k):
                 if d["cut"] > cut:

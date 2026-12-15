@@ -17,6 +17,7 @@ and an appendix shows each one's effect on the totals it moves.
 Names follow D-008: people are "Person A".. (stable pseudonyms from the store), merchants keep their names, the
 holder is "Holder"; a possible person behind a company id is "Business A (name withheld)".
 """
+import datetime
 import hashlib
 import json
 import os
@@ -29,6 +30,7 @@ from html import escape
 import decisions as dec
 import judgment as jd
 import metrics
+import privacy as pv
 from analysis import _add_months, analyse
 from ledger import build
 from util import brl, canonical
@@ -199,7 +201,8 @@ def zero_sentence(facts):
 
 
 def cold_gap(cold, result_path, months):
-    """Why the cold check covers other rows than this report ("" if it covers the same). months: {row key: month}."""
+    """How the cold check's rows differ from this report's ("" if they are the same). Only the 12-month reach of a first
+    sync is given as a cause; any other difference is stated as counts. months: {row key: month}."""
     db = os.path.join(os.path.dirname(result_path), "run-1", "store.sqlite")
     if not os.path.exists(db):
         return "" if cold["rows"] == len(months) else "it covers %d rows, this report %d" % (cold["rows"], len(months))
@@ -214,9 +217,22 @@ def cold_gap(cold, result_path, months):
     if early:
         parts.append("it starts at the last cut and reaches back 12 months, so it misses %d rows of %s" % (early, first))
     if other:
-        parts.append("it ran on an earlier build, before a later fix to duplicate counting; it has %d rows, this report "
-                     "%d" % (cold["rows"], len(months)))
+        parts.append("it has %d rows, this report %d" % (cold["rows"], len(months)))
     return "; ".join(parts)
+
+
+def cold_vs_report(result_path, cut, rows):
+    """Each cold run against this report's labels, on the rows both have -> [(run, rows differing, rows shared, value
+    differing, value shared)]; a run whose analysis.json is gone is left out."""
+    labels, out = {e["key"]: e["label"] for e in rows}, []
+    for n in (1, 2):
+        p = os.path.join(os.path.dirname(result_path), "run-%d" % n, "cut-%s" % cut, "analysis.json")
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                both = [x for x in json.load(f)["rows"] if x["row"] in labels]
+            diff = [x for x in both if x["label"] != labels[x["row"]]]
+            out.append((n, len(diff), len(both), sum(x["cents"] for x in diff), sum(x["cents"] for x in both)))
+    return out
 
 
 def prompt_for(section, facts):
@@ -316,25 +332,65 @@ def _instalments(conn, rows):
 SAME_PLAN_CENTS = 10  # a bank may round one instalment a few cents off the others
 
 
+def _join_dated(dated):
+    """[(date, rows)] of one payee and number of instalments -> plans. Single rows whose instalment numbers follow each
+    other are one plan when the amounts are within SAME_PLAN_CENTS and the dates are about a month apart (25 to 37
+    days; instalment 2 may follow the first one sooner, since the first is dated at purchase). Of several candidates
+    the one nearest to 30 days is taken. A group with more than one row already shares its purchase date: left alone."""
+    chains, out = [], []
+    for day, p in sorted(dated, key=lambda x: (x[0], x[1][0][:4])):
+        if len(p) > 1 or not day:
+            out.append(p)
+            continue
+        cents, n = p[0][:2]
+        d = datetime.date.fromisoformat(day)
+        fits = []
+        for i, (last, c) in enumerate(chains):
+            gap = (d - last).days
+            if (c[-1][1] == n - 1 and abs(c[-1][0] - cents) <= SAME_PLAN_CENTS
+                    and (25 if n > 2 else 1) <= gap <= 37):
+                fits.append((abs(gap - 30), i))
+        if fits:
+            i = min(fits)[1]
+            chains[i] = (d, chains[i][1] + p)
+        else:
+            chains.append((d, list(p)))
+    return out + [c for _, c in chains]
+
+
+def join_loan_releases(groups):
+    """A loan instalment seen only in the credit operations (no account debit that month) joins the account loan it
+    continues: a month that loan lacks, amount within 2% of that loan's median row. With no fit or more than one it
+    stays apart. Changes groups ({decision key: rows}) in place."""
+    for e in groups.pop("loan_release", []):
+        fits = [k for k, g in groups.items() if k != "loan_release" and e["label"] == g[0]["label"] == "loan_payment"
+                and e["month"] not in {x["month"] for x in g}
+                and abs(e["cents"] - statistics.median(x["cents"] for x in g)) <= 0.02 * e["cents"]]
+        groups.setdefault(fits[0] if len(fits) == 1 else "loan_release", []).append(e)
+
+
 def open_plans(rows, inst, months):
     """Card instalment plans with instalments still to come and one billed in `months` -> [(highest n, total, row)].
     A plan is (payee key, number of instalments, purchase date); amounts within SAME_PLAN_CENTS are one plan. Open
     only if the highest instalment number in the ledger is below the total, so a plan whose instalments were all
-    billed on one bill is closed."""
+    billed on one bill is closed. A bank may instead date each instalment on its own: see _join_dated."""
     groups = {}
     for e in rows:
         if e["key"] in inst and e["direction"] == "out" and e["cents"] > 0:
             n, total, day = inst[e["key"]]
             groups.setdefault((e["dkey"], total, day), []).append((e["cents"], n, e["month"], e["key"], e))
-    out = []
-    for (_, total, _), g in sorted(groups.items(), key=lambda kv: kv[0]):
+    found = {}
+    for (dkey, total, day), g in sorted(groups.items(), key=lambda kv: kv[0]):
         plans = []
         for x in sorted(g, key=lambda x: x[:4]):
             if plans and x[0] - plans[-1][0][0] <= SAME_PLAN_CENTS:
                 plans[-1].append(x)
             else:
                 plans.append([x])
-        for p in plans:
+        found.setdefault((dkey, total), []).extend((day, p) for p in plans)
+    out = []
+    for (_, total), dated in sorted(found.items(), key=lambda kv: kv[0]):
+        for p in _join_dated(dated):
             top = max(p, key=lambda x: (x[1], x[2], x[3]))
             if top[1] < total and any(x[2] in months for x in p):
                 out.append((top[1], total, top[4]))
@@ -346,6 +402,28 @@ def _at(conn, cut, user):
     led["user"] = user
     rows = jd.resolve(conn, cut, None)
     return led, rows, analyse(conn, rows, led)
+
+
+def top_unknown(rows, limit=5):
+    """The decision keys labelled unknown that hold the most value -> [(masked name, rows, how to answer)]: a decision
+    key to pass to --key when the report may show the name, else (month, decision id) to find the row in a trace."""
+    by, seen = {}, {}
+    for e in rows:
+        if e["label"] == "unknown":
+            seen[e["month"]] = seen.get(e["month"], 0) + 1  # its place in the trace of that month, which is cut short
+            by.setdefault(e["dkey"], []).append((seen[e["month"]], e))
+    out = []
+    for k in sorted(by, key=lambda k: (-sum(e["cents"] for _, e in by[k]), k))[:limit]:
+        g = by[k]
+        masked = [e["name"] for _, e in g if "withheld" in e["name"] or "Holder" in e["name"]
+                  or e["name"].startswith("Person ")]
+        hidden = masked or [e["name"] for _, e in g if not pv.unknown_words(pv.tokens(e["name"]))]
+        if hidden or k.startswith(("label:", "row:")):
+            _, e = min(g, key=lambda x: (x[0], x[1]["month"]))
+            out.append(((hidden or [g[0][1]["name"]])[0], [e for _, e in g], (e["month"], e["decision"])))
+        else:
+            out.append((g[0][1]["name"], [e for _, e in g], k))
+    return out
 
 
 class Report:
@@ -431,6 +509,10 @@ def compute(conn, user, n, cut, out_root):
     internal = set(jd.INTERNAL)
     cm = cut[:7]
     total_v = sum(e["cents"] for e in rows) or 1
+    ext_v = sum(e["cents"] for e in rows if e["label"] not in internal) or 1
+    unk_v = sum(e["cents"] for e in rows if e["label"] == "unknown")
+    ppl_v = sum(e["cents"] for e in rows if e["label"] == "transfer_person")
+    ext = {"unknown": pct(unk_v / ext_v), "people": pct(ppl_v / ext_v), "both": pct((unk_v + ppl_v) / ext_v)}
 
     # headline
     by = {m: {"in": 0, "out": 0, "xin": 0, "xout": 0} for m in an["months"]}
@@ -515,13 +597,7 @@ def compute(conn, user, n, cut, out_root):
         if (e["direction"] == "out" and e["label"] not in internal and e["key"] not in inst and e["month"] in last6
                 and not e["dkey"].startswith(("row:", "label:"))):
             groups.setdefault(e["dkey"], []).append(e)
-    # a loan instalment seen only in the credit operations (no account debit that month) joins the account loan it
-    # continues: a month that loan lacks, amount within 2% of that loan's median row
-    for e in groups.pop("loan_release", []):
-        fits = [k for k, g in groups.items() if k != "loan_release" and e["label"] == g[0]["label"] == "loan_payment"
-                and e["month"] not in {x["month"] for x in g}
-                and abs(e["cents"] - statistics.median(x["cents"] for x in g)) <= 0.02 * e["cents"]]
-        groups.setdefault(fits[0] if len(fits) == 1 else "loan_release", []).append(e)
+    join_loan_releases(groups)
     notes, recs, loans, fixed = [], [], [], []
     for k in sorted(groups):
         g = groups[k]
@@ -620,12 +696,33 @@ def compute(conn, user, n, cut, out_root):
              "rows_with_no_stored_decision": un["rows"]}
     S["unknown"] = ("What we could not label", facts, "%s transactions worth R$%s (%s%% of all money moved) are "
                     "labelled unknown." % (u["rows"], u["value"], facts["value_labelled_unknown_pct"]), "haiku")
+    arows, left = [], unk_v
+    for name, g, how in top_unknown(rows):
+        v = sum(e["cents"] for e in g)
+        left -= v
+        if isinstance(how, str):
+            note = R.cmd("--cut", cut, "--correct reclassify --key '%s' --label LABEL" % how, flag=False)
+        else:
+            note = ("the name is not shown here. Find the rows marked decision %s in %s, which runs on your machine. "
+                    "Then pass their decision key, or the ledger key if the trace says so: %s" % (
+                        how[1], R.cmd("--cut", cut, "--trace --label unknown --month", how[0]),
+                        R.cmd("--cut", cut, "--correct reclassify --key 'DECISION KEY' --label LABEL", flag=False)))
+        arows.append([name, g[0]["direction"], len(g), brl(v), pct(v / (unk_v or 1)), pct(left / total_v),
+                      R.t(notes, note)])
     R.blocks.append(("unknown", [
         ("p", "Unknown is a deliberate label: when the evidence does not say what money was for, the row stays "
               "unknown rather than guessed (R3). A counterparty whose name is withheld "
               "from the model for privacy is judged from its type, MCC and amount pattern only, and often stays "
               "unknown."),
-        ("table", ["Source", "Rows", "Value", "Share of value %", "Trace"], trows)], notes))
+        ("table", ["Source", "Rows", "Value", "Share of value %", "Trace"], trows),
+        ("p", "Leaving out internal moves, unknown is %s%% of the money and transfers to or from people with no stated "
+              "purpose are %s%%: together, %s%% is not explained." % (ext["unknown"], ext["people"], ext["both"]))]
+        + ([("p", "Answers that would explain the most: the payees or patterns labelled unknown that hold the most "
+                  "money. For a payee, one answer, given once, covers all its rows and later ones. LABEL is a category name or a "
+                  "new one, such as rent; run the cut again to apply it."),
+            ("table", ["Who", "Direction", "Rows", "Value", "Share of unknown value %",
+                       "Unknown left once this and the rows above are answered, % of all money", "Command"], arows)]
+           if arows else []), notes))
 
     # what changed since the last cut
     notes, blocks = [], []
@@ -725,26 +822,42 @@ def compute(conn, user, n, cut, out_root):
             "model": pct(sum(e["cents"] for e in model) / total_v)}
     why = cold_gap(cold, cold_p, {e["key"]: e["month"] for e in rows}) if cold else ""
     trows = [["unknown, share of value %", sure["unknown"], R.t(notes, R.cmd("--cut", cut, "--trace --label unknown"))],
+             ["unknown, share of money excluding internal moves %", ext["unknown"], ""],
+             ["to or from people with no stated purpose, share of money excluding internal moves %", ext["people"], ""],
+             ["not explained (the two above together), share of money excluding internal moves %", ext["both"], ""],
              ["low-confidence decisions, share of value %", sure["low"],
               R.t(notes, "decisions with confidence low (first 30): %s" % (", ".join(
                   "#%d" % i for i in sorted({e["decision"] for e in low})[:30]) or "none"))],
              ["decided by a model, share of value %", sure["model"],
               R.t(notes, "runs/u%d/cut-%s/analysis.json#rows (source = model id)" % (n, cut))],
-             ["cold re-run from an empty store: rows labelled differently",
+             ["two cold runs, each from an empty store, against each other: rows labelled differently",
               "%s of %s" % (cold["rows_differing"], cold["rows"]) if cold else "not measured",
               R.t(notes, "runs/u%d/cold-check/cut-%s/result.json" % (n, cut))],
-             ["cold re-run: share of value labelled differently %",
+             ["two cold runs against each other: share of value labelled differently %",
               pct(cold["value_share_differing"]) if cold else "not measured", ""]]
-    cold_txt = ("a cold re-run from an empty store labelled %s of %s rows (%s%% of value) differently%s" % (
+    vs = cold_vs_report(cold_p, cut, rows) if cold else []
+    for n_, d, b_, dv, bv in vs:
+        trows.append(["cold run %d against this report's labels, rows both have: rows labelled differently" % n_,
+                      "%d of %d (%s%% of their value)" % (d, b_, pct(dv / (bv or 1))),
+                      R.t(notes, "runs/u%d/cold-check/cut-%s/run-%d/cut-%s/analysis.json#rows" % (n, cut, n_, cut))])
+    cold_txt = ("two runs from an empty store labelled %s of %s rows (%s%% of value) differently from each other%s%s" % (
         cold["rows_differing"], cold["rows"], pct(cold["value_share_differing"]),
+        ", and differently from this report on %s of the value both cover" % " and ".join(
+            "%s%%" % pct(dv / (bv or 1)) for _, _, _, dv, bv in vs) if vs else "",
         " (%s)" % why if why else "") if cold else "the cold re-run has not been measured for this cut")
-    uncertain = ("How sure: %s%% of value is labelled unknown, %s%% rests on low-confidence decisions, and %s." % (
-        sure["unknown"], sure["low"], cold_txt))
+    not_explained = ("leaving out internal moves, %s%% of the money is not explained: %s%% is labelled unknown and %s%% "
+                     "moved to or from people with no stated purpose" % (ext["both"], ext["unknown"], ext["people"]))
+    uncertain = ("How sure: %s. Counting every move, %s%% of value is labelled unknown, %s%% rests on low-confidence "
+                 "decisions, and %s." % (not_explained, sure["unknown"], sure["low"], cold_txt))
     S["sure"] = ("How sure are we", {}, "%s%% of value is labelled unknown, %s%% rests on low-confidence decisions and "
-                 "%s%% was decided by a model; %s." % (sure["unknown"], sure["low"], sure["model"], cold_txt), None)
+                 "%s%% was decided by a model; %s. %s." % (
+                     sure["unknown"], sure["low"], sure["model"], cold_txt,
+                     not_explained[0].upper() + not_explained[1:]), None)
     R.blocks.append(("sure", [
         ("p", "Warm re-runs replay stored decisions, so a settled label does not move unless new data or a correction "
-              "says so. A cold re-run (empty store, the model asked again) shows how much the stored decisions protect."
+              "says so. The cold check runs the cut twice, each time from an empty store with the model asked again, and "
+              "compares the two runs with each other. It shows how much the stored decisions protect. Each run is also "
+              "compared with the labels of this report."
               + ("" if cold else " The cold check has not been run for this cut.")
               + (" The cold check does not cover exactly the rows of this report: %s. It is one sample, so it is "
                  "indicative only." % why if why else "")),
@@ -843,7 +956,7 @@ def render(R, S, paras, user, cut):
         # the key prefix in groups of 4 (a run of 11 hex digits would look like a CPF to a scanner)
         how = "Paragraph: %s%s." % (source, ", cache %s" % ":".join(key[i:i + 4] for i in (0, 4, 8)) if key else "")
         if sec == "summary":
-            how += " The last sentence (How sure) is written by code."
+            how += " The part from \"How sure\" on is written by code."
         md += ["## " + title, "", text, "", "_%s_" % how, ""]
         html += ["<h2>%s</h2>" % escape(title), '<p class="prose">%s</p>' % escape(text),
                  '<p class="muted">%s</p>' % escape(how)]

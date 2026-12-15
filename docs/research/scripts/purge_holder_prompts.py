@@ -1,7 +1,8 @@
 """One-off, approved by the owner 2026-12-15: blank the prompt/reply text of U1 llm_calls rows that hold a value from
-U1's customer_data.json (two prompts sent before the holder mask, plus their copies in check stores). The rows, their
+U1's customer_data.json (three distinct prompts sent before the holder mask, with their copies in the check stores). The rows, their
 ids, token counts and costs stay. The append-only triggers are dropped and restored in the same transaction.
-Dry run unless --apply. Prints counts and row ids only.
+A store counts as U1's if its absolute path has a folder named u1, so an extra folder may itself be a u1 folder.
+Dry run unless --apply. Prints counts and row ids only, and how many stores were scanned.
 Usage: python3 docs/research/scripts/purge_holder_prompts.py [--apply] [extra folder ...]"""
 import glob
 import os
@@ -25,9 +26,10 @@ def hit(text):
 
 apply = "--apply" in sys.argv
 bases = [os.path.join(ROOT, "runs")] + [a for a in sys.argv[1:] if a != "--apply"]
+scanned = hits = 0
 for base in bases:
     for db in sorted(glob.glob(os.path.join(base, "**", "*.sqlite"), recursive=True)):
-        if "u1" not in os.path.relpath(db, base).split(os.sep):
+        if "u1" not in os.path.abspath(db).split(os.sep):
             continue
         c = sqlite3.connect(db, isolation_level=None)
         if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='llm_calls'").fetchone():
@@ -35,6 +37,8 @@ for base in bases:
             continue
         rows = c.execute("SELECT id, prompt, reply FROM llm_calls").fetchall()
         bad = [(i, hit(p), hit(r)) for i, p, r in rows if hit(p) or hit(r)]
+        scanned += 1
+        hits += len(bad)
         if bad:
             print(os.path.relpath(db, base), "rows", len(rows), "hits (id, prompt, reply)", bad)
         if bad and apply:
@@ -57,3 +61,4 @@ for base in bases:
             n = c.execute("SELECT count(*) FROM sqlite_master WHERE type='trigger' AND tbl_name='llm_calls'").fetchone()[0]
             print("  blanked", len(bad), "left", left, "triggers", n, "of", len(trig))
         c.close()
+print("U1 stores scanned: %d; rows with a holder value: %d%s" % (scanned, hits, "" if apply else " (dry run)"))
