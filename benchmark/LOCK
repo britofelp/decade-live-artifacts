@@ -1,9 +1,9 @@
 320cd19c209a6ad7ace923e2227c37e4133dfa973a04dfab97dc56e1f7b02471  case.schema.json
-2b9e1637b9dbbf3d7d6030903afbf3afd7cf49cb8fadbf69484860cf026e1baa  cases/a01-u1-card-bill-once.json
+ab7edbdd186917d3320b774bfcf0966b5b8b00eb55148a6c0fea79750ef6690b  cases/a01-u1-card-bill-once.json
 052b3bafee560de848e0269d0d728310d2d017cf1a05641c52981869ab02fe07  cases/a02-u1-same-input.json
 b6aa7937bb320eef5c4d13e88a9303709ae91b299ba2c801f5167f52c285aca2  cases/a03-u1-exchange-once.json
 b15a52ca438ebb111ee450913267bfc56e950a08fb16ac0478feac7f4b7962ea  cases/a04-u1-instalments.json
-c1550cb099e648b3e4348d843e08ef25fc6bf635bead66b15d2fbb756a273581  cases/a05-u1-late-rows.json
+b9eb6a060c6b09c538e9fa37fcc31789657f893b50a3459e4d658414130d2c05  cases/a05-u1-late-rows.json
 7e9297bf03832a1e3410d9beb242fefbc2ee0d3b6bd4bcf973254003e509abd4  cases/a06-u1-own-account-move.json
 2572a7c59402ffae81f4973844c250c787eae7f627f93a076ecfde731ee5bf42  cases/a07-u2-card-bill-once.json
 bcc5e812969a1390620baf8b5f894ed5bba2a2588621aec9bc46f5511fca7439  cases/a08-u2-same-input.json

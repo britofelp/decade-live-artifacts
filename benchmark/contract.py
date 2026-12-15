@@ -59,7 +59,7 @@ RULES = """Counting rules, the same for every engine:
 5. The card's list and the bill's list repeat the same purchases. Count each once, also when the bank gives the
    two copies different ids. If the copies differ, the card's list wins, unless only the bill's copy is posted.
 6. A currency exchange counts once. The operation and its account debit are one event.
-7. A loan instalment listed under the contract and as an account debit is one event.
+7. A loan instalment or overdraft charge listed under the contract and as an account debit is one event.
 8. A refund or cashback is money in, in the month it posts.
 9. Foreign purchases use brazilianAmount.
 Row ids: acc|<account id>|<transactionId>, card|<card id>|<transactionId>, fx|<operation id>,

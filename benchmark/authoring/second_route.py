@@ -163,13 +163,23 @@ class Book:
         releases: list[Row] = []
         for kind in ("loans", "financings"):
             for contract in data["credit_operations"].get(kind) or []:
+                about = (contract.get("identification") or {}).get("data") or {}
                 for rel in ((contract.get("payments") or {}).get("data") or {}).get("releases") or []:
                     day = to_day(rel["paidDate"])
                     if day and day <= self.cut:
                         releases.append({"id": "rel|%s|%s|%d" % (contract["id"], day.isoformat(), len(releases)), "day": day,
-                                         "cents": to_cents(rel["paidAmount"]), "direction": "out"})
-        loans = [r for r in pick("account", "out") if r["raw"]["type"] == "OPERACAO_CREDITO"]
-        self.loan_pairs = maximum_matching(releases, loans, near)
+                                         "cents": to_cents(rel["paidAmount"]), "direction": "out",
+                                         "overdraft": about.get("productSubType") == "CHEQUE_ESPECIAL"})
+
+        def same_charge(release: Row, debit: Row) -> bool:
+            """An instalment is debited as a credit operation, an overdraft charge as interest or IOF."""
+            kind = debit["raw"]["type"]
+            if release["overdraft"]:
+                name = debit["raw"]["transactionName"].upper()
+                return near(release, debit) and (kind == "ENCARGOS_JUROS_CHEQUE_ESPECIAL" or "IOF" in name)
+            return near(release, debit) and kind == "OPERACAO_CREDITO"
+
+        self.loan_pairs = maximum_matching(releases, pick("account", "out"), same_charge)
         for rel in releases:
             if rel["id"] not in self.loan_pairs:
                 self.rows[rel["id"]] = {**rel, "kind": "release", "why_not": None, "raw": {}, "bought": rel["day"]}
