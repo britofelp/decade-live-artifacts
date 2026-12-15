@@ -146,7 +146,7 @@ class Questions(Chat):
         m = self.say("quanto foi?")
         self.assertEqual(self.number(m, "Média recente"), ["R$ 5.250,00"])
         self.assertEqual([x["m"] for x in m["months"] if x["partial"]], ["2026-05"])
-        self.assertTrue(any("faltam dias" in x for x in m["limits"]))
+        self.assertTrue(any("só até 11/05" in x for x in m["limits"]))
 
     def test_a_change_read_as_a_question_changes_nothing_and_the_reverse_needs_a_yes(self):
         self.assertEqual(self.say("colégio é lazer")["status"], "answer")

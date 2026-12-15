@@ -21,7 +21,7 @@ function s(tag, at, ...kids) {
 // ---------------------------------------------------------------- language: the sentences, the formats and the selector
 // TEXTS comes from /texts.js, which the server makes from texts/pt.json and texts/en.json. A missing key is an error, not a
 // blank. texts.py has the same formats for text built in Python; tests/test_texts.py runs both and compares them.
-let LANG = "pt";  // until language() runs; /app does not call it yet and is in Portuguese
+let LANG = "en";  // until language() runs
 const NBSP = " ";
 function T(key, values) {  // the sentence in pieces, so that a {name} can be an element
   const s = TEXTS[LANG][key];
@@ -53,7 +53,6 @@ function axis(c) {
   const v = Math.abs(c) / 100, [size, key] = v >= 1e6 ? [1e6, "format.million"] : v >= 1e3 ? [1e3, "format.thousand"] : [1, null], x = number(v / size, key ? 1 : 0);
   return (c < 0 ? "−" : "") + coin("R$") + (key ? x.replace(/[.,]0$/, "") + (LANG === "pt" ? NBSP : "") + t(key) : x);
 }
-const num = (n, a, b) => number(n) + " " + (n === 1 ? a : b);
 // Elements that only show a sentence carry its key: data-t for the text, data-v for its values, data-t-x for an attribute x.
 function relabel() {
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t, JSON.parse(el.dataset.v || "{}"));

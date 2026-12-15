@@ -156,15 +156,24 @@ def join(xs: Sequence[str], word: str) -> str:
 
 # ---------------------------------------------------------------- which language is this in
 WORDS = {
-    "pt": "a o os as um uma de do da dos das em no na nos nas e é para pra por com que qual quais quanto quanta "
-    "quantos quando como onde quem meu minha meus minhas eu me foi foram gastei gasto gastos recebi paguei "
-    "pago mês mes ano mais menos não nao se isso esse essa este esta tenho tem posso vou devo quero mostre "
-    "mostra são sao sobre entre até ate desde último ultimo últimos ultimos média media dinheiro conta contas "
-    "cartão cartao fatura aluguel mercado salário salario receita despesa poupança poupanca ele ela",
-    "en": "the a an of in on at to for from by with and or is are was were be what which who when where how much "
-    "many my i me you did do does can could should will would have has had spend spent spending earn earned "
-    "income pay paid month months year last this that these those than more less not if it show money account "
-    "accounts card bill rent groceries salary savings average between since until about over next per",
+    "pt": "a o os as um uma de do da dos das em no na nos nas e é para pra por com que qual "
+    "quais quanto quanta "
+    "quantos quando como onde quem meu minha meus minhas eu me foi foram gastei gasto gastos "
+    "recebi paguei "
+    "pago mês mes ano mais menos não nao se isso esse essa este esta tenho tem posso vou devo "
+    "quero mostre "
+    "mostra são sao sobre entre até ate desde último ultimo últimos ultimos média media "
+    "dinheiro conta contas "
+    "cartão cartao fatura aluguel mercado salário salario receita despesa poupança poupanca "
+    "ele ela",
+    "en": "the a an of in on at to for from by with and or is are was were be what which who "
+    "when where how much "
+    "many my i me you did do does can could should will would have has had spend spent "
+    "spending earn earned "
+    "income pay paid month months year last this that these those than more less not if it "
+    "show money account "
+    "accounts card bill rent groceries salary savings average between since until about over "
+    "next per",
 }
 _WORDS = {lang: set(ws.split()) for lang, ws in WORDS.items()}
 

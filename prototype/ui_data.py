@@ -1079,7 +1079,7 @@ def block(v, kind, p):
             "type": type_name}[p["group_by"]]
     left = x["internal_moves_left_out"]
     about = say("view.about", way=say("view.way." + p["direction"]), measure=say("view.measure." + p["measure"]), group=say("view.group." + p["group_by"]))
-    return {"title": scrub(p["title"]), "filter": filter_pt(v, kind, p), "money": money, "rows": len(x["rows"]), "total": val(x["total"]),
+    return {"title": scrub(p["title"]), "filter": filter_pt(v, kind, p), "money": money, "average": p["measure"] == "average", "rows": len(x["rows"]), "total": val(x["total"]),
             "about": say("view.about.share_" + p["share_of"], about=about) if p.get("share_of") else about,
             "trend": trend(v, p) if p.get("display") == "trend" else None, "share": x.get("total_share"), "shares": bool(p.get("share_of")),
             "left": say("view.left", moves=texts.many("word.moves", left["rows"]), value=brl_pt(int(Decimal(left["value"]) * 100))) if left["rows"] else None,

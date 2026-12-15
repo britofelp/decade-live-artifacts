@@ -30,8 +30,8 @@ def read(name):
         return f.read()
 
 
-PAGES = {name: read(name) for name in ("home.html", "explore.html")}
-SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "ui.py")}}
+PAGES = {name: read(name) for name in ("home.html", "ui.html", "explore.html")}
+SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "ui.py", "ui_data.py", "corrections.py", "chat.py")}}
 
 
 # ---------------------------------------------------------------- the two files
@@ -66,12 +66,6 @@ def test_the_product_is_called_cashflow_everywhere():
     assert PT["explore.tab"].endswith("Cashflow") and EN["explore.tab"].endswith("Cashflow")
     for page in PAGES.values():
         assert 'data-t="product.name"' in page and '<html lang="en">' in page
-    product = read("ui.html")
-    assert re.findall(r'<title>(.*?)</title>|class="brand">(.*?)<', product) == [
-        ("Cashflow", ""),
-        ("", "Cashflow"),
-        ("", "Cashflow"),
-    ]
 
 
 @pytest.mark.skipif(not NODE, reason="needs node to run page.js")
@@ -102,7 +96,10 @@ def uses():
     for name, source in SOURCES.items():
         found |= set(re.findall(r'data-t(?:-[a-z-]+)?="([^"]+)"', source))
         found |= set(re.findall(r'"([a-z]+(?:\.[\w-]+)+)"', source)) if name != "ui.py" else set()
-        found |= set(re.findall(r'_say\("([^"]+)"\)', source))
+        found |= set(re.findall(r'(?:say|many|\w\[n\] =) ?\("([a-z_.]+)"[,)]', source))
+        # "cat." + code, "lead.%s%s" % ... and t("app.by." + code)
+        for start in re.findall(r'"([a-z]+\.(?:[a-z_.]*))"\s*\+|"([a-z]+\.[a-z_.]*(?:%s)+)"\s*%', source):
+            found.add(start[1].replace("%s", "*") if start[1] else start[0] + "*")
         found |= set(re.findall(r"`([a-z]+\.[^`\s]*\$\{[^`]*)`", source))
     return {re.sub(r"\$\{[^}]*(?:\{[^}]*\}[^}]*)*\}", "*", u) for u in found}
 
@@ -115,11 +112,11 @@ def matching(use):
 
 def test_every_key_in_the_code_exists():
     files = re.compile(r"\.(js|css|html|json|jsonl|py|md|example)$|^www\.")
-    assert not [u for u in uses() if not files.search(u) and not matching(u)]
+    assert not [u for u in uses() if not u.endswith("_") and not files.search(u) and not matching(u)]
 
 
 def test_every_key_in_the_files_is_used():
-    used = {k for u in uses() for k in matching(u)} | {"lang.pt", "lang.en"}
+    used = {k for u in uses() for k in matching(u)}
     assert sorted(set(PT) - used) == []
 
 
@@ -179,6 +176,16 @@ def spoken(source):
 # Codes of the results, names of events and classes: none of them is shown as it is.
 NOT_SAID = {
     "home.html": {"Enter", "use strict", "/app?u=", "(prefers-reduced-motion: reduce)"},
+    "ui.html": {
+        "Enter",
+        "use strict",
+        "app.by.",
+        "app.led.",
+        "app.pane.",
+        "label:in:transfer_person",
+        "label:out:transfer_person",
+        "python3 prototype/ui.py --model claude",
+    },
     "explore.html": {
         "use strict",
         "accepted but wrong",

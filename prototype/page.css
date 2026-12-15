@@ -144,6 +144,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--mute);fo
 .menubtn{border:1px solid #b9b6b0;background:#fff;border-radius:8px;padding:5px 13px;font-size:14px}
 @media(min-width:1041px){.side .x{display:none}}.side .x{position:absolute;right:14px;top:18px}
 @media(max-width:760px){
+.bar{gap:10px}.top .lang button{padding:3px 8px}.top .who{font-size:13px}
 .me{max-width:88%}.bot{padding:12px 14px}#conversa .head{flex-wrap:wrap;gap:6px 16px}.sub{margin-top:-8px}
 .wrap{padding-left:18px;padding-right:18px}
 section{padding:34px 0 36px}h1{font-size:29px}h2{font-size:23px}.lead{font-size:15.5px}

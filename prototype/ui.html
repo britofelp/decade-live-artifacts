@@ -1,22 +1,23 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cashflow</title>
+<title data-t="product.name"></title>
 <link rel="stylesheet" href="/page.css" nonce="{{nonce}}">
 </head>
 <body>
-<header class="top"><div class="wrap bar"><div class="brand">Cashflow</div><span class="who" id="who"></span><button class="menubtn" id="menu" type="button" aria-expanded="false" aria-controls="side">Menu</button></div></header>
+<header class="top"><div class="wrap bar"><div class="brand" data-t="product.name"></div><span class="who" id="who"></span><div class="seg lang" role="group" data-t-aria-label="lang.label" data-lang></div><button class="menubtn" id="menu" type="button" aria-expanded="false" aria-controls="side" data-t="explore.menu"></button></div></header>
 <div class="shell">
-<aside class="side" id="side" aria-label="Painel">
-<div class="brand">Cashflow</div><button class="x" id="shut" type="button" aria-label="Fechar o menu">✕</button>
-<div class="seg full" id="users" role="group" aria-label="Usuário"></div>
-<div class="month"><button class="arrow" id="prev" type="button" aria-label="Mês anterior">‹</button><select id="month" aria-label="Mês do corte"></select><button class="arrow" id="next" type="button" aria-label="Próximo mês">›</button></div>
+<aside class="side" id="side" data-t-aria-label="explore.panel">
+<div class="brand" data-t="product.name"></div><button class="x" id="shut" type="button" data-t-aria-label="explore.close">✕</button>
+<div class="seg lang" role="group" data-t-aria-label="lang.label" data-lang></div>
+<div class="seg full" id="users" role="group" data-t-aria-label="app.user"></div>
+<div class="month"><button class="arrow" id="prev" type="button" data-t-aria-label="app.prev">‹</button><select id="month" data-t-aria-label="app.cut"></select><button class="arrow" id="next" type="button" data-t-aria-label="app.next">›</button></div>
 <dl id="stats"></dl>
-<nav id="nav" aria-label="Seções"></nav>
-<div id="mine"><h2>Suas mudanças</h2><div id="changes"></div><button class="reset" id="reset" type="button">Voltar ao original</button></div>
-<div class="out"><a class="link" href="/">Voltar ao início</a><a class="link" href="/explore" lang="pt-BR">Explorar regras e IA (em inglês)</a></div>
+<nav id="nav" data-t-aria-label="explore.sections"></nav>
+<div id="mine"><h2 data-t="app.mine"></h2><div id="changes"></div><button class="reset" id="reset" type="button" data-t="app.reset"></button></div>
+<div class="out"><a class="link" href="/" data-t="explore.home"></a><a class="link" href="/explore" data-t="app.explore"></a></div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <main class="wrap" id="main" aria-live="off"></main>
@@ -29,21 +30,25 @@
 const S = {u: null, m: null, d: null, msg: null};
 let turn = 0;
 async function load(u, m, push, msg) {
-  const t = ++turn;
+  const mine = ++turn;
   $("main").classList.add("busy");
   try {
     const d = await api("/api/page", {u: u || "", m: m || ""});
-    if (t !== turn) return;
+    if (mine !== turn) return;
     S.d = d; S.u = d.user ? d.user.slice(1) : u; S.m = d.cut ? d.cut.slice(0, 7) : m; S.msg = msg ? msg(d) : null;
     if (push !== null) history[push ? "pushState" : "replaceState"](null, "", "?" + new URLSearchParams({u: S.u, m: S.m || ""}) + location.hash);
     render();
-  } catch (e) { if (t === turn) $("main").replaceChildren(h("section", {}, h("p", {class: "err"}, e.message || "Sem resposta do servidor. Ele ainda está rodando?"))); }
-  finally { if (t === turn) $("main").classList.remove("busy"); }
+  } catch (e) { if (mine === turn) $("main").replaceChildren(h("section", {}, h("p", {class: "err"}, e.message))); }
+  finally { if (mine === turn) $("main").classList.remove("busy"); }
 }
 const from = () => { const q = new URLSearchParams(location.search); return [q.get("u"), q.get("m")]; };
 addEventListener("popstate", () => load(...from(), null));
 
 // ---------------------------------------------------------------- small pieces
+const count = (key, n, values) => many(key, n, values).join("");
+// A stored reply keeps the language it was written in: its figures and dates are drawn in it, and marked for a screen reader.
+const tag = l => l === "pt" ? "pt-BR" : "en";
+function within(l, draw) { const was = LANG; LANG = l; try { return draw(); } finally { LANG = was; } }
 const src = (label, scope, month) => h("button", {class: "link", type: "button", onclick: () => open_(scope, month)}, label);
 function segbar(items, ramp) {
   return h("div", {class: "segbar", "aria-hidden": "true"}, items.map((i, n) => h("i", {css: {flexGrow: Math.max(i.cents, 0), flexBasis: "0", background: shade(ramp, n)}})));
@@ -68,21 +73,21 @@ function spark(c, d) {
 // ---------------------------------------------------------------- views
 function vCash(d) {
   const u = d.unexplained, r = monthL(d.ref_month);
-  return h("section", {id: "fluxo"}, S.msg && S.msg.sect === "fluxo" && okMsg(S.msg.text), d.notice && h("div", {class: "info", role: "status"}, d.notice), h("h1", {}, "Fluxo de Caixa"), h("p", {class: "lead"}, d.lead),
-    h("div", {class: "gap"}, h("div", {class: "t"}, h("span", {class: "big"}, pct(u.both)), h("span", {}, "do dinheiro ainda não tem explicação: ", brl(u.cents), " de ", brl(u.total), ", em todo o período")),
+  return h("section", {id: "fluxo"}, S.msg && S.msg.sect === "fluxo" && okMsg(S.msg.text), d.notice && h("div", {class: "info", role: "status"}, d.notice), h("h1", {}, t("app.cash")), h("p", {class: "lead"}, d.lead),
+    h("div", {class: "gap"}, h("div", {class: "t"}, h("span", {class: "big"}, pct(u.both)), h("span", {}, t("app.gap", {part: brl(u.cents), whole: brl(u.total)}))),
       h("div", {class: "meter", "aria-hidden": "true"}, [["m-unk", u.unknown], ["m-ppl", u.people], ["m-ok", 1 - u.both]].map(([c, v]) => v > 0 && h("i", {class: c, css: {flexGrow: v, flexBasis: "0"}}))),
-      h("div", {class: "key"}, [["m-unk", "Sem categoria", u.unknown], ["m-ppl", "Pessoas, motivo não informado", u.people], ["m-ok", "Com categoria", 1 - u.both]].map(([c, t, v]) => h("span", {}, h("i", {class: "sw " + c}), t, " ", pct(v)))),
-      h("p", {class: "note", css: {margin: "0 0 6px"}}, `Receita, despesa e poupança abaixo incluem esse dinheiro. Em ${r}, ele é ${pct(u.month)} do que entrou e saiu.`),
-      src("Ver as transações", "open", d.ref_month), "  ", h("a", {class: "link", href: "#perguntas", css: {marginLeft: "14px"}}, "Responder às perguntas")),
+      h("div", {class: "key"}, [["m-unk", "app.gap.none", u.unknown], ["m-ppl", "app.gap.people", u.people], ["m-ok", "app.gap.known", 1 - u.both]].map(([c, name, v]) => h("span", {}, h("i", {class: "sw " + c}), t(name), " ", pct(v)))),
+      h("p", {class: "note", css: {margin: "0 0 6px"}}, t("app.gap.note", {month: r, part: pct(u.month)})),
+      src(t("app.see_these"), "open", d.ref_month), "  ", h("a", {class: "link", href: "#perguntas", css: {marginLeft: "14px"}}, t("app.to_questions"))),
     h("div", {class: "cards"}, d.cards.map((c, i) => {
       const f = c.rate ? pct : brl, o = [u.month_in, u.month_out][i];
       return h("div", {class: "card"}, h("div", {class: "k"}, c.title),
-        h("div", {class: "v"}, c.value === null ? "sem receita" : f(c.value), " ", h("small", {}, "· " + mon(d.ref_month) + (d.ref_complete ? "" : "*"))), spark(c, d),
-        h("div", {class: "d"}, c.delta === null ? "Sem meses completos anteriores para comparar" : [h("b", {}, c.rate ? plus(100 * c.delta, n1) + " pp" : plus(c.delta, brl)), ` vs. média ${d.earlier === 1 ? "do mês anterior" : `dos ${d.earlier} meses anteriores`}`]),
-        o !== undefined ? h("div", {class: "o"}, brl(o) + " sem explicação") : h("div", {class: "o"}, c.rate ? "Saldo dividido pela receita" : "Receita menos despesa"),
-        src(c.rate || i === 2 ? "Ver entradas e saídas" : "Ver transações", c.scope, d.ref_month));
+        h("div", {class: "v"}, c.value === null ? t("app.no_income") : f(c.value), " ", h("small", {}, "· " + mon(d.ref_month) + (d.ref_complete ? "" : "*"))), spark(c, d),
+        h("div", {class: "d"}, c.delta === null ? t("app.no_earlier") : [h("b", {}, c.rate ? t("app.points", {n: plus(100 * c.delta, n1)}) : plus(c.delta, brl)), " " + count("app.vs", d.earlier)]),
+        o !== undefined ? h("div", {class: "o"}, t("app.unexplained_part", {value: brl(o)})) : h("div", {class: "o"}, t(c.rate ? "app.rate_is" : "app.net_is")),
+        src(t(c.rate || i === 2 ? "app.see_both" : "app.see"), c.scope, d.ref_month));
     })),
-    !d.ref_complete && h("p", {class: "note"}, `* Mês incompleto: ${d.partial[d.ref_month]}.`));
+    !d.ref_complete && h("p", {class: "note"}, "* " + t("app.incomplete", {why: d.partial[d.ref_month]}) + "."));
 }
 
 function vMonthly(d) {
@@ -91,7 +96,7 @@ function vMonthly(d) {
     const W = box.clientWidth || 900, small = W < 600, H = small ? 250 : 320, L = small ? 60 : 66, R = small ? 2 : 128, T = 14, B = 26;
     const n = M.months.length, hi = Math.max(1, ...M.months.map(m => Math.max(m.in, m.fix + m.var + m.one))), step = nice(hi / 5), top = Math.ceil(hi / step) * step;
     const y = v => T + (H - T - B) * (1 - Math.max(v, 0) / top), bw = (W - L - R) / n, w = Math.max(5, Math.min(22, bw * .34));
-    const g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Receita e despesa por mês; os valores estão na tabela abaixo"});
+    const g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": t("app.monthly.chart")});
     for (let v = 0; v <= top + 1; v += step) add(g, [s("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v ? "#e4e2de" : "#b9b6b0"}), s("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end"}, axis(v))]);
     const tip = h("div", {class: "tip", hidden: true});
     M.months.forEach((m, i) => {
@@ -101,64 +106,63 @@ function vMonthly(d) {
       const base = y(0);
       add(gg, [bar(cx - w - 1, y(m.in), base - y(m.in), "#3f8652", true, "in")]);
       const parts = [["fix", "#8f2f2f"], ["var", "#c4605e"], ["one", "#d99795"]].filter(([k]) => m[k] > 0); let b = base;
-      parts.forEach(([k, c], j) => { const t = m[k] / top * (H - T - B), gapd = j && t > 3 ? 1.5 : 0; b -= t; add(gg, [bar(cx + 1, b, t - gapd, c, j === parts.length - 1, k)]); });
+      parts.forEach(([k, c], j) => { const tall = m[k] / top * (H - T - B), gapd = j && tall > 3 ? 1.5 : 0; b -= tall; add(gg, [bar(cx + 1, b, tall - gapd, c, j === parts.length - 1, k)]); });
       const show = on => { tip.hidden = !on; band.setAttribute("fill-opacity", on ? .045 : 0); if (!on) return;
         const ln = (a, v) => h("div", {}, h("span", {}, a), h("span", {}, brl(v)));
-        tip.replaceChildren(h("b", {}, cap(monthL(m.m))), ln("Receita", m.in), ln("Despesa", m.out), ln("  Fixas", m.fix), ln("  Variáveis", m.var), ln("  Pontuais", m.one), ln("Saldo", m.in - m.out), ...(m.partial ? [h("div", {}, "Mês incompleto: " + m.partial)] : []));
+        tip.replaceChildren(h("b", {}, cap(monthL(m.m))), ln(t("app.income"), m.in), ln(t("app.spending"), m.out), ln("  " + t("app.fix"), m.fix), ln("  " + t("app.var"), m.var), ln("  " + t("app.one"), m.one), ln(t("app.balance"), m.in - m.out), ...(m.partial ? [h("div", {}, t("app.incomplete", {why: m.partial}))] : []));
         tip.style.left = Math.max(0, Math.min(W - 228, cx > W / 2 ? cx - bw / 2 - 232 : cx + bw / 2 + 6)) + "px"; };
       add(g, [s("g", {onmouseenter: () => show(true), onmouseleave: () => show(false), onclick: () => show(true)}, band, gg),
         s("text", {x: cx, y: H - 7, "text-anchor": "middle", "font-size": small ? 10 : 12}, mon(m.m) + (m.partial ? "*" : ""))]);
     });
-    const avs = [["receita", M.avg_in, "#3f8652", "#2f6b40"], ["despesa", M.avg_out, "#b34a48", "#8f2f2f"]].filter(a => a[1] !== null).sort((a, b) => b[1] - a[1]);
-    avs.forEach(([t, v, c, ink], i) => {
+    const avs = [["app.avg_in.line", M.avg_in, "#3f8652", "#2f6b40"], ["app.avg_out.line", M.avg_out, "#b34a48", "#8f2f2f"]].filter(a => a[1] !== null).sort((a, b) => b[1] - a[1]);
+    avs.forEach(([name, v, c, ink], i) => {
       add(g, [s("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: c, "stroke-dasharray": "4 4", "stroke-width": 1.5, "pointer-events": "none"})]);
       if (small) return;
       let ty = y(v) - 2; if (avs.length > 1 && y(avs[1][1]) - y(avs[0][1]) < 34) ty = (y(avs[0][1]) + y(avs[1][1])) / 2 + (i ? 17 : -17) - 2;
-      add(g, [s("text", {x: W - R + 9, y: ty, fill: ink, class: "av"}, t + " média"), s("text", {x: W - R + 9, y: ty + 14, class: "av"}, brl(v))]);
+      add(g, [s("text", {x: W - R + 9, y: ty, fill: ink, class: "av"}, t(name)), s("text", {x: W - R + 9, y: ty + 14, class: "av"}, brl(v))]);
     });
     box.replaceChildren(g, tip);
   };
   new ResizeObserver(draw).observe(box);
   const pm = M.months.filter(m => m.partial);
-  return h("section", {id: "mensal"}, h("div", {class: "head"}, h("h2", {}, "Receita vs despesa por mês")), box,
-    h("div", {class: "legend"}, [["Receita", "#3f8652"], ["Fixas", "#8f2f2f"], ["Variáveis", "#c4605e"], ["Pontuais", "#d99795"]].map(([t, c]) => h("span", {}, h("i", {class: "sw", css: {background: c}}), t)),
-      M.avg_in !== null && [["Receita média", M.avg_in, "#3f8652"], ["Despesa média", M.avg_out, "#b34a48"]].map(([t, v, c]) => h("span", {}, h("i", {class: "dash", css: {borderColor: c}}), t + " " + brl(v)))),
-    h("p", {class: "note"}, pm.length ? "* Mês incompleto, fora das médias: " + pm.map(m => monthL(m.m) + " (" + m.partial + ")").join("; ") + ". " : "", M.n_avg ? `Médias de ${num(M.n_avg, "mês completo", "meses completos")}, com ${monthL(d.ref_month)}; a média do topo da página deixa esse mês de fora, para comparar com ele. ` : "", "Clique em uma barra para ver as transações."),
-    h("div", {class: "rules"}, [["Fixas", "Favorecidos pagos em pelo menos 3 dos últimos 6 meses, com totais mensais a até 20% uns dos outros, mais empréstimos e parcelas do cartão. Vale para este corte; um compromisso já encerrado aparece em variáveis."],
-      ["Pontuais", `Pagamento de ${brl(M.threshold)} ou mais (5% da despesa média mensal) a quem só recebeu em um mês, ou sem favorecido identificado.`], ["Variáveis", "Todo o resto da despesa."]].map(([a, b]) => h("div", {}, h("b", {}, a), b))),
-    h("details", {}, h("summary", {}, "Ver como tabela"), h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, ["Mês", "Receita", "Fixas", "Variáveis", "Pontuais", "Despesa", "Saldo"].map(t => h("th", {}, t)))),
+  return h("section", {id: "mensal"}, h("div", {class: "head"}, h("h2", {}, t("app.monthly"))), box,
+    h("div", {class: "legend"}, [["app.income", "#3f8652"], ["app.fix", "#8f2f2f"], ["app.var", "#c4605e"], ["app.one", "#d99795"]].map(([name, c]) => h("span", {}, h("i", {class: "sw", css: {background: c}}), t(name))),
+      M.avg_in !== null && [["app.avg_in", M.avg_in, "#3f8652"], ["app.avg_out", M.avg_out, "#b34a48"]].map(([name, v, c]) => h("span", {}, h("i", {class: "dash", css: {borderColor: c}}), t(name) + " " + brl(v)))),
+    h("p", {class: "note"}, pm.length > 0 && "* " + t("app.monthly.partial", {months: pm.map(m => `${monthL(m.m)} (${m.partial})`).join("; ")}) + " ", M.n_avg > 0 && count("app.monthly.averages", M.n_avg, {month: monthL(d.ref_month)}) + " ", t("app.monthly.click")),
+    h("div", {class: "rules"}, [["app.fix", "app.fix.rule"], ["app.one", "app.one.rule"], ["app.var", "app.var.rule"]].map(([a, b]) => h("div", {}, h("b", {}, t(a)), t(b, {value: brl(M.threshold)})))),
+    h("details", {}, h("summary", {}, t("app.as_table")), h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, ["month", "income", "fix", "var", "one", "spending", "balance"].map(x => h("th", {}, t("app." + x))))),
       h("tbody", {}, M.months.map(m => h("tr", {}, [monY(m.m) + (m.partial ? "*" : ""), ...[m.in, m.fix, m.var, m.one, m.out, m.in - m.out].map(brl)].map(t => h("td", {}, t)))))))));
 }
 
 function vSubs(d) {
   const x = d.subscriptions;
-  const items = x.items.map(i => ({...i, sub: `${i.kind ? "Tipo de compra, várias lojas possíveis · " : ""}${i.label} · ${i.fixed ? "débito fixo" : "valor varia"} · pago em ${i.months} dos últimos 6 meses`}));
-  return h("section", {id: "assinaturas"}, h("div", {class: "head"}, h("h2", {}, "Assinaturas e débitos fixos")),
-    items.length ? [h("div", {class: "sum"}, h("span", {class: "c"}, "Valor típico por mês"), h("span", {class: "n"}, brl(x.total))), segbar(items, BLUES), list(items, x.total, BLUES),
-      h("p", {class: "note"}, `É mais amplo que assinaturas. ${brl(x.fixed)} são débitos fixos: quem recebe quase o mesmo valor todo mês, inclusive contas e cobranças sem categoria. `,
-        x.classes > 0 && `${brl(x.classes)} vêm de tipos de compra no cartão, e não de um favorecido: o banco só informa o ramo da loja. `,
-        x.total > x.fixed && `${brl(x.total - x.fixed)} são gastos regulares com lazer, streaming e software de valor variável. `, "O valor típico é a mediana dos meses pagos. Ficam de fora transferências a pessoas, empréstimos e parcelas.")]
-    : h("p", {class: "empty"}, "Nada se repetiu o bastante até este corte: é preciso pagamento em 3 dos últimos 6 meses."));
+  const items = x.items.map(i => ({...i, sub: [i.kind && t("app.subs.kind"), i.label, t(i.fixed ? "app.subs.fixed" : "app.subs.varies"), t("app.subs.paid", {n: i.months})].filter(Boolean).join(" · ")}));
+  return h("section", {id: "assinaturas"}, h("div", {class: "head"}, h("h2", {}, t("app.subs"))),
+    items.length ? [h("div", {class: "sum"}, h("span", {class: "c"}, t("app.subs.typical")), h("span", {class: "n"}, brl(x.total))), segbar(items, BLUES), list(items, x.total, BLUES),
+      h("p", {class: "note"}, t("app.subs.note", {value: brl(x.fixed)}), " ", x.classes > 0 && t("app.subs.kinds", {value: brl(x.classes)}) + " ",
+        x.total > x.fixed && t("app.subs.leisure", {value: brl(x.total - x.fixed)}) + " ", t("app.subs.median"))]
+    : h("p", {class: "empty"}, t("app.subs.empty")));
 }
 
 function vInsights(d) {
-  return h("section", {id: "insights"}, h("div", {class: "head"}, h("h2", {}, "Insights"), h("span", {class: "r"}, "Escritos por código, a partir dos números desta página")),
-    h("ol", {class: "items"}, d.insights.map((i, n) => h("li", {}, h("span", {class: "num"}, n + 1), h("div", {}, h("h3", {}, i.title), h("p", {}, i.text), i.scope && h("div", {class: "meta"}, src("Ver de onde vem", i.scope, i.month || d.ref_month)))))));
+  return h("section", {id: "insights"}, h("div", {class: "head"}, h("h2", {}, t("app.insights")), h("span", {class: "r"}, t("app.insights.by"))),
+    h("ol", {class: "items"}, d.insights.map((i, n) => h("li", {}, h("span", {class: "num"}, n + 1), h("div", {}, h("h3", {}, i.title), h("p", {}, i.text), i.scope && h("div", {class: "meta"}, src(t("app.insights.source"), i.scope, i.month || d.ref_month)))))));
 }
 
 // One request in free text: form, waiting, question, proposal, refusal. Its state is kept per person, month and box, so a reply
 // that arrives after the page moved on waits where it was asked, and is confirmed for the month it was made for.
+const moved = (before, after) => t("app.moved", {before: pct(before), after: pct(after)});
 const FLOW = {};
 function flow(d, at, send, form) {
   const key = [d.user, d.cut, at].join("|"), F = FLOW[key] = FLOW[key] || {text: "", r: null, err: null, wait: false, choices: []}, u = S.u, m = S.m, host = h("div", {});
   const go = async (choices, create) => {
-    if (F.wait || !F.text.trim()) { if (!F.wait) { F.err = "Escreva o que você quer."; F.draw(); } return; }
+    if (F.wait || !F.text.trim()) { if (!F.wait) { F.err = t("app.flow.empty"); F.draw(); } return; }
     Object.assign(F, {wait: true, err: null, r: null, choices}); F.draw();
     try {
       const r = await send({u, m, text: F.text, choices, create: !!create});
       F.wait = false;
       if (r.page) { delete FLOW[key]; if (S.u === u && S.m === m) { S.d = r.page; S.msg = r; render(); shown("perguntas"); } return; }
-      F.r = r;
+      F.r = {lang: LANG, ...r};
     } catch (x) { F.err = x.message; }
     F.wait = false; F.draw();
   };
@@ -167,22 +171,22 @@ function flow(d, at, send, form) {
     const p = F.r; F.wait = true; F.draw();
     try {
       const r = await post(yes ? "/api/confirm" : "/api/discard", {u, id: p.id, token: p.token});
-      if (r.status === "proposed") { Object.assign(F, {wait: false, r}); F.draw(); return; }
+      if (r.status === "proposed") { Object.assign(F, {wait: false, r: {lang: LANG, ...r}}); F.draw(); return; }
       if (!yes) { Object.assign(F, {wait: false, r: null}); F.draw(); return; }
       delete FLOW[key];
       const was = S.u === u && S.m === m ? S.d.unexplained.both : null, sect = "perguntas";
-      await load(S.u, S.m, null, n => ({sect, text: `${d.user}, guardado em ${monthL(p.cut)}: ${p.title}. Vale deste mês em diante.` + (was !== null && n.unexplained.both !== was ? ` Dinheiro sem explicação: ${pct(was)} → ${pct(n.unexplained.both)}.` : "")}));
+      await load(S.u, S.m, null, n => ({sect, text: t("app.flow.kept", {user: d.user, month: monthL(p.cut), title: p.title}) + (was !== null && n.unexplained.both !== was ? " " + moved(was, n.unexplained.both) : "")}));
       shown(sect);
     } catch (x) { Object.assign(F, {wait: false, r: null, err: x.message}); F.draw(); }
   };
   F.draw = () => {
     const r = F.r;
     host.replaceChildren(...form(F, () => go([]), () => { if (F.r || F.err) { F.err = null; if (F.r && F.r.status !== "proposed") F.r = null; } }),
-      ...(F.wait ? [h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), r ? "Guardando…" : d.model && d.model !== "none" ? "O Claude está lendo o pedido. Leva alguns segundos; a página continua funcionando." : "Um momento…")] : []),
+      ...(F.wait ? [h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), t(r ? "app.saving" : d.model && d.model !== "none" ? "app.flow.wait" : "app.moment"))] : []),
       ...(F.err ? [h("p", {class: "err", role: "alert"}, F.err)] : []),
-      ...(!r ? [] : r.status === "which_one" ? [h("div", {class: "prop", role: "group", "aria-label": "Escolha um favorecido"}, h("h3", {}, r.question), h("p", {}, "Nada foi enviado ao Claude ainda."),
+      ...(!r ? [] : r.status === "which_one" ? [h("div", {class: "prop", role: "group", "aria-label": t("app.choose")}, h("h3", {}, r.question), h("p", {}, t("app.not_sent")),
         r.candidates.map(c => h("button", {class: "pick", type: "button", onclick: () => go(F.choices.concat(c.choice))}, c.name, h("small", {}, c.facts))))]
-      : r.status === "refused" ? [h("p", {class: "err", role: "alert"}, r.reason), ...(r.create ? [h("div", {class: "acts"}, h("button", {class: "ghost", type: "button", onclick: () => go([], true)}, `Criar a categoria “${r.create}”`))] : [])]
+      : r.status === "refused" ? [h("p", {class: "err", role: "alert"}, r.reason), ...(r.create ? [h("div", {class: "acts"}, h("button", {class: "ghost", type: "button", onclick: () => go([], true)}, t("app.create", {name: r.create})))] : [])]
       : [proposal(r, F.wait, decide)]));
   };
   F.draw();
@@ -191,31 +195,31 @@ function flow(d, at, send, form) {
 function shown(id) { const el = $(id), ok = $("ok"); if (el) el.scrollIntoView(); if (ok) ok.focus({preventScroll: true}); }
 const okMsg = t => h("div", {class: "done", id: "ok", tabindex: "-1", role: "status"}, t);
 function proposal(p, busy, decide) {
-  const same = p.lines.every(l => l.before === l.after), N = 5, body = h("div", {class: "tx"});
-  const rows = n => body.replaceChildren(...p.rows.slice(0, n).map(r => txRow(r, r.dir === "in" ? "#3f8652" : "#b34a48")), ...(p.rows.length > n ? [h("button", {class: "link", type: "button", css: {padding: "10px 0"}, onclick: () => rows(99)}, `Mostrar ${p.rows.length} de ${p.rows_total}`)] : []));
+  const same = p.lines.every(l => l.before === l.after), N = 5, l1 = p.lang || "pt", lang = tag(l1), body = h("div", {class: "tx"});
+  const rows = n => body.replaceChildren(...p.rows.slice(0, n).map(r => h("div", {lang}, within(l1, () => txRow(r, r.dir === "in" ? "#3f8652" : "#b34a48")))), ...(p.rows.length > n ? [h("button", {class: "link", type: "button", css: {padding: "10px 0"}, onclick: () => rows(99)}, t("app.show_some", {n: number(p.rows.length), total: number(p.rows_total)}))] : []));
   rows(N);
-  const line = l => h("tr", {}, h("td", {}, l.name), h("td", {}, brl(l.before)), h("td", {}, l.before === l.after ? "igual" : brl(l.after)));
-  return h("div", {class: "prop"}, p.changed && h("div", {class: "info", role: "alert", css: {marginBottom: "12px"}}, "Algo mudou desde a prévia anterior, então nada foi aplicado. Esta é a prévia de agora: confira e confirme de novo."),
-    h("h3", {}, p.title), h("p", {}, p.text, p.new && " É uma categoria nova."),
-    p.moves && h("p", {class: "moves"}, h("b", {}, "Atenção: "), p.moves),
-    p.replaces && h("p", {}, "Substitui o que você já respondeu: " + p.replaces + "."),
-    p.block && h("p", {class: "filter"}, h("b", {}, "O que entra: "), p.block.filter + "."),
-    p.block && h("div", {css: {marginTop: "12px"}}, viewOf(p.block)),
-    h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, same ? "Totais (nada muda)" : "Totais"), h("th", {}, "Antes"), h("th", {}, "Depois"))), h("tbody", {}, p.lines.map(line)))),
-    p.rows.length > 0 && h("details", {open: p.rows.length <= N}, h("summary", {}, num(p.rows_total, "transação coberta", "transações cobertas")), body),
-    h("div", {class: "acts"}, h("button", {class: "btn", type: "button", disabled: busy, onclick: () => decide(true)}, "Confirmar"), h("button", {class: "ghost", type: "button", disabled: busy, onclick: () => decide(false)}, "Descartar"),
-      h("span", {class: "note", css: {margin: 0}}, `Nada muda antes de confirmar. Vale de ${monthL(p.cut)} em diante.`)));
+  const line = l => within(l1, () => h("tr", {lang}, h("td", {}, l.name), h("td", {}, brl(l.before)), h("td", {}, l.before === l.after ? t("app.same") : brl(l.after))));
+  return h("div", {class: "prop"}, p.changed && h("div", {class: "info", role: "alert", css: {marginBottom: "12px"}}, t("app.changed")),
+    h("h3", {lang}, p.title), h("p", {}, h("span", {lang}, p.text), p.new && " " + t("app.new_category")),
+    p.moves && h("p", {class: "moves"}, h("b", {}, t("app.attention"), " "), h("span", {lang}, p.moves)),
+    p.replaces && h("p", {}, t("app.replaces"), " ", h("span", {lang}, p.replaces + ".")),
+    p.block && h("p", {class: "filter"}, h("b", {}, t("app.filter"), " "), h("span", {lang}, p.block.filter + ".")),
+    p.block && h("div", {css: {marginTop: "12px"}}, h("div", {lang}, within(l1, () => viewOf(p.block)))),
+    h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, t(same ? "app.totals_same" : "app.totals")), h("th", {}, t("app.before")), h("th", {}, t("app.after")))), h("tbody", {}, p.lines.map(line)))),
+    p.rows.length > 0 && h("details", {open: p.rows.length <= N}, h("summary", {}, count("app.covered", p.rows_total)), body),
+    h("div", {class: "acts"}, h("button", {class: "btn", type: "button", disabled: busy, onclick: () => decide(true)}, t("app.confirm")), h("button", {class: "ghost", type: "button", disabled: busy, onclick: () => decide(false)}, t("app.discard")),
+      h("span", {class: "note", css: {margin: 0}}, t("app.confirm.note", {month: monthL(p.cut)}))));
 }
 function groupsOf(b) {
-  const f = v => v === null ? "—" : b.money ? brl(v) : v.toLocaleString("pt-BR"), hi = Math.max(1, ...b.groups.map(g => g.value || 0)), N = 12, box = h("div", {});
-  const draw = n => box.replaceChildren(...b.groups.slice(0, n).map(g => h("div", {class: "gr"}, h("span", {}, g.name), h("span", {}, f(g.value), g.share !== null && g.share !== undefined && ` · ${n1(g.share)}%`), h("i", {"aria-hidden": "true", css: {width: 100 * (g.value || 0) / hi + "%"}}))),
-    ...(b.groups.length > n ? [h("button", {class: "link", type: "button", css: {marginTop: "10px"}, onclick: () => draw(999)}, `Mostrar os ${b.groups.length} grupos`)] : []));
+  const f = v => v === null ? "—" : b.money ? brl(v) : number(v), l = LANG, hi = Math.max(1, ...b.groups.map(g => g.value || 0)), N = 12, box = h("div", {});
+  const draw = n => within(l, () => box.replaceChildren(...b.groups.slice(0, n).map(g => h("div", {class: "gr"}, h("span", {}, g.name), h("span", {}, f(g.value), g.share !== null && g.share !== undefined && ` · ${n1(g.share)}%`), h("i", {"aria-hidden": "true", css: {width: 100 * (g.value || 0) / hi + "%"}}))),
+    ...(b.groups.length > n ? [h("button", {class: "link", type: "button", css: {marginTop: "10px"}, onclick: () => draw(999)}, t("app.show_groups", {n: number(b.groups.length)}))] : [])));
   draw(N);
   return box;
 }
 function ansForm(q, id, d, label) {
   return flow(d, q.ref, b => post("/api/answer", {...b, ref: q.ref}), (F, go, typed) => {
-    const inp = h("input", {type: "text", maxlength: 1000, list: "opt-" + q.dir, placeholder: d.model && d.model !== "none" ? "Escolha uma categoria ou explique com suas palavras…" : "Escreva ou escolha uma categoria…", "aria-label": "Resposta", autocomplete: "off", disabled: F.wait, oninput: () => { F.text = inp.value; typed(); }});
+    const inp = h("input", {type: "text", maxlength: 1000, list: "opt-" + q.dir, placeholder: t(d.model && d.model !== "none" ? "app.answer.any" : "app.answer.pick"), "aria-label": t("app.answer"), autocomplete: "off", disabled: F.wait, oninput: () => { F.text = inp.value; typed(); }});
     inp.value = F.text;
     return [h("form", {class: "ans", onsubmit: e => { e.preventDefault(); F.text = inp.value; go(); }}, inp, h("button", {class: "btn", type: "submit", disabled: F.wait}, label))];
   });
@@ -227,7 +231,7 @@ function vChat(d) {
   if (!R) return h("section", {id: "conversa", hidden: true});
   const C = CHAT[d.user] = CHAT[d.user] || {text: "", wait: null, err: null, all: false, list: false, ok: null};
   C.msgs = d.chat;
-  const log = h("div", {class: "log", role: "log", "aria-label": "Conversa"}), tools = h("div", {class: "tools"}), past = h("div", {}), foot = h("div", {});
+  const log = h("div", {class: "log", role: "log", "aria-label": t("app.chat.log")}), tools = h("div", {class: "tools"}), past = h("div", {}), foot = h("div", {});
   const here = () => S.u === u, keep = msgs => { C.msgs = msgs; if (here()) S.d.chat = msgs; };
   const call = async (path, body, show) => {
     if (C.wait) return;
@@ -235,140 +239,141 @@ function vChat(d) {
     try { const r = await post(path, {u, ...body}); if (r.chat) keep(r.chat); C.wait = null; C.draw(); C.end(); return r; }
     catch (x) { Object.assign(C, {wait: null, err: x.message, text: C.text || show.text || ""}); C.draw(); C.end(); }
   };
-  const send = t => { t = t.trim(); if (!t || C.wait) return; C.text = ""; call("/api/chat", {m: S.m, text: t}, {text: t, note: "Lendo a pergunta e fazendo as contas. Leva alguns segundos."}); };
-  const pick = (m, c) => call("/api/pick", {m: S.m, after: m.n, choice: c.choice}, {text: c.name, note: "Lendo o pedido. Leva alguns segundos."});
+  const send = text => { text = text.trim(); if (!text || C.wait) return; C.text = ""; call("/api/chat", {m: S.m, text}, {text, note: "app.chat.wait"}); };
+  const pick = (m, c) => call("/api/pick", {m: S.m, after: m.n, choice: c.choice}, {text: c.name, note: "app.chat.wait_pick"});
   const decide = async (p, n, yes) => {
     const was = S.d.unexplained.both;
-    const r = await call(yes ? "/api/confirm" : "/api/discard", {id: p.id, token: p.token}, {note: "Guardando…"});
+    const r = await call(yes ? "/api/confirm" : "/api/discard", {id: p.id, token: p.token}, {note: "app.saving"});
     if (!r || !here()) return;
-    const fresh = await load(S.u, S.m, null, q => { C.ok = r.status === "confirmed" ? {n, text: q.unexplained.both !== was ? `Dinheiro sem explicação: ${pct(was)} → ${pct(q.unexplained.both)}.` : ""} : null; return null; });
+    const fresh = await load(S.u, S.m, null, q => { C.ok = r.status === "confirmed" && q.unexplained.both !== was ? {n, was, now: q.unexplained.both} : null; return null; });
     const at = $("msg-" + n); if (at) { at.scrollIntoView({block: "nearest"}); at.focus({preventScroll: true}); }
     return fresh;
   };
-  const turns = () => C.msgs.reduce((t, m) => { if (m.who === "me" && !m.picked || !t.length) t.push([]); t[t.length - 1].push(m); return t; }, []);
-  const led = t => {  // what an exchange came to, for the list of earlier ones
-    const r = t[t.length - 1], s = r.suggest ? r.suggest.state : r.state;
-    return r.status === "answer" ? s === "confirmed" ? "respondida, virou visão" : "respondida" : r.status === "proposed" ? (s === "confirmed" ? r.block ? "virou visão" : "virou mudança" : s === "proposed" ? "esperando você confirmar" : "descartada")
-      : r.status === "which_one" ? "esperando você escolher" : "sem resposta";
+  const turns = () => C.msgs.reduce((all, m) => { if (m.who === "me" && !m.picked || !all.length) all.push([]); all[all.length - 1].push(m); return all; }, []);
+  const led = turn => {  // what an exchange came to, for the list of earlier ones
+    const r = turn[turn.length - 1], s = r.suggest ? r.suggest.state : r.state;
+    return t("app.led." + (r.status === "answer" ? s === "confirmed" ? "answer_view" : "answer" : r.status === "proposed" ? (s === "confirmed" ? r.block ? "view" : "change" : s === "proposed" ? "confirm" : "discarded")
+      : r.status === "which_one" ? "choose" : "none"));
   };
   const bubble = (m, text) => h("div", {class: "me", id: m && "msg-" + m.n, tabindex: "-1"}, text);
   const reply = m => {
-    const box = (...c) => h("div", {class: "bot", id: "msg-" + m.n, tabindex: "-1"}, ...c), done = C.ok && C.ok.n === m.n && C.ok.text;
-    const kept = (view, cut) => h("div", {class: "done"}, (view ? "Guardada em “Suas visões”" : "Guardado") + `. Vale de ${monthL(cut)} em diante.`, done && " " + done);
+    const l = m.lang, lang = tag(l), box = (...c) => h("div", {class: "bot", id: "msg-" + m.n, tabindex: "-1"}, ...c), done = C.ok && C.ok.n === m.n && moved(C.ok.was, C.ok.now);
+    const kept = (view, cut) => h("div", {class: "done"}, t(view ? "app.chat.kept_view" : "app.chat.kept", {month: monthL(cut)}), done && " " + done);
     if (m.status === "proposed") return m.state === "proposed"
-      ? box(m.asked && h("p", {class: "note"}, "Entendi como um pedido de mudança, e não como pergunta. Se era só uma pergunta, descarte."), proposal(m, !!C.wait, y => decide(m, m.n, y)))
-      : box(h("div", {class: "prop"}, h("h3", {}, m.title), h("p", {}, m.text), m.state === "confirmed" ? kept(!!m.block, m.cut) : h("p", {class: "note"}, "Descartada. Nada mudou.")));
-    if (m.status === "which_one") return box(h("p", {}, m.question), m.candidates.map(c => h("button", {class: "pick" + (m.picked === c.choice ? " on" : ""), type: "button", disabled: !!m.picked || !!C.wait, onclick: () => pick(m, c)}, c.name, h("small", {}, c.facts))), !m.picked && h("p", {class: "note"}, "Nada foi enviado ao Claude ainda."));
-    if (m.status !== "answer") return box(h("p", {}, m.reason), m.status === "refused" && h("p", {class: "note"}, "Nada mudou."));
-    const mons = (m.months || []).map(x => h("tr", {}, h("td", {}, cap(monthL(x.m)) + (x.partial ? "*" : "")), h("td", {}, brl(x.cents)))), nums = m.numbers.map(x => h("tr", {}, h("td", {}, x.name), h("td", {}, x.value)));
+      ? box(m.asked && h("p", {class: "note"}, t("app.chat.as_change")), proposal(m, !!C.wait, y => decide(m, m.n, y)))
+      : box(h("div", {class: "prop"}, h("h3", {lang}, m.title), h("p", {lang}, m.text), m.state === "confirmed" ? kept(!!m.block, m.cut) : h("p", {class: "note"}, t("app.chat.discarded"))));
+    if (m.status === "which_one") return box(h("p", {lang}, m.question), m.candidates.map(c => h("button", {lang, class: "pick" + (m.picked === c.choice ? " on" : ""), type: "button", disabled: !!m.picked || !!C.wait, onclick: () => pick(m, c)}, c.name, h("small", {}, c.facts))), !m.picked && h("p", {class: "note"}, t("app.not_sent")));
+    if (m.status !== "answer") return box(h("p", {lang}, m.reason), m.status === "refused" && h("p", {class: "note"}, t("app.chat.nothing")));
+    const mons = within(l, () => (m.months || []).map(x => h("tr", {}, h("td", {}, cap(monthL(x.m)) + (x.partial ? "*" : "")), h("td", {}, brl(x.cents))))), nums = m.numbers.map(x => h("tr", {}, h("td", {}, x.name), h("td", {}, x.value)));
     const G = m.suggest, p = (m.months || []).filter(x => x.partial);
-    return box(h("p", {class: "say"}, m.text),
-      m.numbers.length + (m.months || []).length > 0 && h("details", {}, h("summary", {}, "Números usados"), h("table", {}, h("tbody", {}, [nums, mons])),
-        p.length > 0 && h("p", {class: "note"}, "* Mês incompleto, fora das médias.")),
-      h("p", {class: "fine"}, h("b", {}, "O que entra: "), m.filter + ". ", m.rows > 0 && h("button", {class: "link", type: "button", onclick: () => open_(m.scope, m.cut.slice(0, 7), m.cut.slice(0, 7))}, `Ver ${num(m.rows, "a transação", "as transações").replace(/^(\S+) (as?) /, "$2 $1 ")}`)),
-      m.limits.length > 0 && h("p", {class: "fine"}, h("b", {}, "Limites: "), m.limits.join(" ")),
-      m.open > 0 && h("p", {class: "fine"}, "Você pode dizer o motivo das transferências: ", h("a", {class: "link", href: "#perguntas"}, num(m.open, "pergunta em aberto", "perguntas em aberto"))),
-      h("p", {class: "fine"}, `Sobre os dados até ${monthL(m.cut)}. Esta resposta não mudou nada.`, m.old && " Suas correções mudaram desde então, e os números acima não foram refeitos."),
-      G && (G.state === "proposed" ? h("div", {class: "prop"}, G.changed && h("div", {class: "info", role: "alert"}, "Algo mudou desde a prévia anterior, então nada foi aplicado. Confira e guarde de novo."), h("h3", {}, "Visão sugerida: " + G.block.title), viewOf(G.block),
-          h("div", {class: "acts"}, h("button", {class: "btn", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, true)}, "Guardar esta visão"), h("button", {class: "ghost", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, false)}, "Agora não")))
+    return box(h("p", {class: "say", lang}, m.text),
+      m.numbers.length + (m.months || []).length > 0 && h("details", {}, h("summary", {}, t("app.chat.numbers")), h("table", {}, h("tbody", {lang}, [nums, mons])),
+        p.length > 0 && h("p", {class: "note"}, t("app.chat.partial"))),
+      h("p", {class: "fine"}, h("b", {}, t("app.filter"), " "), h("span", {lang}, m.filter + "."), " ", m.rows > 0 && h("button", {class: "link", type: "button", onclick: () => open_(m.scope, m.cut.slice(0, 7), m.cut.slice(0, 7))}, count("app.see_rows", m.rows))),
+      m.limits.length > 0 && h("p", {class: "fine"}, h("b", {}, t("app.chat.limits"), " "), h("span", {lang}, m.limits.join(" "))),
+      m.open > 0 && h("p", {class: "fine"}, t("app.chat.open"), " ", h("a", {class: "link", href: "#perguntas"}, count("app.open_questions", m.open))),
+      h("p", {class: "fine"}, t("app.chat.about", {month: monthL(m.cut)}), m.old && " " + t("app.chat.old")),
+      G && (G.state === "proposed" ? h("div", {class: "prop"}, G.changed && h("div", {class: "info", role: "alert"}, t("app.chat.changed")), h("h3", {}, t("app.chat.suggested"), " ", h("span", {lang}, G.block.title)), h("div", {lang}, within(l, () => viewOf(G.block))),
+          h("div", {class: "acts"}, h("button", {class: "btn", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, true)}, t("app.chat.keep")), h("button", {class: "ghost", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, false)}, t("app.chat.not_now"))))
         : G.state === "confirmed" ? kept(true, m.cut) : null));
   };
   const jump = n => { C.all = true; C.list = false; C.draw(); const el = $("msg-" + n); if (el) { el.scrollIntoView({block: "start"}); el.focus({preventScroll: true}); } };
   C.send = send;
   C.end = () => { const el = log.lastElementChild; if (el && here()) el.scrollIntoView({block: "nearest"}); };
   C.draw = () => {
-    const T = turns(), hidden = C.all ? 0 : Math.max(0, T.length - LATEST);
-    tools.replaceChildren(...(T.length ? [h("button", {class: "link", type: "button", "aria-expanded": String(C.list), onclick: () => { C.list = !C.list; C.draw(); }}, "Perguntas anteriores"),
-      h("button", {class: "link", type: "button", disabled: !!C.wait, onclick: wipe}, "Limpar conversa")] : []));
-    past.replaceChildren(...(C.list && T.length ? [h("div", {class: "past"}, T.slice().reverse().map(t => h("button", {type: "button", onclick: () => jump(t[0].n)}, h("span", {}, t[0].text), h("small", {}, `${monthL(t[0].cut)} · ${led(t)}`))))] : []));
-    log.replaceChildren(...(hidden ? [h("button", {class: "link more", type: "button", onclick: () => { C.all = true; C.draw(); }}, `Ver conversa anterior (${hidden})`)] : []),
-      ...T.slice(hidden).map(t => h("div", {class: "turn"}, h("div", {class: "when"}, cap(monthL(t[0].cut))), t.map(m => m.who === "me" ? bubble(m, m.text) : reply(m)))),
-      ...(C.wait ? [h("div", {class: "turn"}, C.wait.text && bubble(null, C.wait.text), h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), C.wait.note))] : []),
+    const all = turns(), hidden = C.all ? 0 : Math.max(0, all.length - LATEST);
+    tools.replaceChildren(...(all.length ? [h("button", {class: "link", type: "button", "aria-expanded": String(C.list), onclick: () => { C.list = !C.list; C.draw(); }}, t("app.chat.earlier")),
+      h("button", {class: "link", type: "button", disabled: !!C.wait, onclick: wipe}, t("app.chat.clear"))] : []));
+    past.replaceChildren(...(C.list && all.length ? [h("div", {class: "past"}, all.slice().reverse().map(x => h("button", {type: "button", onclick: () => jump(x[0].n)}, h("span", {}, x[0].text), h("small", {}, `${monthL(x[0].cut)} · ${led(x)}`))))] : []));
+    log.replaceChildren(...(hidden ? [h("button", {class: "link more", type: "button", onclick: () => { C.all = true; C.draw(); }}, t("app.chat.more", {n: number(hidden)}))] : []),
+      ...all.slice(hidden).map(x => h("div", {class: "turn"}, h("div", {class: "when"}, cap(monthL(x[0].cut))), x.map(m => m.who === "me" ? bubble(m, m.text) : reply(m)))),
+      ...(C.wait ? [h("div", {class: "turn"}, C.wait.text && bubble(null, C.wait.text), h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), t(C.wait.note)))] : []),
       ...(C.err ? [h("p", {class: "err", role: "alert"}, C.err)] : []),
-      ...(!T.length && !C.wait && on ? [h("div", {class: "chips"}, R.examples.map(x => h("button", {class: "chip", type: "button", onclick: () => send(x)}, x)))] : []));
+      ...(!all.length && !C.wait && on ? [h("div", {class: "chips"}, R.examples.map(x => h("button", {class: "chip", type: "button", onclick: () => send(x)}, x)))] : []));
     const b = foot.querySelector("button"); if (b) b.disabled = !!C.wait;
     const i = foot.querySelector("textarea"); if (i && i.value !== C.text) i.value = C.text;
   };
   const wipe = () => {
     const dlg = $("dlg"), err = h("div", {role: "alert"});
-    dlg.replaceChildren(h("div", {class: "dh"}, h("h2", {id: "dlgt"}, `Limpar a conversa de ${d.user}?`)), h("p", {}, "As mensagens somem desta página e não podem ser recuperadas. O que você confirmou continua valendo: respostas, correções e visões."), err,
-      h("div", {class: "acts"}, h("button", {class: "btn", type: "button", onclick: async () => { try { const r = await post("/api/clear-chat", {u}); keep(r.chat); Object.assign(C, {all: false, list: false, err: null, ok: null}); dlg.close(); await load(S.u, S.m, null); } catch (x) { err.replaceChildren(h("p", {class: "err"}, x.message)); } }}, "Limpar"), h("button", {class: "ghost", type: "button", onclick: () => dlg.close()}, "Cancelar")));
+    dlg.replaceChildren(h("div", {class: "dh"}, h("h2", {id: "dlgt"}, t("app.clear.title", {user: d.user}))), h("p", {}, t("app.clear.text")), err,
+      h("div", {class: "acts"}, h("button", {class: "btn", type: "button", onclick: async () => { try { const r = await post("/api/clear-chat", {u}); keep(r.chat); Object.assign(C, {all: false, list: false, err: null, ok: null}); dlg.close(); await load(S.u, S.m, null); } catch (x) { err.replaceChildren(h("p", {class: "err"}, x.message)); } }}, t("app.clear")), h("button", {class: "ghost", type: "button", onclick: () => dlg.close()}, t("app.cancel"))));
     dlg.showModal();
   };
   if (on) {
-    const inp = h("textarea", {rows: 2, maxlength: 1000, "aria-label": "Mensagem", placeholder: "Pergunte ou peça uma mudança…", oninput: () => { C.text = inp.value; },
+    const inp = h("textarea", {rows: 2, maxlength: 1000, "aria-label": t("app.chat.message"), placeholder: t("app.chat.placeholder"), oninput: () => { C.text = inp.value; },
       onkeydown: e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(inp.value); } }});
-    foot.append(h("form", {class: "say", onsubmit: e => { e.preventDefault(); send(inp.value); }}, inp, h("button", {class: "btn", type: "submit"}, "Enviar")));
-  } else foot.append(h("div", {class: "info"}, "O Claude está desligado. Para conversar, pare a página e inicie de novo com: ", h("code", {css: {marginTop: "8px", background: "#fff"}}, "python3 prototype/ui.py --model claude")));
+    foot.append(h("form", {class: "say", onsubmit: e => { e.preventDefault(); send(inp.value); }}, inp, h("button", {class: "btn", type: "submit"}, t("home.send"))));
+  } else foot.append(h("div", {class: "info"}, t("app.chat.off"), " ", h("code", {css: {marginTop: "8px", background: "#fff"}}, "python3 prototype/ui.py --model claude")));
   C.draw();
-  return h("section", {id: "conversa"}, h("div", {class: "head"}, h("h2", {}, "Converse com suas finanças"), tools),
-    h("p", {class: "sub"}, "Respostas embasadas no seu contexto: seus dados, suas correções e as conversas anteriores."), past, log, foot,
-    h("details", {class: "small"}, h("summary", {}, "Vão ao Claude (Anthropic), com nomes mascarados: a mensagem, os favorecidos e os totais usados. ", h("span", {class: "link"}, "Saiba mais")),
-      h("p", {class: "note"}, "Em cada mensagem vão: o texto, com os nomes que a página reconhece trocados por Pessoa A, B…; as últimas 4 mensagens suas, do mesmo jeito, e o filtro de cada uma; a lista de favorecidos com nomes mascarados, as categorias, os tipos e as visões guardadas. Para escrever uma resposta, vão também os números calculados aqui para ela: totais, médias, meses e os maiores favorecidos ou transações, com nomes mascarados. CPF, conta e a lista completa de transações não vão."),
-      h("p", {class: "note"}, "Um nome em minúsculas que não está nos seus dados nem nas listas pode passar como palavra comum. Todo número é calculado nesta máquina e conferido no texto da resposta. Uma resposta antiga nunca serve de fonte para um número novo. Uma mudança só vale depois que você confirma, e é refeita a cada mês sem nova chamada.",
-        R.calls > 0 && ` Até este mês: ${num(R.calls, "chamada", "chamadas")}, US$ ${R.usd.toLocaleString("pt-BR", {minimumFractionDigits: 3, maximumFractionDigits: 3})}.`)),
-    R.others.length > 0 && h("details", {}, h("summary", {}, `Mudanças guardadas (${R.others.length})`), h("ol", {class: "items", css: {marginTop: "14px"}}, R.others.map(o => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, o.title), h("p", {}, o.what), h("div", {class: "meta"}, (o.text ? `Você pediu “${o.text}” em ` : "Desde ") + monthL(o.cut))))))));
+  return h("section", {id: "conversa"}, h("div", {class: "head"}, h("h2", {}, t("app.chat")), tools),
+    h("p", {class: "sub"}, t("app.chat.sub")), past, log, foot,
+    h("details", {class: "small"}, h("summary", {}, t("app.sent.short"), " ", h("span", {class: "link"}, t("app.sent.more"))),
+      h("p", {class: "note"}, t("app.sent.what")),
+      h("p", {class: "note"}, t("app.sent.limits"),
+        R.calls > 0 && " " + count("app.sent.calls", R.calls, {usd: usd(R.usd)}))),
+    R.others.length > 0 && h("details", {}, h("summary", {}, t("app.saved", {n: number(R.others.length)})), h("ol", {class: "items", css: {marginTop: "14px"}}, R.others.map(o => h("li", {}, h("span", {class: "num ok", "aria-label": t("app.confirmed")}, "✓"), h("div", {}, h("h3", {}, o.title), h("p", {}, o.what), h("div", {class: "meta"}, o.text ? t("app.you_asked", {text: o.text, month: monthL(o.cut)}) : t("app.since", {month: monthL(o.cut)}))))))));
 }
 // The `trend` display: real months as bars, the recent average as a line, the projection as empty dashed bars.
 const viewOf = b => b.trend ? trendOf(b.trend) : groupsOf(b);
-function trendOf(t) {
-  const box = h("div", {class: "chart"}), real = t.months, all = real.map(m => ({...m, v: m.cents})).concat(t.ahead.map(m => ({m, v: t.level, ahead: true})));
+function trendOf(b) {
+  const l = LANG, box = h("div", {class: "chart"}), real = b.months, all = real.map(m => ({...m, v: m.cents})).concat(b.ahead.map(m => ({m, v: b.level, ahead: true})));
   const draw = () => {
-    const W = box.clientWidth || 600, H = 190, T = 12, B = 24, L = 58, hi = Math.max(1, ...all.map(x => x.v), t.level || 0), step = nice(hi / 3), top = Math.ceil(hi / step) * step;
+    const W = box.clientWidth || 600, H = 190, T = 12, B = 24, L = 58, hi = Math.max(1, ...all.map(x => x.v), b.level || 0), step = nice(hi / 3), top = Math.ceil(hi / step) * step;
     const y = v => T + (H - T - B) * (1 - Math.max(v, 0) / top), bw = (W - L) / all.length, w = Math.min(30, bw * .62), every = Math.ceil(30 / bw);
-    const g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Valor por mês, média recente e projeção; os valores estão na tabela abaixo"});
+    const g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": t("app.trend.chart")});
     for (let v = 0; v <= top + 1; v += step) add(g, [s("line", {x1: L, x2: W, y1: y(v), y2: y(v), stroke: v ? "#e4e2de" : "#b9b6b0"}), s("text", {x: L - 7, y: y(v) + 4, "text-anchor": "end"}, axis(v))]);
     all.forEach((x, i) => { const cx = L + bw * (i + .5), yy = y(x.v), tall = y(0) - yy;
-      add(g, [s("g", {}, s("title", {}, `${cap(monthL(x.m))}: ${brl(x.v)}${x.ahead ? " (projeção)" : x.partial ? " (mês incompleto)" : ""}`), s("rect", {x: L + bw * i, y: T, width: bw, height: H - T - B, fill: "#000", "fill-opacity": 0}),
+      add(g, [s("g", {}, s("title", {}, cap(monthL(x.m)) + ": " + brl(x.v) + (x.ahead ? ` (${t("app.trend.ahead")})` : x.partial ? ` (${t("app.trend.partial")})` : "")), s("rect", {x: L + bw * i, y: T, width: bw, height: H - T - B, fill: "#000", "fill-opacity": 0}),
         tall > 0 && (x.ahead ? s("rect", {x: cx - w / 2, y: yy, width: w, height: tall, fill: "none", stroke: "#42527f", "stroke-dasharray": "3 3"}) : s("path", {d: topRound(cx - w / 2, yy, w, tall, Math.min(3, tall)), fill: "#42527f", opacity: x.partial ? .45 : 1}))),
         i % every === 0 && s("text", {x: cx, y: H - 7, "text-anchor": "middle", "font-size": 10.5}, mon(x.m) + (x.partial ? "*" : ""))]); });
-    const a = real.findIndex(m => m.m === t.first), b = real.findIndex(m => m.m === t.last);
-    if (t.level !== null && a >= 0) add(g, [s("line", {x1: L + bw * a, x2: L + bw * (b + 1), y1: y(t.level), y2: y(t.level), stroke: "#1b1b1a", "stroke-width": 1.5})]);
-    if (t.ahead.length) add(g, [s("line", {x1: L + bw * real.length, x2: L + bw * real.length, y1: T, y2: H - B, stroke: "#8b8882"})]);
+    const from = real.findIndex(m => m.m === b.first), to = real.findIndex(m => m.m === b.last);
+    if (b.level !== null && from >= 0) add(g, [s("line", {x1: L + bw * from, x2: L + bw * (to + 1), y1: y(b.level), y2: y(b.level), stroke: "#1b1b1a", "stroke-width": 1.5})]);
+    if (b.ahead.length) add(g, [s("line", {x1: L + bw * real.length, x2: L + bw * real.length, y1: T, y2: H - B, stroke: "#8b8882"})]);
     box.replaceChildren(g);
   };
-  new ResizeObserver(draw).observe(box);
+  new ResizeObserver(() => within(l, draw)).observe(box);
   const part = real.filter(m => m.partial);
-  return h("div", {}, box, h("div", {class: "legend"}, h("span", {}, h("i", {class: "sw", css: {background: "#42527f"}}), "Mês real"), t.level !== null && h("span", {}, h("i", {class: "dash", css: {borderTop: "2px solid #1b1b1a"}}), `Média de ${monthL(t.first)} a ${monthL(t.last)}: ${brl(t.level)}`), t.ahead.length > 0 && h("span", {}, h("i", {class: "sw", css: {border: "1px dashed #42527f"}}), "Projeção")),
-    h("p", {class: "note"}, part.length > 0 && `* Incompleto, fora da média: ${part.map(m => `${monthL(m.m)} (${m.partial})`).join("; ")}. `, t.ahead.length ? `A projeção repete a média ${num(t.n, "do último mês completo", "dos últimos meses completos").replace(/^(\S+) dos/, "dos $1")}${t.spread ? `, que variaram ${t.spread} entre si` : ""} (contam como iguais até ${t.tolerance}%). Não é promessa.` : t.why && `Sem projeção: ${t.why}.`),
-    h("details", {}, h("summary", {}, "Ver como tabela"), h("table", {}, h("tbody", {}, all.map(x => h("tr", {}, h("td", {}, monY(x.m) + (x.partial ? "*" : x.ahead ? ", projeção" : "")), h("td", {}, brl(x.v))))))));
+  return h("div", {}, box, h("div", {class: "legend"}, h("span", {}, h("i", {class: "sw", css: {background: "#42527f"}}), t("app.trend.real")), b.level !== null && h("span", {}, h("i", {class: "dash", css: {borderTop: "2px solid #1b1b1a"}}), t("app.trend.average", {first: monthL(b.first), last: monthL(b.last), value: brl(b.level)})), b.ahead.length > 0 && h("span", {}, h("i", {class: "sw", css: {border: "1px dashed #42527f"}}), cap(t("app.trend.ahead")))),
+    h("p", {class: "note"}, part.length > 0 && "* " + t("app.trend.left_out", {months: part.map(m => `${monthL(m.m)} (${m.partial})`).join("; ")}) + " ",
+      b.ahead.length ? count("app.trend.basis", b.n, {varied: b.spread ? t("app.trend.varied", {x: b.spread}) : "", tolerance: b.tolerance}) : b.why && t("app.trend.none", {why: b.why})),
+    h("details", {}, h("summary", {}, t("app.as_table")), h("table", {}, h("tbody", {}, all.map(x => h("tr", {}, h("td", {}, monY(x.m) + (x.partial ? "*" : x.ahead ? ", " + t("app.trend.ahead") : "")), h("td", {}, brl(x.v))))))));
 }
 function vViews(d) {
   const V = d.requests ? d.requests.views : [];
-  return h("section", {id: "visoes", hidden: !V.length}, h("div", {class: "head"}, h("h2", {}, "Suas visões"), h("span", {class: "r"}, "Recalculadas a cada mês, sem chamar o Claude")),
-    h("div", {class: "views"}, V.map(b => h("div", {class: "view"}, h("h3", {}, b.title), h("div", {class: "meta"}, b.about), b.filter && h("div", {class: "meta"}, h("b", {}, "O que entra: "), b.filter + "."), b.text && h("div", {class: "meta"}, `Você pediu “${b.text}” em ${monthL(b.cut)}`),
-      viewOf(b), b.total !== null && h("div", {class: "sum", css: {margin: "14px 0 6px"}}, h("span", {}, b.about.includes("valor médio") ? "Média geral" : "Total"), h("b", {}, b.money ? brl(b.total) : b.total.toLocaleString("pt-BR"), b.share !== null && b.share !== undefined && ` · ${n1(b.share)}%`)),
-      b.left && h("p", {class: "note", css: {margin: "4px 0"}}, b.left), b.rows ? src("Ver " + num(b.rows, "transação", "transações"), b.scope) : h("p", {class: "note"}, "Nenhuma transação até este mês.")))));
+  return h("section", {id: "visoes", hidden: !V.length}, h("div", {class: "head"}, h("h2", {}, t("app.views")), h("span", {class: "r"}, t("app.views.how"))),
+    h("div", {class: "views"}, V.map(b => h("div", {class: "view"}, h("h3", {}, b.title), h("div", {class: "meta"}, b.about), b.filter && h("div", {class: "meta"}, h("b", {}, t("app.filter"), " "), b.filter + "."), b.text && h("div", {class: "meta"}, t("app.you_asked", {text: b.text, month: monthL(b.cut)})),
+      viewOf(b), b.total !== null && h("div", {class: "sum", css: {margin: "14px 0 6px"}}, h("span", {}, t(b.average ? "app.views.average" : "app.views.total")), h("b", {}, b.money ? brl(b.total) : number(b.total), b.share !== null && b.share !== undefined && ` · ${n1(b.share)}%`)),
+      b.left && h("p", {class: "note", css: {margin: "4px 0"}}, b.left), b.rows ? src(count("app.see_rows", b.rows), b.scope) : h("p", {class: "note"}, t("app.views.empty"))))));
 }
 function vQuestions(d) {
   const Q = d.questions, g = S.msg;
-  return h("section", {id: "perguntas"}, h("div", {class: "head"}, h("h2", {}, "Perguntas em aberto"), h("span", {class: "r"}, `${Q.answered.length} de ${Q.answered.length + Q.open.length} confirmadas`)),
+  return h("section", {id: "perguntas"}, h("div", {class: "head"}, h("h2", {}, t("app.questions")), h("span", {class: "r"}, t("app.questions.done", {n: Q.answered.length, total: Q.answered.length + Q.open.length}))),
     ["in", "out"].map(k => h("datalist", {id: "opt-" + k}, Q.options[k].map(o => h("option", {value: o})))),
-    g && g.sect !== "fluxo" && okMsg(g.text || `Resposta guardada como “${g.label}”${g.new ? ", uma categoria nova" : ""}. Dinheiro sem explicação: ${pct(g.before)} → ${pct(g.after)}.`),
-    Q.later > 0 && h("div", {class: "info"}, num(Q.later, "correção foi feita", "correções foram feitas"), " em um corte posterior. Em ", monthL(d.cut), Q.later === 1 ? " ela ainda não existia." : " elas ainda não existiam.", " Avance o mês para vê-la", Q.later === 1 ? "." : "s."),
-    h("p", {class: "note", css: {margin: "-8px 0 22px"}}, `Uma resposta cobre as transações listadas na pergunta e as próximas do mesmo favorecido que chegarem sem categoria ou sem motivo, por qualquer meio de pagamento, de ${monthL(d.cut)} em diante. O que já tem categoria não muda. Nos cortes anteriores ela não aparece. Se houver duas, vale a última que você deu.`),
-    h("ol", {class: "items"}, Q.answered.map(a => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, a.name + ": " + a.label),
-        h("p", {}, `${a.text ? "Você escreveu “" + a.text + "”" : "Corrigido"} em ${monthL(a.cut)}. `, a.only_rows ? "Vale só para " + num(a.rows, "transação", "estas transações") + ", porque o banco não identifica o favorecido." : `Cobre ${num(a.rows, "transação", "transações")}${a.limits ? ", " + a.limits : ""}. ${a.settled || ""}`, a.internal && " Saiu da receita e da despesa, por ser movimento entre contas próprias."),
-        h("div", {class: "meta"}, brl(a.cents) + (a.dir === "in" ? " recebidos · " : " enviados · "), src("Ver transações", a.scope)),
-        h("details", {}, h("summary", {}, "Mudar a resposta"), ansForm(a, "a" + a.id, d, "Trocar")))),
-      ), Q.open.map((q, n) => h("li", {}, h("span", {class: "num"}, n + 1), h("div", {}, h("h3", {}, q.title), h("p", {}, q.why, q.settled && " " + q.settled, q.generic && " A resposta vale só para estas transações, porque o banco não identifica o favorecido."),
-        h("div", {class: "meta"}, q.facts + " · ", src("Ver transações", q.scope)), ansForm(q, "q" + n, d, "Responder"))))),
-    !Q.open.length && h("p", {class: "empty"}, "Nenhuma pergunta em aberto neste corte."));
+    g && g.sect !== "fluxo" && okMsg(g.text || t(g.new ? "app.questions.kept_new" : "app.questions.kept", {label: g.label}) + " " + moved(g.before, g.after)),
+    Q.later > 0 && h("div", {class: "info"}, count("app.questions.later", Q.later, {month: monthL(d.cut)})),
+    h("p", {class: "note", css: {margin: "-8px 0 22px"}}, t("app.questions.scope", {month: monthL(d.cut)})),
+    h("ol", {class: "items"}, Q.answered.map(a => h("li", {}, h("span", {class: "num ok", "aria-label": t("app.confirmed")}, "✓"), h("div", {}, h("h3", {}, a.name + ": " + a.label),
+        h("p", {}, a.text ? t("app.answered.wrote", {text: a.text, month: monthL(a.cut)}) : t("app.answered.corrected", {month: monthL(a.cut)}), " ", a.only_rows ? count("app.answered.only", a.rows) : [count("app.answered.covers", a.rows, {limits: a.limits ? ", " + a.limits : ""}), a.settled && " " + a.settled], a.internal && " " + t("app.answered.internal")),
+        h("div", {class: "meta"}, t(a.dir === "in" ? "app.answered.in" : "app.answered.out", {value: brl(a.cents)}), " · ", src(t("app.see"), a.scope)),
+        h("details", {}, h("summary", {}, t("app.answered.change")), ansForm(a, "a" + a.id, d, t("app.answered.swap"))))),
+      ), Q.open.map((q, n) => h("li", {}, h("span", {class: "num"}, n + 1), h("div", {}, h("h3", {}, q.title), h("p", {}, q.why, q.settled && " " + q.settled, q.generic && " " + t("app.questions.generic")),
+        h("div", {class: "meta"}, q.facts + " · ", src(t("app.see"), q.scope)), ansForm(q, "q" + n, d, t("app.questions.answer")))))),
+    !Q.open.length && h("p", {class: "empty"}, t("app.questions.empty")));
 }
 
 function vRecurring(d) {
-  const x = d.recurring, shown = x.items.map(i => ({...i, sub: i.open ? "Sem explicação" : null}));
-  return h("section", {id: "recorrente"}, h("div", {class: "head"}, h("h2", {}, "Despesa mensal recorrente")),
-    h("div", {class: "sum"}, h("span", {class: "c"}, x.n > 1 ? `Média de ${x.n} meses completos, com os gastos pontuais` : "Um mês de dados"), h("span", {class: "n"}, brl(x.total))),
+  const x = d.recurring, shown = x.items.map(i => ({...i, sub: i.open ? t("app.recurring.open") : null}));
+  return h("section", {id: "recorrente"}, h("div", {class: "head"}, h("h2", {}, t("app.recurring"))),
+    h("div", {class: "sum"}, h("span", {class: "c"}, count("app.recurring.of", x.n)), h("span", {class: "n"}, brl(x.total))),
     segbar(shown, REDS), list(shown, x.total, REDS),
-    h("p", {class: "note"}, `De ${monthL(x.from)} a ${monthL(x.to)}${x.n < 12 ? `; ainda não há 12 meses completos` : ""}. A média inclui ${brl(x.one)} por mês de pagamentos pontuais. Clique em uma categoria para ver mês a mês.`));
+    h("p", {class: "note"}, t(x.n < 12 ? "app.recurring.short" : "app.recurring.year", {first: monthL(x.from), last: monthL(x.to)}), " ", t("app.recurring.note", {value: brl(x.one)})));
 }
 
 function vPeople(d) {
   const has = k => d.people[k], box = h("div", {});
   const sc = has("out") ? "label:out:transfer_person" : has("in") ? "label:in:transfer_person" : null;
-  if (sc) pane(box, sc, d.ref_month); else box.append(h("p", {class: "empty"}, "Nenhuma transferência pessoal sem motivo informado até este corte."));
-  return h("section", {id: "pessoas"}, h("div", {class: "head"}, h("h2", {}, "Transferências pessoais"), h("span", {class: "r"}, "O banco informa a pessoa, não o motivo")), box);
+  if (sc) pane(box, sc, d.ref_month); else box.append(h("p", {class: "empty"}, t("app.people.empty")));
+  return h("section", {id: "pessoas"}, h("div", {class: "head"}, h("h2", {}, t("app.people")), h("span", {class: "r"}, t("app.people.why"))), box);
 }
 
 // ---------------------------------------------------------------- one figure in detail: the modal, and the people section
@@ -378,53 +383,53 @@ async function pane(box, scope, month, title, asof) {  // asof: another month th
   catch (e) { box.replaceChildren(h("p", {class: "err"}, e.message)); return; }
   if (title) title.textContent = d.title;
   const i = d.months.findIndex(m => m.m === d.month), go = m => pane(box, scope, m, title, asof), inc = d.base === "in", ramp = inc ? GREENS : REDS, hi = inc ? "#3f8652" : d.base ? "#b34a48" : "#5c5b58";
-  const W = Math.min(640, box.clientWidth || 600), H = 150, B = 20, T = 18, vals = d.months.map(m => m.cents).concat(d.avg), mx = Math.max(...vals, 1), mn = Math.min(...vals, 0);
-  const y = v => T + (H - T - B) * (mx - v) / (mx - mn), bw = W / d.months.length;
-  const g = s("svg", {viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Valor por mês"});
-  d.months.forEach((m, k) => { const top = Math.min(y(m.cents), y(0)), t = Math.abs(y(m.cents) - y(0)), w = Math.min(bw * .64, 60), x = bw * (k + .5) - w / 2;
-    add(g, [s("g", {cursor: "pointer", onclick: () => go(m.m)}, s("title", {}, cap(monthL(m.m)) + ": " + brl(m.cents) + (m.partial ? " (mês incompleto)" : "")), s("rect", {x: bw * k, y: 0, width: bw, height: H, fill: "#000", "fill-opacity": 0}),
-      t > 0 && (m.cents < 0 ? s("rect", {x, y: top, width: w, height: Math.max(t, 1), fill: k === i ? hi : "#bdbab4"}) : s("path", {d: topRound(x, t < 1.5 ? top - 1.5 : top, w, Math.max(t, 1.5), Math.min(3, Math.max(t, 1.5))), fill: k === i ? hi : "#bdbab4", opacity: m.partial ? .6 : 1})),
+  const W = Math.min(640, box.clientWidth || 600), H = 150, B = 20, top0 = 18, vals = d.months.map(m => m.cents).concat(d.avg), mx = Math.max(...vals, 1), mn = Math.min(...vals, 0);
+  const y = v => top0 + (H - top0 - B) * (mx - v) / (mx - mn), bw = W / d.months.length;
+  const g = s("svg", {viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": t("app.pane.chart")});
+  d.months.forEach((m, k) => { const top = Math.min(y(m.cents), y(0)), tall = Math.abs(y(m.cents) - y(0)), w = Math.min(bw * .64, 60), x = bw * (k + .5) - w / 2;
+    add(g, [s("g", {cursor: "pointer", onclick: () => go(m.m)}, s("title", {}, cap(monthL(m.m)) + ": " + brl(m.cents) + (m.partial ? ` (${t("app.trend.partial")})` : "")), s("rect", {x: bw * k, y: 0, width: bw, height: H, fill: "#000", "fill-opacity": 0}),
+      tall > 0 && (m.cents < 0 ? s("rect", {x, y: top, width: w, height: Math.max(tall, 1), fill: k === i ? hi : "#bdbab4"}) : s("path", {d: topRound(x, tall < 1.5 ? top - 1.5 : top, w, Math.max(tall, 1.5), Math.min(3, Math.max(tall, 1.5))), fill: k === i ? hi : "#bdbab4", opacity: m.partial ? .6 : 1})),
       s("text", {x: bw * (k + .5), y: H - 5, "text-anchor": "middle", class: k === i ? "on" : ""}, mon(m.m) + (m.partial ? "*" : "")))]); });
   if (d.avg_months > 1) { add(g, [s("line", {x1: 0, x2: W, y1: y(d.avg), y2: y(d.avg), stroke: "#73716d", "stroke-dasharray": "3 3", "pointer-events": "none"})]); }
-  const up = (v, w) => h("div", {}, h("b", {}, v), w), cmp = (v, t) => v === 0 ? up("igual", t("a", "ao")) : up((v > 0 ? "↑ " : "↓ ") + brl(Math.abs(v)), (v > 0 ? "acima " : "abaixo ") + t("da", "do"));
-  const pp = d.prev_cents > 0 && d.vs_prev ? ` (${plus(100 * d.vs_prev / d.prev_cents, v => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("pt-BR") : n1(v))}%)` : "";
+  const up = (v, w) => h("div", {}, h("b", {}, v), w), cmp = (v, to, more) => v === 0 ? up(t("app.same"), t(`app.pane.${to}.same`) + more) : up((v > 0 ? "↑ " : "↓ ") + brl(Math.abs(v)), t(`app.pane.${to}.${v > 0 ? "above" : "below"}`) + more);
+  const pp = d.prev_cents > 0 && d.vs_prev ? ` (${plus(100 * d.vs_prev / d.prev_cents, v => Math.abs(v) >= 1000 ? number(v) : n1(v))}%)` : "";
   const body = h("div", {class: "tx"}), N = 10;
-  const rows = all => body.replaceChildren(...d.rows.slice(0, all ? undefined : N).map((r, k) => txRow({...r, asof}, d.base ? shade(ramp, k) : r.dir === "in" ? "#3f8652" : "#b34a48")), ...(d.rows.length > N && !all ? [h("button", {class: "link", type: "button", css: {padding: "12px 0"}, onclick: () => rows(true)}, `Mostrar todas as ${d.rows.length} transações`)] : []));
+  const rows = all => body.replaceChildren(...d.rows.slice(0, all ? undefined : N).map((r, k) => txRow({...r, asof}, d.base ? shade(ramp, k) : r.dir === "in" ? "#3f8652" : "#b34a48")), ...(d.rows.length > N && !all ? [h("button", {class: "link", type: "button", css: {padding: "12px 0"}, onclick: () => rows(true)}, t("app.pane.all", {n: number(d.rows.length)}))] : []));
   rows(false);
   const sg = d.rows.filter(r => r.cents > 0), cut = sg.slice(0, 12), rest = sg.slice(12).reduce((a, r) => a + r.cents, 0);
   box.replaceChildren(h("div", {class: "pane"},
-    d.other && h("div", {class: "sw2"}, h("div", {class: "seg"}, [["out", "Saídas"], ["in", "Entradas"]].map(([k, t]) => { const on = scope.split(":")[1] === k; return h("button", {type: "button", "aria-pressed": String(on), onclick: () => on || pane(box, d.other, d.month, title, asof)}, t); }))),
-    h("div", {class: "pm"}, h("button", {class: "arrow", type: "button", "aria-label": "Mês anterior", disabled: i === 0, onclick: () => go(d.months[i - 1].m)}, "‹"), h("div", {}, h("span", {}, cap(monthL(d.month))), h("strong", {}, brl(d.cents))),
-      h("button", {class: "arrow", type: "button", "aria-label": "Próximo mês", disabled: i === d.months.length - 1, onclick: () => go(d.months[i + 1].m)}, "›")),
-    h("div", {class: "chart"}, g), d.avg_months > 1 && h("p", {class: "note", css: {margin: "4px 0 0", textAlign: "center"}}, h("i", {class: "dash", css: {borderColor: "#73716d"}}), `média ${brl(d.avg)} em ${d.avg_months} meses completos`),
-    h("div", {class: "stats"}, d.share !== null ? up(pct(d.share), inc ? "da receita do mês" : "da despesa do mês") : up(num(d.rows.length, "transação", "transações"), "no mês"),
-      d.vs_prev === null ? up("—", "sem mês anterior") : cmp(d.vs_prev, (a, b) => b + " mês anterior" + pp + (d.prev_partial ? ", incompleto" : "")), d.vs_avg === null ? up("—", "sem média ainda") : cmp(d.vs_avg, (a, b) => (a === "a" ? "à" : a) + " média")),
-    d.months[i].partial && h("p", {class: "note", css: {margin: "-8px 0 14px"}}, `* Mês incompleto: ${d.months[i].partial}.`),
-    h("div", {class: "sum", css: {marginBottom: "8px"}}, h("span", {}, "Transações do mês"), h("span", {class: "r note", css: {margin: 0}}, num(d.rows.length, "transação", "transações"))),
-    cut.length > 0 && scope !== "net" && segbar(cut.concat(rest ? [{cents: rest}] : []), ramp), d.rows.length ? body : h("p", {class: "empty"}, "Nenhuma transação neste mês.")));
+    d.other && h("div", {class: "sw2"}, h("div", {class: "seg"}, ["out", "in"].map(k => { const on = scope.split(":")[1] === k; return h("button", {type: "button", "aria-pressed": String(on), onclick: () => on || pane(box, d.other, d.month, title, asof)}, t("app.pane." + k)); }))),
+    h("div", {class: "pm"}, h("button", {class: "arrow", type: "button", "aria-label": t("app.prev"), disabled: i === 0, onclick: () => go(d.months[i - 1].m)}, "‹"), h("div", {}, h("span", {}, cap(monthL(d.month))), h("strong", {}, brl(d.cents))),
+      h("button", {class: "arrow", type: "button", "aria-label": t("app.next"), disabled: i === d.months.length - 1, onclick: () => go(d.months[i + 1].m)}, "›")),
+    h("div", {class: "chart"}, g), d.avg_months > 1 && h("p", {class: "note", css: {margin: "4px 0 0", textAlign: "center"}}, h("i", {class: "dash", css: {borderColor: "#73716d"}}), t("app.pane.average", {value: brl(d.avg), n: d.avg_months})),
+    h("div", {class: "stats"}, d.share !== null ? up(pct(d.share), t(inc ? "app.pane.share_in" : "app.pane.share_out")) : up(count("word.rows", d.rows.length), t("app.pane.in_month")),
+      d.vs_prev === null ? up("—", t("app.pane.no_prev")) : cmp(d.vs_prev, "prev", pp + (d.prev_partial ? ", " + t("app.pane.prev_partial") : "")), d.vs_avg === null ? up("—", t("app.pane.no_avg")) : cmp(d.vs_avg, "avg", "")),
+    d.months[i].partial && h("p", {class: "note", css: {margin: "-8px 0 14px"}}, "* " + t("app.incomplete", {why: d.months[i].partial}) + "."),
+    h("div", {class: "sum", css: {marginBottom: "8px"}}, h("span", {}, t("app.pane.rows")), h("span", {class: "r note", css: {margin: 0}}, count("word.rows", d.rows.length))),
+    cut.length > 0 && scope !== "net" && segbar(cut.concat(rest ? [{cents: rest}] : []), ramp), d.rows.length ? body : h("p", {class: "empty"}, t("app.pane.empty"))));
 }
-const BY = {regra: "por regra", modelo: "pelo modelo", "você": "por você", "ninguém": "sem decisão"};
 function txRow(r, color) {
   const box = h("div", {hidden: true}), b = h("button", {class: "row", type: "button", "aria-expanded": "false", onclick: async () => {
     box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden));
     if (box.hidden || box.childNodes.length) return;
-    try { box.replaceChildren(trace(await api("/api/trace", {u: S.u, m: r.asof || S.m, row: r.ref}))); } catch (e) { box.replaceChildren(h("p", {class: "err"}, e.message)); }
-  }}, h("span", {class: "dot", css: {background: color}}), h("span", {class: "nm"}, r.name, h("small", {}, `${day(r.date)} · ${r.type} · ${r.label}, ${BY[r.by]}`)), h("span", {class: "am"}, brl(r.cents)));
+    try { box.lang = tag(LANG); box.replaceChildren(trace(await api("/api/trace", {u: S.u, m: r.asof || S.m, row: r.ref}))); } catch (e) { box.replaceChildren(h("p", {class: "err"}, e.message)); }
+  }}, h("span", {class: "dot", css: {background: color}}), h("span", {class: "nm"}, r.name, h("small", {}, `${day(r.date)} · ${r.type} · ${r.label}, ${t("app.by." + r.by)}`)), h("span", {class: "am"}, brl(r.cents)));
   return h("div", {}, b, box);
 }
-function trace(t) {
-  return h("div", {class: "trace"}, t.decisions.length ? t.decisions.map((x, i) => h("p", {}, h("b", {}, x.label), i === t.decisions.length - 1 ? " · em vigor. " : " · substituída. ",
-      x.by === "você" ? `Você respondeu “${x.text}” em ${monthL(x.cut)}.` : [x.by === "regra" ? "Regra" : `Modelo ${x.model}, chamada nº ${x.call}`, `: ${x.why}. Confiança ${x.confidence}, decidido em ${monthL(x.cut)} (decisão nº ${x.id}).`])) : h("p", {}, "Nenhuma decisão guardada: nem regra nem modelo avaliou esta transação."),
-    h("p", {}, h("b", {}, "Origem"), t.raw ? ` · resposta nº ${t.raw.id} do banco (${t.raw.endpoint}), recebida em ${monthL(t.raw.cut)}, sha256 ${t.raw.sha}…` : " · resposta do banco não encontrada."));
+function trace(x) {
+  const why = d => d.by === "you" ? [t("app.trace.you", {text: d.text, month: monthL(d.cut)})]
+    : [d.by === "rule" ? t("app.trace.rule") : t("app.trace.model", {model: d.model, n: d.call}), " ", h("span", {lang: d.lang && tag(d.lang)}, d.why + "."), " ", t("app.trace.sure", {confidence: d.confidence, month: monthL(d.cut), n: d.id})];
+  return h("div", {class: "trace"}, x.decisions.length ? x.decisions.map((d, i) => h("p", {}, h("b", {}, d.label), " · ", t(i === x.decisions.length - 1 ? "app.trace.now" : "app.trace.before"), " ", why(d))) : h("p", {}, t("app.trace.none")),
+    h("p", {}, h("b", {}, t("app.trace.source")), " · ", x.raw ? t("app.trace.raw", {n: x.raw.id, endpoint: x.raw.endpoint, month: monthL(x.raw.cut), sha: x.raw.sha}) : t("app.trace.no_raw")));
 }
 function open_(scope, month, cut) {
-  const t = h("h2", {id: "dlgt"}, "…"), box = h("div", {}), dlg = $("dlg");
-  dlg.replaceChildren(h("div", {class: "dh"}, t, h("button", {class: "x", type: "button", "aria-label": "Fechar", onclick: () => dlg.close()}, "✕")), box);
-  pane(box, scope, month || S.d.ref_month, t, cut);
+  const title = h("h2", {id: "dlgt"}, "…"), box = h("div", {}), dlg = $("dlg");
+  dlg.replaceChildren(h("div", {class: "dh"}, title, h("button", {class: "x", type: "button", "aria-label": t("app.close"), onclick: () => dlg.close()}, "✕")), box);
+  pane(box, scope, month || S.d.ref_month, title, cut);
   if (!dlg.open) dlg.showModal();
 }
 function reset() {
-  const d = S.d, undo = d.undo, u = S.u, dlg = $("dlg"), err = h("div", {role: "alert"}), n = num(d.changes, "mudança", "mudanças");
+  const d = S.d, undo = d.undo, u = S.u, dlg = $("dlg"), err = h("div", {role: "alert"});
   const go = h("button", {class: "btn", type: "button", onclick: async () => {
     go.disabled = true; err.replaceChildren();
     try {
@@ -432,43 +437,42 @@ function reset() {
       for (const k of Object.keys(FLOW)) if (k.startsWith(d.user + "|")) delete FLOW[k];
       delete CHAT[d.user];
       dlg.close();
-      await load(S.u, S.m, null, () => ({sect: "fluxo", text: undo ? `${d.user}: suas mudanças estão de volta.` : `${d.user} voltou aos dados originais. Suas mudanças ficaram guardadas: use “Recuperar mudanças”, no painel, para trazê-las de volta.`}));
+      await load(S.u, S.m, null, () => ({sect: "fluxo", text: t(undo ? "app.reset.undone" : "app.reset.done", {user: d.user})}));
       scrollTo(0, 0);
     } catch (x) { go.disabled = false; err.replaceChildren(h("p", {class: "err"}, x.message)); }
-  }}, undo ? "Recuperar" : "Voltar ao original");
-  dlg.replaceChildren(h("div", {class: "dh"}, h("h2", {id: "dlgt"}, undo ? `Recuperar as mudanças de ${d.user}?` : `Voltar ${d.user} aos dados originais?`), h("button", {class: "x", type: "button", "aria-label": "Fechar", onclick: () => dlg.close()}, "✕")),
-    h("p", {}, undo ? "As respostas, correções, visões e a conversa que você tinha antes de voltar ao original estão de volta. O que você conversou desde então continua na conversa." : `Isto tira da página ${d.changes ? n + " que você fez" : "a conversa"} em ${d.user}, em todos os meses${d.changes ? ": respostas, correções e visões, e a conversa" : ""}. Os outros usuários não mudam.`),
-    !undo && h("p", {css: {marginTop: "8px"}}, "Uma cópia das mudanças fica guardada nesta máquina, e você pode recuperá-la. Só a última cópia volta por este botão: se você fizer mudanças novas e voltar ao original de novo, as de agora ficam no arquivo, fora da página."),
-    err, h("div", {class: "acts"}, go, h("button", {class: "ghost", type: "button", onclick: () => dlg.close()}, "Cancelar")));
+  }}, t(undo ? "app.undo.go" : "app.reset"));
+  dlg.replaceChildren(h("div", {class: "dh"}, h("h2", {id: "dlgt"}, t(undo ? "app.undo.title" : "app.reset.title", {user: d.user})), h("button", {class: "x", type: "button", "aria-label": t("app.close"), onclick: () => dlg.close()}, "✕")),
+    h("p", {}, undo ? t("app.undo.text") : d.changes ? count("app.reset.text", d.changes, {user: d.user}) : t("app.reset.chat_only", {user: d.user})),
+    !undo && h("p", {css: {marginTop: "8px"}}, t("app.reset.copy")),
+    err, h("div", {class: "acts"}, go, h("button", {class: "ghost", type: "button", onclick: () => dlg.close()}, t("app.cancel"))));
   if (!dlg.open) dlg.showModal();
 }
 $("reset").addEventListener("click", reset);
 $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
 
 // ---------------------------------------------------------------- the page
-const NAV = [["fluxo", "Fluxo de caixa"], ["mensal", "Receita vs despesa"], ["assinaturas", "Assinaturas"], ["insights", "Insights"], ["perguntas", "Perguntas"], ["conversa", "Converse com suas finanças"], ["visoes", "Suas visões"], ["recorrente", "Despesa recorrente"], ["pessoas", "Transferências"]];
+const NAV = [["fluxo", "app.cash"], ["mensal", "app.nav.monthly"], ["assinaturas", "app.nav.subs"], ["insights", "app.insights"], ["perguntas", "app.nav.questions"], ["conversa", "app.chat"], ["visoes", "app.views"], ["recorrente", "app.nav.recurring"], ["pessoas", "app.nav.people"]];
 function foot(d) {
-  return h("footer", {}, h("p", {}, `Conferência: de ${monthL(d.totals.first)} a ${monthL(d.cut)} entraram ${brl(d.totals.in)} e saíram ${brl(d.totals.out)}, em ${num(d.totals.rows, "transação contada", "transações contadas")} (com as internas). É a mesma conta do relatório em analyses/ para o mesmo corte, enquanto não houver respostas suas aqui.`),
-    h("p", {}, "Três diferenças de definição: os cartões do topo mostram o último mês completo, e não o mais recente; “Assinaturas e débitos fixos” soma gastos regulares de valor variável aos débitos fixos do relatório; a despesa recorrente é uma média mensal que inclui transferências a pessoas."),
-    h("p", {}, "Esta página usa uma cópia dos dados nesta máquina" + (d.model && d.model !== "none" ? ". Abrir ou mudar de mês não chama nenhum modelo; só enviar um texto livre chama o Claude." : " e não chama nenhum modelo.") + " Nomes de pessoas aparecem como Pessoa A, B…"));
+  return h("footer", {}, h("p", {}, count("app.foot.check", d.totals.rows, {first: monthL(d.totals.first), last: monthL(d.cut), inn: brl(d.totals.in), out: brl(d.totals.out)})),
+    h("p", {}, t("app.foot.differences")), h("p", {}, t(d.model && d.model !== "none" ? "app.foot.model" : "app.foot.no_model"), " ", t("app.foot.names")));
 }
 // The side panel: who, when, two figures of this page, where to go, and what the person changed.
 function panel(d) {
   const rate = d.cards.find(c => c.rate), q = d.requests, u = d.unexplained;
-  $("stats").replaceChildren(h("dt", {}, "Taxa de poupança", h("small", {}, monthL(d.ref_month) + (d.ref_complete ? "" : ", incompleto"))), h("dd", {}, rate.value === null ? "sem receita" : pct(rate.value)),
-    h("dt", {}, "Dinheiro explicado", h("small", {}, "em todo o período")), h("dd", {}, pct(1 - u.both)));
-  const all = d.questions.answered.map(a => ["perguntas", `${a.name}: ${a.label}`]).concat(q ? q.others.map(o => ["conversa", o.title]) : [], q ? q.views.map(v => ["visoes", "Visão: " + v.title]) : []), N = 5;
-  $("changes").replaceChildren(...(all.length ? [h("ul", {}, all.slice(0, N).map(([id, t]) => h("li", {}, h("a", {class: "link", href: "#" + id}, t))), all.length > N && h("li", {}, `e mais ${all.length - N}`))]
-    : [h("p", {class: "note"}, d.changes ? `Nenhuma vale em ${monthL(d.cut)}: foram feitas em um mês posterior.` : d.undo ? "Você voltou ao original. As mudanças de antes podem ser recuperadas." : "Nenhuma ainda. Responda a uma pergunta ou peça uma mudança na conversa.")]));
+  $("stats").replaceChildren(h("dt", {}, t("app.savings"), h("small", {}, monthL(d.ref_month) + (d.ref_complete ? "" : ", " + t("app.pane.prev_partial")))), h("dd", {}, rate.value === null ? t("app.no_income") : pct(rate.value)),
+    h("dt", {}, t("app.explained"), h("small", {}, t("app.whole_period"))), h("dd", {}, pct(1 - u.both)));
+  const all = d.questions.answered.map(a => ["perguntas", `${a.name}: ${a.label}`]).concat(q ? q.others.map(o => ["conversa", o.title]) : [], q ? q.views.map(v => ["visoes", t("app.view_is", {title: v.title})]) : []), N = 5;
+  $("changes").replaceChildren(...(all.length ? [h("ul", {}, all.slice(0, N).map(([id, name]) => h("li", {}, h("a", {class: "link", href: "#" + id}, name))), all.length > N && h("li", {}, t("app.mine.more", {n: number(all.length - N)})))]
+    : [h("p", {class: "note"}, d.changes ? t("app.mine.later", {month: monthL(d.cut)}) : t(d.undo ? "app.mine.undo" : "app.mine.none"))]));
 }
 function render() {
   const d = S.d;
   $("users").replaceChildren(...d.users.map(n => h("button", {type: "button", "aria-pressed": String(String(n) === String(S.u)), onclick: () => load(n, S.m, true)}, "U" + n)));
   const gone = !!d.missing; for (const x of [$("mine"), $("nav"), $("stats"), document.querySelector(".month")]) x.hidden = gone; $("who").textContent = "U" + S.u + (gone ? "" : " · " + monY(d.cut.slice(0, 7)));
-  if (gone) { $("main").replaceChildren(h("section", {}, h("h1", {}, "Nada para mostrar ainda"), h("p", {class: "lead"}, d.missing.text), d.missing.command && [h("p", {}, "Rode este comando do README (passo 3) e recarregue a página:"), h("p", {css: {marginTop: "12px"}}, h("code", {}, d.missing.command))])); return; }
-  const b = $("reset"); b.disabled = !d.changes && !d.undo && !d.chat.length; b.textContent = d.undo ? "Recuperar mudanças" : "Voltar ao original" + (d.changes ? ` (${d.changes})` : "");
+  if (gone) { $("main").replaceChildren(h("section", {}, h("h1", {}, t("app.missing")), h("p", {class: "lead"}, d.missing.text), d.missing.command && [h("p", {}, t("app.missing.run")), h("p", {css: {marginTop: "12px"}}, h("code", {}, d.missing.command))])); return; }
+  const b = $("reset"); b.disabled = !d.changes && !d.undo && !d.chat.length; b.textContent = d.undo ? t("app.undo") : t("app.reset") + (d.changes ? ` (${d.changes})` : "");
   panel(d);
-  b.title = b.disabled ? "Você ainda não mudou nada aqui" : "";
+  b.title = b.disabled ? t("app.mine.nothing") : "";
   document.title = `${d.user} · ${monthL(d.cut)} · Cashflow`;
   $("month").replaceChildren(...d.cuts.map(c => h("option", {value: c.slice(0, 7), selected: c === d.cut}, cap(monthL(c)))));
   const k = d.cuts.indexOf(d.cut); $("prev").disabled = k === 0; $("next").disabled = k === d.cuts.length - 1;
@@ -478,7 +482,7 @@ function render() {
   for (const a of $("nav").children) a.hidden = !!document.querySelector(a.getAttribute("href") + "[hidden]");
   follow();
 }
-$("nav").append(...NAV.map(([id, t]) => h("a", {href: "#" + id}, t)));
+$("nav").append(...NAV.map(([id, t]) => h("a", {href: "#" + id, "data-t": t})));
 $("month").addEventListener("change", e => load(S.u, e.target.value, true));
 const move = n => { const c = S.d.cuts, k = c.indexOf(S.d.cut) + n; if (c[k]) load(S.u, c[k].slice(0, 7), true); };
 $("prev").addEventListener("click", () => move(-1)); $("next").addEventListener("click", () => move(1));
@@ -490,10 +494,11 @@ function handed() {
   return q && typeof q.text === "string" && q.text.trim() && q.text.length <= 1000 && Date.now() - q.at < 60000 ? q : null;
 }
 const asked = handed();
+language(() => { if (S.d) load(S.u, S.m, null); });  // the figures are asked for again, with their text in the other language
 load(...from(), false).then(() => {
   if (!asked || String(asked.u) !== String(S.u) || !S.d || S.d.missing) return;
   const C = CHAT[S.d.user];
-  if (S.d.model === "none") { C.err = `Sua pergunta não foi enviada, porque o Claude está desligado: “${asked.text.trim()}”`; C.draw(); } else C.send(asked.text);
+  if (S.d.model === "none") { C.err = t("app.chat.unsent", {text: asked.text.trim()}); C.draw(); } else C.send(asked.text);
   // The charts above take their height a moment after the page is drawn.
   setTimeout(() => { $("conversa").scrollIntoView({behavior: "instant"}); C.end(); }, 150);
 });
