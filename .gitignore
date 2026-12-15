@@ -16,3 +16,6 @@ runs/
 # Prototype test fixtures are synthetic (never copied from data/) and committed
 !prototype/tests/fixtures/*.json
 .venv/
+# Test and lint caches
+.coverage
+coverage.md

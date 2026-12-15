@@ -238,6 +238,21 @@ The design makes this possible because judgment is data. Each decision is a stor
 - **Updates come only from dates inside one export**, such as pending rows that post later. No bank edit or deletion was simulated.
 - **The trace commands printed in `analyses/` need the original `runs/` folder**, which is not committed. Your own run prints its own, and a few labels may differ, as in the cold check.
 
+## Working on the code
+
+The checks use [uv](https://docs.astral.sh/uv/), which installs the pinned tools into `.venv` on first use. The project itself needs none of them.
+
+```sh
+uv sync                         # once: ruff, mypy, pytest, at the versions in uv.lock
+uv run ruff check               # lint
+uv run ruff format              # format; add --check to only look
+uv run mypy                     # types
+uv run pytest -n auto           # tests, about half a minute
+uv run pytest -n auto --cov     # tests with coverage
+```
+
+GitHub runs the same checks on every pull request, on Python 3.9 and 3.13. They need no bank data and no Claude. Files not yet formatted, linted or typed are listed by name in `pyproject.toml`; take a file off the list when you clean it up.
+
 ## Where things are
 
 | Path | What |
