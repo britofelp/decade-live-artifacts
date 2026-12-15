@@ -1,13 +1,13 @@
 # Build increment 3: one generated analysis per user (D2)
 - Phase: build
 - Date: 2026-12-14
-- Status: draft
+- Status: reviewed-with-unresolved
 - Question / scope: Can the prototype emit, for each user, an analysis a reviewer at Decade can read, where every number comes from plain code and links to its trace, the model only writes prose from those numbers, a re-run with unchanged numbers costs 0 calls, and the committed copy is masked (D-008)?
 - Depends on: D-001 (accepted 2026-12-14), D-006, D-008, D-013; `build/2026-12-14-increment-2-judgment.md`.
-- Agents: executor (builder: code, tests, analyses, this doc, then the round-1 fixes); review rounds: 1 (critic)
+- Agents: executor (builder: code, tests, analyses, this doc, then the round-1 and round-2 fixes), main loop (report regeneration 2026-12-15); review rounds: 2 (critic, verifier)
 
 ## Answer
-`python3 prototype/run.py --user N --report --cut 2026-08-31 [--model claude]` writes `runs/uN/report/analysis.md` and `analysis.html` [doc: ../prototype/report.py]. Masked copies are committed as `analyses/u1.md`, `u2.md` and `u3.md`. After the round-1 fixes, the first run with the model cost 7 calls per user (6 Haiku, 1 Sonnet; US$0.0110 each). Two more runs with `--model claude` and one with `--model none` made 0 calls and wrote byte-identical md and html for all three users [data: runs/u<N>/report/runs.jsonl]. The numbers leave out the demonstration corrections; an appendix shows each one's effect. Zero values, the uncertainty sentence and three sections are written by code, not the model. The scan finds 0 CPF shapes, 0 ids and 0 customer_data name tokens in the three files [data: docs/research/scripts/inc3_scan_analyses.py].
+`python3 prototype/run.py --user N --report --cut 2026-08-31 [--model claude]` writes `runs/uN/report/analysis.md` and `analysis.html` [doc: ../prototype/report.py]. Masked copies are committed as `analyses/u1.md`, `u2.md` and `u3.md`. After the round-1 fixes, a full first run cost 7 calls per user (6 Haiku, 1 Sonnet; US$0.0110 each). After the round-2 fixes, only the paragraphs whose facts changed were rewritten: 3, 3 and 4 calls, about US$0.009 per user. A re-run then made 0 calls and wrote the same analysis.md for all three users [data: runs/u<N>/report/runs.jsonl]. The numbers leave out the demonstration corrections; an appendix shows each one's effect. Zero values, the uncertainty sentence and three sections are written by code, not the model. The scan finds 0 CPF shapes, 0 ids and 0 customer_data name tokens in the three files [data: docs/research/scripts/inc3_scan_analyses.py].
 
 ## Body
 
@@ -16,7 +16,7 @@
 |---|---|---|
 | Report | `prototype/report.py` | Eleven sections: summary, headline cashflow (by month, with and without internal moves), outflow by category, inflow by category, recurring commitments, transfers to people (purpose not stated), unknown share, what changed since the last cut, corrections from the person, how sure we are, and the appendix of example corrections. Every number is computed from the ledger, the decision log and `analyse()`. Each table row has a trace id (T1, T2.., in order), and its footnote gives the `--trace` command (for a month that has a value), the decision ids or the JSON path behind it. |
 | Outflow, inflow, people | `report.py` | Transfers to people are not spending or income. The outflow and inflow tables leave out internal moves and the person-to-person label. The people section shows received, sent and net (received minus sent) per person, plus an all-people row, all computed from the same rows. |
-| Recurring | `report.py` | Loans: rows labelled `loan_payment`. Fixed debits or subscriptions: a decision key (not `row:` or `label:`) paid in at least 3 of the last 6 months and in one of the last two, with month totals within 20% of each other. Card instalments come from the raw `chargeIdentificator`/`chargeNumber` fields (instalment n of total), not from descriptor text. Plans with a zero amount are left out. |
+| Recurring | `report.py` | Loans: rows labelled `loan_payment`. Fixed debits or subscriptions: a decision key (not `row:` or `label:`) paid in at least 3 of the last 6 months and in one of the last two, with month totals within 20% of each other. Card instalments come from the raw `chargeIdentificator`/`chargeNumber` fields (instalment n of total), not from descriptor text. Plans with a zero amount are left out. A plan is (payee key, number of instalments, purchase date), with amounts a few cents apart treated as one plan; it is open only while its highest billed instalment is below the total (round 2). A loan instalment seen only in the credit-operations data is joined to the account loan it continues when there is exactly one fit within 2% of the amount. |
 | Prose | `report.py` | One paragraph per section: Haiku for six sections, Sonnet for the summary. Inflow, corrections (when all zero), how sure and the appendix are code only. Each fact sent has an unambiguous name and a one-line definition in the prompt (`DEFS`). A fact that is zero, empty or not measured is never sent: code writes it ("Each of these is zero: .."). `_facts_ok` refuses any string that is not a label, a month or a number, so a descriptor cannot reach a prompt. |
 | Checks on prose | `report.py` | A reply is accepted only if every number in it, with its sign, is one of the facts, every month is one of theirs, and no field name appears. The check validates digits, not meaning: a correct number given the wrong meaning, or a number spelled out in words, passes it. Names and definitions are the defence for meaning. A reply that fails is asked once more, then a template sentence is used. |
 | Uncertainty | `report.py` | Code appends to the summary: share of value unknown, share on low-confidence decisions, and the cold-run disagreement (rows and share of value), with the current figures and a note when the cold check is stale. |
@@ -40,13 +40,24 @@
 
 [data: runs/u<N>/report/runs.jsonl] [data: runs/u<N>/store.sqlite#prose_cache]. Commands: `--report --cut 2026-08-31 --model claude` (first run), then `--model claude` again and `--model none`. All runs after the first gave the first run's sha256. Two code-only text changes came after the first run (cache key shown in groups of 4; "1 correction was"). They changed the output's sha256 but made 0 calls, and two more runs after each gave identical bytes. The budget file went from 172 calls / US$1.0970 to 193 / US$1.1299, so round 1 spent 21 calls and US$0.0330 at Claude Code list price (D-013) [data: runs/model_budget.json]. Before round 1, the first runs cost 9 calls per user and 29 calls in all.
 
+**Round 2 (2026-12-15):** regeneration took 10 calls (U1 3, U2 3, U3 4) and US$0.0274. The budget file now reads 203 calls and US$1.1574; the owner raised the hard stop from 200 to 300 calls on 2026-12-15 [data: runs/model_budget.json] [data: runs/u<N>/report/runs.jsonl].
+
+| Recurring figures after round 2 | U1 | U2 | U3 |
+|---|---|---|---|
+| Open instalment plans (before) | 52 (53) | 1 (11) | 6 (6) |
+| Instalments due each month, R$ | 8,138.90 | 1,395.73 (was 3,305.74) | 3,406.32 |
+| Instalments still to pay, R$ | 46,535.75 | 2,791.46 (was 6,354.30) | 7,204.30 |
+| All recurring commitments a month, R$ | 10,523.46 | 9,551.98 (was 11,461.99) | 12,968.26 |
+
+[data: analyses/u<N>.md#Recurring commitments]
+
 ### Privacy
 - **Scan (counts only):** `docs/research/scripts/inc3_scan_analyses.py` checks the three files and the run outputs against all three users' customer_data. Round 1 added a check for name tokens from the rows the privacy filter treats as a person or a withheld name. Results per file (U1, U2, U3): customer_data values 1, 0, 2; customer_data name tokens 0, 0, 0; person-row tokens 3, 3, 3; ids 0; CPF shapes 0; CNPJ shapes 0. The value hits are enum codes (a products or services type and the generic "other"), not personal values. The 3 person-row tokens are the same three common English words in each file (card and category vocabulary), not names [data: docs/research/scripts/inc3_scan_analyses.py, 2026-12-14] [inference].
 - **Gate on the analyses:** expected to fail, as before round 1: check 3 matches category vocabulary and merchant names, which D-008 allows. The builder did not re-run it on the analyses in round 1.
 - **Prompts:** the prose prompts hold definitions and facts only. A test checks that no descriptor, name, pseudonym or CPF is in them [doc: ../prototype/tests/test_report.py].
 
 ### Tests
-92 tests, all passing (85 before round 1, plus 7) [data: unittest run, 2026-12-14]. The new tests cover:
+94 tests, all passing (85 before round 1, 7 added in round 1, 2 in round 2) [data: unittest run, 2026-12-15]. Round 2 added a whole plan billed at once (0 open plans) and a plan split by cents (one plan). The round-1 tests cover:
 - zero and not-measured facts never sent, written by code, and no call when every fact is zero (fix 1);
 - every fact needs a definition, the definitions are in the prompt, and a field name in a reply makes it ask again (fix 2);
 - the summary ends with the code uncertainty sentence; no person-to-person label in the outflow table; the inflow table exists; the people rows add up to the all-people row (fixes 3 and 4);
@@ -62,6 +73,8 @@ The zero-amount instalment filter has no test of its own.
 - Before round 1, the restatement table (ledger totals) and the headline (after corrections) differed by the U1 spread correction (R$162.35 a month). With the demonstrations left out, they agree. The report now says the restatement table is before corrections and the headline after.
 
 ## Unresolved
+- **The round-2 fixes had no third review round** (the protocol allows two; another needs the owner's OK). The U2 instalment figures equal the critic's independent estimates. The U3 loan join was checked only by its builder.
+- **One awkward phrase** in the U3 summary: the model wrote the negative net twice ("R$-388319.65 (written as -388319.65)"). The number is right; fixing the wording needs a prompt change that rewrites every paragraph.
 - **The number check sees digits, not meaning.** Spelled-out numbers ("Four months") are not checked. In the U1 paragraphs, the spelled numbers matched the facts [inference: builder read of the U1 paragraphs].
 - **The gate cannot pass** files that keep merchant names (D-008); the judgment above is manual.
 - **The recurring thresholds** (3 of 6 months, within 20%) are the builder's choice, not validated against labelled data [inference].
@@ -87,3 +100,9 @@ The zero-amount instalment filter has no test of its own.
 | 1 (critic) | "All three runs gave the same sha256" was not what happened | minor | Measurements now state which runs match and why the sha256 changed |
 | 1 (critic) | People rows vs people facts | minor | Facts and table both come from the same rows; all-people row; test added |
 | 1 (builder) | A cache-key prefix was CPF-shaped in two files | minor | Key shown in groups of 4; scan 0 CPF shapes |
+| 2 (verifier) | All checks pass: 92 tests, 0-call identical re-runs, totals and appendix recomputed, privacy scans | — | EXIT yes |
+| 2 (critic) | The five round-1 majors | — | fix confirmed |
+| 2 (critic) | Fully billed card plans counted as open, and plans split by cents: U2 instalment figures about twice too high | major | Plan identity and open rule changed; 2 tests; analyses regenerated. EXIT no at the time; not re-reviewed |
+| 2 (critic) | Fixed-debit total read as a per-payee amount; unknown value could be read as money in only | minor | Fact renamed, definitions changed, paragraphs regenerated |
+| 2 (critic) | Headline trace text, grammar, a dead definition | minor | Fixed |
+| 2 (critic) | U3 loan shows 0.00 in 2026-08 | open question | Detection split: that instalment is only in the credit-operations data; now joined (6 of 6 months) |

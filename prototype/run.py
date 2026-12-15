@@ -16,7 +16,7 @@ Outputs (git-ignored, D-008):
   runs/u<N>/cut-<date>/ledger.json      canonical JSON (sorted keys); no timestamps
   runs/u<N>/cut-<date>/analysis.json    category x month, unknown share, and the decision behind every row
   runs/u<N>/metrics.json                flips, cost vs change, unknown share, warm and cold determinism
-  runs/model_budget.json                running total of real calls and reported cost (hard stop: 200 calls, US$5)
+  runs/model_budget.json                running total of real calls and reported cost (hard stop: 300 calls, US$5)
   runs/u<N>/cut-<date>/index.html       static view (views.py)
   runs/u<N>/cut-<date>/ledger_meta.json build time and wall time (the only timestamps)
   runs/u<N>/ledger.jsonl                one record per run: totals, new rows, model calls, tokens, cost, wall time
