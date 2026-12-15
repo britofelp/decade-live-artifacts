@@ -350,3 +350,13 @@ def test_every_paid_result_names_the_commit_it_ran_on(
         assert json.loads(path.read_text())["code"] == ["abc"]
     for path in (folder / "run-2").glob("steps/*/step.json"):
         assert json.loads(path.read_text())["code"] == "abc"
+
+
+def test_the_ai_engines_are_not_told_that_a_request_starts_on_the_day_it_was_given() -> None:
+    import engines
+
+    asked = [{"id": "1", "given": "2026-02-28", "text": "Mude isto"}]
+    assert engines.request_text(asked) == (
+        "\n\nRequests from the person, in the order given, all still in force:\n"
+        "1. (given on 2026-02-28) Mude isto"
+    )

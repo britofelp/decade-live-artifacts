@@ -191,7 +191,7 @@ def pick_requests(rows, cut):
 def request_text(reqs):
     """reqs: id, text, and "given", the day, when it is not the first cut of this comparison."""
     if any("given" in r for r in reqs):
-        return "\n\nRequests from the person, each valid from the day it was given:\n" + "\n".join(
+        return "\n\nRequests from the person, in the order given, all still in force:\n" + "\n".join(
             "%s. (given on %s) %s" % (r["id"], r["given"], r["text"]) for r in reqs)
     return "\n\nRequests from the person, given on %s and valid from then on:\n%s" % (
         FIRST, "\n".join("%s. %s" % (r["id"], r["text"]) for r in reqs))
