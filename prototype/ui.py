@@ -551,7 +551,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     client = None
     if a.model == "claude":
-        client = ClaudeCodeClient(os.path.join(a.runs_root, "model_budget.json"))  # shared limit: 300 calls, US$5
+        client = ClaudeCodeClient(os.path.join(a.runs_root, "model_budget.json"))  # shared limit: 900 calls, US$12
     elif a.model.startswith("fake:"):
         client = FakeClient(a.model[5:])
     elif a.model != "none":
