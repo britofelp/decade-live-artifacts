@@ -53,7 +53,7 @@ Before the real runs, it was tried on a scratch copy in which the fakes had real
 
 **Order of the page, changed on 2026-12-15.** The benchmark's main result used to come fifth, after the older comparison.
 - **Both runs are in the first table.** This project's figures there are from its first run, with the second beside them. No engine is marked as the best.
-- **Folded at first, each with one line that says what is inside:** every measure, requests in both runs, the larger model, the two prompts, and the 42 cases in three groups. A link or a suggested question opens what it points to.
+- **Folded at first, each with one line that says what is inside:** every measure, requests in both runs, the larger model, the two prompts, the 42 cases in three groups, the scorecards of the earlier comparison, the request cards, the months measured, the details of the engines, and in side by side the categories where both engines agree, with their count. A link or a suggested question opens what it points to.
 - **The benchmark measured the version before its own lessons.** The page says that the faults were corrected later and that nothing was run again.
 
 ### The live test
