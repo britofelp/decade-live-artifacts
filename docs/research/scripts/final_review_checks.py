@@ -117,6 +117,5 @@ for u in (1, 2, 3):
 
     for line in open(os.path.join(root, "ledger.jsonl"), encoding="utf-8"):
         r = json.loads(line)
-        if sum(r["model_calls"].values()) and r["mode"] == "all-cuts":
-            print("  paid run %s: %d calls, US$%.4f, unknown %s" % (r["cut"], sum(r["model_calls"].values()),
-                                                                    r["cost_usd"], pc(r["unknown"]["value_share"], 1)))
+        if sum(r["model_calls"].values()):
+            print("  first run of %s: %d calls, US$%.4f" % (r["cut"], sum(r["model_calls"].values()), r["cost_usd"]))

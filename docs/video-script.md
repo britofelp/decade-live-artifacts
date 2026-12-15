@@ -1,9 +1,10 @@
-# Video script (about 7 minutes)
+# Video script (about 7 and a half minutes)
 
 How to use it: read the plain text aloud. **Show** lines say what is on screen. **[YOUR WORDS]** marks a spot where only you can say what is true; write your own line or cut it.
 
 Before recording:
-- Run this once, so the live re-run has stored decisions to use (about US$0.10): `python3 prototype/run.py --user 1 --all-cuts --model claude --runs-root runs/video`
+- Run this once, so the live re-run has stored decisions to use (about US$0.10): `python3 prototype/run.py --user 1 --all-cuts --model claude --runs-root runs/video | tee runs/video-first-run.txt`
+- Check the October line in that output: `grep 2025-10-31 runs/video-first-run.txt`. In the measured run it was 2 model calls and US$0.012. **A freshly made demo store may show slightly different first-run numbers**, because the model is asked again. Say the numbers on your screen. If that month shows 0 calls, pick another month that shows calls.
 - Run the correction commands in step 5 of the README up to the `--correct` line, and stop there.
 - Keep `data/` and the database files off screen. Traces and reports mask people, but show merchants.
 
@@ -16,7 +17,7 @@ Before recording:
 | 4:05 | Demo |
 | 5:25 | Results |
 | 6:15 | Weak spots |
-| 6:55 | Close |
+| 7:10 | Close |
 
 ## 0:00 What it is
 
@@ -76,11 +77,17 @@ Five: sending people's names to the model to get better labels. The labels would
 
 ## 4:05 Demo
 
-**Show:** the terminal.
+**Show:** the terminal, with the first-run line for October.
 
-`python3 prototype/run.py --user 1 --cut 2026-08-31 --model claude --runs-root runs/video`
+`grep 2025-10-31 runs/video-first-run.txt`
 
-This is the last month for the first user, run again with the model switched on. Look at the model calls: zero. Nothing is new, so there's nothing to ask.
+This is October for the first user, the first time it ran. It had payees the system hadn't seen, so it asked the model twice, and it cost about one cent.
+
+**Show:** the same month, run again now. Keep both lines on screen.
+
+`python3 prototype/run.py --user 1 --cut 2025-10-31 --model claude --runs-root runs/video`
+
+Same month, with the model still switched on. Look at the model calls: zero. Every answer is already stored, so there's nothing to ask.
 
 **Show:** the correction, already typed in, then the loop from step 5 of the README.
 
@@ -98,9 +105,9 @@ The report works the same way. Every row in a table has a trace like this one.
 
 **Show:** the "What was measured" table in `README.md`.
 
-Labelling thirteen months, one month at a time, cost between eight and ten cents of a dollar per user. Re-running a month costs zero. And in the last month, the first user had 315 new transactions and still cost nothing, because no new payee needed the model.
+Labelling thirteen months, one month at a time, cost between eight and ten cents of a dollar per user. Re-running a month costs zero. And in the last month, the first user had 92 new transactions and still cost nothing, because no new payee needed the model.
 
-When I emptied the store and asked the model twice from scratch, it disagreed with itself on up to 6.9 percent of the money. That's the drift the stored decisions prevent. With them, no label flipped on its own.
+When I emptied the store and asked the model twice from scratch, it disagreed with itself on up to 6.9 percent of the money. Most of that is one payee. Three transfers, and one run called them transport while the other called them trips. That's the drift the stored decisions prevent. With them, no label flipped on its own.
 
 I also tried eight example corrections. All eight still held three months later. A script picked those examples, not a real person.
 
@@ -108,15 +115,19 @@ I also tried eight example corrections. All eight still held three months later.
 
 **Show:** the "Known limits" section in `README.md`.
 
-The biggest one: for the second user, 28 percent of the money is unknown. I think withheld names are the main reason, but I haven't measured it.
+The biggest one: for the second user, this analysis explains very little. 28 percent of the money is labelled unknown. But that counts moves between their own accounts. Leave those out, add the transfers to people, where the bank doesn't say why, and about 97 percent of the money has no explanation. For the third user it's about 86.
 
-Second, I don't have an accuracy number. Stable isn't the same as correct. The next step would be to label a sample by hand and measure against it.
+Part of that is easy to fix. One payee holds two thirds of the second user's unknown money. One answer from the person would take unknown from 28 percent to under 10. So the report now lists the five answers that would explain the most.
+
+About three quarters of that unknown money is on rows where I withheld the name. The two go together, but I haven't shown that one causes the other.
+
+Second, I don't have an accuracy number. Stable isn't the same as correct. And once something is stored as unknown, the model is never asked again. The next step would be to label a sample by hand and measure against it.
 
 Third, some corrections would beat this design. It can't split one payment in two, and it can't undo a spread yet.
 
 And one mistake. The first user's own name got past my privacy filter, because it looked like a company name. It went out five times, only to Anthropic. I fixed the filter and blanked the stored prompts.
 
-## 6:55 Close
+## 7:10 Close
 
 So that's my position: use the model for judgment, write the judgment down, and let code do everything else. It stays cheap, it stays put, and you can check it.
 
@@ -128,4 +139,5 @@ Thanks for watching.
 
 - Cost, cold check, flips, unknown share, the 188 purchases (R$30,983.79) and the name incident: [increment 2](build/2026-12-14-increment-2-judgment.md)
 - The eight corrections, three cuts later: [increment 3](build/2026-12-14-increment-3-analyses.md)
+- The unexplained shares, the 92 new transactions, the one payee behind most of the 6.9 percent, and the October first run: `docs/research/scripts/final_review_checks.py`
 - The rejected paths: [video-log.md](video-log.md)

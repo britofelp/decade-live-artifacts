@@ -10,7 +10,7 @@ It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31)
 | Re-running a month with nothing new | 0 calls, US$0, byte-identical output |
 | Settled labels that changed without new data or a correction | 0 |
 | Example corrections still holding three months later | 8 of 8 |
-| Weakest result | 28.2% of U2's money is labelled `unknown` |
+| Weakest result | U2's analysis explains very little: leaving out moves between their own accounts, 96.5% of the money is either `unknown` or went to or from people for no stated reason. Five answers from the person would settle 94% of the unknown part |
 
 **The three analyses:** [U1](analyses/u1.md), [U2](analyses/u2.md), [U3](analyses/u3.md). Names of people are masked.
 
@@ -42,7 +42,7 @@ You need Python 3.9 or later. There is nothing to install. Run everything from t
 **1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
 
 ```sh
-(cd prototype && python3 -m unittest discover -s tests)     # 95 tests, about 90 seconds
+(cd prototype && python3 -m unittest discover -s tests)     # 103 tests, about 90 seconds
 
 python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
   --all-cuts --model fake:prototype/tests/fixtures/model_replies.json
@@ -124,7 +124,7 @@ And the task requirements:
 
 - **It runs, and takes a position:** use the model for judgment and code for everything repeated.
 - **Each run takes in new data and updates the analysis.** A run asks the server only for recent data, with a few days of overlap.
-- **Ambiguous transactions get a policy.** If neither model is confident, the label is `unknown`, and the report shows how much money that covers. Money sent to people is listed apart, as "purpose not stated".
+- **Ambiguous transactions get a policy.** If neither model is confident, the label is `unknown`, and the report shows how much money that covers and which five answers would explain the most. Money sent to people is listed apart, as "purpose not stated".
 - **Corrections arrive as text or as a command** and are not repeated by the person.
 - **Time is simulated** with 13 monthly cuts per user.
 
@@ -134,25 +134,30 @@ Costs are the list price Claude Code reports per call, including its own overhea
 
 | | U1 | U2 | U3 |
 |---|---|---|---|
-| Transactions at the last cut | 3,617 | 1,836 | 4,025 |
+| Transactions counted at the last cut | 3,356 | 1,781 | 3,218 |
 | **First run, whole history at once** | 5 calls, US$0.063 | 4 calls, US$0.066 | 5 calls, US$0.057 |
 | **First run, month by month** (13 cuts) | 24 calls, US$0.097 | 26 calls, US$0.101 | 21 calls, US$0.082 |
 | Most expensive month | US$0.012 | US$0.015 | US$0.024 |
-| Last month (new transactions / cost) | 315 / US$0 | 63 / US$0.004 | 343 / US$0 |
+| Last month (new counted transactions / cost) | 92 / US$0 | 35 / US$0.004 | 219 / US$0 |
 | **Re-run of a month** | 0 calls | 0 calls | 0 calls |
 | Report paragraphs, first run / re-run | US$0.011 / US$0 | US$0.011 / US$0 | US$0.011 / US$0 |
 | **Warm check** (same stored decisions) | identical | identical | identical |
-| **Cold check** (store emptied, model asked again): rows labelled differently | 24 of 3,329 | 40 of 1,673 | 11 of 3,806 |
+| **Cold check** (two runs, each from an empty store, against each other): rows labelled differently | 24 of 3,329 | 40 of 1,673 | 11 of 3,806 |
 | Cold check: share of money labelled differently | 6.9% | 0.5% | 0.3% |
+| Each cold run against the stored labels: share of money labelled differently | 10.9% and 4.5% | 0.8% and 1.1% | 1.5% and 1.2% |
 | **Flips** between months | 0 | 0 | 0 |
 | **Unknown**, share of money | 2.1% | 28.2% | 8.4% |
 | To or from people, purpose not stated, share of money | 10.6% | 36.3% | 34.0% |
+| **Unexplained, excluding internal moves** (the two rows above, as a share of money that is not a move between the person's own accounts) | 21.7% | 96.5% | 86.4% |
 
 How to read it:
 
-- **Cost follows what is new.** The last month added 315 transactions for U1 and cost nothing, because no new payee needed the model.
-- **The cold check shows what storing decisions buys.** Asked twice from scratch, the model moves up to 6.9% of a user's money to another label. With stored decisions, nothing moves.
+- **Cost follows what is new.** The last month added 92 counted transactions for U1 and cost nothing, because no new payee needed the model.
+- **Counted** leaves out pending rows, duplicates and rows that mirror another one, such as a card bill payment. The bank sent more records than that: 3,617, 1,836 and 4,025 in all, and 315, 63 and 343 in the last month.
+- **The cold check shows what storing decisions buys.** Asked twice from scratch, the model gives up to 6.9% of a user's money a different label the second time. With stored decisions, nothing moves.
+- **One payee explains most of that 6.9%.** Three transfers to the same payee are 60% of the disputed money and 86% of U1's transport category. One cold run put them under trips. The other, like the report, called them transport.
 - **Zero flips is by design**, since decisions are replayed. U3 had one label change, on an item that also received a new transaction.
+- **Most of U2 and U3 is unexplained.** Unknown alone is 3.6%, 42.3% and 17.1% of the money that is not an internal move. Transfers to or from people are 18.1%, 54.3% and 69.2%. The bank names the person but not the reason.
 - **Warm checks on all three users used a fake model** that counts calls: one in the first run, none in the second. The check with Claude, on U1, had nothing new to ask.
 
 Sources: [increment 2](docs/build/2026-12-14-increment-2-judgment.md) (labels, cost, stability), [increment 3](docs/build/2026-12-14-increment-3-analyses.md) (report). The per-run records are in `runs/`, which is not committed.
@@ -203,11 +208,14 @@ The design makes this possible because judgment is data. Each decision is a stor
 
 ## Known limits
 
-- **U2 is 28.2% unknown.** Withheld names are the likely main cause, but I have not measured that.
+- **U2's and U3's analyses explain little.** Leaving out internal moves, 96.5% of U2's money and 86.4% of U3's has no stated purpose (21.7% for U1). Part of it is `unknown`, and the other part moved to or from people.
+- **A few answers would fix most of the unknown part.** One payee holds 65.8% of U2's unknown value: answering that one question takes U2 from 28.2% unknown to 9.7%. Five answers would take U1 from 2.1% to 0.7%, U2 to 1.6% and U3 from 8.4% to 1.5%. Each report lists its five, with the command to run. Transfers to people need their own answers, one person at a time.
+- **Unknown money and withheld names go together.** Rows whose name was withheld hold 62.6% (U1), 76.6% (U2) and 75.4% (U3) of the unknown value. That is an association, not a proven cause. I have not tested whether sending the names would settle them.
+- **A stored `unknown` is never asked again**, even when later months add evidence. A stored label changes in only two ways: the person corrects it, or the bank marks that payee as the account holder, which makes it a move between own accounts.
 - **No accuracy figure.** Nobody has labelled a sample to compare against.
 - **The cold check is one sample per user.** It starts at the last cut, and a first sync reaches back only 12 months, so it misses some rows from the first month (27 for U1, 108 for U2, 39 for U3). U3's check also ran before a later fix to duplicate counting.
 - **Totals of past months can move.** The largest change at one cut was R$202,111.76 (U3). The report lists these changes, but does not mark recent months as provisional.
-- **The last fixes to the report were not reviewed again.** They corrected the card instalment figures. The tests pass and the U2 figures match the reviewer's estimate.
+- **The last fixes were not reviewed again.** They answer the [final review](docs/verification/2026-12-15-submission.md): the list of answers, the shares above, the cold-check wording, instalment plans whose date moves each month, and traces for loan and exchange rows. The tests pass, and no total in the three analyses changed.
 - **Paragraph checks cover digits, not meaning.** A correct number described wrongly would pass.
 - **Updates come only from dates inside one export**, such as pending rows that post later. No bank edit or deletion was simulated.
 - **The trace commands printed in `analyses/` need the original `runs/` folder**, which is not committed. Your own run prints its own, and a few labels may differ, as in the cold check.
