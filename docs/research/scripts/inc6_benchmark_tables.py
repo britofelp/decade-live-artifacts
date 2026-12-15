@@ -1,7 +1,8 @@
 """The tables of docs/evaluation.md, from the saved results. No model, no judgment.
 
-    python3 docs/research/scripts/inc6_benchmark_tables.py <runs/benchmark>
+    python3 docs/research/scripts/inc6_benchmark_tables.py benchmark/results/main
 
+It reads the packed results (inc9_commit_results.py) or a folder benchmark/run.py wrote.
 Counts are added over cases and runs; each percentage shows them, and the lowest and highest run
 where there are several. An engine's unanswered checks (its step failed) are listed, not scored.
 """
@@ -22,7 +23,22 @@ SONNET = [("regenerate", "claude-sonnet"), ("ai_code", "claude-sonnet")]
 PARTS = {"a": "provided users", "b": "invented users' months", "c": "requests"}
 
 
+def packed(root, engine, model):
+    """The lines of the engine's packed file, or None. Sonnet's are beside the main ones."""
+    main_ = os.path.basename(os.path.normpath(root)) == "main"
+    if "sonnet" in model:
+        root = os.path.join(root, "..", "sonnet") if main_ else os.path.join(root, "none")
+    path = os.path.join(root, engine + ".jsonl")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
 def load(root, engine, model):
+    lines = packed(root, engine, model)
+    if lines:
+        return lines[1:]
     paths = sorted(glob.glob(os.path.join(root, engine, model, "run-*", "results", "*.json")))
     return [json.load(open(p, encoding="utf-8")) for p in paths]
 
@@ -91,6 +107,8 @@ def costs(root, columns):
     for engine, model, _ in columns:
         where = os.path.join(root, engine, model, "run-*", "steps", "*", "calls")
         t = paid.total([r for f in glob.glob(where) for r in paid.records(f)])
+        for spent in (packed(root, engine, model) or [{"paid_by_run": {}}])[0]["paid_by_run"].values():
+            t = {k: t[k] + v for k, v in spent.items()}
         cells.append("%d calls, %.2fM in, %.2fM out, US$%.2f, %d timeouts" % (
             t["calls"], t["tokens_in"] / 1e6, t["tokens_out"] / 1e6, t["cost_usd"], t["timeouts"]))  # fmt: skip
     row("everything paid for", cells)

@@ -4,8 +4,8 @@ Nothing here opens a person's copy of the store. Every figure is read from a sav
   engine_results.json       the five engines on the owner's data (engines.load)
   engine_first_prompt.json  the first wording of the "AI redoes everything" prompt
                             (written by docs/research/scripts/inc7_first_prompt.py)
-  benchmark/cases           cases with known answers, and runs/benchmark for what each engine did on
-                            them (format: benchmark/contract.py, benchmark/run.py)
+  benchmark/cases           cases with known answers, and benchmark/results for what each
+                            engine did on them (format: benchmark/contract.py, benchmark/run.py)
 A figure that is missing stays missing: status "not run" and the reason, never a zero.
 
 route() sends a message typed on the opening page to the product or to a section here. It looks
@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import datetime
 import glob
-import importlib.util
 import json
 import os
 import re
@@ -32,10 +31,12 @@ import engines
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIRST_PROMPT = os.path.join(HERE, "engine_first_prompt.json")
 BENCH = os.path.join(os.path.dirname(HERE), "benchmark")
-BENCH_RUNS = os.path.join(os.path.dirname(HERE), "runs", "benchmark")
-# results kept beside the main ones, one folder each: the AI engines' request cases before the
-# adapter's wording was corrected, and our two engines' with the corrected name lookup
-BESIDE = {"before_wording_fix": "benchmark-replaced", "after_names_fix": "benchmark-second"}
+# packed from runs/ by docs/research/scripts/inc9_commit_results.py: <set>/<engine>.jsonl
+BENCH_RESULTS = os.path.join(BENCH, "results")
+# results kept beside the main ones, one folder each: the AI engines on a larger model, their
+# request cases before the adapter's wording was corrected, and our two engines' with the corrected
+# name lookup
+BESIDE = {"sonnet": "sonnet", "before_wording_fix": "replaced", "after_names_fix": "second"}
 OURS = "ours"
 
 Json = dict[str, Any]
@@ -108,20 +109,6 @@ def read(path: str) -> Any:
         return json.load(f)
 
 
-def opening_name(bench: str) -> Callable[[Json, int, bool], str] | None:
-    """benchmark/run.py's name for the folder of a step. Results do not say which step was which."""
-    spec = importlib.util.spec_from_file_location("benchmark_run", os.path.join(bench, "run.py"))
-    if spec is None or spec.loader is None:
-        return None
-    module = importlib.util.module_from_spec(spec)
-    try:
-        spec.loader.exec_module(module)
-    except (OSError, ImportError):
-        return None
-    name: Callable[[Json, int, bool], str] = module.opening
-    return name
-
-
 def shown_case(case: Json) -> Json:
     """The case without row ids: lists of rows become how many there are."""
     checks = []
@@ -145,30 +132,6 @@ def shown_case(case: Json) -> Json:
         checks.append(line)
     keep = ("id", "title", "part", "bucket", "user", "why", "unsure", "steps")
     return dict({k: case[k] for k in keep if k in case}, expect=checks)
-
-
-def answers(case: Json, base: str, name: Callable[[Json, int, bool], str]) -> Json:
-    """{step: {opening, totals, outcome, views}}: what an engine answered where the case has totals
-    or a request. No row and no message from the engine: those may name people."""
-    out: Json = {}
-    asked = {e["at"] for e in case["expect"] if e["check"] in ("totals", "request")}
-    views = {s for e in case["expect"] for s in e.get("effects", {})}
-    for n, step in enumerate(case["steps"]):
-        folder = name(case, n, False)
-        path = os.path.join(base, "steps", folder, "step.json")
-        if step["id"] not in asked | views or not os.path.exists(path):
-            continue
-        made = read(path)
-        if made["status"] != "ok":
-            continue
-        o = made["output"]
-        out[step["id"]] = {
-            "opening": folder,
-            "totals": {"%s|%s" % (x["month"], x["direction"]): x["cents"] for x in o["totals"]},
-            "outcome": (o.get("request") or {}).get("outcome"),
-            "views": {x["request_id"]: x["values"] for x in o.get("views") or []},
-        }
-    return out
 
 
 def pooled(results: list[Json]) -> Json:
@@ -196,26 +159,25 @@ def pooled(results: list[Json]) -> Json:
     return out
 
 
-def engine_results(
-    folder: str, model: str, by_id: Json, name: Callable[[Json, int, bool], str] | None
-) -> Json | None:
-    """One engine on one model: its runs, pooled counts and case results, or None."""
+def engine_results(path: str, by_id: Json) -> Json | None:
+    """One packed file: its model, runs, pooled counts and case results, or None."""
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        about, *lines = map(json.loads, f)
     found: Json = {}
-    for path in sorted(glob.glob(os.path.join(folder, model, "run-*", "results", "*.json"))):
-        result, base = read(path), os.path.dirname(os.path.dirname(path))
-        if result["case"] not in by_id:
-            continue
-        one = {k: result[k] for k in ("status", "why", "measures", "bucket", "steps")}
-        one["run"] = str(result["run"])
-        case = by_id[result["case"]]
-        one["answers"] = answers(case, base, name) if name else {}
-        found.setdefault(result["case"], {})[one["run"]] = one
+    keep = ("status", "why", "measures", "bucket", "steps", "answers")
+    for result in lines:
+        if result["case"] in by_id:
+            one = {k: result[k] for k in keep}
+            one["run"] = str(result["run"])
+            found.setdefault(result["case"], {})[one["run"]] = one
     if not found:
         return None
     every = [r for runs_ in found.values() for r in runs_.values()]
     numbers = sorted({r["run"] for r in every}, key=int)
     return {
-        "model": model,
+        "model": about["model"],
         "runs": numbers,
         "pooled": pooled(every),
         "by_run": {n: pooled([r for r in every if r["run"] == n]) for n in numbers},
@@ -223,27 +185,24 @@ def engine_results(
     }
 
 
-def benchmark(bench: str = BENCH, runs: str = BENCH_RUNS) -> Json:
+def benchmark(bench: str = BENCH, results: str = BENCH_RESULTS) -> Json:
     """The cases, and for each engine that ran: its model, runs, pooled counts and case results.
     Only this project's engines count: the benchmark also has fakes that test its own scoring.
-    "beside": {engine: {"sonnet" | a key of BESIDE: the same}}, results the page must not mix in."""
+    "beside": {engine: {a key of BESIDE: the same}}, results the page must not mix in."""
     cases = [read(p) for p in sorted(glob.glob(os.path.join(bench, "cases", "*.json")))]
     out: Json = {"cases": [shown_case(c) for c in cases], "engines": {}, "other": [], "beside": {}}
     by_id = {c["id"]: c for c in cases}
-    name = opening_name(bench) if cases else None
-    for folder in sorted(glob.glob(os.path.join(runs, "*", ""))):
-        engine = os.path.basename(os.path.dirname(folder))
-        model = next((m for m in ("claude", "none") if os.path.isdir(folder + m)), None)
-        if engine not in engines.ENGINES or model is None:
+    for path in sorted(glob.glob(os.path.join(results, "main", "*.jsonl"))):
+        file = os.path.basename(path)
+        engine, made = file[: -len(".jsonl")], engine_results(path, by_id)
+        if engine not in engines.ENGINES or (made and made["model"] not in ("claude", "none")):
             out["other"].append(engine)
             continue
-        made = engine_results(folder, model, by_id, name)
         if made:
             out["engines"][engine] = made
-        beside = {"sonnet": engine_results(folder, "claude-sonnet", by_id, name)}
-        for key, other in BESIDE.items():
-            there = os.path.join(os.path.dirname(os.path.abspath(runs)), other, engine, "")
-            beside[key] = engine_results(there, model, by_id, name)
+        beside = {
+            k: engine_results(os.path.join(results, d, file), by_id) for k, d in BESIDE.items()
+        }
         beside = {key: value for key, value in beside.items() if value}
         if beside:
             out["beside"][engine] = beside

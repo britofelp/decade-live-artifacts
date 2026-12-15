@@ -9,7 +9,7 @@
 ## What was measured
 42 cases: 16 on the three provided users, 13 on months of three invented users, and 13 that ask for a change or a figure. The answers were written and locked before any engine ran. Plain code scores them; no model judges anything. There is no overall score.
 
-The invented months ran three times with each engine that uses a model, and everything else once. Both AI engines (`regenerate`, `ai_code`) used Haiku. They also ran the invented months once on Sonnet. `ours` and `resolve_once` use Haiku, and Sonnet where Haiku is unsure. The request cases of four engines ran twice, for the reasons given below. In all: 388 calls and US$2.63. Every case run finished, and no call timed out [data: runs/benchmark, runs/benchmark-replaced, runs/benchmark-second; script: docs/research/scripts/inc6_benchmark_tables.py].
+The invented months ran three times with each engine that uses a model, and everything else once. Both AI engines (`regenerate`, `ai_code`) used Haiku. They also ran the invented months once on Sonnet. `ours` and `resolve_once` use Haiku, and Sonnet where Haiku is unsure. The request cases of four engines ran twice, for the reasons given below. In all: 388 calls and US$2.63. Every case run finished, and no call timed out [data: benchmark/results/main, sonnet, replaced, second; script: docs/research/scripts/inc6_benchmark_tables.py].
 
 **In short**
 - **Requests: ours loses.** It carried out 7 of 17, and 8 after its name lookup was corrected. Code written by the model carried out 12, and the model redoing everything 10.

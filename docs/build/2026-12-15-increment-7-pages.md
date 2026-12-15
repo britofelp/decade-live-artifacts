@@ -35,7 +35,7 @@ Three kinds of gap are kept apart: "Not run", "Not measured", and a real zero. A
 The first wording's results existed only in increment 5's text. `docs/research/scripts/inc7_first_prompt.py` replays its stored replies, with no model call, and saves the counts in `prototype/engine_first_prompt.json`. A reply is accepted only if its hash matches the old wording and the same rows. The figures agree with increment 5. June's requests were never run with that wording, and May gave no complete analysis.
 
 ### The benchmark section
-It follows `benchmark/README.md`, `contract.py` and `scoring.py`, and reads the cases from `benchmark/cases/` and results from `runs/benchmark/`.
+It follows `benchmark/README.md`, `contract.py` and `scoring.py`, and reads the cases from `benchmark/cases/` and results from `benchmark/results/`.
 
 - Measures stay apart, by group (ordinary, sad, edge), with counts and the lowest and highest run.
 - Each case opens to what the engine gets, what is expected, and what each engine did.
@@ -45,7 +45,7 @@ It follows `benchmark/README.md`, `contract.py` and `scoring.py`, and reads the 
 - **Where this project's engine loses comes first,** before where it holds up, in the same size [doc: ../evaluation.md#where-ours-loses].
 - **Results kept apart are never added up.** The main table has the corrected results of the AI engines, and the first run of `ours` and `resolve_once`. A second table puts both results of each engine side by side, with the reason for each repeat. A third puts Sonnet beside Haiku, for the categories of the invented months only.
 - **The request results of increment 5 carry a label:** the AI engines had been told something nobody asked for, so their figures may be too low.
-- **The results are not in the repository.** `runs/` is ignored by git (D-008), so a fresh clone shows the cases and says that the benchmark has not run.
+- **The results are in the repository,** in `benchmark/results/`: 11 files, 0.56 MB. One JSONL file per engine and set of runs (`main`, `sonnet`, `replaced`, `second`), one line per run and case, in that order. Each line is the saved result, with what the engine answered where the case has totals or a request. Left out: the model's replies, prompts, rows and the engines' messages. `docs/research/scripts/inc9_commit_results.py <runs folder>` packs them and compares every line with the source: 16,973 figures, 0 problems; `--check` only compares. A result that is missing shows as "Not run", never as zero [doc: ../../prototype/tests/test_explore.py]. The comparison of increment 5 stays where it was, in `prototype/engine_results.json`.
 
 Checked with the real results on 2026-12-15: 229 states in each language, 13,176 different figures and texts, 0 problems. One request added on purpose to a copy of the second run was found.
 
