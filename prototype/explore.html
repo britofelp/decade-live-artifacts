@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules and AI judgment, compared</title>
+<link rel="stylesheet" href="/page.css" nonce="{{nonce}}">
+<style nonce="{{nonce}}">
+:root{--a:#4a62b5;--b:#c4605e}
+h3{font-size:16px;font-weight:600;margin:0}h4{font-size:14px;font-weight:600;margin:0}
+.intro{color:var(--soft);max-width:760px;margin:-8px 0 22px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}.box p{font-size:14px;color:var(--soft);margin-top:6px}
+.box table,.cmp{width:100%;table-layout:fixed}.box th,.box td,.cmp th,.cmp td{padding:7px 8px 7px 0;vertical-align:top;white-space:normal;overflow-wrap:anywhere}.box th:first-child{width:34%}
+.box tr>:last-child,.cmp tr>:last-child{padding-right:0}thead th{font-weight:400;color:var(--mute)}tbody th{font-weight:400;text-align:left}tr.us th,tr.us td{font-weight:600}
+td small,th small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.bar1{display:block;height:5px;border-radius:3px 0 0 3px;background:var(--a);min-width:1px;margin:4px 0 2px auto}.bar1.b{background:var(--b)}.bar1.us{background:var(--ink)}
+.nr{color:var(--mute);font-weight:400;font-size:12.5px;border-bottom:1px dashed #a39f97}
+.caveat{font-size:13px;color:var(--mute);margin-top:12px}.box p.caveat{font-size:13px;color:var(--mute);margin-top:12px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:18px}.filters label,.filters .lab{font-size:12.5px;color:var(--mute);display:block}.filters select{display:block;margin-top:3px;border:1px solid #b9b6b0;background:#fff;border-radius:8px;padding:6px 9px;font-size:14px;max-width:100%}.filters .seg{margin-top:3px}
+.scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-bottom:8px}
+.spec{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.spec button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:13px;color:var(--soft);display:flex;flex-direction:column;gap:5px}
+.spec button b{color:var(--ink);font-size:14.5px;line-height:1.3}.spec button:hover{border-color:#a39f97}.spec button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.box dl{margin:12px 0 0;font-size:14px}.box dt{color:var(--mute);font-size:12.5px;margin-top:10px}.box dd{margin:1px 0 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:var(--panel);border-radius:8px;padding:12px 14px;max-height:340px;overflow:auto;margin:10px 0 0}
+.key2{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cmp td:nth-child(n+2),.cmp th:nth-child(n+2){width:21%}.cmp .diff{background:#f3efe4}.cmp .diff td:first-child{box-shadow:inset 3px 0 0 #8a6d1a;padding-left:9px}.cmp .grp th{padding-top:18px;font-weight:600;color:var(--ink)}
+.oc{display:inline-flex;gap:5px;align-items:baseline;font-size:13px;text-align:left}.oc i{font-style:normal;font-weight:700}.oc.absorbed i{color:var(--greenink)}.oc.partly i{color:#8a6d1a}.oc.wrong i{color:#9c2f2c}.oc.refused i{color:var(--soft)}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}.ends ul,.box ul{margin:10px 0 0;padding:0;list-style:none}.ends li,.box li{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.ends li small{display:block;color:var(--soft);font-size:13px}
+.pool{table-layout:fixed;font-size:13.5px;min-width:760px;width:100%}.pool th,.pool td{vertical-align:top;white-space:normal;padding:7px 10px 7px 0}.pool th:first-child{width:23%}.pool .grp th{padding-top:18px;font-weight:600}
+.case{border-top:1px solid var(--line);padding:4px 0}.case summary{padding:8px 0}.case summary small{color:var(--mute);margin-left:8px;font-size:12.5px}.case .open{padding:2px 0 18px}.case p{font-size:14px;color:var(--soft);margin:0 0 8px}.case h4{margin:16px 0 4px}.plain{margin:0;padding:0;list-style:none;font-size:14px}.plain li{padding:3px 0}.cmp.did th{width:28%}.cmp.did td{text-align:left;width:72%}.did td small{display:inline;font-size:12px;margin-left:4px}.did td div>small:first-child{margin-left:0}.did td>div+div{margin-top:8px}
+.off{background:var(--panel);border-radius:12px;padding:18px 20px}.off ul{margin:8px 0 0;padding-left:20px;font-size:14.5px;color:var(--soft)}
+td.num2,.num2{font-variant-numeric:tabular-nums}.req td,.req th{text-align:left}
+@media(max-width:760px){.grid2,.ends{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:minmax(0,1fr)}.box{padding:15px 14px}.box table,.cmp{font-size:12.5px}.oc{font-size:12px}.cmp td:nth-child(n+2),.cmp th:nth-child(n+2){width:23%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar"><div class="brand">Rules and AI</div><span class="who"></span><button class="menubtn" id="menu" type="button" aria-expanded="false" aria-controls="side">Menu</button></div></header>
+<div class="shell">
+<aside class="side" id="side" aria-label="Panel">
+<div class="brand">Rules and AI</div><button class="x" id="shut" type="button" aria-label="Close menu">✕</button>
+<nav id="nav" aria-label="Sections"></nav>
+<div class="out"><a class="link" href="/app">Open the product (in Portuguese)</a><a class="link" href="/">Back to the start</a></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<main class="wrap" id="main"><section><h1>Rules and AI judgment, compared</h1><p class="lead" role="status">Loading the saved results…</p></section></main>
+</div>
+<script src="/page.js" nonce="{{nonce}}"></script>
+<script nonce="{{nonce}}">
+"use strict";
+// Every figure goes through V(), which reads it from the saved results and leaves its address on the element. The script
+// docs/research/scripts/inc7_explore_check.mjs reads those addresses back and compares each figure with the files.
+let D;
+const P = {bucket: "all", u: "U1", cut: null, month: null, pick: ["ours", "ai_code"]};
+const NAMES = {rules_only: "Rules only", resolve_once: "AI labels each payee once", ours: "This project", ai_code: "AI writes the code", regenerate: "AI redoes everything"};
+const ORDER = Object.keys(NAMES);  // from fixed rules to AI alone
+const EN = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const mEn = m => EN[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
+const money = v => { const n = Number(v); return (n < 0 ? "−" : "") + "R$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+const AS = {usd: v => v === 0 ? "US$0" : v < .001 ? "under US$0.001" : "US$" + v.toFixed(3), usd2: v => "US$" + v.toFixed(2), int: v => v.toLocaleString("en-US"), pct: v => (Math.round(+(1000 * v).toFixed(6)) / 10).toFixed(1) + "%", brl: money, text: String, month: mEn, len: v => String(v.length), cents: v => money(v / 100), num: String, zero: v => v.toLocaleString("en-US"), secs: v => Math.round(v) + "\u00a0seconds"};
+const get = path => path.split("/").reduce((x, k) => x === null || x === undefined ? undefined : x[k], D);
+function raw(path, as) {
+  const v = get(path);
+  if (v === undefined || v === null) return null;
+  return as.startsWith("count:") ? v.filter(r => r.outcome === as.slice(6)).length : as.startsWith("bucket:") ? v.filter(c => c.bucket === as.slice(7)).length : as === "len" ? v.length : v;
+}
+function V(path, as) {
+  const v = raw(path, as);
+  return v === null ? h("span", {class: "nr"}, "Not measured") : h("span", {class: "num2", "data-from": path, "data-as": as}, /^(count:|bucket:|len$)/.test(as) ? String(v) : AS[as](v));
+}
+const E = (e, u, c) => `results/engines/${e}/${u}/${c}`;
+const ran = p => get(p + "/status") === "measured";
+const month = c => V(`cuts/${D.cuts.indexOf(c)}`, "month");
+const notRun = () => h("span", {class: "nr"}, "Not run");
+const name = (e, i) => [i !== undefined && h("i", {class: "key2", "aria-hidden": "true", css: {background: i ? "var(--b)" : "var(--a)"}}), NAMES[e]];
+const pretty = l => l.replace(/_/g, " ");
+const section = (id, title, intro, ...kids) => h("section", {id}, h("div", {class: "head"}, h("h2", {}, title)), intro && h("p", {class: "intro"}, intro), ...kids);
+const caveat = (...t) => h("p", {class: "caveat"}, ...t);
+const redraw = () => { for (const f of live) f(); };
+const live = [];
+function part(draw) { const el = h("div", {}); const f = () => el.replaceChildren(...[draw()].flat(9).filter(Boolean)); live.push(f); f(); return el; }  // redrawn when a filter changes
+function seg(label, options, on, pick) {
+  return h("div", {}, h("span", {class: "lab"}, label), h("div", {class: "seg", role: "group", "aria-label": label}, options.map(([k, t]) => h("button", {type: "button", "aria-pressed": String(k === on), "data-k": label + k, onclick: () => { pick(k); redraw(); const b = document.querySelector(`[data-k="${CSS.escape(label + k)}"][data-at="${at}"]`); if (b) b.focus(); }}, t))));
+}
+let at = "";
+const filters = (where, ...kids) => { const row = h("div", {class: "filters"}, ...kids); for (const b of row.querySelectorAll("[data-k]")) { b.setAttribute("data-at", where); b.addEventListener("click", () => { at = where; }, true); } return row; };
+const userSeg = () => seg("User", ["U1", "U2", "U3"].map(u => [u, u]), P.u, k => { P.u = k; P.month = null; });
+const cutSeg = () => seg("Data up to", D.cuts.map(c => [c, month(c)]), P.cut, k => { P.cut = k; P.month = null; });
+const why = u => {  // the reasons given in the file for what this user's engines have not run
+  const R = {};
+  for (const e of ORDER) for (const c of D.cuts) if (!ran(E(e, u, c))) (R[get(E(e, u, c) + "/reason")] = R[get(E(e, u, c) + "/reason")] || []).push([e, c]);
+  return Object.entries(R).map(([r, l]) => caveat("Not run for ", u, ": ", [...new Set(l.map(x => NAMES[x[0]]))].join(", "), ". Reason on file: ", V(E(l[0][0], u, l[0][1]) + "/reason", "text"), "."));
+};
+
+// ---------------------------------------------------------------- what each figure is
+const MEASURE = {
+  cost: ["Cost of the update", "cost/cost_usd", "usd"], calls: ["Model calls", "cost/calls", "int"], unknown: ["Money left unknown", "unknown/value_share", "pct"],
+  sums: ["Category-months that differ from the sum of their own rows", "ledger/category_months_against_own_labels/totals_differing", "int"],
+  repeat: ["Category-months that differ when the same input runs twice", "same_input_twice/totals_differing", "int"],
+  closed: ["Closed months that moved when a new month arrived", "settled_months/closed_months_changed", "int"],
+  absorbed: ["Requests absorbed", "corrections/requests", "count:absorbed"]};
+function grid(measure, sub, first) {  // one row per engine, one column per month; the bar repeats the figure beside it
+  const [title, path, as] = MEASURE[measure], cells = [];
+  for (const e of ORDER) for (const c of D.cuts) if (ran(E(e, P.u, c))) cells.push(raw(`${E(e, P.u, c)}/${path}`, as));
+  const hi = Math.max(...cells.filter(x => x !== null), 0);
+  return h("table", {"aria-label": title}, h("thead", {}, h("tr", {}, h("th", {}, title), D.cuts.map(c => h("th", {scope: "col"}, EN[+c.slice(5, 7) - 1])))),
+    h("tbody", {}, ORDER.map(e => h("tr", {class: e === "ours" && "us"}, h("th", {scope: "row"}, NAMES[e]), D.cuts.map((c, i) => {
+      const p = E(e, P.u, c), v = ran(p) ? raw(`${p}/${path}`, as) : null;
+      if (!ran(p)) return h("td", {}, notRun());
+      if (first === false && i === 0) return h("td", {}, h("span", {class: "nr"}, "No earlier month"));
+      if (v === null || measure === "absorbed" && get(p + "/corrections/status") !== "measured") return h("td", {}, notRun());
+      return h("td", {}, V(`${p}/${path}`, as), v > 0 && h("i", {class: "bar1" + (e === "ours" ? " us" : ""), "aria-hidden": "true", "data-bar": `${p}/${path}`, "data-as": as, css: {width: 100 * v / hi + "%"}}), sub && h("small", {}, sub(p)));
+    })))));
+}
+
+// ---------------------------------------------------------------- the sections
+const PROPS = [["Cheap re-runs", "When a month of data arrives, updating the analysis should cost little."], ["Determinism", "The same data should give the same analysis, and a closed month should stay put."],
+  ["Flexibility", "The person can ask for something nobody planned, and it keeps holding in later months."], ["Verifiability", "Every figure can be followed back to the transactions behind it."]];
+function vQuestion() {
+  const ask = [["Which engine is cheapest to update?", "scorecard"], ["Do changes a person asks for still hold two months later?", "requests"], ["Where does this project's engine lose?", "breaks"], ["How much do two engines disagree on the same month?", "side-by-side"], ["What is missing from this comparison?", "limits"]];
+  return h("section", {id: "question"}, h("h1", {}, "Rules and AI judgment, compared"),
+    h("p", {class: "lead"}, "A cashflow analysis has to be read from raw bank data, kept up to date, and corrected by the person it is about. Some of that is arithmetic. Some of it is judgment: what was this payment for? This page compares five ways to split the work between fixed code and AI, on the same transactions."),
+    h("div", {class: "chips", role: "group", "aria-label": "Questions to start with"}, ask.map(([t, id]) => h("a", {class: "chip", href: "#" + id, css: {color: "inherit", textDecoration: "none"}}, t))),
+    h("h3", {css: {margin: "34px 0 12px"}}, "Four properties pull against each other"),
+    h("div", {class: "grid2"}, PROPS.map(([t, d]) => h("div", {class: "box"}, h("h3", {}, t), h("p", {}, d)))),
+    caveat("Read this first: the figures come from ", V("results/about/real_calls/calls", "int"), " model calls made on ", V("results/about/date", "text"), ". Both AI engines ran fully on one user only, with one or two runs each. They illustrate the differences; they are not rates."));
+}
+const ABOUT = {
+  rules_only: ["Fixed rules label what they recognise. No model at any point.", "Nothing but the rules.", "The person picks a typed command. Plain language cannot be read.", "To its rows, and to the rule that labelled each one."],
+  resolve_once: ["A model labels each payee once, from a fixed list of categories. Code does the rest.", "One label per payee.", "Only moving a payee to another category on the list.", "To its rows, then to the stored label and its reason."],
+  ours: ["Rules first, a model for what they leave, each decision stored. Code computes every figure.", "Every decision, with its reason, and every correction.", "Plain language becomes a typed correction the person confirms. It is replayed each month with no new call.", "To its rows, to the decision on each, and to the bank's reply."],
+  ai_code: ["A model writes one Python program from the field list and a sample. The same program runs again each month.", "The program.", "Asking for a new program with the request built in.", "To its rows. The reason is a line of generated code."],
+  regenerate: ["A model receives every transaction at every update and returns the whole analysis, sums included.", "Nothing.", "Adding the request to the prompt of every later run.", "To a label per payee. The total may not equal its rows."]};
+function detail(e, i) {
+  const [does, keeps, change, trace] = ABOUT[e];
+  return h("div", {class: "box"}, h("h3", {}, name(e, i)), h("dl", {}, [["What it does", does], ["What it keeps between months", keeps], ["What a request from the person means", change], ["How far a figure can be followed", trace]].map(([a, b]) => [h("dt", {}, a), h("dd", {}, b)]),
+    h("dt", {}, "Model used"), h("dd", {}, models(e)),
+    h("dt", {}, "Cost of each update, U1"), h("dd", {}, D.cuts.map((c, n) => [n > 0 && " · ", EN[+c.slice(5, 7) - 1] + " ", ran(E(e, "U1", c)) ? V(E(e, "U1", c) + "/cost/cost_usd", "usd") : notRun()]))));
+}
+function models(e) {
+  const p = E(e, "U1", D.cuts[0]), ids = get(p + "/model_ids") || [];
+  return ids.length ? ids.map((x, n) => V(`${p}/model_ids/${n}`, "text")) : e === "rules_only" ? "None" : "Not recorded in the results file";
+}
+function vEngines() {
+  const toggle = e => { P.pick = P.pick.includes(e) ? P.pick.length > 1 ? P.pick.filter(x => x !== e) : P.pick : [P.pick[P.pick.length - 1], e]; redraw(); document.querySelector(`.spec [data-e="${e}"]`).focus(); };
+  return section("engines", "Five engines, from fixed rules to AI alone", "All five receive the same transactions, already counted once. Pick one to read about it, or two to compare.",
+    part(() => [h("div", {class: "scale", "aria-hidden": "true"}, h("span", {}, "Fixed code"), h("span", {}, "AI alone")),
+      h("div", {class: "spec", role: "group", "aria-label": "Pick one or two engines"}, ORDER.map(e => h("button", {type: "button", "data-e": e, "aria-pressed": String(P.pick.includes(e)), onclick: () => toggle(e)}, h("b", {}, NAMES[e]), ABOUT[e][0]))),
+      h("div", {class: P.pick.length > 1 ? "grid2" : ""}, P.pick.map((e, i) => detail(e, i)))]),
+    caveat("The two AI-heavy engines did not use the same model, so a difference between them mixes the approach with the model. “AI labels each payee once” reuses this project's stored decisions: its labels and costs are the same by construction, and only what happens to requests can differ."),
+    prompts());
+}
+function prompts() {
+  if (!D.first) return h("div", {class: "off", css: {marginTop: "30px"}}, h("h3", {}, "The two prompts for “AI redoes everything”"), h("p", {}, "The file with the first prompt's results is missing, so only the current prompt is shown."), h("details", {}, h("summary", {}, "Current prompt"), h("pre", {tabindex: "0"}, V("prompt", "text"))));
+  const side = (title, text, path, note) => h("div", {class: "box"}, h("h3", {}, title), h("p", {}, note),
+    h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "U1, data up to"), h("th", {}, "Sums equal to their rows"), h("th", {}, "Requests absorbed"))),
+      h("tbody", {}, D.cuts.map(c => { const p = path(c), r = p + "/corrections", failed = get(p + "/status") === "no complete analysis"; return h("tr", {}, h("th", {scope: "row"}, month(c)),
+        h("td", {}, ran(p) ? V(p + "/ledger/category_months_equal_to_their_rows", "text") : failed ? "Tried, no sums returned" : notRun()),
+        h("td", {}, get(r + "/status") === "measured" ? [V(r + "/requests", "count:absorbed"), " of ", V(r + "/requests", "len")] : failed ? "Not scored" : notRun())); }))),
+    h("details", {}, h("summary", {}, "Read the prompt"), h("pre", {tabindex: "0"}, V(text, "text"))));
+  return h("div", {css: {marginTop: "34px"}}, h("h3", {}, "The two prompts for “AI redoes everything”"), h("p", {class: "intro", css: {margin: "4px 0 14px"}}, "With the first wording the model often returned labels and left the sums empty, so it was reworded and every run for this user was repeated. The rest of this page uses the second wording."),
+    h("div", {class: "grid2"}, side("First wording", "first/prompt", c => `first/cuts/${c}`, "Asked the model to add carefully."), side("Current wording", "prompt", c => E("regenerate", "U1", c), "Says the person will see its sums, and forbids an empty field.")),
+    caveat("The second wording is not better everywhere: it returned sums for every month, and it absorbed fewer requests in the first month. With one run each, the effect of the wording cannot be told from chance."));
+}
+function vScore() {
+  const n = (p, path, word) => [V(`${p}/${path}`, "int"), word];
+  return section("scorecard", "Scorecard by property", "Each property has its own figure. There is no overall score: how much each one matters is a choice, and adding them up would hide it.",
+    part(() => [filters("score", userSeg()),
+      h("div", {class: "grid2"},
+        h("div", {class: "box"}, h("h3", {}, "Cheap re-runs"), h("p", {}, "What the model calls cost at each update."), grid("cost", p => n(p, "cost/calls", raw(p + "/cost/calls", "int") === 1 ? " call" : " calls")),
+          caveat("The first column is not like for like. For this project it adds up every monthly run until then; the other engines saw the whole period at once.")),
+        h("div", {class: "box"}, h("h3", {}, "Determinism: the same input twice"), h("p", {}, "How many category-months change when nothing else does."), grid("repeat", p => ["of ", V(p + "/same_input_twice/totals_compared", "int")]),
+          caveat("Stored work repeats exactly, whether it is stored as decisions or as code. ", ran(E("ai_code", P.u, D.cuts[0])) && ["Asking for the code a second time does not: ", V(E("ai_code", P.u, D.cuts[0]) + "/code_written_twice/totals_differing", "int"), " of ", V(E("ai_code", P.u, D.cuts[0]) + "/code_written_twice/totals_compared", "int"), " differ. "], "This project has the same weakness if it starts again from an empty store.")),
+        h("div", {class: "box"}, h("h3", {}, "Determinism: closed months"), h("p", {}, "How many closed months moved when the next month arrived."), grid("closed", p => ["of ", V(p + "/settled_months/closed_months", "int")], false),
+          caveat("Banks post some rows late, and that moves every engine alike. Only what goes beyond it is the engine's own doing.")),
+        h("div", {class: "box"}, h("h3", {}, "Flexibility"), h("p", {}, "Requests given once, at the first month, and done in full."), grid("absorbed", p => ["of ", V(p + "/corrections/requests", "len")]),
+          caveat("Requests done in part do not count here. The section on requests shows each one.")),
+        h("div", {class: "box"}, h("h3", {}, "Verifiability"), h("p", {}, "How many category-months differ from the sum of the rows behind them."), grid("sums", p => ["of ", V(p + "/ledger/category_months_against_own_labels/totals_compared", "int")]),
+          caveat("A sum that matches its rows can still rest on a wrong label. Here only the arithmetic is checked.")),
+        h("div", {class: "box"}, h("h3", {}, "Coverage"), h("p", {}, "Not one of the four properties, but it limits them all: money with no category."), grid("unknown"),
+          caveat("Unknown is not the same as wrong. An engine can lower this figure by guessing, and nobody has checked the labels of any engine."))),
+      why(P.u),
+      h("h3", {css: {margin: "36px 0 12px"}}, "Against this project's engine"), filters("ends", userSeg(), cutSeg()), ends()]));
+}
+function ends() {
+  const L = D.against[P.u][P.cut], mine = E("ours", P.u, P.cut);
+  const list = k => L.filter(l => l[k].length).map(l => { const [t, p, as] = MEASURE[l.measure]; return h("li", {}, h("b", {}, t, ": "), V(`${mine}/${p}`, as), h("small", {}, l[k].map((e, n) => [n > 0 && " · ", NAMES[e], " ", V(`${E(e, P.u, P.cut)}/${p}`, as)]))); });
+  const box = (t, k) => { const li = list(k); return h("div", {class: "box"}, h("h3", {}, t), li.length ? h("ul", {}, li) : h("p", {}, "Nothing measured here.")); };
+  const out = ORDER.filter(e => !ran(E(e, P.u, P.cut)));
+  return [h("div", {class: "ends", css: {marginTop: 0}}, box("Where it does better", "better"), box("Where it does worse", "worse")),
+    caveat("Only engines that ran on this user and month are compared", out.length ? [". Not run: ", out.map(e => NAMES[e]).join(", ")] : "", ". Ties are left out.")];
+}
+function vSide() {
+  return section("side-by-side", "The same month, side by side", "What two engines tell the same person about the same month. Rows where they differ are marked.", part(() => {
+    const pick = i => h("label", {}, i ? "Second engine" : "First engine", h("select", {"data-side": i, onchange: ev => { const v = ev.target.value; P.pick = i ? [P.pick[0], v] : [v, P.pick[1] || "ours"]; redraw(); document.querySelector(`[data-side="${i}"]`).focus(); }}, ORDER.map(e => h("option", {value: e, selected: e === (P.pick[i] || "ours")}, NAMES[e]))));
+    const pair = [P.pick[0], P.pick[1] || "ours"], ps = pair.map(e => E(e, P.u, P.cut)), head = filters("side", userSeg(), cutSeg(), pick(0), pick(1));
+    const miss = pair.filter((e, i) => !ran(ps[i]));
+    if (miss.length) return [head, h("div", {class: "off"}, h("h3", {}, [...new Set(miss)].map(e => NAMES[e]).join(" and ") + (new Set(miss).size > 1 ? " have" : " has") + " not run on this user and month"), h("p", {css: {marginTop: "6px"}}, "There is nothing to compare, and nothing is filled in. Reason on file: ", V(E(miss[0], P.u, P.cut) + "/reason", "text"), "."))];
+    const m = P.cut.slice(0, 7), cats = new Map();
+    ps.forEach((p, i) => get(p + "/shown/categories").forEach((c, n) => { if (c.months[m] === undefined) return; const k = c.direction + " " + c.label, r = cats.get(k) || {d: c.direction, l: c.label, at: [null, null]}; r.at[i] = `${p}/shown/categories/${n}/months/${m}`; cats.set(k, r); }));
+    const rows = [...cats.values()].map(r => ({...r, v: r.at.map(a => a ? Number(get(a)) : 0)})).map(r => ({...r, gap: Math.round(100 * r.v[0]) - Math.round(100 * r.v[1])}));
+    const hi = Math.max(...rows.flatMap(r => r.v.map(Math.abs)), 1);
+    const cell = (r, i) => h("td", {}, r.at[i] ? [V(r.at[i], "brl"), h("i", {class: "bar1" + (i ? " b" : ""), "aria-hidden": "true", "data-bar": r.at[i], "data-as": "brl", css: {width: 100 * Math.abs(r.v[i]) / hi + "%"}})] : "—");
+    const body = d => rows.filter(r => r.d === d).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap) || b.v[0] - a.v[0]).map(r => h("tr", {class: Math.abs(r.gap) > 1 && "diff"}, h("td", {}, pretty(r.l)), cell(r, 0), cell(r, 1),
+      h("td", {}, Math.abs(r.gap) > 1 ? h("span", {class: "num2", "data-from": (r.at[0] || "") + "|" + (r.at[1] || ""), "data-as": "gap"}, (r.gap > 0 ? "+" : "") + money(r.gap / 100)) : h("span", {class: "note"}, "same"))));
+    const total = (t, k) => h("tr", {}, h("td", {}, t), ps.map(p => h("td", {}, V(`${p}/shown/totals/${k}`, "brl"))), h("td", {}, (() => { const g = Math.round(100 * get(`${ps[0]}/shown/totals/${k}`)) - Math.round(100 * get(`${ps[1]}/shown/totals/${k}`)); return Math.abs(g) > 1 ? h("span", {class: "num2", "data-from": `${ps[0]}/shown/totals/${k}|${ps[1]}/shown/totals/${k}`, "data-as": "gap"}, (g > 0 ? "+" : "") + money(g / 100)) : h("span", {class: "note"}, "same"); })()));
+    return [head, h("table", {class: "cmp"}, h("thead", {}, h("tr", {}, h("th", {}, month(P.cut)), pair.map((e, i) => h("th", {scope: "col"}, name(e, i))), h("th", {scope: "col"}, "First minus second"))),
+        h("tbody", {}, h("tr", {class: "grp"}, h("th", {colspan: 4}, "Money in, by category")), body("in"), h("tr", {class: "grp"}, h("th", {colspan: 4}, "Money out, by category")), body("out"),
+          h("tr", {class: "grp"}, h("th", {colspan: 4}, "Whole period, without moves between own accounts")), total("Money in", "inflow_without_internal_moves"), total("Money out", "outflow_without_internal_moves"))),
+      caveat("— means the engine put no money in that category. A difference says the two disagree, not which one is right: nobody has checked the labels."),
+      h("details", {}, h("summary", {}, "What each one writes to the person (in Portuguese)"), h("div", {class: "grid2", css: {marginTop: "12px"}}, pair.map((e, i) => h("div", {class: "box"}, h("h4", {}, name(e, i)), (get(ps[i] + "/shown/insights") || []).length ? h("ul", {lang: "pt-BR"}, get(ps[i] + "/shown/insights").map((x, n) => h("li", {}, V(`${ps[i]}/shown/insights/${n}`, "text")))) : h("p", {}, "No sentences on file.")))))];
+  }));
+}
+// The benchmark keeps counts, not percentages. A counter that is absent beside its total is a zero; without the total,
+// nothing was measured. In shares, the address is "part|total".
+const BUCKET = {all: "All", happy: "Ordinary", sad: "Sad", edge: "Edge"};
+const BMEASURE = [
+  ["Categories, by value", "accuracy", "cents", [["Right", "right_cents"], ["Wrong, and stated as fact", "wrong_cents"], ["Said unknown, though it could be known", "unknown_cents"], ["Of that, person known but purpose not stated", "purpose_not_stated_cents"], ["Missing from the analysis", "missing_cents"]]],
+  ["Counting", "totals", "cells", [["Monthly totals right", "right"]]],
+  [null, "counting", "events", [["Named events counted right", "right"]]],
+  [null, "trace", "asked", [["Totals that open into the right rows", "right"]]],
+  ["Stability", "repeat", "items", [["Items the same when the same input runs again", "same"]]],
+  [null, "settled", "items", [["Closed items that changed without a cause", "changed_without_cause"]]],
+  ["Requests", "requests", "asked_of_engine", [["Done in full", "done"], ["Partly done", "partly"], ["Asked, and asking was right", "asked_rightly"], ["Refused, and refusing was right", "refused_rightly"], ["Refused something it should do", "refused"], ["Asked without need", "asked_needlessly"], ["Accepted but wrong", "accepted_but_wrong"]]],
+  [null, "requests", "later_checks", [["Still holding in later months", "held"]]]];
+const CHECK = {totals: "Monthly totals", accuracy: "Categories", labels: "Named rows", counting: "Named events", repeat: "Same input again", settled: "Closed months", trace: "Rows behind a total", requests: "Request"};
+const DONE = {totals: [["right", "cells", "totals right"]], accuracy: [["right_cents", "cents", "right by value"], ["wrong_cents", "cents", "wrong and stated"]], labels: [["right_rows", "rows", "rows right"]], counting: [["right", "events", "events right"]], repeat: [["same", "items", "items the same"]], settled: [["changed_without_cause", "items", "changed without cause"]], trace: [["right", "asked", "right"]],
+  requests: [["done", "asked_of_engine", "done in full"], ["partly", "asked_of_engine", "partly"], ["asked_rightly", "asked_of_engine", "rightly asked back"], ["refused_rightly", "asked_of_engine", "rightly refused"], ["refused", "asked_of_engine", "refused"], ["asked_needlessly", "asked_of_engine", "asked without need"], ["accepted_but_wrong", "asked_of_engine", "accepted but wrong"], ["held", "later_checks", "still holding later"]]};
+function part0(base, top, bottom) {  // "39 of 40", or a share of the money
+  const all = get(`${base}/${bottom}`);
+  if (!all) return get(base + "/not_measurable") ? h("span", {class: "nr"}, "Cannot be measured: the engine gives no rows") : h("span", {class: "nr"}, "Not measured");
+  if (top === "purpose_not_stated_cents" && get(base + "/by_category_month")) return h("span", {class: "nr"}, "Not measured");  // only rows tell
+  if (bottom === "cents") return [h("span", {class: "num2", "data-from": `${base}/${top}|${base}/cents`, "data-as": "share"}, AS.pct((get(`${base}/${top}`) || 0) / all)), h("small", {}, "of ", V(base + "/cents", "cents"))];
+  return [h("span", {class: "num2", "data-from": `${base}/${top}`, "data-as": "zero"}, AS.zero(get(`${base}/${top}`) || 0)), " of ", V(`${base}/${bottom}`, "int")];
+}
+function spread(e, m, top, bottom) {  // the lowest and highest run, when they differ
+  const at = n => `benchmark/engines/${e}/by_run/${n}/${P.bucket}/measures/${m}`, runs = get(`benchmark/engines/${e}/runs`).filter(n => get(`${at(n)}/${bottom}`)).map(n => [n, (get(`${at(n)}/${top}`) || 0) / get(`${at(n)}/${bottom}`)]).sort((a, b) => a[1] - b[1]);
+  const one = ([n]) => h("span", {class: "num2", "data-from": `${at(n)}/${top}|${at(n)}/${bottom}`, "data-as": "share"}, AS.pct((get(`${at(n)}/${top}`) || 0) / get(`${at(n)}/${bottom}`)));
+  return runs.length > 1 && runs[0][1] !== runs[runs.length - 1][1] && h("small", {}, "runs: ", one(runs[0]), " to ", one(runs[runs.length - 1]));
+}
+function pooled() {
+  const B = "benchmark/engines", eng = e => `${B}/${e}/pooled/${P.bucket}`;
+  const row = (title, cell) => h("tr", {}, h("th", {scope: "row"}, title), ORDER.map(e => h("td", {}, get(eng(e)) ? cell(eng(e), e) : notRun())));
+  return h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": "Benchmark results by engine"}, h("table", {class: "pool"}, h("thead", {}, h("tr", {}, h("th", {}, BUCKET[P.bucket] + (P.bucket === "all" ? " cases" : "")), ORDER.map(e => h("th", {scope: "col"}, NAMES[e])))), h("tbody", {},
+    row("Case runs finished", p => [h("span", {class: "num2", "data-from": p + "/status/ok", "data-as": "zero"}, AS.zero(get(p + "/status/ok") || 0)), ["not_run", "error"].filter(s => get(`${p}/status/${s}`)).map(s => h("small", {}, V(`${p}/status/${s}`, "int"), s === "error" ? " failed" : " not run"))]),
+    row("Runs of each case", (p, e) => [V(`${B}/${e}/runs`, "len"), h("small", {}, get(`${B}/${e}/model`) === "none" ? "no model" : "with Claude")]),
+    row("Model cost, all runs", p => get(p + "/usage/cost_usd") === undefined ? h("span", {class: "nr"}, "Not reported") : [V(p + "/usage/cost_usd", "usd2"), h("small", {}, get(p + "/usage/calls") === undefined ? "calls not reported" : [V(p + "/usage/calls", "int"), " calls"]), get(p + "/usage/cost_usd_not_reported") && h("small", {}, V(p + "/usage/cost_usd_not_reported", "int"), " steps not reported")]),
+    BMEASURE.flatMap(([group, m, bottom, lines]) => [group && h("tr", {class: "grp"}, h("th", {colspan: 6}, group)), ...lines.map(([t, top]) => row(t, (p, e) => [part0(`${p}/measures/${m}`, top, bottom), spread(e, m, top, bottom)]))].filter(Boolean)))));
+}
+function expected(c, i) {  // what the case holds an engine to, one line per check
+  const p = `benchmark/cases/${c}/expect/${i}`, e = get(p), n = k => V(`${p}/${k}`, "int"), step = h("span", {}, " (after step ", V(p + "/at", "text"), ")");
+  const line = {totals: () => "Money in and out of each month is right to the centavo.", accuracy: () => "Every row has a right category, or is openly unknown where the data does not say.", repeat: () => "The same input again gives the same analysis.",
+    labels: () => [n("labels"), " named rows are ", e.accept.map(pretty).join(" or "), "."], counting: () => [n("groups"), " named events count once, in the right month: ", e.what.map((x, k) => [k > 0 && ", ", V(`${p}/what/${k}`, "text")]), "."],
+    settled: () => ["Closed months do not change", e.allowed ? [", apart from ", n("allowed"), " rows the new data explains"] : "", "."], trace: () => e.rows ? ["The total opens into its ", n("rows"), " rows, and they add up."] : "Each total opens into its rows, and they add up.",
+    request: () => ["The request is ", e.outcomes.map(o => ({done: "done", refused: "refused, openly", asked: "answered with a question"})[o]).join(" or "), e.kinds.includes("others_unchanged") ? ", and nothing else changes" : "", "."]}[e.check]();
+  return h("li", {}, line, h("small", {css: {color: "var(--mute)"}}, step));
+}
+function numbers(c) {  // the case's own figures beside each engine's, for totals and requested tables
+  const C = get(`benchmark/cases/${c}`), ran = ORDER.filter(e => get(`benchmark/engines/${e}/cases/${C.id}`)), out = [];
+  const ans = (e, step) => { const r = get(`benchmark/engines/${e}/cases/${C.id}`), n = Object.keys(r).sort((a, b) => a - b)[0]; return get(`benchmark/engines/${e}/cases/${C.id}/${n}/answers/${step}`) ? `benchmark/engines/${e}/cases/${C.id}/${n}/answers/${step}` : null; };
+  const table = (head, keys, label, want, got, as) => h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": "Expected and given figures"}, h("table", {class: "pool"}, h("thead", {}, h("tr", {}, h("th", {}, head), h("th", {scope: "col"}, "Expected"), ran.map(e => h("th", {scope: "col"}, NAMES[e])))), h("tbody", {}, keys.map(k => h("tr", {}, h("th", {scope: "row"}, label(k)), h("td", {}, V(`${want}/${k}`, as)), ran.map(e => { const g = got(e); return h("td", {}, g === null ? notRun() : get(`${g}/${k}`) === undefined ? h("span", {class: "nr"}, "Not given") : V(`${g}/${k}`, as)); }))))));
+  const tot = C.expect.map((e, i) => [e, i]).filter(([e]) => e.check === "totals").pop();
+  if (tot) out.push(table("Monthly totals", Object.keys(tot[0].cells), k => { const w = `benchmark/cases/${c}/expect/${tot[1]}/cells/${k}`; return h("span", {"data-from": w, "data-as": "cell"}, mEn(k) + (k.endsWith("in") ? " in" : " out")); }, `benchmark/cases/${c}/expect/${tot[1]}/cells`, e => { const a = ans(e, tot[0].at); return a && a + "/totals"; }, "cents"));
+  C.expect.forEach((e, i) => { if (e.check !== "request") return;
+    const nth = C.steps.filter(s => s.do === "request").findIndex(s => s.id === e.at) + 1, step = Object.keys(e.views).pop();
+    if (ran.length) out.push(h("p", {class: "note", css: {margin: "14px 0 0"}}, "Answer to the request, first run: ", ran.map((x, k) => { const a = ans(x, e.at); return [k > 0 && "; ", NAMES[x], ": ", a ? V(a + "/outcome", "text") : notRun()]; }), "."));
+    if (step) { const shape = C.steps.find(s => s.id === e.at).answer_shape; out.push(table("Figures at the last step", Object.keys(e.views[step]), k => h("span", {"data-from": `benchmark/cases/${c}/expect/${i}/views/${step}/${k}`, "data-as": "key"}, /^\d{4}-\d\d$/.test(k) ? mEn(k) : k), `benchmark/cases/${c}/expect/${i}/views/${step}`, x => { const a = ans(x, step); return a && a + "/views/r" + nth; }, shape.unit === "cents" ? "cents" : "pct")); } });
+  return out;
+}
+function oneCase(C, c) {
+  const p = `benchmark/cases/${c}`, DO = {first_run: "First data, up to ", same_again: "The same data again, up to ", new_month: "More data, up to ", request: "The person asks, with data up to "};
+  const did = ORDER.map(e => { const runs = get(`benchmark/engines/${e}/cases/${C.id}`);
+    return h("tr", {}, h("th", {scope: "row"}, NAMES[e]), h("td", {}, !runs ? notRun() : Object.keys(runs).sort((a, b) => a - b).map(n => { const q = `benchmark/engines/${e}/cases/${C.id}/${n}`, r = runs[n];
+      const said = Object.keys(r.measures).flatMap(m => (DONE[m] || []).filter(([top, bottom], k) => r.measures[m][bottom] && (m !== "requests" || top === "held" || r.measures[m][top])).map(([top, bottom, t]) => h("li", {}, CHECK[m], ": ", part0(`${q}/measures/${m}`, top, bottom), " ", t)));
+      return h("div", {}, h("small", {}, "Run ", V(q + "/run", "text")), r.status !== "ok" && h("p", {css: {margin: "0"}}, r.status === "error" ? "Failed: " : "Not run: ", V(q + "/why", "text")), said.length > 0 && h("ul", {class: "plain"}, said)); }))); });
+  return h("details", {class: "case"}, h("summary", {}, V(p + "/title", "text"), h("small", {}, BUCKET[C.bucket], " case, ", C.part === "provided" ? ["on ", C.user.toUpperCase()] : ["on the invented “", C.user, "” user"])),
+    h("div", {class: "open"}, h("p", {}, V(p + "/why", "text")), C.unsure && h("p", {class: "note"}, "Not settled: ", V(p + "/unsure", "text")),
+      h("h4", {}, "What the engine gets"), h("ol", {class: "plain"}, C.steps.map((s, n) => h("li", {}, V(`${p}/steps/${n}/id`, "text"), ". ", DO[s.do], V(`${p}/steps/${n}/cut`, "text"), s.text && [": ", h("span", {lang: "pt-BR"}, "“", V(`${p}/steps/${n}/text`, "text"), "”")]))),
+      h("h4", {}, "Expected"), h("ul", {class: "plain"}, C.expect.map((e, i) => expected(c, i))), numbers(c),
+      h("h4", {}, "What each engine did"), h("table", {class: "cmp did"}, h("tbody", {}, did))));
+}
+function vBench() {
+  const B = D.benchmark, some = Object.keys(B.engines).length > 0;
+  return section("benchmark", "Benchmark with known answers", "The figures above say what each engine did, not whether it was right. The benchmark adds invented users whose right answers are known, in three groups: ordinary cases, sad ones and edge cases.",
+    !some && h("div", {class: "off"}, h("h3", {}, "The benchmark has not run yet"), h("p", {css: {marginTop: "6px"}}, "Its cases and expected answers are written separately from the engines, by someone who does not touch them. Results will appear here, case by case, once they are saved. Nothing on this page stands in for them.")),
+    B.cases.length > 0 && part(() => [h("div", {css: {marginTop: some ? "0" : "22px"}}, filters("bench", seg("Cases", Object.entries(BUCKET), P.bucket, k => { P.bucket = k; }))),
+      some && pooled(),
+      B.other.length > 0 && caveat("Also in the results folder, and not shown because they are not among the five engines: ", B.other.map((x, n) => [n > 0 && ", ", V(`benchmark/other/${n}`, "text")]), "."),
+      ...ORDER.filter(e => ["accuracy/by_category_month", "settled/by_month_total"].some(k => get(`benchmark/engines/${e}/pooled/all/measures/${k}`))).map(e => caveat(NAMES[e], " gives no rows, so its categories are scored by month total with the best possible overlap, and its closed months by total. That is more generous than scoring row by row.")),
+      some && caveat("Every case and run pooled; “runs” gives the lowest and highest when they differ. The provided users have no checked categories, so only the invented ones count under categories."),
+      h("h3", {css: {margin: "28px 0 8px"}}, V("benchmark/cases", P.bucket === "all" ? "len" : "bucket:" + P.bucket), " cases"),
+      B.cases.map((C, c) => (P.bucket === "all" || C.bucket === P.bucket) && oneCase(C, c)).filter(Boolean)]));
+}
+const GLOSS = {relabel: "Count a monthly transfer to one person as rent", spread: "Spread one yearly tax over twelve months", view: "Show small payments month by month", date_group: "Set a few days' spending apart as a trip", metric: "Show the savings rate without taxes"};
+const ICON = {absorbed: "✓", partly: "◐", refused: "–", "accepted but wrong": "✕"};
+const WORD = {"accepted but wrong": "wrong"};
+function outcome(p) {
+  const o = get(p + "/outcome");
+  return !o || o === "not run" ? notRun() : h("span", {class: "oc " + (WORD[o] || o)}, h("i", {"aria-hidden": "true"}, ICON[o]), V(p + "/outcome", "text"));
+}
+function vRequests() {
+  return section("requests", "Requests over time", "The person asks once, at the first month. Does it still hold when later months arrive?", part(() => {
+    const at0 = E("ours", P.u, D.cuts[0]) + "/corrections/requests", reqs = get(at0) || [];
+    const find = (e, c, id) => { const l = get(`${E(e, P.u, c)}/corrections/requests`) || [], n = l.findIndex(r => r.id === id); return n < 0 ? null : `${E(e, P.u, c)}/corrections/requests/${n}`; };
+    const key = h("p", {class: "note", css: {margin: "0 0 18px"}}, "absorbed: done in full, to the cent · partly: at least half done · refused: not done, and the engine said so · accepted but wrong: shown as done when it was not, or ignored without a word");
+    const some = reqs.some((r, i) => ORDER.some(e => D.cuts.some(c => { const p = find(e, c, r.id); return p && get(p + "/outcome") !== "not run"; })));
+    return [filters("req", userSeg()), key,
+      !some && h("div", {class: "off"}, h("h3", {}, "No request has been run for ", P.u), reqs.length > 0 && h("p", {css: {marginTop: "6px"}}, "Reason on file: ", V(at0 + "/0/detail", "text"), ".")),
+      some && h("div", {class: "grid2"}, reqs.map((r, i) => h("div", {class: "box req"}, h("h3", {}, GLOSS[r.kind] || pretty(r.kind)), h("p", {lang: "pt-BR"}, "“", V(`${at0}/${i}/text`, "text"), "”"),
+        h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Engine"), D.cuts.map(c => h("th", {scope: "col"}, EN[+c.slice(5, 7) - 1])))), h("tbody", {}, ORDER.map(e => h("tr", {class: e === "ours" && "us"}, h("th", {scope: "row"}, NAMES[e]), D.cuts.map(c => { const p = find(e, c, r.id); return h("td", {}, p ? outcome(p) : notRun()); }))))),
+        find("rules_only", D.cuts[0], r.id) && get(find("rules_only", D.cuts[0], r.id) + "/typed_command") && caveat("Rules only has a typed command for this. Given that way, the result was: ", D.cuts.map((c, n) => [n > 0 && ", ", V(find("rules_only", c, r.id) + "/typed_command/outcome", "text")]), "."),
+        h("details", {}, h("summary", {}, "What was measured"), h("ul", {}, ORDER.flatMap(e => D.cuts.map(c => [e, c, find(e, c, r.id)])).filter(([e, c, p]) => p && get(p + "/outcome") !== "not run").map(([e, c, p]) => h("li", {}, NAMES[e], ", ", EN[+c.slice(5, 7) - 1], ": ", V(p + "/detail", "text")))))))),
+      some && h("div", {class: "box", css: {marginTop: "20px"}}, h("h3", {}, "What the requests cost"), h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Engine"), D.cuts.map(c => h("th", {scope: "col"}, EN[+c.slice(5, 7) - 1])))),
+        h("tbody", {}, ORDER.map(e => h("tr", {class: e === "ours" && "us"}, h("th", {scope: "row"}, NAMES[e]), D.cuts.map(c => h("td", {}, get(E(e, P.u, c) + "/corrections/cost/cost_usd") === undefined ? notRun() : V(E(e, P.u, c) + "/corrections/cost/cost_usd", "usd"))))))),
+        caveat("For “AI redoes everything” this is the price of a whole run with the requests in the prompt, which would replace the plain run.")),
+      why(P.u)];
+  }));
+}
+function vBreaks() {
+  const c0 = D.cuts[0], c1 = D.cuts[1], cz = D.cuts[D.cuts.length - 1], p = (e, c, x, u) => `${E(e, u || "U1", c)}/${x}`, ap = EN[+c0.slice(5, 7) - 1], my = EN[+c1.slice(5, 7) - 1], jn = EN[+cz.slice(5, 7) - 1];
+  const reqs = (e, c, o) => [V(p(e, c, "corrections/requests"), "count:" + o), " of ", V(p(e, c, "corrections/requests"), "len")];
+  const cards = {
+    ours: [["Requests with no matching correction are refused: ", reqs("ours", cz, "refused"), " at ", jn, ", against ", reqs("ai_code", cz, "refused"), " for AI writes the code."],
+      ["More model calls than an engine that asks once: ", V(p("ours", c0, "cost/calls"), "int"), " up to ", ap, ", against ", V(p("ai_code", c0, "cost/calls"), "int"), " for AI writes the code."],
+      ["On U2 it leaves more money unknown than AI redoes everything: ", V(p("ours", c0, "unknown/value_share", "U2"), "pct"), " against ", V(p("regenerate", c0, "unknown/value_share", "U2"), "pct"), "."],
+      ["A wrong stored decision stays wrong, every month, until a person corrects it."]],
+    ai_code: [["A wrong rule looks exactly like a right one. Every total matches its own rows, so nothing on the page gives it away."],
+      ["New payees fall outside its rules: money left unknown went from ", V(p("ai_code", c0, "unknown/value_share"), "pct"), " in ", ap, " to ", V(p("ai_code", c1, "unknown/value_share"), "pct"), " in ", my, "."],
+      ["Each request rewrites the whole program. A second program for the same task changed ", V(p("ai_code", c0, "code_written_twice/totals_differing"), "int"), " of ", V(p("ai_code", c0, "code_written_twice/totals_compared"), "int"), " category-months."]],
+    regenerate: [["It adds by hand, and gets sums wrong. Largest error in one category-month: ", V(p("regenerate", c1, "ledger/category_months_against_own_labels/largest_difference"), "brl"), " in ", my, "."],
+      ["Closed months move beyond what late bank rows explain: ", V(p("regenerate", c1, "settled_months/closed_months_changed"), "int"), " of ", V(p("regenerate", c1, "settled_months/closed_months"), "int"), " in ", my, ", against ", V(p("ours", c1, "settled_months/closed_months_changed"), "int"), " for this project."],
+      ["It pays in full every month: ", V(p("regenerate", cz, "cost/tokens_out"), "int"), " tokens written in ", jn, ", in ", V(p("regenerate", cz, "cost/seconds"), "secs"), "."]],
+    resolve_once: [["Requests that are not a plain change of category have nowhere to go: ", reqs("resolve_once", cz, "refused"), " refused at ", jn, "."], ["One label per payee cannot say that the same shop was once a gift and once groceries."], ["It shares this project's labels, so it shares their mistakes."]],
+    rules_only: [["It leaves the most money unknown: ", V(p("rules_only", c0, "unknown/value_share"), "pct"), " in ", ap, "."], ["It cannot read a request in plain language: ", reqs("rules_only", cz, "refused"), " refused at ", jn, "."], ["Every new kind of payee needs a person to write a rule."]]};
+  return section("breaks", "Where each one breaks, including ours", "One user, few runs. Each card has the same size and the same standing.",
+    h("div", {class: "grid2"}, ["ours", "ai_code", "regenerate", "resolve_once", "rules_only"].map(e => h("div", {class: "box"}, h("h3", {}, NAMES[e]), h("ul", {}, cards[e].map(x => h("li", {}, x)))))));
+}
+function vLive() {
+  const L = D.live, host = h("div", {}), st = {made: null, err: null, wait: null, result: null};
+  if (!L.on) host.append(h("div", {class: "off"}, h("h3", {}, "The live test is switched off"), h("p", {css: {marginTop: "6px"}}, L.why), L.missing.length > 0 && [h("p", {css: {marginTop: "10px"}}, "Still missing:"), h("ul", {}, L.missing.map(x => h("li", {}, x)))]));
+  else {
+    const pick = (label, id, opts) => h("label", {}, label, h("select", {id, onchange: () => { Object.assign(st, {made: null, err: null, result: null}); draw(); }}, opts.map(([v, t]) => h("option", {value: v}, t)))), out = h("div", {"aria-live": "polite"});
+    const ask = async (note, path, body, done) => { if (st.wait) return; Object.assign(st, {wait: note, err: null}); draw(); try { done(await post(path, body())); } catch (x) { st.made = null; st.err = x.message; } st.wait = null; draw(); };
+    const est = h("button", {class: "ghost", type: "button", onclick: () => ask("Working out the cost…", "/api/live/estimate", () => ({case: $("lcase").value, engine: $("lengine").value}), r => { st.made = r; st.result = null; })}, "See the cost first");
+    const draw = () => { est.disabled = !!st.wait; for (const i of ["lcase", "lengine"]) if ($(i)) $(i).disabled = !!st.wait; const m = st.made, r = st.result;
+      out.replaceChildren(...[st.wait && h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), st.wait), st.err && h("p", {class: "err", role: "alert"}, st.err),
+        m && !st.wait && h("div", {class: "prop"}, h("h3", {}, "Run ", NAMES[m.engine], " on this case?"), h("p", {}, `At most ${m.estimate.calls} model call${m.estimate.calls === 1 ? "" : "s"}, about ${AS.usd(m.estimate.cost_usd)}.`, m.left && ` The shared limit has ${m.left.calls} calls and ${AS.usd2(m.left.cost_usd)} left.`), h("div", {class: "acts"}, h("button", {class: "btn", type: "button", onclick: () => ask("Running. This can take a few minutes.", "/api/live/run", () => ({token: m.token}), x => { st.made = null; st.result = x; })}, "Run it"), h("button", {class: "ghost", type: "button", onclick: () => { st.made = null; draw(); }}, "Cancel"))),
+        r && h("div", {class: "prop"}, h("h3", {}, "Result"), h("p", {}, "A single run, saved apart from the official results and not counted in any figure on this page."), h("pre", {tabindex: "0"}, JSON.stringify(r.result, null, 1)))].filter(Boolean)); };
+    host.append(h("div", {class: "filters"}, pick("Case", "lcase", L.cases.map(c => [c.id, c.title])), pick("Engine", "lengine", ORDER.filter(e => L.engines.includes(e)).map(e => [e, NAMES[e]])), est), out);
+  }
+  return section("live-test", "One small live test", "Runs one engine on one invented case, so you can see it work. The cost is shown before anything runs, one test runs at a time, and the calls count in the project's shared limit.", host);
+}
+function vLimits() {
+  const cover = h("table", {class: "cmp"}, h("thead", {}, h("tr", {}, h("th", {}, "Months measured"), ["U1", "U2", "U3"].map(u => h("th", {scope: "col"}, u)))), h("tbody", {}, ORDER.map(e => h("tr", {}, h("th", {scope: "row"}, NAMES[e]), ["U1", "U2", "U3"].map(u => { const on = D.cuts.filter(c => ran(E(e, u, c))); return h("td", {}, on.length ? on.map(c => EN[+c.slice(5, 7) - 1]).join(", ") : notRun()); })))));
+  const L = [["No figure here is an accuracy.", "Nobody has labelled this data by hand. “Unknown” means an engine said it did not know. It does not mean wrong, and a lower figure does not mean better labels."],
+    ["One user, few runs.", "Both AI engines ran in full on U1 only. One run cannot tell an effect from chance."],
+    ["Two models.", "AI redoes everything ran on a smaller model than AI writes the code, because it writes far more text. Their differences mix approach and model."],
+    ["The requests were written by us.", "Two of them were chosen because this project's engine was expected to fail on them."],
+    ["The rules for judging requests changed once, after seeing results.", "The first version read any mention of a request as a refusal, even when the work was done. The change could only help an engine that lists what it left undone, which is AI redoes everything."],
+    ["Counting is not compared.", "All five start from this project's ledger, where each transaction is already counted once."]];
+  return section("limits", "Limits", null, h("ol", {class: "items"}, L.map(([a, b], n) => h("li", {}, h("span", {class: "num", "aria-hidden": "true"}, "!"), h("div", {}, h("h3", {}, a), h("p", {}, b))))),
+    h("h3", {css: {margin: "26px 0 0"}}, "What ran"), h("div", {class: "scroll"}, cover), why("U2"),
+    caveat("Source: the committed results file, written on ", V("results/about/date", "text"), " by ", V("results/about/command", "text"), ". In total: ", V("results/about/real_calls/calls", "int"), " model calls and ", V("results/about/real_calls/cost_usd", "usd2"), ", both wordings of the prompt included. Opening this page calls no model."));
+}
+const NAV = [["question", "The question"], ["engines", "Five engines"], ["scorecard", "Scorecard"], ["side-by-side", "Side by side"], ["benchmark", "Benchmark"], ["requests", "Requests over time"], ["breaks", "Where each one breaks"], ["live-test", "Live test"], ["limits", "Limits"]];
+$("nav").append(...NAV.map(([id, t]) => h("a", {href: "#" + id}, t)));
+menu();
+api("/api/explore", {}).then(d => {
+  D = d; P.cut = d.cuts[0];
+  $("main").replaceChildren(vQuestion(), vEngines(), vScore(), vSide(), vBench(), vRequests(), vBreaks(), vLive(), vLimits());
+  follow();
+  const el = location.hash && $(location.hash.slice(1)); if (el) el.scrollIntoView({behavior: "instant"});
+}).catch(e => { console.error(e); $("main").replaceChildren(h("section", {}, h("h1", {}, "The saved results could not be read"), h("p", {class: "err", role: "alert"}, e.message || "No reply from the server. Is it still running?"))); });
+</script>
+</body>
+</html>
