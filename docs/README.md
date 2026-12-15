@@ -29,6 +29,7 @@ _none yet_
 ## Build (`build/`, code in `../prototype/`)
 - `build/2026-12-11-increment-1-skeleton.md`: walking skeleton on U1 (mock OFB server → raw store → count-once ledger → HTML), warm determinism. Status in the doc
 - `build/2026-12-14-increment-2-judgment.md`: U2 and U3 run, cross-id CC/BT dedupe, judgment layer (rules → Haiku → Sonnet, append-only decisions), corrections, privacy allowlist; warm/cold determinism, flips, cost vs change, restatements. Status: draft
+- `build/2026-12-14-increment-3-analyses.md`: D2 report (`--report`): numbers from code with trace ids, cached prose checked against the numbers, masked analyses in `../analyses/`; privacy gate and customer_data scan. Status: draft
 
 ## Verification (`verification/`)
 - `verification/2026-12-09-process.md`: the process itself, PASS WITH ISSUES (8 majors: no build or measurement step, exit rules, privacy rule and gate)
