@@ -62,7 +62,7 @@ You need Python 3.9 or later. There is nothing to install. Run everything from t
 **1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
 
 ```sh
-(cd prototype && python3 -m unittest discover -s tests)     # 215 tests, about five minutes
+(cd prototype && python3 -m unittest discover -s tests)     # 214 tests, about five minutes
 
 python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
   --all-cuts --model fake:prototype/tests/fixtures/model_replies.json

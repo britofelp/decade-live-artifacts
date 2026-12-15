@@ -104,7 +104,7 @@ In U3, an answer given in December 2025, when the payee had been paid by one mea
 | U3, 2026-04 | 198 | 2 | 16 | 462 | 462 | 0 |
 | U3, 2026-08 | 237 | 2 | 62 | 674 | 674 | 0 |
 
-Every payee and direction with open rows was answered on its own copy, with no model; the page itself asks about the ten largest. The rows moved were exactly the rows listed [data: ../research/scripts/inc4_answer_scope.py]. Command: `python3 docs/research/scripts/inc4_answer_scope.py`, about seven minutes.
+Every payee and direction with open rows was answered on its own copy, with no model; the page itself asks about the ten largest. The rows moved were exactly the rows listed. Two more cases were simulated on each question: a later model run that gives the payee a category, and an answer at the latest month followed by one at April. No listed row lost its answer and no unlisted row moved. Three rows of U3 answered at April are no longer counted in August, because the ledger has since matched them to card bills [data: ../research/scripts/inc4_answer_scope.py]. Command: `python3 docs/research/scripts/inc4_answer_scope.py`, about half an hour.
 
 ### Figures against the committed analyses
 | At cut 2026-08-31 | U1 | U2 | U3 |
@@ -116,7 +116,7 @@ Every payee and direction with open rows was answered on its own copy, with no m
 Both rows of amounts equal the headline tables, and the shares equal the "How sure are we" sections [doc: ../analyses/u1.md] [doc: ../analyses/u2.md] [doc: ../analyses/u3.md]. The page shows July because August data stops on the 11th, 10th and 29th.
 
 ### Checks
-- `cd prototype && python3 -m unittest discover -s tests`: 187 tests pass (2026-12-15). The tests of requests use a fake model: fixed payee, a name absent from stored prompts, every candidate question, double submit, confirming after a month change, restart, main store unchanged.
+- `cd prototype && python3 -m unittest discover -s tests`: 214 tests pass (2026-12-15). The tests of requests use a fake model: fixed payee, a name absent from stored prompts, every candidate question, double submit, confirming after a month change, restart, main store unchanged.
 - Read in headless Chrome at 1280 and 390 pixels wide: no element wider than the page for any user at the latest cut. The modal, a hover, an answer, four refusals and a first-month page were also looked at.
 - After the review fixes, the new-month, stale-preview, filter, name and direction cases were repeated in headless Chrome on copies of the real stores, with a fake model.
 - Every page and detail response for three cuts per user was scanned: no holder word, no CPF-shaped number, no listed first name or surname taken from a person's row.
