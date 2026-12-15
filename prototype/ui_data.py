@@ -15,6 +15,7 @@ import sqlite3
 import statistics
 from decimal import Decimal
 
+import chat
 import corrections
 import decisions as dec
 import judgment as jd
@@ -151,7 +152,8 @@ def as_of(conn, cut):
     return mem
 
 
-OWN = {"llm_calls": "*", "corrections": "*", "correction_proposals": "id, cut, text, proposal, llm_call"}  # a proposal's status moves
+OWN = {"llm_calls": "*", "corrections": "*", "correction_proposals": "id, cut, text, proposal, llm_call",
+       "chat_messages": "*"}  # a proposal's status moves
 
 
 def table(conn, t, cols="*"):
@@ -172,6 +174,7 @@ def append(ui, new, own, kept=()):
     """Append the person's own rows to another store, in order and with their months. They keep their numbers unless the
     other store already used them; then every mention of a number moves with it. kept: see keep_rows."""
     corrections._proposals(new)
+    chat.init(new)
     moved = {}
     for t in OWN:
         step = max(0, _last(new, t) + 1 - own[t][0]) if own[t] else 0
@@ -189,6 +192,8 @@ def append(ui, new, own, kept=()):
                 r[at] = json.dumps(dict(p, rows=kept[old]), sort_keys=True)
             if t == "correction_proposals":
                 r[-1] = moved["llm_calls"].get(r[-1], r[-1])
+            if t == "chat_messages":
+                r[-2:] = [moved["correction_proposals"].get(i, i) for i in r[-2:]]
             new.execute("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * len(r))), r)
 
 
@@ -252,6 +257,8 @@ class View:
         self.cors = dec.corrections(self.conn, cut)
         # what the person typed; a request sent as text is shown as it was sent, with its names already replaced
         corrections._proposals(self.conn)
+        self.asked = {i: json.loads(a)["view"] for i, a in self.conn.execute(  # {number of a question: the filter of its answer}
+            "SELECT id, args FROM correction_proposals WHERE status='question'")}
         sent = {(t, c): json.loads(a or "{}").get("shown") or json.loads(p)["request"] for t, c, a, p in self.conn.execute(
             "SELECT p.text, p.cut, p.args, l.prompt FROM correction_proposals p JOIN llm_calls l ON l.id=p.llm_call")}
         self.texts = {i: scrub(sent.get((t, c), t)) for i, t, c in self.conn.execute("SELECT id, text, cut FROM corrections")}
@@ -311,6 +318,9 @@ class View:
     def _custom(self, s):
         """The rows of "view:<id>" or "theme:<id>" -> (title, {ledger key}, months shown), or None."""
         kind, _, n = s.partition(":")
+        if kind == "asked" and n.isdigit() and int(n) in self.asked:
+            p = self.asked[int(n)]
+            return "Transações da resposta", set(self.view(p)["rows"]), (p.get("from", ""), p.get("to", "9999"))
         c = next((c for c in self.cors if str(c["id"]) == n and c["kind"] == {"view": "view", "theme": "track"}.get(kind)), None)
         if not c:
             return None
@@ -848,7 +858,7 @@ def token(conn, pid):
     return ref("|".join(map(str, (pid, holder) + row))) if row else None
 
 
-def propose(store, cut, text, client, choices=(), about=None):
+def propose(store, cut, text, client, choices=(), about=None, questions=False, turns=()):
     """corrections.propose on a copy that stops at the cut; then the model call and the proposal go to the UI's own store,
     even when the reply was refused, so every prompt and its cost stay on record. Returns the engine's reply."""
     corrections._proposals(store)
@@ -856,7 +866,7 @@ def propose(store, cut, text, client, choices=(), about=None):
     try:
         calls, props = _last(ws, "llm_calls"), _last(ws, "correction_proposals")
         try:
-            r = corrections.propose(ws, cut, text, client, choices, about=about, labels=[
+            r = corrections.propose(ws, cut, text, client, choices, about=about, questions=questions, turns=turns, labels=[
                 c["params"]["label"] for c in dec.corrections(store, "9999") if c["kind"] == "reclassify"])
         finally:
             ids = {}
@@ -867,11 +877,27 @@ def propose(store, cut, text, client, choices=(), about=None):
                                     row[1:-1] + (ids.get(row[-1]),)).lastrowid
                 _basis(store, pid, basis)
             store.commit()
+        if r["status"] == "question":
+            r = dict(r, id=pid)
         if r["status"] == "proposed":
             r = dict(r, id=pid, token=token(store, pid))
         return r
     finally:
         ws.close()
+
+
+ANSWER_FIELDS = '["question", "facts"]'  # what the call that words an answer carries
+
+
+def suggest(store, cut, text, shown, pid, p):
+    """Keep a view that fits a question as a pending proposal, confirmed or discarded like any other. -> its number"""
+    n = store.execute("INSERT INTO correction_proposals (cut, text, proposal, args, status, llm_call) SELECT ?,?,?,?,?, llm_call "
+                      "FROM correction_proposals WHERE id=?", (
+                          cut, text, json.dumps({"suggested_by": "code", "question": pid}), json.dumps(dict(vars(corrections._ns(
+                              cut, text, correct="view", view=p)), shown=shown, basis=_last(store, "corrections")), sort_keys=True),
+                          "proposed", pid)).lastrowid
+    store.commit()
+    return n
 
 
 def _basis(store, pid, basis, rows=None):
@@ -1010,6 +1036,46 @@ def what(v, kind, p, hit):
     return "Nova visão: %s" % scrub(p["title"]), "%s. Recalculada a cada mês, sem chamar o modelo. Nenhum total muda." % n
 
 
+TOLERANCE = 10  # %: months count as about equal while the highest is at most this much above the lowest
+ENOUGH = 3  # complete months that must be about equal before the page projects anything
+
+
+def stats(v, p):
+    """The months of a view's filter and what plain arithmetic says of them. Money in cents. A month with missing days is
+    marked and left out of every average. The projection is the recent average carried on, or a reason not to give one."""
+    q = {k: x for k, x in p.items() if k not in ("share_of", "display", "ahead")}
+    x = v.view(dict(q, title="", group_by="month", measure="sum"))
+    ser = {g["group"]: int(Decimal(g["value"]) * 100) for g in x["groups"]}
+    comp = [m for m in sorted(ser) if m in v.complete]
+    run = []
+    for m in reversed(comp):
+        vals = [ser[k] for k in run + [m]]
+        if min(vals) <= 0 or 100 * max(vals) > (100 + TOLERANCE) * min(vals):
+            break
+        run.insert(0, m)
+    recent = run if len(run) >= ENOUGH else comp[-ENOUGH:]
+    why = None
+    if p.get("to", "9999") < (v.complete or [v.cm])[-1]:
+        why = "o período escolhido termina antes dos meses recentes"
+    elif len(comp) < ENOUGH:
+        why = "há %s, e são necessários pelo menos %d" % (plural(len(comp), "mês completo", "meses completos") if comp else
+                                                         "nenhum mês completo", ENOUGH)
+    elif len(run) < ENOUGH:
+        why = "os últimos %d meses completos variam mais de %d%% entre si" % (ENOUGH, TOLERANCE) if any(
+            ser[m] for m in comp[-ENOUGH:]) else "não houve nada nos últimos %d meses completos" % ENOUGH
+    return {"series": ser, "complete": comp, "stable": run, "recent": recent, "level": v.avg(ser, recent) if recent else None,
+            "average": v.avg(ser, comp) if comp else None, "why": why, "keys": x["rows"], "left": x["internal_moves_left_out"]}
+
+
+def trend(v, p, s=None):
+    """The `trend` display of a monthly view: real months, the recent average, and the projection kept apart from them."""
+    s = s or stats(v, p)
+    return {"months": [{"m": m, "cents": c, "partial": v.partial.get(m)} for m, c in sorted(s["series"].items())],
+            "level": s["level"], "n": len(s["recent"]), "first": s["recent"][0] if s["recent"] else None,
+            "last": s["recent"][-1] if s["recent"] else None, "why": s["why"], "tolerance": TOLERANCE,
+            "ahead": [] if s["why"] else [_add_months(v.cm, i) for i in range(1, min(p.get("ahead", 6), 12) + 1)]}
+
+
 def block(v, kind, p):
     """Values by group of a view, or by month of a theme. Money in cents; a count is a plain number."""
     if kind == "track":
@@ -1030,7 +1096,7 @@ def block(v, kind, p):
                 "sum": "soma", "count": "número de transações", "average": "valor médio por transação"}[p["measure"]], {
                 "month": "mês", "category": "categoria", "payee": "favorecido", "type": "tipo"}[p["group_by"]],
                 " · parte da %s" % ("receita" if p["share_of"] == "in" else "despesa") if p.get("share_of") else ""),
-            "share": x.get("total_share"), "shares": bool(p.get("share_of")),
+            "trend": trend(v, p) if p.get("display") == "trend" else None, "share": x.get("total_share"), "shares": bool(p.get("share_of")),
             "left": "%s entre contas próprias (%s) ficaram de fora." % (plural(left["rows"], "movimento", "movimentos"), brl_pt(
                 int(Decimal(left["value"]) * 100))) if left["rows"] else None,
             "groups": [{"name": name(g["group"]), "value": val(g["value"]), "share": g.get("share")} for g in x["groups"]]}
@@ -1088,6 +1154,26 @@ def reply_json(v, r, store):
             "block": block(v, r["kind"], r["params"]) if r["kind"] in ("view", "track") else None}
 
 
+def examples(v):
+    """Two or three things to type that this person's data can answer, built from it."""
+    out, by = [], {}
+    for e, m, c in v.parts:
+        if e["direction"] == "out" and e["label"] in jd.CATEGORIES and e["label"] not in OPEN and m in v.window:
+            by[e["label"]] = by.get(e["label"], 0) + c
+    top = sorted(by, key=lambda k: (-by[k], k))
+    flat = next((k for k in top[:8] if not stats(v, {"direction": "out", "labels": [k]})["why"]), None)
+    if flat:
+        out.append("Quanto vou gastar com %s nos próximos 12 meses, se continuar assim?" % v.label(flat).lower())
+    elif top:
+        out.append("O gasto com %s está subindo?" % v.label(top[0]).lower())
+    out.append("Para quem foi mais dinheiro em %s?" % month_pt(v.ref_month))
+    if v.plans:
+        out.append("Até quando vão as parcelas do cartão?")
+    elif len(top) > 1:
+        out.append("Quero ver %s por mês" % v.label(next(k for k in top if k != flat)).lower())
+    return out[:3]
+
+
 def requests(v):
     """Corrections in force that are not answers, the views and themes, and what the requests typed here cost."""
     others, blocks = [], []
@@ -1102,6 +1188,4 @@ def requests(v):
             if hit:
                 head, t = what(v, c["kind"], p, hit)
                 others.append({"title": head, "what": t, "text": text, "cut": c["cut"]})
-    n, usd = v.conn.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM llm_calls WHERE id IN "
-                            "(SELECT llm_call FROM correction_proposals)").fetchone()
-    return {"others": others, "views": blocks, "calls": n, "usd": usd}
+    return {"others": others, "views": blocks, "examples": examples(v)}
