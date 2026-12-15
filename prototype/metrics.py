@@ -48,7 +48,7 @@ def write(out_root):
                           for a in ans],
     }
     for name in ("warm", "cold"):
-        found = [_load(p) for p in sorted(glob.glob(os.path.join(out_root, name + "-check", "cut-*", "result.json")))]
+        found = [_load(p) for p in sorted(glob.glob(os.path.join(out_root, name + "-check", "cut-*", "result*.json")))]
         m[name + "_determinism"] = found
     with open(os.path.join(out_root, "metrics.json"), "w", encoding="utf-8") as f:
         json.dump(m, f, sort_keys=True, indent=1)

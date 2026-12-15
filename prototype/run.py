@@ -216,9 +216,11 @@ def warm_check(args, export, out_root, user, main_conn, main_base, client=None):
     print("  run-1 vs main all-cuts output: %s" % vs_main)
     print("  model calls: %d (run-1 %d, run-2 %d)" % (c1 + c2, c1, c2))
     ok = same_l and same_h and same_a and c2 == 0
-    with open(os.path.join(wdir, "result.json"), "w", encoding="utf-8") as f:
+    model = args.model.split(":")[0]  # one result per model (none, fake, claude); a check never overwrites another's
+    with open(os.path.join(wdir, "result-%s.json" % model), "w", encoding="utf-8") as f:
         json.dump({"cut": k, "pass": ok, "identical": same_l and same_h and same_a, "calls_run_1": c1,
-                   "calls_run_2": c2, "model": args.model}, f, sort_keys=True)
+                   "calls_run_2": c2, "calls_counted_by": "client" if client else "none (model off)",
+                   "model": model}, f, sort_keys=True)
     print("WARM CHECK %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
