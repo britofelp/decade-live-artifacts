@@ -1,15 +1,16 @@
 """The conversation on the page: what the person typed and what the page replied, kept in the UI's own store.
 
-A reply is stored as it was shown, with the month it was about, and is not computed again. Whether a proposal was
+A reply is stored as it was shown, with its language and the month it was about, and is not computed again. Whether a proposal was
 confirmed is read from the proposal itself. Later requests may refer to earlier ones, so the last few turns go with
-them: the masked request and the checked plan, never a reply's text or numbers, and never a typed name. The words as
-typed stay in `raw`, on this machine, only to finish a request that had to ask "which one?".
+them: the masked request (`shown`) and the checked plan, never a reply's text or numbers, and never a typed name. The words
+as typed stay on this machine: in the message the person sees, and in `raw` to finish a request that had to ask "which one?".
 """
 import json
 
 import corrections
 import names
 import privacy as pv
+import texts
 import ui_data as ud
 
 TURNS, TURN_CHARS = 4, 300  # how much of the conversation a new request carries
@@ -25,14 +26,6 @@ def changes(conn):
     return conn.execute("SELECT COUNT(*) FROM corrections WHERE kind NOT IN ('view', 'track')").fetchone()[0]
 
 
-def hide(v, text):
-    """The request with anything read as a name left out, for when it never got a pseudonym."""
-    hidden, visible = names.payees(v.conn, v.rows, v.deny, v.cut)
-    for start, end, _, _ in reversed(names.mentions(text, hidden, visible, v.deny)):
-        text = text[:start] + "(nome)" + text[end:]
-    return ud.scrub(text)
-
-
 def add(conn, v, raw, r, choices=(), after=None):
     """Store one request and its reply. after: the "which one?" message this answers."""
     init(conn)
@@ -41,7 +34,7 @@ def add(conn, v, raw, r, choices=(), after=None):
         args, = conn.execute("SELECT args FROM correction_proposals WHERE id=?", (r["id"],)).fetchone() or (None,)
     shown = json.loads(args or "{}").get("shown")
     sugg = (r.get("suggest") or {}).pop("id", None)
-    me = {"text": ud.scrub(shown) if shown else hide(v, raw)}
+    me = {"text": raw}  # their own words; what a prompt gets is `shown`, where every name is masked
     if after:
         prev, = conn.execute("SELECT body FROM chat_messages WHERE id=?", (after,)).fetchone()
         prev = dict(json.loads(prev), picked=choices[-1])
@@ -72,7 +65,7 @@ def waiting(conn, mid):
     row = conn.execute("SELECT cut, raw, body FROM chat_messages WHERE id=? AND who='page'", (mid,)).fetchone()
     b = json.loads(row[2]) if row else {}
     if b.get("status") != "which_one" or b.get("picked") or not row[1]:
-        raise ud.Refused("Esta pergunta já foi respondida ou não existe mais.")
+        raise ud.Refused(texts.say("chat.answered"))
     return row[0], row[1], b["choices"], [c["choice"] for c in b["candidates"]]
 
 
@@ -81,10 +74,18 @@ def renew(conn, pid, r):
     init(conn)
     for i, old, sugg in conn.execute("SELECT id, body, suggested FROM chat_messages WHERE who='page' AND ? IN (proposal, suggested)", (pid,)).fetchall():
         old, new = json.loads(old), {k: x for k, x in r.items() if k not in ("id", "token")}
+        new["lang"] = old.get("lang", "pt")
         if sugg == pid:
             new = dict(old, suggest={"title": r["title"], "block": r["block"], "changed": True})
         conn.execute("UPDATE chat_messages SET body=? WHERE id=?", (json.dumps(dict(new, changes=changes(conn)), ensure_ascii=False), i))
     conn.commit()
+
+
+def lang_of(conn, pid):
+    """The language of the message that shows a proposal; the page's own if no message does."""
+    init(conn)
+    row = conn.execute("SELECT body FROM chat_messages WHERE who='page' AND ? IN (proposal, suggested)", (pid,)).fetchone()
+    return json.loads(row[0]).get("lang", "pt") if row else texts.now()
 
 
 def clear(conn):
@@ -99,7 +100,7 @@ def thread(conn):
     now, out = changes(conn), []
     state = dict(conn.execute("SELECT id, status FROM correction_proposals").fetchall()) if ud.table(conn, "correction_proposals", "id") else {}
     for i, cut, who, body, pid, sugg in conn.execute("SELECT id, cut, who, body, proposal, suggested FROM chat_messages ORDER BY id DESC LIMIT ?", (SHOWN,)):
-        m = dict(json.loads(body), n=i, cut=cut, who=who)
+        m = dict({"lang": "pt"} if who == "page" else {}, **dict(json.loads(body), n=i, cut=cut, who=who))  # no mark: from before there were two languages
         if m.get("status") == "proposed":
             m.update(id=pid, token=ud.token(conn, pid), state=state.get(pid))
         elif m.get("status") == "answer":

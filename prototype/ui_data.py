@@ -2,7 +2,7 @@
 
 Every total starts from analyse()'s rows (ledger + decision log) and is checked against analyse()'s own totals; what is
 paid regularly comes from report.commitments; the questions group by payee what the report asks by decision key. Amounts are integer cents. Text
-for the reader is in Brazilian Portuguese. People are the store's pseudonyms; decision keys, ledger keys (they hold
+for the reader comes from texts/, in the language of the moment (texts.use): a View holds codes, never sentences. People are the store's pseudonyms; decision keys, ledger keys (they hold
 bank ids) and raw descriptors stay on the server: the page gets opaque refs.
 
 As of a cut: a view is computed from an in-memory copy of the store holding only what existed at that cut. An answer
@@ -21,55 +21,34 @@ import decisions as dec
 import judgment as jd
 import privacy as pv
 import report
+import texts
 from analysis import _add_months, placed, raw_id
 from analysis import view as run_view
 from ledger import build
+from texts import say
 from util import month_end, parse_day
 
-LABELS = {
-    "salary": "Salário", "investment_yield": "Rendimentos", "refund_cashback": "Reembolsos e cashback",
-    "other_income": "Outras receitas", "transfer_person": "Transferências pessoais",
-    "own_transfer": "Entre contas próprias", "investment_move": "Aplicações e resgates",
-    "card_bill": "Fatura de cartão", "fx_remittance": "Câmbio", "loan_payment": "Empréstimos e financiamentos",
-    "housing": "Moradia", "utilities_telecom": "Contas da casa e telefonia", "groceries": "Mercado e padaria",
-    "restaurants": "Restaurantes", "transport": "Transporte", "travel": "Viagens", "health": "Saúde",
-    "education": "Educação", "shopping": "Compras", "leisure_subscriptions": "Lazer, streaming e software",
-    "services": "Serviços", "insurance": "Seguros", "taxes_fees": "Impostos e tarifas", "cash": "Dinheiro em espécie",
-    "unknown": "Sem categoria",
-}
+LABELS = {k[4:]: s for k, s in texts.TEXTS["pt"].items() if k.startswith("cat.")}  # category -> its name in Portuguese
 OPEN = jd.OPEN
-MONTHS = ("janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro").split()
 ACCENTS = {"comercio": "comércio", "servicos": "serviços", "servico": "serviço", "eletronicos": "eletrônicos",
            "saude": "saúde", "farmacia": "farmácia", "credito": "crédito", "debito": "débito", "cartao": "cartão",
            "imobiliario": "imobiliário", "transferencia": "transferência", "automatico": "automático",
            "educacao": "educação", "construcao": "construção", "aplicacao": "aplicação", "vestuario": "vestuário",
            "agua": "água", "gas": "gás", "codigo": "código", "holder": "titular"}
-REASONS = {  # the rules' reasons, as stored (English) -> as shown
-    "exchange operation": "operação de câmbio", "loan payment listed by the lender": "parcela informada pelo credor",
-    "credit on the card that is not a bill payment": "crédito no cartão que não é pagamento de fatura",
-    "card fee or tax by type or descriptor": "tarifa ou imposto, pelo tipo ou pela descrição",
-    "foreign rows whose BRL value is the size of the IOF tax": "compra no exterior com valor do tamanho do IOF",
-    "generic label and no MCC: nothing identifies the merchant": "descrição genérica e sem código de atividade (MCC)",
-    "bank marks this counterparty as the same holder": "o banco marca este favorecido como o próprio titular",
-    "new evidence: bank marks this counterparty as the same holder":
-        "dado novo: o banco passou a marcar este favorecido como o próprio titular",
-    "bank charge by type or descriptor": "cobrança do banco, pelo tipo ou pela descrição",
-    "descriptor says insurance": "a descrição diz seguro",
-    "descriptor says refund or cashback": "a descrição diz estorno, reembolso ou cashback",
-    "descriptor says yield": "a descrição diz rendimento, juros ou dividendos",
-    "descriptor says investment or brokerage": "a descrição diz investimento ou corretora",
-    "transfer with a person; purpose not stated": "transferência com uma pessoa; o banco não informa o motivo",
-    "card payment with no matching bill payment": "pagamento de cartão sem fatura correspondente",
-    "generic descriptor and no counterparty id": "descrição genérica e sem identificação do favorecido",
+REASONS = {  # the rules' reasons, as stored (English) -> the sentence that shows them
+    "exchange operation": "why.exchange", "loan payment listed by the lender": "why.loan",
+    "credit on the card that is not a bill payment": "why.card_credit", "card fee or tax by type or descriptor": "why.card_fee",
+    "foreign rows whose BRL value is the size of the IOF tax": "why.iof",
+    "generic label and no MCC: nothing identifies the merchant": "why.generic",
+    "bank marks this counterparty as the same holder": "why.holder",
+    "new evidence: bank marks this counterparty as the same holder": "why.holder_new",
+    "bank charge by type or descriptor": "why.charge", "descriptor says insurance": "why.insurance",
+    "descriptor says refund or cashback": "why.refund", "descriptor says yield": "why.yield",
+    "descriptor says investment or brokerage": "why.investment", "transfer with a person; purpose not stated": "why.person",
+    "card payment with no matching bill payment": "why.card_payment", "generic descriptor and no counterparty id": "why.no_payee",
 }
-TYPES = {"TRANSFERENCIA_MESMA_INSTITUICAO": "Transferência no mesmo banco", "CARTAO": "Cartão", "OUTROS": "Outros",
-         "FOLHA_PAGAMENTO": "Folha de pagamento", "OPERACAO_CREDITO": "Operação de crédito", "BOLETO": "Boleto",
-         "PORTABILIDADE_SALARIO": "Portabilidade de salário", "DEPOSITO": "Depósito", "SAQUE": "Saque",
-         "RENDIMENTO_APLIC_FINANCEIRA": "Rendimento", "RESGATE_APLIC_FINANCEIRA": "Resgate", "PIX": "PIX",
-         "TARIFA_SERVICOS_AVULSOS": "Tarifa", "CONVENIO_ARRECADACAO": "Convênio", "TED": "TED", "DOC": "DOC",
-         "ENCARGOS_JUROS_CHEQUE_ESPECIAL": "Juros do cheque especial", "PACOTE_TARIFA_SERVICOS": "Tarifa"}
-CAUSES = {"row seen later": "com registro tardio", "became mirror_bill_payment": "de pagamento de fatura, já contado nas compras",
-          "became mirror_card_payment": "de crédito de fatura, já contado nas compras"}
+TYPES = {k[5:] for k in texts.TEXTS["pt"] if k.startswith("type.") and k[5:].isupper()}  # the bank's types we have a name for
+CAUSES = {"row seen later": "cause.late", "became mirror_bill_payment": "cause.bill", "became mirror_card_payment": "cause.credit"}
 PREFIX = re.compile(r"^(pagamento de boleto( outros bancos)?|pagamento de pix qr code|pix (enviado|recebido)|transferencia "
                     r"(enviada|recebida)|ted (enviada|recebida)) (?=\S)", re.I)
 WINDOW = 12      # months in the per-category averages
@@ -82,16 +61,19 @@ class Refused(Exception):
 
 # ------------------------------------------------------------------------------------------ text helpers
 def brl_pt(c):
-    s = "{:,.2f}".format(Decimal(abs(c)) / 100).replace(",", "x").replace(".", ",").replace("x", ".")
-    return "%sR$\u00a0%s" % ("−" if c < 0 else "", s)
+    return texts.money(texts.now(), c)
 
 
 def pct_pt(x):
-    return ("%.1f%%" % (100 * x)).replace(".", ",").replace("-", "−")
+    return texts.pct(texts.now(), x)
 
 
 def month_pt(m):
-    return "%s de %s" % (MONTHS[int(m[5:7]) - 1], m[:4])
+    return texts.month_long(texts.now(), m)
+
+
+def cap(s):
+    return s[:1].upper() + s[1:]
 
 
 def plural(n, one, many):
@@ -104,19 +86,22 @@ def ref(key):
 
 
 def name_pt(name, dkey=""):
+    """A payee as the page shows it. The bank's own words stay as they are in both languages."""
     if name.startswith("Person "):
-        return "Pessoa " + name[7:]
+        return say("name.person", id=name[7:])
     if name.endswith("(name withheld)"):
-        return "Empresa %s (nome omitido)" % name.split()[1]
-    s = {"Currency exchange": "Câmbio", "Loan payment": "Parcela de empréstimo", "no description": "Sem descrição"}.get(name)
-    if not s:
+        return say("name.business", id=name.split()[1])
+    known = {"Currency exchange": "name.exchange", "Loan payment": "name.loan", "no description": "name.none"}.get(name)
+    if known:
+        s = say(known)
+    else:
         rest = PREFIX.sub("", name)
         name = rest if any(t not in pv.VOCAB for t in pv.tokens(rest)) else name  # the type column already says PIX or boleto
         s = " ".join(ACCENTS.get(w.lower(), w) for w in name.split())
         s = s[:1].upper() + s[1:]
     if dkey.startswith("label:"):  # a kind of card purchase, not one payee
         mcc = dkey.split("|")[1]
-        s += " (vários estabelecimentos%s)" % ("" if mcc == "-" else ", MCC " + mcc)
+        s = say("name.shops", name=s) if mcc == "-" else say("name.shops_mcc", name=s, mcc=mcc)
     return s
 
 
@@ -126,9 +111,9 @@ def masked(name):
 
 def scrub(text):
     """The person's own words, or a stored reason, as the page may show them: no document number, no holder name."""
-    t = pv.CPF_LIKE.sub("[número omitido]", pv.mask_holder(text or "")).replace("Holder", "Titular")
-    t = re.sub(r"\bBusiness ([A-Z]{1,3})\b( \(name withheld\))?", r"Empresa \1 (nome omitido)", t)
-    return re.sub(r"\bPerson ([A-Z]{1,3})\b", r"Pessoa \1", t)
+    t = pv.CPF_LIKE.sub(say("name.number"), pv.mask_holder(text or "")).replace("Holder", say("name.holder"))
+    t = re.sub(r"\bBusiness ([A-Z]{1,3})\b( \(name withheld\))?", lambda m: say("name.business", id=m.group(1)), t)
+    return re.sub(r"\bPerson ([A-Z]{1,3})\b", lambda m: say("name.person", id=m.group(1)), t)
 
 
 def slug(text):
@@ -156,6 +141,11 @@ def as_of(conn, cut):
 OWN = {"llm_calls": "id, cut, tier, model_id, fields_sent, items, prompt, reply, ok, error, tokens_in, tokens_out, cost_usd",
        "corrections": "*", "correction_proposals": "id, cut, text, proposal, llm_call",
        "chat_messages": "*"}  # a proposal's status moves
+
+
+def asked_of(args):
+    """The filters behind an answer, and whether only its one-off payments were counted."""
+    return [args["view"]] + ([args["also"]] if args.get("also") else []), bool(args.get("only_one_offs"))
 
 
 def table(conn, t, cols="*"):
@@ -216,7 +206,7 @@ def keep_rows(ui, ids):
 
 def bring(ui, new):
     """new: a fresh in-memory copy of the main store. -> None if it has nothing the UI's store lacks; "new" after the
-    person's own rows were appended to it; or the text to show when the main store was rebuilt and this would be a guess."""
+    person's own rows were appended to it; or the key of the text to show when the main store was rebuilt and this would be a guess."""
     rows = table
     taken = {t: (set(rows(ui, t, cols)), set(rows(new, t, cols))) for t, cols in (
         ("raw_responses", "id, cut, sha256"), ("pseudonyms", "*"), ("decisions", "*"))}
@@ -224,9 +214,7 @@ def bring(ui, new):
     own = own_ids(ui, new)
     if not all(a <= b for a, b in taken.values()):
         if own["corrections"]:
-            return ("Os dados de origem foram refeitos depois que esta página fez a cópia dela, então os meses novos não entraram. "
-                    "Você ainda vê a cópia anterior, com as suas mudanças. Para usar os dados novos, use “Voltar ao original”: "
-                    "as suas mudanças ficam guardadas.")
+            return "rebuilt.data"
         redo = True  # nothing of the person's to lose; a proposal made on the old data can no longer be confirmed
     elif all(a == b for a, b in taken.values()) and all(base[t] <= set(rows(ui, t, cols)) for t, cols in OWN.items()):
         return None
@@ -259,11 +247,11 @@ class View:
         self.cors = dec.corrections(self.conn, cut)
         # what the person typed; a request sent as text is shown as it was sent, with its names already replaced
         corrections._proposals(self.conn)
-        self.asked = {i: json.loads(a)["view"] for i, a in self.conn.execute(  # {number of a question: the filter of its answer}
+        self.asked = {i: asked_of(json.loads(a)) for i, a in self.conn.execute(  # {number of a question: the filters of its answer}
             "SELECT id, args FROM correction_proposals WHERE status='question'")}
         sent = {(t, c): json.loads(a or "{}").get("shown") or json.loads(p)["request"] for t, c, a, p in self.conn.execute(
             "SELECT p.text, p.cut, p.args, l.prompt FROM correction_proposals p JOIN llm_calls l ON l.id=p.llm_call")}
-        self.texts = {i: scrub(sent.get((t, c), t)) for i, t, c in self.conn.execute("SELECT id, text, cut FROM corrections")}
+        self._typed = {i: sent.get((t, c), t) for i, t, c in self.conn.execute("SELECT id, text, cut FROM corrections")}
         self.by_ref = {ref(e["key"]): e for e in self.rows}
         self.by = decided(self.conn, self.rows)  # {ledger key: the correction that decides it}
         gone = {r["row"] for r in self.an["rows"] if r["cancelled_by"]}
@@ -280,18 +268,28 @@ class View:
             if sum(c for e, _, c in self.parts if e["direction"] == d) != want:
                 raise AssertionError("page totals do not reconcile with the analysis")
 
+    @property
+    def texts(self):
+        """{number of a correction: what the person typed}, with every name masked."""
+        return {i: scrub(t) for i, t in self._typed.items()}
+
+    @property
+    def partial(self):
+        """{month with missing days: which are missing}"""
+        return {m: say(k, day=texts.day_month(texts.now(), d)) for m, (k, d) in self._partial.items()}
+
     def _months(self):
         dates = [e["date"] for e in self.rows] or [self.cut]
         first, self.last_day = min(dates), max(dates)
         self.months = [first[:7]]
         while self.months[-1] < self.cm:
             self.months.append(_add_months(self.months[-1], 1))
-        self.partial = {}
+        self._partial = {}
         if first[8:] != "01":
-            self.partial[first[:7]] = "dados só a partir de %s/%s" % (first[8:], first[5:7])
+            self._partial[first[:7]] = ("partial.from", first)
         if self.last_day < month_end(parse_day(self.cm + "-01")).isoformat():
-            self.partial[self.cm] = "dados só até %s/%s" % (self.last_day[8:], self.last_day[5:7])
-        self.complete = [m for m in self.months if m not in self.partial]
+            self._partial[self.cm] = ("partial.to", self.last_day)
+        self.complete = [m for m in self.months if m not in self._partial]
         self.ref_month = self.complete[-1] if self.complete else self.months[-1]
         self.earlier = [m for m in self.complete if m < self.ref_month]
         self.window = self.complete[-WINDOW:] or self.months[-1:]
@@ -321,8 +319,9 @@ class View:
         """The rows of "view:<id>" or "theme:<id>" -> (title, {ledger key}, months shown), or None."""
         kind, _, n = s.partition(":")
         if kind == "asked" and n.isdigit() and int(n) in self.asked:
-            p = self.asked[int(n)]
-            return "Transações da resposta", set(self.view(p)["rows"]), (p.get("from", ""), p.get("to", "9999"))
+            views, one = self.asked[int(n)]
+            p, keys = views[0], set().union(*(self.view(q)["rows"] for q in views))
+            return say("scope.asked"), {k for k in keys if not one or self.bucket.get(k) == "one"}, (p.get("from", ""), p.get("to", "9999"))
         c = next((c for c in self.cors if str(c["id"]) == n and c["kind"] == {"view": "view", "theme": "track"}.get(kind)), None)
         if not c:
             return None
@@ -349,24 +348,25 @@ class View:
         """-> (title, sign by direction, does the row belong). Raises KeyError on anything not known."""
         one = {"in": 1, "out": 1}
         fixed = {
-            "in": ("Receita", one, lambda e: e["direction"] == "in"),
-            "out": ("Despesa", one, lambda e: e["direction"] == "out"),
-            "net": ("Saldo", {"in": 1, "out": -1}, lambda e: True),
-            "fix": ("Despesas fixas", one, lambda e: self.bucket.get(e["key"]) == "fix"),
-            "var": ("Despesas variáveis", one, lambda e: self.bucket.get(e["key"]) == "var"),
-            "one": ("Despesas pontuais", one, lambda e: self.bucket.get(e["key"]) == "one"),
-            "open": ("Dinheiro sem explicação", one, lambda e: e["label"] in OPEN),
-            "open_in": ("Receita sem explicação", one, lambda e: e["label"] in OPEN and e["direction"] == "in"),
-            "open_out": ("Despesa sem explicação", one, lambda e: e["label"] in OPEN and e["direction"] == "out"),
+            "in": (say("scope.in"), one, lambda e: e["direction"] == "in"),
+            "out": (say("scope.out"), one, lambda e: e["direction"] == "out"),
+            "net": (say("scope.net"), {"in": 1, "out": -1}, lambda e: True),
+            "fix": (say("scope.fix"), one, lambda e: self.bucket.get(e["key"]) == "fix"),
+            "var": (say("scope.var"), one, lambda e: self.bucket.get(e["key"]) == "var"),
+            "one": (say("scope.one"), one, lambda e: self.bucket.get(e["key"]) == "one"),
+            "open": (say("scope.open"), one, lambda e: e["label"] in OPEN),
+            "open_in": (say("scope.open_in"), one, lambda e: e["label"] in OPEN and e["direction"] == "in"),
+            "open_out": (say("scope.open_out"), one, lambda e: e["label"] in OPEN and e["direction"] == "out"),
         }
         if s in fixed:
             return fixed[s]
         if s == "plans":
             keys = {p[2]["key"] for p in self.plans}
-            return "Última parcela lançada de cada compra parcelada", one, lambda e: e["key"] in keys
+            return say("scope.plans"), one, lambda e: e["key"] in keys
         mine = self._custom(s)
         if mine:
-            return mine[0], one, lambda e: e["key"] in mine[1]
+            two = s.startswith("asked:") and len(self.asked[int(s[6:])][0]) > 1  # income and spending: a difference
+            return mine[0], fixed["net"][1] if two else one, lambda e: e["key"] in mine[1]
         kind, _, rest = s.partition(":")
         if kind == "label":
             d, _, lab = rest.partition(":")
@@ -393,7 +393,7 @@ class View:
 
     def label(self, lab):
         if lab in LABELS:
-            return LABELS[lab]
+            return say("cat." + lab)
         for c in self.cors:  # a category the person created keeps the words they typed
             if c["kind"] == "reclassify" and c["params"]["label"] == lab and self.texts.get(c["id"]):
                 t = self.texts[c["id"]]
@@ -408,14 +408,19 @@ def theme_pt(s):
 
 
 def who(source):
-    return {"rule": "regra", "user": "você", "none": "ninguém"}.get(source, "modelo")
+    return {"rule": "rule", "user": "you", "none": "none"}.get(source, "model")
+
+
+def type_name(t):
+    """A transaction type of the bank, or its own code in words if it is not one we know."""
+    return say("type." + t) if t in TYPES else (t or "").replace("_", " ").capitalize()
 
 
 def row_json(v, e, cents):
     n = v.inst.get(e["key"])
-    kind = "Cartão" if e["kind"] == "card" else TYPES.get(e["tx_type"] or "", (e["tx_type"] or "").replace("_", " ").capitalize())
+    kind = say("type.CARTAO") if e["kind"] == "card" else type_name(e["tx_type"])
     return {"ref": ref(e["key"]), "date": e["date"], "name": name_pt(e["name"]), "dir": e["direction"], "cents": cents,
-            "row_cents": e["cents"], "type": kind + (" · parcela %d de %d" % n[:2] if n else ""),
+            "row_cents": e["cents"], "type": say("type.part", type=kind, i=n[0], n=n[1]) if n else kind,
             "label": v.label(e["label"]), "by": who(e["source"])}
 
 
@@ -452,25 +457,27 @@ def detail(v, s, month=None):
                      sorted(hit, key=lambda x: (-x[1], x[0]["date"], x[0]["key"]))]}
 
 
+def _reason(stored):
+    """A rule's reason, stored in English -> as shown."""
+    mcc, typ = re.match(r"^MCC (\d{3,4})$", stored), re.match(r"^transaction type (\w+)$", stored)
+    return (say("why.mcc", code=mcc.group(1)) if mcc else say("why.type", type=type_name(typ.group(1))) if typ
+            else say(REASONS[stored]) if stored in REASONS else stored)
+
+
 def trace(v, r):
     """One row: the decisions behind its label and the bank response it came from."""
     e = v.by_ref[r]
     steps = []
     for k in (e["dkey"], "tx:" + e["key"]):
         for d in dec.chain(v.conn, k):
-            t = {"by": who(d["source"]), "label": v.label(d["label"]), "cut": d["cut"], "confidence": {
-                "high": "alta", "medium": "média", "low": "baixa"}[d["confidence"]], "id": d["id"]}
+            t = {"by": who(d["source"]), "label": v.label(d["label"]), "cut": d["cut"], "confidence": say("level." + d["confidence"]), "id": d["id"]}
             if d["source"] == "user":
                 t.update(text=v.texts.get(d["correction"]) or "",
                          cut=[c["cut"] for c in v.cors if c["id"] == d["correction"]][0])
             elif d["source"] == "rule":
-                mcc = re.match(r"^MCC (\d{3,4})$", d["reason"])
-                typ = re.match(r"^transaction type (\w+)$", d["reason"])
-                t["why"] = ("código de atividade do estabelecimento (MCC) %s" % mcc.group(1) if mcc else
-                            "tipo da transação: %s" % TYPES.get(typ.group(1), typ.group(1)) if typ else
-                            REASONS.get(d["reason"], d["reason"]))
+                t["why"] = _reason(d["reason"])
             else:
-                t.update(why=scrub(d["reason"]), model=d["source"], call=d["llm_call"])
+                t.update(why=scrub(d["reason"]), lang=texts.language_of(d["reason"]), model=d["source"], call=d["llm_call"])
             steps.append(t)
     rid = raw_id(v.conn, e, v.cut)
     raw = v.conn.execute("SELECT endpoint, cut, sha256 FROM raw_responses WHERE id=?", (rid,)).fetchone()
@@ -499,8 +506,8 @@ def cards(v):
     def card(title, s, ser):
         return {"title": title, "scope": s, "value": ser[r], "avg": v.avg(ser, prev) if prev else None,
                 "delta": ser[r] - v.avg(ser, prev) if prev else None, "series": [ser[m] for m in v.months]}
-    return [card("Receita", "in", inn), card("Despesa", "out", out), card("Saldo", "net", net),
-            {"title": "Taxa de poupança", "scope": "net", "rate": True, "value": rate[r], "avg": avg_rate,
+    return [card(say("scope.in"), "in", inn), card(say("scope.out"), "out", out), card(say("scope.net"), "net", net),
+            {"title": say("scope.rate"), "scope": "net", "rate": True, "value": rate[r], "avg": avg_rate,
              "delta": rate[r] - avg_rate if rate[r] is not None and avg_rate is not None else None,
              "series": [rate[m] for m in v.months]}]
 
@@ -508,15 +515,11 @@ def cards(v):
 def lead(v):
     inn, out = v.series("in"), v.series("out")
     r, net = v.ref_month, inn[v.ref_month] - out[v.ref_month]
-    t = "Em %s, %s, entraram %s e saíram %s: %s %s." % (
-        month_pt(r), "último mês completo" if r in v.complete else "mês ainda incompleto", brl_pt(inn[r]), brl_pt(out[r]),
-        "sobraram" if net >= 0 else "faltaram", brl_pt(abs(net)))
+    t = say("lead.%s%s" % ("left" if net >= 0 else "short", "" if r in v.complete else "_so_far"),
+            month=month_pt(r), inn=brl_pt(inn[r]), out=brl_pt(out[r]), net=brl_pt(abs(net)))
     if v.earlier:
-        t += " Nos %s, a média mensal foi de %s de entrada e %s de saída." % (
-            plural(len(v.earlier), "mês completo anterior", "meses completos anteriores"),
-            brl_pt(v.avg(inn, v.earlier)), brl_pt(v.avg(out, v.earlier)))
-        t = t.replace("Nos 1 mês completo anterior", "No mês completo anterior")
-    return t + " Movimentos entre contas próprias, aplicações e câmbio ficam de fora."
+        t += " " + texts.many("lead.before", len(v.earlier), inn=brl_pt(v.avg(inn, v.earlier)), out=brl_pt(v.avg(out, v.earlier)))
+    return t + " " + say("lead.apart")
 
 
 def monthly(v):
@@ -590,12 +593,8 @@ def settled(v, g):
     for e in v.rows:
         if e["party"] in parties and e["key"] not in keys and e["label"] not in OPEN:
             by.setdefault(e["label"], []).append(e)
-    if not by:
-        return ""
-    n = sum(map(len, by.values()))
-    return "%s deste favorecido já %s categoria e não %s: %s." % (
-        ("Outra transação" if n == 1 else "Outras %s" % plural(n, "transação", "transações")), "tem" if n == 1 else "têm",
-        "muda" if n == 1 else "mudam", join([v.label(k) for k in sorted(by, key=lambda k: (-len(by[k]), k))], " e "))
+    return texts.many("ask.settled", sum(map(len, by.values())), labels=texts.join(
+        [v.label(k) for k in sorted(by, key=lambda k: (-len(by[k]), k))], "word.and")) if by else ""
 
 
 def questions(v):
@@ -612,19 +611,10 @@ def questions(v):
         months = len({x["month"] for x in g})
         name = name_pt(e["name"], e["dkey"])
         vague = not masked(e["name"]) and all(t in pv.VOCAB for t in pv.tokens(e["name"]))
-        verb = "em" if vague else "recebidos de" if e["direction"] == "in" else "enviados para" if e["kind"] != "card" else "gastos em"
-        if person:
-            why = "O banco informa a pessoa, mas não o motivo. Vale %s do dinheiro trocado com pessoas." % pct_pt(share)
-        elif masked(e["name"]):
-            why = ("O nome pode ser de uma pessoa, por isso não foi enviado ao modelo, e os outros campos não bastaram. "
-                   "Vale %s do que está sem categoria." % pct_pt(share))
-        elif vague:
-            why = "A descrição é genérica e não diz quem recebeu. Vale %s do que está sem categoria." % pct_pt(share)
-        else:
-            why = ("A descrição mostra quem é, mas não para que serviu. Vale %s do que está sem categoria."
-                   % pct_pt(share))
-        out.append({"ref": ref(k), "title": "%s %s %s" % (brl_pt(total), verb, "“%s”" % name if vague else name), "why": why, "dir": e["direction"],
-                    "facts": "%s%s em %s" % (" e ".join(types) + " · ", plural(len(g), "transação", "transações"), plural(months, "mês", "meses")),
+        kind = "in_vague" if vague else "in" if e["direction"] == "in" else "out" if e["kind"] != "card" else "card"
+        why = say("ask.why.%s" % ("person" if person else "masked" if masked(e["name"]) else "vague" if vague else "known"), share=pct_pt(share))
+        out.append({"ref": ref(k), "title": say("ask.title." + kind, total=brl_pt(total), name=name), "why": why, "dir": e["direction"],
+                    "facts": say("ask.facts", types=texts.join(types, "word.and"), rows=texts.many("word.rows", len(g)), months=texts.many("word.months", months)),
                     "cents": total, "rows": len(g), "generic": generic, "person": person, "settled": settled(v, g), "scope": "ask:" + ref(k)})
     answered = []
     for c in reversed(v.cors):
@@ -639,7 +629,7 @@ def questions(v):
                              "settled": settled(v, mine), "only_rows": "tx" in p, "limits": limits(v, p, mine),
                              "internal": c["params"]["label"] in jd.INTERNAL})
     return {"open": out, "answered": answered, "later": v.later,
-            "options": {d: sorted([LABELS[k] for k, (_, ok) in jd.CATEGORIES.items() if d in ok.split() and k not in OPEN]
+            "options": {d: sorted([v.label(k) for k, (_, ok) in jd.CATEGORIES.items() if d in ok.split() and k not in OPEN]
                                   + sorted({v.label(c["params"]["label"]) for c in v.cors if c["kind"] == "reclassify"
                                             and c["params"]["label"] not in jd.CATEGORIES})) for d in ("in", "out")}}
 
@@ -647,19 +637,16 @@ def questions(v):
 def insights(v):
     out, u = [], unexplained(v)
     inn, exp = v.series("in"), v.series("out")
-    period = "nos últimos %s completos" % plural(len(v.window), "mês", "meses") if v.complete else "até aqui"
+    period = texts.many("insight.period", len(v.window)) if v.complete else say("insight.period.none")
     if u["cents"]:
         top = asks(v)[0][:1]
-        span = "Entre %s e %s" % (month_pt(v.months[0]), month_pt(v.months[-1])) if len(v.months) > 1 else \
-            "Em " + month_pt(v.months[0])
-        t = "%s, %s está sem categoria e %s foi ou veio de pessoas sem motivo informado, sem contar movimentos " \
-            "entre contas próprias." % (span, pct_pt(u["unknown"]), pct_pt(u["people"]))
+        t = say("insight.open.between" if len(v.months) > 1 else "insight.open.one", first=month_pt(v.months[0]),
+                last=month_pt(v.months[-1]), unknown=pct_pt(u["unknown"]), people=pct_pt(u["people"]))
         if top:
             total = sum(e["cents"] for e in v.rows if e["label"] == "unknown")
-            t += " Uma única resposta, sobre %s, explicaria %s da parte sem categoria." % (
-                name_pt(shown_name(top[0][1]), top[0][1][0]["dkey"]),
-                pct_pt(sum(e["cents"] for e in top[0][1] if e["label"] == "unknown") / total))
-        out.append({"title": "%s do dinheiro ainda não tem explicação" % pct_pt(u["both"]), "text": t, "scope": "open"})
+            t += " " + say("insight.open.top", name=name_pt(shown_name(top[0][1]), top[0][1][0]["dkey"]),
+                           share=pct_pt(sum(e["cents"] for e in top[0][1] if e["label"] == "unknown") / total))
+        out.append({"title": say("insight.open.title", share=pct_pt(u["both"])), "text": t, "scope": "open"})
     total = sum(exp[m] for m in v.window)
     cats = {}
     for e, m, c in v.parts:
@@ -671,12 +658,12 @@ def insights(v):
         for e, c in cats[k]:
             if not e["dkey"].startswith(("row:", "label:")):
                 pay[e["dkey"]] = (pay.get(e["dkey"], (0, ""))[0] + c, e["name"])
-        t = "Foram %s %s, ou %s da despesa do período." % (brl_pt(val), period, pct_pt(val / total))
+        t = say("insight.largest.text", value=brl_pt(val), period=period, share=pct_pt(val / total))
         if pay:
             c, nm = max(pay.values())
             if c >= 0.3 * val:
-                t += " Um só favorecido, %s, responde por %s dessa categoria." % (name_pt(nm), pct_pt(c / val))
-        out.append({"title": "%s é a maior despesa com categoria conhecida" % v.label(k), "text": t, "scope": "label:out:" + k})
+                t += " " + say("insight.largest.payee", name=name_pt(nm), share=pct_pt(c / val))
+        out.append({"title": say("insight.largest.title", label=v.label(k)), "text": t, "scope": "label:out:" + k})
     if len(v.earlier) >= 3:
         best = None
         for k in sorted({e["label"] for e, _, _ in v.parts if e["direction"] == "out" and e["label"] not in OPEN}):
@@ -686,24 +673,19 @@ def insights(v):
                 best = (k, s[v.ref_month], a)
         if best and best[1] != best[2]:
             k, now, a = best
-            out.append({"title": "%s: %s da média em %s" % (v.label(k), "acima" if now > a else "abaixo", month_pt(v.ref_month)),
-                        "text": "Foram %s no mês, contra uma média de %s nos %d meses completos anteriores: diferença de %s. É a "
-                                "maior mudança entre as categorias conhecidas de despesa." % (
-                                    brl_pt(now), brl_pt(a), len(v.earlier), brl_pt(now - a)), "scope": "label:out:" + k,
-                        "month": v.ref_month})
+            out.append({"title": say("insight.change.above" if now > a else "insight.change.below", label=v.label(k), month=month_pt(v.ref_month)),
+                        "text": say("insight.change.text", now=brl_pt(now), avg=brl_pt(a), n=len(v.earlier), gap=brl_pt(now - a)),
+                        "scope": "label:out:" + k, "month": v.ref_month})
     si, so = sum(inn[m] for m in v.window), sum(exp[m] for m in v.window)
     if v.complete and si > 0:
         neg = [m for m in v.window if exp[m] > inn[m]]
-        out.append({"title": "Taxa de poupança de %s %s" % (pct_pt((si - so) / si), period),
-                    "text": "Entraram %s e saíram %s. Em %s a despesa passou da receita. A conta inclui o dinheiro sem "
-                            "explicação, então pode mudar com as suas respostas." % (
-                                brl_pt(si), brl_pt(so), "%d de %s" % (len(neg), plural(len(v.window), "mês", "meses"))),
+        out.append({"title": say("insight.rate.title", rate=pct_pt((si - so) / si), period=period),
+                    "text": say("insight.rate.text", inn=brl_pt(si), out=brl_pt(so), k=len(neg), months=texts.many("word.months", len(v.window))),
                     "scope": "net"})
     if v.plans:
         left = sum((t - i) * e["cents"] for i, t, e in v.plans)
-        out.append({"title": "Ainda faltam %s em parcelas do cartão" % brl_pt(left),
-                    "text": "%s em aberto, somando %s por mês enquanto durarem." % (
-                        plural(len(v.plans), "compra parcelada", "compras parceladas"), brl_pt(sum(p[2]["cents"] for p in v.plans))),
+        out.append({"title": say("insight.parts.title", left=brl_pt(left)),
+                    "text": texts.many("insight.parts.text", len(v.plans), month=brl_pt(sum(p[2]["cents"] for p in v.plans))),
                     "scope": "plans", "month": max(p[2]["month"] for p in v.plans)})
     rest = v.led["restated_closed_months"]
     if rest:
@@ -711,15 +693,18 @@ def insights(v):
         for r in rest:
             for k, n in r["causes"].items():
                 causes[k] = causes.get(k, 0) + n
-        cents = lambda s: int(Decimal(s) * 100)  # noqa: E731
-        out.append({"title": "Os totais de %s mudaram neste corte" % plural(
-                        len(rest), "mês já fechado", "meses já fechados"),
-                    "text": " ".join("%s: receita %s, despesa %s." % (
-                        month_pt(r["month"]).capitalize(), *[
-                            "sem mudança" if not cents(r[k]) else "%s%s" % ("+" if cents(r[k]) > 0 else "", brl_pt(cents(r[k])))
-                            for k in ("inflow_change", "outflow_change")]) for r in rest)
-                    + " Motivo: %s. Valores do extrato, com movimentos entre contas próprias." % "; ".join(
-                        "%s %s" % (plural(n, "transação", "transações"), CAUSES.get(k, k)) for k, n in sorted(causes.items())),
+
+        def change(s):
+            c = int(Decimal(s) * 100)
+            return ("+" if c > 0 else "") + brl_pt(c) if c else say("insight.restated.same")
+
+        def cause(k, n):
+            rows = texts.many("word.rows", n)
+            return say(CAUSES[k], x=rows) if k in CAUSES else "%s %s" % (rows, k)
+        out.append({"title": texts.many("insight.restated.title", len(rest)),
+                    "text": " ".join([say("insight.restated.month", month=cap(month_pt(r["month"])), inn=change(r["inflow_change"]),
+                                          out=change(r["outflow_change"])) for r in rest]
+                                     + [say("insight.restated.why", causes="; ".join(cause(k, n) for k, n in sorted(causes.items())))]),
                     "scope": None})
     return out
 
@@ -737,18 +722,18 @@ def page(v):
 
 # ------------------------------------------------------------------------------------------ answers
 def known_label(v, text, direction):
-    """The category these words name exactly, or None. Raises Refused if it does not say what the money was for."""
+    """The category these words name exactly, in either language, or None. Raises Refused if it does not say what the money was for."""
     f = " ".join(pv.tokens(text))
-    known = {" ".join(pv.tokens(n)): k for k, n in LABELS.items()}
+    known = {" ".join(pv.tokens(texts.t(lang, "cat." + k))): k for lang in texts.LANGS for k in LABELS}
     known.update({k.replace("_", " "): k for k in jd.CATEGORIES})
     for c in v.cors:
         if c["kind"] == "reclassify" and c["params"]["label"] not in jd.CATEGORIES:
             known[" ".join(pv.tokens(v.label(c["params"]["label"])))] = c["params"]["label"]
     lab = known.get(f)
     if lab in OPEN:
-        raise Refused("“%s” não diz para que serviu o dinheiro. Escreva o motivo, por exemplo: moradia." % LABELS[lab])
+        raise Refused(say("answer.not_a_purpose", label=v.label(lab)))
     if lab in jd.CATEGORIES and direction not in jd.CATEGORIES[lab][1].split():
-        raise Refused("“%s” não combina com dinheiro que %s." % (LABELS[lab], "entrou" if direction == "in" else "saiu"))
+        raise Refused(say("answer.wrong_way." + direction, label=v.label(lab)))
     return lab
 
 
@@ -769,9 +754,9 @@ def _short(text):
 def clean_answer(text):
     text = " ".join(str(text or "").split())
     if not text:
-        raise Refused("Escreva ou escolha uma categoria.")
+        raise Refused(say("answer.empty"))
     if len(text) > 1000 or pv.CPF_LIKE.search(text):
-        raise Refused("A resposta é longa demais ou contém um número de documento.")
+        raise Refused(say("answer.unfit"))
     return text
 
 
@@ -805,7 +790,7 @@ def target(store, v, r):
     if not g:
         mine = {i for e in v.rows for i in [v.by.get(e["key"])] if i and r in (ref(e["party"]), ref("answer:%d" % i))}
         if len(mine) != 1:
-            raise Refused("Esta pergunta não existe neste mês, ou já foi respondida.")
+            raise Refused(say("answer.gone"))
         old = mine.pop()
         g = [e for e in v.rows if v.by.get(e["key"]) == old]
     p = next((c["params"] for c in v.cors if c["id"] == old), {})
@@ -827,10 +812,9 @@ def answer(store, v, r, text, create=False):
         return None
     if not lab:
         if not _short(text):
-            raise Refused("Use um nome curto de categoria, só com letras e até 30 caracteres. Por exemplo: aluguel.")
+            raise Refused(say("answer.short_name"))
         if has_name(v, text):
-            raise Refused("Este nome de categoria parece conter o nome de uma pessoa. Escreva só o motivo, em minúsculas, por "
-                          "exemplo: aluguel.")
+            raise Refused(say("answer.person_name"))
         lab = slug(text)
     new = lab not in {x["label"] for x in v.rows} and lab not in jd.CATEGORIES
     # validated and built by the same code as the command line, on the copy that stops at this cut (the code refuses a
@@ -841,7 +825,7 @@ def answer(store, v, r, text, create=False):
         corrections.correct(ws, corrections._ns(v.cut, text, correct="reclassify", label=lab, **about))
         c = dec.corrections(ws, v.cut)[-1]
     except corrections.CorrectionError as x:
-        raise Refused("A correção foi recusada: %s" % x)
+        raise Refused(say("answer.refused", why=x))
     finally:
         ws.close()
     dec.add_correction(store, c["cut"], c["kind"], c["params"], text)
@@ -879,7 +863,7 @@ def propose(store, cut, text, client, choices=(), about=None, questions=False, t
                                     row[1:-1] + (ids.get(row[-1]),)).lastrowid
                 _basis(store, pid, basis)
             store.commit()
-        if r["status"] == "question":
+        if r["status"] in ("question", "no_answer"):
             r = dict(r, id=pid)
         if r["status"] == "proposed":
             r = dict(r, id=pid, token=token(store, pid))
@@ -916,10 +900,9 @@ def confirm(store, pid, tok):
     corrections._proposals(store)
     row = store.execute("SELECT cut, text, status, args FROM correction_proposals WHERE id=?", (pid,)).fetchone()
     if not row or token(store, pid) != tok:
-        raise Refused("Esta proposta não é desta pessoa ou não existe mais. Nada foi alterado.")
+        raise Refused(say("proposal.not_yours"))
     if row[2] != "proposed":
-        raise Refused("Esta proposta já foi %s. Nada mudou." % {"confirmed": "confirmada", "discarded": "descartada"}.get(
-            row[2], "recusada"))
+        raise Refused(say("proposal.already." + (row[2] if row[2] in ("confirmed", "discarded") else "refused")))
     args, basis = json.loads(row[3]), _last(store, "corrections")
     if args.get("basis") != basis and (args.get("open") or args.get("over")):  # the rows asked about may have newer answers
         _basis(store, pid, args.get("basis"), args.get("keys"))
@@ -947,7 +930,7 @@ def confirm(store, pid, tok):
 def discard(store, pid, tok):
     corrections._proposals(store)
     if token(store, pid) != tok or corrections.discard(store, pid)["status"] != "discarded":
-        raise Refused("Esta proposta não está mais pendente. Nada mudou.")
+        raise Refused(say("proposal.not_pending"))
 
 
 def join(xs, last):
@@ -955,7 +938,7 @@ def join(xs, last):
 
 
 def type_pt(t):
-    return TYPES.get(t or "", (t or "outro meio").replace("_", " ").capitalize())
+    return type_name(t) if t else say("type.unnamed")
 
 
 def limits(v, p, hit):
@@ -964,78 +947,79 @@ def limits(v, p, hit):
         p = next((c["params"] for c in v.cors if c["id"] == p["over"][0]), {})  # keeps the limits of the first one
     out = []
     if "type" in p or "key" in p and any(e["party"] == jd.party_key(p["key"]) and e["dkey"] != p["key"] for e in v.rows):
-        out.append("só " + join(sorted({type_pt(e["tx_type"]) for e in hit}), " e "))
-    return ", ".join(out + [w + brl_pt(p[k]) for k, w in (("min_cents", "a partir de "), ("max_cents", "até ")) if p.get(k)])
+        out.append(say("limit.only", types=texts.join(sorted({type_pt(e["tx_type"]) for e in hit}), "word.and")))
+    return ", ".join(out + [say(w, value=brl_pt(p[k])) for k, w in (("min_cents", "limit.min"), ("max_cents", "limit.max")) if p.get(k)])
 
 
 def filter_pt(v, kind, p):
     """The stored filter of a view, or the words and codes of a theme, written from the spec and not by the model."""
     def words(ws):
-        return "“%s”" % " ".join("(nome omitido)" if t not in corrections.names.COMMON and t not in pv.SAFE and (
+        return "“%s”" % " ".join(say("name.hidden") if t not in corrections.names.COMMON and t not in pv.SAFE and (
             t in pv.NAMES or t in v.deny) else t for t in ws)
 
     def codes(cs):
-        return "código do cartão " + join(["%s (%s)" % (c, LABELS[jd.MCC[c]]) if c in jd.MCC else c for c in cs], " ou ")
+        return say("filter.codes", codes=texts.join(["%s (%s)" % (c, v.label(jd.MCC[c])) if c in jd.MCC else c for c in cs], "word.or"))
 
     def payees(pick):
         seen = sorted({"%s (%s)" % (name_pt(e["name"], e["dkey"]), type_pt(e["tx_type"])) for e in v.rows if pick(e)})
-        return join(seen, " ou ") or "nenhum favorecido até este mês"
+        return texts.join(seen, "word.or") or say("filter.no_payee")
     if kind == "track":
-        by = {"words": [words(q["words"]) for q in p["any"] if "words" in q], "other": []}
-        for q in p["any"]:
-            if "words" not in q:
-                by["other"].append(codes(q["mcc"]) if "mcc" in q else "pagas a " + payees(lambda e: jd.matches(q, e)))
-        return "saídas com " * bool(by["words"]) + ", ou ".join(
-            ([join(by["words"], " ou ") + " na descrição"] if by["words"] else []) + by["other"]) if by["words"] else \
-            "saídas: " + ", ou ".join(by["other"])
-    out = [{"in": "entradas", "out": "saídas"}[p["direction"]]]
-    out.append("%s %s" % ("categorias" if len(p["labels"]) > 1 else "categoria", join([v.label(x) for x in p["labels"]], " ou "))
-               if "labels" in p else "todas as categorias")
+        said = [words(q["words"]) for q in p["any"] if "words" in q]
+        other = [codes(q["mcc"]) if "mcc" in q else say("filter.paid_to", names=payees(lambda e, q=q: jd.matches(q, e)))
+                 for q in p["any"] if "words" not in q]
+        parts = ([say("filter.words_in", words=texts.join(said, "word.or"))] if said else []) + other
+        return say("filter.out_with" if said else "filter.out_only", what=(", %s " % say("word.or")).join(parts))
+    out = [say("filter." + p["direction"])]
+    out.append(say("filter.label.one" if len(p["labels"]) == 1 else "filter.label.other", labels=texts.join(
+        [v.label(x) for x in p["labels"]], "word.or")) if "labels" in p else say("filter.all_labels"))
     if "keys" in p:
-        out.append("favorecido " + payees(lambda e: e["dkey"] in p["keys"]))
+        out.append(say("filter.payee", names=payees(lambda e: e["dkey"] in p["keys"])))
     if "words" in p:
-        out.append("descrição com " + join([words(w) for w in p["words"]], " ou "))
+        out.append(say("filter.words", words=texts.join([words(w) for w in p["words"]], "word.or")))
     if "mcc" in p:
         out.append(codes(p["mcc"]))
     if "type" in p:
-        out.append("só " + type_pt(p["type"]))
+        out.append(say("limit.only", types=type_pt(p["type"])))
     lo, hi = p.get("min_cents"), p.get("max_cents")
-    out.append("de %s a %s" % (brl_pt(lo), brl_pt(hi)) if lo is not None and hi is not None else "a partir de " + brl_pt(lo)
-               if lo is not None else "até " + brl_pt(hi) if hi is not None else "qualquer valor")
+    out.append(say("filter.between", a=brl_pt(lo), b=brl_pt(hi)) if lo is not None and hi is not None
+               else say("limit.min", value=brl_pt(lo)) if lo is not None
+               else say("limit.max", value=brl_pt(hi)) if hi is not None else say("filter.any_value"))
     a, b = p.get("from"), p.get("to")
-    out.append("de %s a %s" % (month_pt(a), month_pt(b)) if a and b else "desde " + month_pt(a) if a else "até " + month_pt(b)
-               if b else "todos os meses")
+    out.append(say("filter.between", a=month_pt(a), b=month_pt(b)) if a and b else say("filter.since", a=month_pt(a)) if a
+               else say("filter.until", b=month_pt(b)) if b else say("filter.all_months"))
     return "; ".join(out)
 
 
 def what(v, kind, p, hit):
     """(heading, sentence) saying what a correction does, for the person. hit: the rows it covers."""
-    n, total = plural(len(hit), "transação", "transações"), brl_pt(sum(e["cents"] for e in hit))
+    n, total = texts.many("word.rows", len(hit)), brl_pt(sum(e["cents"] for e in hit))
     seen = []
     for e in hit:
         nm = name_pt(e["name"], e["dkey"])
         if nm not in seen:
             seen.append(nm)
-    names = ", ".join(seen[:3]) + (" e mais %d" % (len(seen) - 3) if len(seen) > 3 else "")
+    names = ", ".join(seen[:3])
+    if len(seen) > 3:
+        names = say("name.more", names=names, n=len(seen) - 3)
+    only = say("change.only.one" if len(hit) == 1 else "change.only.other")
     if kind == "reclassify":
         lim, ways = limits(v, p, hit), {e["direction"] for e in hit}
-        return "%s: %s" % (names, v.label(p["label"])), "%s, %s de dinheiro %s%s. %s" % (
-            n, total, "recebido e enviado" if len(ways) > 1 else "recebido" if "in" in ways else "enviado", ", " + lim if lim else "",
-            "Vale só para %s." % ("esta transação" if len(hit) == 1 else "estas transações") if "tx" in p
-            else "Vale também para as próximas do mesmo favorecido%s%s." % (
-                " que chegarem sem categoria ou sem motivo" if p.get("open") else " que seguiam a resposta anterior" if "over" in p else "",
-                ", com o mesmo limite" if lim else ", por qualquer meio de pagamento" if "party" in p else ""))
+        text = say("change.label.%s" % ("both" if len(ways) > 1 else "in" if "in" in ways else "out"), rows=n, total=total)
+        follow = say("change.next", which=" " + say("change.which.open") if p.get("open") else " " + say("change.which.over") if "over" in p else "",
+                     how=say("change.how.limit") if lim else say("change.how.any") if "party" in p else "")
+        return say("change.label", names=names, label=v.label(p["label"])), "%s%s. %s" % (
+            text, ", " + lim if lim else "", only if "tx" in p else follow)
     if kind == "spread":
-        return "Distribuir %s em %d meses" % (names, p["months"]), "%s, %s%s. O valor pago não muda, só os meses em que ele conta.%s" % (
-            n, total, ", a partir de " + month_pt(p["start"]) if p.get("start") else "",
-            " As parcelas depois de %s ainda não entram nos totais." % month_pt(v.cm) if any(
-                m > v.cm for e in hit for m, _ in placed(e, [{"id": 0, "cut": v.cut, "params": p}])[0]) else "") + (
-            " Vale só para %s." % ("esta transação" if len(hit) == 1 else "estas transações") if "tx" in p else "")
+        text = [say("change.spread.from", rows=n, total=total, month=month_pt(p["start"])) if p.get("start")
+                else say("change.spread.text", rows=n, total=total)]
+        if any(m > v.cm for e in hit for m, _ in placed(e, [{"id": 0, "cut": v.cut, "params": p}])[0]):
+            text.append(say("change.spread.later", month=month_pt(v.cm)))
+        return say("change.spread", names=names, n=p["months"]), " ".join(text + ([only] if "tx" in p else []))
     if kind == "cancel":
-        return "Anular duas transações de %s" % names, "%s de entrada e o mesmo de saída deixam de contar." % brl_pt(hit[0]["cents"])
+        return say("change.cancel", names=names), say("change.cancel.text", value=brl_pt(hit[0]["cents"]))
     if kind == "track":
-        return "Acompanhar o tema “%s”" % theme_pt(p["theme"]), "%s até agora, %s. Nenhum total muda." % (n, total)
-    return "Nova visão: %s" % scrub(p["title"]), "%s. Recalculada a cada mês, sem chamar o modelo. Nenhum total muda." % n
+        return say("change.track", theme=theme_pt(p["theme"])), say("change.track.text", rows=n, total=total)
+    return say("change.view", title=scrub(p["title"])), say("change.view.text", rows=n)
 
 
 TOLERANCE = 10  # %: months count as about equal while the highest is at most this much above the lowest
@@ -1055,18 +1039,19 @@ def stats(v, p):
         if min(vals) <= 0 or 100 * max(vals) > (100 + TOLERANCE) * min(vals):
             break
         run.insert(0, m)
+    def spread(ms):
+        lo, hi = (min(ser[m] for m in ms), max(ser[m] for m in ms)) if ms else (0, 0)
+        return Decimal(hi - lo) / lo if lo > 0 else None
     recent = run if len(run) >= ENOUGH else comp[-ENOUGH:]
     why = None
     if p.get("to", "9999") < (v.complete or [v.cm])[-1]:
-        why = "o período escolhido termina antes dos meses recentes"
+        why = say("trend.ends")
     elif len(comp) < ENOUGH:
-        why = "há %s, e são necessários pelo menos %d" % (plural(len(comp), "mês completo", "meses completos") if comp else
-                                                         "nenhum mês completo", ENOUGH)
+        why = texts.many("trend.few", len(comp), need=ENOUGH) if comp else say("trend.none", need=ENOUGH)
     elif len(run) < ENOUGH:
-        why = "os últimos %d meses completos variam mais de %d%% entre si" % (ENOUGH, TOLERANCE) if any(
-            ser[m] for m in comp[-ENOUGH:]) else "não houve nada nos últimos %d meses completos" % ENOUGH
+        why = say("trend.varies", n=ENOUGH, limit=TOLERANCE) if any(ser[m] for m in comp[-ENOUGH:]) else say("trend.nothing", n=ENOUGH)
     return {"series": ser, "complete": comp, "stable": run, "recent": recent, "level": v.avg(ser, recent) if recent else None,
-            "average": v.avg(ser, comp) if comp else None, "why": why, "keys": x["rows"], "left": x["internal_moves_left_out"]}
+            "average": v.avg(ser, comp) if comp else None, "why": why, "spread": spread(run), "last_spread": spread(comp[-ENOUGH:]), "keys": x["rows"], "left": x["internal_moves_left_out"]}
 
 
 def trend(v, p, s=None):
@@ -1074,7 +1059,7 @@ def trend(v, p, s=None):
     s = s or stats(v, p)
     return {"months": [{"m": m, "cents": c, "partial": v.partial.get(m)} for m, c in sorted(s["series"].items())],
             "level": s["level"], "n": len(s["recent"]), "first": s["recent"][0] if s["recent"] else None,
-            "last": s["recent"][-1] if s["recent"] else None, "why": s["why"], "tolerance": TOLERANCE,
+            "last": s["recent"][-1] if s["recent"] else None, "why": s["why"], "tolerance": TOLERANCE, "spread": None if s["spread"] is None else pct_pt(s["spread"]),
             "ahead": [] if s["why"] else [_add_months(v.cm, i) for i in range(1, min(p.get("ahead", 6), 12) + 1)]}
 
 
@@ -1085,22 +1070,19 @@ def block(v, kind, p):
         rows = [e for e in v.live if e["direction"] == "out" and any(jd.matches(q, e) for q in p["any"])]
         for e in rows:
             by[e["month"]] = by.get(e["month"], 0) + e["cents"]
-        return {"title": theme_pt(p["theme"]), "filter": filter_pt(v, kind, p), "about": "Tema acompanhado · saídas por mês", "money": True, "share": None, "left": None,
-                "groups": [{"name": month_pt(m).capitalize(), "value": c, "share": None} for m, c in sorted(by.items())],
+        return {"title": theme_pt(p["theme"]), "filter": filter_pt(v, kind, p), "about": say("view.theme"), "money": True, "share": None, "left": None,
+                "groups": [{"name": cap(month_pt(m)), "value": c, "share": None} for m, c in sorted(by.items())],
                 "total": sum(by.values()), "rows": len(rows)}
     x, money = v.view(p), p["measure"] != "count"
     val = lambda a: None if a is None else int(Decimal(a) * 100) if money else a  # noqa: E731
-    name = {"month": lambda g: month_pt(g).capitalize(), "category": v.label, "payee": name_pt,
-            "type": lambda g: TYPES.get(g, g.replace("_", " ").capitalize())}[p["group_by"]]
+    name = {"month": lambda g: cap(month_pt(g)), "category": v.label, "payee": name_pt,
+            "type": type_name}[p["group_by"]]
     left = x["internal_moves_left_out"]
-    return {"title": scrub(p["title"]), "filter": filter_pt(v, kind, p), "money": money, "rows": len(x["rows"]), "total": val(x["total"]),
-            "about": "%s · %s por %s%s" % ("Entradas" if p["direction"] == "in" else "Saídas", {
-                "sum": "soma", "count": "número de transações", "average": "valor médio por transação"}[p["measure"]], {
-                "month": "mês", "category": "categoria", "payee": "favorecido", "type": "tipo"}[p["group_by"]],
-                " · parte da %s" % ("receita" if p["share_of"] == "in" else "despesa") if p.get("share_of") else ""),
+    about = say("view.about", way=say("view.way." + p["direction"]), measure=say("view.measure." + p["measure"]), group=say("view.group." + p["group_by"]))
+    return {"title": scrub(p["title"]), "filter": filter_pt(v, kind, p), "money": money, "average": p["measure"] == "average", "rows": len(x["rows"]), "total": val(x["total"]),
+            "about": say("view.about.share_" + p["share_of"], about=about) if p.get("share_of") else about,
             "trend": trend(v, p) if p.get("display") == "trend" else None, "share": x.get("total_share"), "shares": bool(p.get("share_of")),
-            "left": "%s entre contas próprias (%s) ficaram de fora." % (plural(left["rows"], "movimento", "movimentos"), brl_pt(
-                int(Decimal(left["value"]) * 100))) if left["rows"] else None,
+            "left": say("view.left", moves=texts.many("word.moves", left["rows"]), value=brl_pt(int(Decimal(left["value"]) * 100))) if left["rows"] else None,
             "groups": [{"name": name(g["group"]), "value": val(g["value"]), "share": g.get("share")} for g in x["groups"]]}
 
 
@@ -1109,28 +1091,27 @@ def replaces(v, store, hit):
     ids = {v.by[e["key"]] for e in hit if e["key"] in v.by}
     if v.later:
         ids |= later(store, v.cut, [e["key"] for e in hit])
-    return join(["“%s”, de %s" % (v.label(c["params"]["label"]), month_pt(c["cut"][:7])) for c in dec.corrections(store, "9999")
-                 if c["id"] in ids], " e ")
+    return texts.join([say("change.replaces", label=v.label(c["params"]["label"]), month=month_pt(c["cut"][:7]))
+                       for c in dec.corrections(store, "9999") if c["id"] in ids], "word.and")
 
 
 def moves(v, hit, label):
     """The sentence a person must see before rows that already had a category get another."""
     by = corrections.moved(hit, label)
     n = sum(x[1] for x in by)
-    return "%s já %s categoria e %s: %s." % (plural(n, "transação", "transações"), "tinha" if n == 1 else "tinham", "muda" if n == 1
-                                            else "mudam", join(["%d de %s, %s" % (k, v.label(x), brl_pt(c)) for x, k, c in by], "; e ")
-                                            ) if n else ""
+    return texts.many("change.moves", n, list=(";%s " % (" " + say("word.and"))).join(
+        x for x in ("; ".join(p[:-1]), p[-1]) if x)) if n and (p := [
+            say("change.moves.item", n=k, label=v.label(x), value=brl_pt(c)) for x, k, c in by]) else ""
 
 
 def reply_json(v, r, store):
     """An engine reply as the page gets it: masked names, opaque refs, no ledger key."""
     if r["status"] == "which_one":
-        return {"status": "which_one", "question": "Mais de um favorecido corresponde a “%s”. Qual deles?" % r["mention"],
-                "candidates": [{"choice": c["choice"], "name": "Titular da conta" if c["choice"] == "Holder" else name_pt(c["name"]),
-                                "facts": "%s · recebido %s · enviado %s · última em %s" % (
-                                    plural(c["rows"], "transação", "transações"), *[brl_pt(int(Decimal(c[k] or "0") * 100)) for k in (
-                                        "total_in", "total_out")], "/".join(reversed((c["last_date"] or "").split("-"))))
-                                if c["rows"] else "Outras contas suas"} for c in r["candidates"]]}
+        return {"status": "which_one", "question": say("which.question", mention=r["mention"]),
+                "candidates": [{"choice": c["choice"], "name": say("which.holder") if c["choice"] == "Holder" else name_pt(c["name"]),
+                                "facts": say("which.facts", rows=texts.many("word.rows", c["rows"]), inn=brl_pt(int(Decimal(c["total_in"] or "0") * 100)),
+                                             out=brl_pt(int(Decimal(c["total_out"] or "0") * 100)), date=texts.date(texts.now(), c["last_date"]))
+                                if c["rows"] else say("which.own")} for c in r["candidates"]]}
     if r["status"] == "refused":
         t = scrub(r["reason"])
         return {"status": "refused", "code": r["code"], "reason": t[:1].upper() + t[1:] + ("" if t.endswith((".", "?", "!")) else ".")}
@@ -1139,12 +1120,12 @@ def reply_json(v, r, store):
     head, text = what(v, r["kind"], r["params"], hit)
     pre, lines = r["preview"], []
     num = lambda x: int(Decimal(x) * 100)  # noqa: E731
-    for k, t in (("inflow", "Receita, todo o período"), ("outflow", "Despesa, todo o período")):
+    for k, t in (("inflow", say("change.total.in")), ("outflow", say("change.total.out"))):
         a, b = (num(pre[w][k + "_without_internal_moves"]) for w in ("totals_before", "totals_after"))
         lines.append({"name": t, "before": a, "after": b})
     lines += [{"name": v.label(c["label"]), "before": num(c["before"]), "after": num(c["after"])} for c in pre["categories"]]
     if r["kind"] == "spread":
-        lines += [{"name": "%s, %s" % (v.label(c["label"]), month_pt(c["month"])), "before": num(c["before"]),
+        lines += [{"name": say("change.in_month", label=v.label(c["label"]), month=month_pt(c["month"])), "before": num(c["before"]),
                    "after": num(c["after"])} for c in pre["months"]]
     shown = sorted(hit, key=lambda e: (-e["cents"], e["date"], e["key"]))[:30]
     return {"status": "proposed", "id": r["id"], "token": r["token"], "kind": r["kind"], "cut": v.cut,
@@ -1165,14 +1146,14 @@ def examples(v):
     top = sorted(by, key=lambda k: (-by[k], k))
     flat = next((k for k in top[:8] if not stats(v, {"direction": "out", "labels": [k]})["why"]), None)
     if flat:
-        out.append("Quanto vou gastar com %s nos próximos 12 meses, se continuar assim?" % v.label(flat).lower())
+        out.append(say("example.ahead", label=v.label(flat).lower()))
     elif top:
-        out.append("O gasto com %s está subindo?" % v.label(top[0]).lower())
-    out.append("Para quem foi mais dinheiro em %s?" % month_pt(v.ref_month))
+        out.append(say("example.rising", label=v.label(top[0]).lower()))
+    out.append(say("example.most", month=month_pt(v.ref_month)))
     if v.plans:
-        out.append("Até quando vão as parcelas do cartão?")
+        out.append(say("example.parts"))
     elif len(top) > 1:
-        out.append("Quero ver %s por mês" % v.label(next(k for k in top if k != flat)).lower())
+        out.append(say("example.by_month", label=v.label(next(k for k in top if k != flat)).lower()))
     return out[:3]
 
 

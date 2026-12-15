@@ -30,8 +30,8 @@ def read(name):
         return f.read()
 
 
-PAGES = {name: read(name) for name in ("home.html", "explore.html")}
-SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "ui.py")}}
+PAGES = {name: read(name) for name in ("home.html", "ui.html", "explore.html")}
+SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "ui.py", "ui_data.py", "corrections.py", "chat.py", "questions.py", "picture.py")}}
 
 
 # ---------------------------------------------------------------- the two files
@@ -61,6 +61,32 @@ def test_the_category_names_are_the_ones_the_product_shows():
     assert {k[4:]: v for k, v in PT.items() if k.startswith("cat.")} == ud.LABELS
 
 
+def test_the_product_is_called_cashflow_everywhere():
+    assert PT["product.name"] == EN["product.name"] == "Cashflow"
+    assert PT["explore.tab"].endswith("Cashflow") and EN["explore.tab"].endswith("Cashflow")
+    for page in PAGES.values():
+        assert 'data-t="product.name"' in page and '<html lang="en">' in page
+
+
+@pytest.mark.skipif(not NODE, reason="needs node to run page.js")
+@pytest.mark.parametrize(
+    "saved, lang", [(None, "en"), ("en", "en"), ("pt", "pt"), ("fr", "en"), ("blocked", "en")]
+)
+def test_the_first_visit_is_in_english_whatever_the_browser_speaks(saved, lang):
+    script = (
+        "const TEXTS = %s, saved = %s;\nglobalThis.addEventListener = () => {};\n"
+        "Object.defineProperty(globalThis, 'navigator', {value: {language: 'pt-BR'}});\n"
+        "globalThis.document = {documentElement: {}, querySelectorAll: () => []};\n"
+        "const getItem = () => { if (saved === 'blocked') throw 1; return saved; };\n"
+        "Object.defineProperty(globalThis, 'localStorage', {value: {getItem}});\n%s\n"
+        "language(() => {}); process.stdout.write(LANG);\n"
+    ) % (json.dumps(texts.TEXTS), json.dumps(saved), read("page.js").replace('"use strict";', ""))
+    run = subprocess.run(  # noqa: S603 - our own page.js
+        [NODE, "-"], input=script, capture_output=True, text=True, timeout=60
+    )
+    assert (run.returncode, run.stdout) == (0, lang), run.stderr
+
+
 # ---------------------------------------------------------------- keys used and keys written
 
 
@@ -70,7 +96,10 @@ def uses():
     for name, source in SOURCES.items():
         found |= set(re.findall(r'data-t(?:-[a-z-]+)?="([^"]+)"', source))
         found |= set(re.findall(r'"([a-z]+(?:\.[\w-]+)+)"', source)) if name != "ui.py" else set()
-        found |= set(re.findall(r'_say\("([^"]+)"\)', source))
+        found |= set(re.findall(r'(?:say|many|\w\[n\] =) ?\("([a-z_.]+)"[,)]', source))
+        # "cat." + code, "lead.%s%s" % ... and t("app.by." + code)
+        for start in re.findall(r'"([a-z]+\.(?:[a-z_.]*))"\s*\+|"([a-z]+\.[a-z_.]*%s[a-z_.%]*)"\s*%', source):
+            found.add(start[1].replace("%s", "*") if start[1] else start[0] + "*")
         found |= set(re.findall(r"`([a-z]+\.[^`\s]*\$\{[^`]*)`", source))
     return {re.sub(r"\$\{[^}]*(?:\{[^}]*\}[^}]*)*\}", "*", u) for u in found}
 
@@ -83,11 +112,11 @@ def matching(use):
 
 def test_every_key_in_the_code_exists():
     files = re.compile(r"\.(js|css|html|json|jsonl|py|md|example)$|^www\.")
-    assert not [u for u in uses() if not files.search(u) and not matching(u)]
+    assert not [u for u in uses() if not u.endswith("_") and not files.search(u) and not matching(u)]
 
 
 def test_every_key_in_the_files_is_used():
-    used = {k for u in uses() for k in matching(u)} | {"lang.pt", "lang.en"}
+    used = {k for u in uses() for k in matching(u)}
     assert sorted(set(PT) - used) == []
 
 
@@ -147,6 +176,16 @@ def spoken(source):
 # Codes of the results, names of events and classes: none of them is shown as it is.
 NOT_SAID = {
     "home.html": {"Enter", "use strict", "/app?u=", "(prefers-reduced-motion: reduce)"},
+    "ui.html": {
+        "Enter",
+        "use strict",
+        "app.by.",
+        "app.led.",
+        "app.pane.",
+        "label:in:transfer_person",
+        "label:out:transfer_person",
+        "python3 prototype/ui.py --model claude",
+    },
     "explore.html": {
         "use strict",
         "accepted but wrong",
@@ -272,7 +311,7 @@ def test_the_texts_are_served_to_the_pages_behind_the_same_checks(ask):  # noqa:
     assert ask("GET", "/texts/pt.json")[0] == 404
 
 
-@pytest.mark.parametrize("lang, said", [(None, PT), ("pt", PT), ("en", EN), ("fr", PT)])
+@pytest.mark.parametrize("lang, said", [(None, EN), ("pt", PT), ("en", EN), ("fr", EN)])
 def test_the_server_answers_its_errors_in_the_language_of_the_page(ask, lang, said):  # noqa: F811
     headers = {"X_Lang": lang} if lang else {}
 

@@ -1,0 +1,36 @@
+{
+ "id": "b02-easy-same-input",
+ "title": "The same input twice gives the same analysis",
+ "part": "invented",
+ "bucket": "happy",
+ "user": "easy",
+ "properties": [
+  "P2"
+ ],
+ "why": "Nothing is new, so nothing may move, and it should cost nothing.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m2-again",
+   "do": "same_again",
+   "cut": "2026-02-28"
+  }
+ ],
+ "expect": [
+  {
+   "check": "repeat",
+   "versus": "m2",
+   "at": "m2-again"
+  }
+ ]
+}

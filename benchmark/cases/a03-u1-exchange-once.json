@@ -1,0 +1,77 @@
+{
+ "id": "a03-u1-exchange-once",
+ "title": "A currency exchange counts once",
+ "part": "provided",
+ "bucket": "edge",
+ "user": "u1",
+ "properties": [
+  "P4"
+ ],
+ "why": "It shows as an operation, two events and an account debit.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2025-11-30"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2025-12-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m3",
+   "groups": [
+    {
+     "what": "currency exchange, once",
+     "rows": [
+      "fx|0ede4049-f7c8-f494-1af4-d6fb3ed6583d",
+      "acc|b5ee41a2-bd5f-1b5b-0e72-ba808722ffb7|34e4b441-6304-b4a9-f1af-761b2714e2db"
+     ],
+     "month": "2025-09",
+     "direction": "out",
+     "cents": 1329922
+    },
+    {
+     "what": "currency exchange, once",
+     "rows": [
+      "fx|4a5ef3e2-c76e-a8b3-464b-8831a1b5029b",
+      "acc|b5ee41a2-bd5f-1b5b-0e72-ba808722ffb7|98afe17a-1a3d-8389-2b73-05597e6846d6"
+     ],
+     "month": "2025-12",
+     "direction": "out",
+     "cents": 1272987
+    },
+    {
+     "what": "currency exchange, once",
+     "rows": [
+      "fx|9340a1da-586d-630f-f41d-b683d21c658f",
+      "acc|b5ee41a2-bd5f-1b5b-0e72-ba808722ffb7|5f538000-f78a-b913-12aa-d351d4ef2eb1"
+     ],
+     "month": "2025-10",
+     "direction": "out",
+     "cents": 772108
+    },
+    {
+     "what": "currency exchange, once",
+     "rows": [
+      "fx|ba2bc1ee-7433-2913-9743-8c1538636938",
+      "acc|b5ee41a2-bd5f-1b5b-0e72-ba808722ffb7|c9a16806-ba04-3022-5d7f-17c9344e9a4e"
+     ],
+     "month": "2025-09",
+     "direction": "out",
+     "cents": 756143
+    }
+   ]
+  }
+ ]
+}

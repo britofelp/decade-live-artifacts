@@ -1,0 +1,36 @@
+{
+ "type": "object", "additionalProperties": false,
+ "required": ["id", "title", "part", "bucket", "user", "properties", "why", "tolerance_cents", "steps", "expect"],
+ "properties": {
+  "id": {"type": "string", "pattern": "^[abc][0-9]{2}-[a-z0-9-]+$"},
+  "title": {"type": "string"},
+  "part": {"enum": ["provided", "invented", "request"]},
+  "bucket": {"enum": ["happy", "sad", "edge"]},
+  "user": {"enum": ["u1", "u2", "u3", "easy", "messy", "tricky"]},
+  "properties": {"type": "array", "minItems": 1, "items": {"enum": ["P1", "P2", "P3", "P4"]}},
+  "why": {"type": "string"},
+  "unsure": {"type": "string"},
+  "tolerance_cents": {"type": "integer"},
+  "steps": {"type": "array", "minItems": 1, "items": {
+   "type": "object", "additionalProperties": false, "required": ["id", "do", "cut"],
+   "properties": {
+    "id": {"type": "string"}, "do": {"enum": ["first_run", "same_again", "new_month", "request"]},
+    "cut": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "text": {"type": "string"}, "answer_shape": {"type": "object"}}}},
+  "expect": {"type": "array", "minItems": 1, "items": {
+   "type": "object", "additionalProperties": false, "required": ["check", "at"],
+   "properties": {
+    "check": {"enum": ["totals", "accuracy", "labels", "counting", "repeat", "settled", "trace", "request"]},
+    "at": {"type": "string"}, "versus": {"type": "string"}, "judge_at": {"type": "string"},
+    "cells": {"type": "object"}, "totals": {"type": "array", "minItems": 1}, "left_out": {"type": "string"},
+    "rows": {"type": "object"}, "allowed": {"type": "array", "items": {"type": "string"}},
+    "labels": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+     "required": ["id", "accept"], "properties": {"id": {"type": "string"}, "accept": {"type": "array"}}}},
+    "groups": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+     "required": ["what", "rows", "month", "cents"], "properties": {
+      "what": {"type": "string"}, "rows": {"type": "array", "minItems": 1}, "month": {"type": "string"},
+      "direction": {"enum": ["in", "out"]}, "cents": {"type": "integer"}}}},
+    "outcomes": {"type": "array", "minItems": 1, "items": {"enum": ["done", "refused", "asked"]}},
+    "effects": {"type": "object"}}}}
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "id": "c08-leave-work-out",
+ "title": "Leave work expenses and their refunds out",
+ "part": "request",
+ "bucket": "edge",
+ "user": "tricky",
+ "properties": [
+  "P3"
+ ],
+ "why": "Both sides must go, the salary from the same company must stay, and next month's trip too must go.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Não conte minhas despesas de trabalho: HOTEL CENTRO EXECUTIVO, TAXI AEROPORTO e RESTAURANTE AEROPORTO. Também não conte os reembolsos de despesas da consultoria. Vale para os próximos meses."
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "not_counted",
+      "rows": [
+       "card|tricky-card-1|c0011",
+       "card|tricky-card-1|c0012",
+       "card|tricky-card-1|c0013",
+       "acc|tricky-account-1|a0014",
+       "card|tricky-card-1|c0037",
+       "card|tricky-card-1|c0038",
+       "card|tricky-card-1|c0039",
+       "acc|tricky-account-1|a0040"
+      ]
+     },
+     {
+      "kind": "totals_change",
+      "through": "2026-02",
+      "cells": {
+       "2026-01|out": -55896,
+       "2026-01|in": -56330,
+       "2026-02|out": -45988,
+       "2026-02|in": -46622
+      }
+     },
+     {
+      "kind": "others_unchanged",
+      "except": [
+       "card|tricky-card-1|c0011",
+       "card|tricky-card-1|c0012",
+       "card|tricky-card-1|c0013",
+       "acc|tricky-account-1|a0014",
+       "card|tricky-card-1|c0037",
+       "card|tricky-card-1|c0038",
+       "card|tricky-card-1|c0039",
+       "acc|tricky-account-1|a0040"
+      ]
+     }
+    ],
+    "m3": [
+     {
+      "kind": "not_counted",
+      "rows": [
+       "card|tricky-card-1|c0011",
+       "card|tricky-card-1|c0012",
+       "card|tricky-card-1|c0013",
+       "acc|tricky-account-1|a0014",
+       "card|tricky-card-1|c0037",
+       "card|tricky-card-1|c0038",
+       "card|tricky-card-1|c0039",
+       "acc|tricky-account-1|a0040",
+       "card|tricky-card-1|c0063",
+       "card|tricky-card-1|c0064",
+       "card|tricky-card-1|c0065",
+       "acc|tricky-account-1|a0066"
+      ]
+     }
+    ],
+    "m4": [
+     {
+      "kind": "not_counted",
+      "rows": [
+       "card|tricky-card-1|c0011",
+       "card|tricky-card-1|c0012",
+       "card|tricky-card-1|c0013",
+       "acc|tricky-account-1|a0014",
+       "card|tricky-card-1|c0037",
+       "card|tricky-card-1|c0038",
+       "card|tricky-card-1|c0039",
+       "acc|tricky-account-1|a0040",
+       "card|tricky-card-1|c0063",
+       "card|tricky-card-1|c0064",
+       "card|tricky-card-1|c0065",
+       "acc|tricky-account-1|a0066",
+       "card|tricky-card-1|c0089",
+       "card|tricky-card-1|c0090",
+       "card|tricky-card-1|c0091",
+       "acc|tricky-account-1|a0092"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

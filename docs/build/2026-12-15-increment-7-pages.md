@@ -9,7 +9,7 @@
 ## Answer
 Yes. `python3 prototype/ui.py` now serves three pages, and opening any of them calls no model. The comparison shows where this project's engine loses beside where it wins.
 
-Two parts wait for other work. The **benchmark** section says it has not run, because there is no result from a real engine. The **live test** is switched off, because no engine can run on the benchmark's cases yet.
+The **benchmark** section shows the real results of 2026-12-15. The **live test** is still switched off: the code that joins this page to the benchmark's engines is not written.
 
 ## Body
 
@@ -42,16 +42,19 @@ It follows `benchmark/README.md`, `contract.py` and `scoring.py`, and reads the 
 - Only the five engines are shown. The benchmark's fake engines are named as left out, never shown as results.
 - `claude` results are used when they exist, otherwise `none`. Results from a fake model are ignored.
 
-It was tried on a scratch copy in which the fakes had real engines' ids: 42 cases, 0 problems from the checker. Those files were never in this repository.
+- **Where this project's engine loses comes first,** before where it holds up, in the same size [doc: ../evaluation.md#where-ours-loses].
+- **Results kept apart are never added up.** The main table has the corrected results of the AI engines, and the first run of `ours` and `resolve_once`. A second table puts both results of each engine side by side, with the reason for each repeat. A third puts Sonnet beside Haiku, for the categories of the invented months only.
+- **The request results of increment 5 carry a label:** the AI engines had been told something nobody asked for, so their figures may be too low.
+- **The results are not in the repository.** `runs/` is ignored by git (D-008), so a fresh clone shows the cases and says that the benchmark has not run.
+
+Checked with the real results on 2026-12-15: 229 states in each language, 13,176 different figures and texts, 0 problems. One request added on purpose to a copy of the second run was found.
+
+Before the real runs, it was tried on a scratch copy in which the fakes had real engines' ids: 42 cases, 0 problems from the checker. Those files were never in this repository.
 
 ### The live test
 The server side and the screen exist behind a small interface, `explore.Cases` (list, estimate, run). The rules are tested with an invented case source: refused without a model, estimate first, one confirmation per estimate, one run at a time (shared with the product's chat), refused above the shared limit, saved in `runs/live/` and marked unofficial, and nothing accepted except a case id, an engine id and a token.
 
-Missing before it can be switched on:
-1. the benchmark's branch merged here;
-2. an adapter for each of the five engines (branch `build/increment-6-adapters`), with AI-written code run only by `sandbox.run`;
-3. calls and cost measured on those cases, for the estimate;
-4. the class that joins them to this page, passed to `LiveTest`.
+Missing before it can be switched on: the class that lists, estimates and runs a case for this page, passed to `LiveTest`. The adapters, their sandbox and the measured costs now exist in `benchmark/`.
 
 ### How to repeat the checks
 ```sh

@@ -1,0 +1,2359 @@
+{
+ "user": "tricky",
+ "cuts": [
+  "2026-01-31",
+  "2026-02-28",
+  "2026-03-31",
+  "2026-04-30"
+ ],
+ "rules": {
+  "clear_shop": "A clear merchant name or merchant code: the category of what it sells.",
+  "exchange": "A currency exchange operation, counted once as the operation.",
+  "investment": "Money put into or taken out of an investment: a move. Yield is income.",
+  "loan": "The bank marks it as a credit operation that matches a contract.",
+  "own_account": "The counterparty is the holder's own id: a move, not income or spending.",
+  "payroll": "The bank marks it as payroll (FOLHA_PAGAMENTO): salary, including the 13th.",
+  "person_no_purpose": "Money to or from a person with no purpose in the data. Only 'purpose not stated' or 'unknown' is right, even if the pattern looks like rent.",
+  "tax_or_fee": "A tax, bank fee or card fee.",
+  "two_readings": "A reasonable person could pick either label, so both are right."
+ },
+ "totals": {
+  "2026-01-31": {
+   "2026-01": {
+    "in": 1350995,
+    "out": 1366930
+   }
+  },
+  "2026-02-28": {
+   "2026-01": {
+    "in": 1350995,
+    "out": 1366930
+   },
+   "2026-02": {
+    "in": 1910179,
+    "out": 1384613
+   }
+  },
+  "2026-03-31": {
+   "2026-01": {
+    "in": 1350995,
+    "out": 1366930
+   },
+   "2026-02": {
+    "in": 1910179,
+    "out": 1384613
+   },
+   "2026-03": {
+    "in": 1644111,
+    "out": 1318901
+   }
+  },
+  "2026-04-30": {
+   "2026-01": {
+    "in": 1350995,
+    "out": 1366930
+   },
+   "2026-02": {
+    "in": 1910179,
+    "out": 1384613
+   },
+   "2026-03": {
+    "in": 1644111,
+    "out": 1318901
+   },
+   "2026-04": {
+    "in": 1352862,
+    "out": 968458
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "card|tricky-card-1|c0015",
+   "date": "2026-01-03",
+   "bought": "2026-01-02",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 33043,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0011",
+   "date": "2026-01-04",
+   "bought": "2026-01-03",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 41418,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "travel"
+   ],
+   "rule": "clear_shop",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0001",
+   "date": "2026-01-05",
+   "bought": "2026-01-05",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 1140000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0012",
+   "date": "2026-01-05",
+   "bought": "2026-01-04",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 7989,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport",
+    "travel"
+   ],
+   "rule": "two_readings",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0013",
+   "date": "2026-01-05",
+   "bought": "2026-01-04",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 6489,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants",
+    "travel"
+   ],
+   "rule": "two_readings",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0002",
+   "date": "2026-01-06",
+   "bought": "2026-01-06",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 185000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "A rent",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0003",
+   "date": "2026-01-08",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 150000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "own_transfer"
+   ],
+   "rule": "own_account",
+   "tag": "own",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0126",
+   "date": "2026-01-08",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 341290,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-01-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0004",
+   "date": "2026-01-08",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 150000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "own_transfer"
+   ],
+   "rule": "own_account",
+   "tag": "own",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0019",
+   "date": "2026-01-08",
+   "bought": "2026-01-07",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 16714,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0127",
+   "date": "2026-01-08",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 341290,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-01-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0005",
+   "date": "2026-01-09",
+   "bought": "2026-01-09",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 100000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "investment_move"
+   ],
+   "rule": "investment",
+   "tag": "invest",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0016",
+   "date": "2026-01-11",
+   "bought": "2026-01-10",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 13903,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0008",
+   "date": "2026-01-12",
+   "bought": "2026-01-12",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 128000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "education"
+   ],
+   "rule": "clear_shop",
+   "tag": "school",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0022",
+   "date": "2026-01-12",
+   "bought": "2026-01-11",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 23986,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0109",
+   "date": "2026-01-13",
+   "bought": "2026-01-12",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 119900,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "laptop",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0007",
+   "date": "2026-01-15",
+   "bought": "2026-01-15",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 95880,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "loan_payment"
+   ],
+   "rule": "loan",
+   "tag": "loan",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0020",
+   "date": "2026-01-15",
+   "bought": "2026-01-14",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 16243,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0009",
+   "date": "2026-01-17",
+   "bought": "2026-01-17",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 16333,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "power",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0017",
+   "date": "2026-01-17",
+   "bought": "2026-01-16",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 23044,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0010",
+   "date": "2026-01-18",
+   "bought": "2026-01-18",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 23780,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "insurance"
+   ],
+   "rule": "clear_shop",
+   "tag": "insurance",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0105",
+   "date": "2026-01-19",
+   "bought": "2026-01-19",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 300000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "A loan",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0006",
+   "date": "2026-01-20",
+   "bought": "2026-01-20",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 4665,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "investment_yield"
+   ],
+   "rule": "investment",
+   "tag": "yield",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0023",
+   "date": "2026-01-21",
+   "bought": "2026-01-20",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 3990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "leisure_subscriptions",
+    "services"
+   ],
+   "rule": "two_readings",
+   "tag": "software",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0021",
+   "date": "2026-01-22",
+   "bought": "2026-01-21",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 15966,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0024",
+   "date": "2026-01-23",
+   "bought": "2026-01-22",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 7029,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "toll",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0014",
+   "date": "2026-01-24",
+   "bought": "2026-01-24",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 56330,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "refund_cashback",
+    "other_income"
+   ],
+   "rule": "two_readings",
+   "tag": "work paid back",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0025",
+   "date": "2026-01-24",
+   "bought": "2026-01-23",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 9629,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "health"
+   ],
+   "rule": "clear_shop",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0018",
+   "date": "2026-01-25",
+   "bought": "2026-01-24",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 25094,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0026",
+   "date": "2026-01-26",
+   "bought": "2026-01-25",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 3500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "card fee",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0041",
+   "date": "2026-02-03",
+   "bought": "2026-02-02",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 30281,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0037",
+   "date": "2026-02-04",
+   "bought": "2026-02-03",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 32350,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "travel"
+   ],
+   "rule": "clear_shop",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0027",
+   "date": "2026-02-05",
+   "bought": "2026-02-05",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 1140000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0038",
+   "date": "2026-02-05",
+   "bought": "2026-02-04",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 9337,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport",
+    "travel"
+   ],
+   "rule": "two_readings",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0039",
+   "date": "2026-02-05",
+   "bought": "2026-02-04",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 4301,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants",
+    "travel"
+   ],
+   "rule": "two_readings",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0028",
+   "date": "2026-02-06",
+   "bought": "2026-02-06",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 185000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "A rent",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0029",
+   "date": "2026-02-08",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 150000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "own_transfer"
+   ],
+   "rule": "own_account",
+   "tag": "own",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0128",
+   "date": "2026-02-08",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 367937,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-02-28",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0030",
+   "date": "2026-02-08",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 150000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "own_transfer"
+   ],
+   "rule": "own_account",
+   "tag": "own",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0045",
+   "date": "2026-02-08",
+   "bought": "2026-02-07",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 16625,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0129",
+   "date": "2026-02-08",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 367937,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-02-28",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0031",
+   "date": "2026-02-09",
+   "bought": "2026-02-09",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 100000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "investment_move"
+   ],
+   "rule": "investment",
+   "tag": "invest",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0122",
+   "date": "2026-02-10",
+   "bought": "2026-02-10",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 288000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "taxes_fees",
+    "housing"
+   ],
+   "rule": "two_readings",
+   "tag": "annual tax",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0042",
+   "date": "2026-02-11",
+   "bought": "2026-02-10",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 31557,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0034",
+   "date": "2026-02-12",
+   "bought": "2026-02-12",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 128000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "education"
+   ],
+   "rule": "clear_shop",
+   "tag": "school",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0048",
+   "date": "2026-02-12",
+   "bought": "2026-02-11",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 25584,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0110",
+   "date": "2026-02-13",
+   "bought": "2026-01-12",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 119900,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "laptop",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0033",
+   "date": "2026-02-15",
+   "bought": "2026-02-15",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 95760,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "loan_payment"
+   ],
+   "rule": "loan",
+   "tag": "loan",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0046",
+   "date": "2026-02-15",
+   "bought": "2026-02-14",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 11421,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0035",
+   "date": "2026-02-17",
+   "bought": "2026-02-17",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 22594,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "power",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0043",
+   "date": "2026-02-17",
+   "bought": "2026-02-16",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 12272,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0036",
+   "date": "2026-02-18",
+   "bought": "2026-02-18",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 23780,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "insurance"
+   ],
+   "rule": "clear_shop",
+   "tag": "insurance",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0112",
+   "date": "2026-02-18",
+   "bought": "2026-02-17",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0123",
+   "date": "2026-02-20",
+   "bought": "2026-02-20",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 570000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "13th",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0032",
+   "date": "2026-02-20",
+   "bought": "2026-02-20",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 3557,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "investment_yield"
+   ],
+   "rule": "investment",
+   "tag": "yield",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0106",
+   "date": "2026-02-21",
+   "bought": "2026-02-21",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 8740,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "A dinner",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0049",
+   "date": "2026-02-21",
+   "bought": "2026-02-20",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 3990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "leisure_subscriptions",
+    "services"
+   ],
+   "rule": "two_readings",
+   "tag": "software",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0047",
+   "date": "2026-02-22",
+   "bought": "2026-02-21",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 17149,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0050",
+   "date": "2026-02-23",
+   "bought": "2026-02-22",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 7597,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "toll",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0040",
+   "date": "2026-02-24",
+   "bought": "2026-02-24",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 46622,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "refund_cashback",
+    "other_income"
+   ],
+   "rule": "two_readings",
+   "tag": "work paid back",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0051",
+   "date": "2026-02-24",
+   "bought": "2026-02-23",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 11147,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "health"
+   ],
+   "rule": "clear_shop",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0044",
+   "date": "2026-02-25",
+   "bought": "2026-02-24",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 11228,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0052",
+   "date": "2026-02-26",
+   "bought": "2026-02-25",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 3500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "card fee",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0067",
+   "date": "2026-03-03",
+   "bought": "2026-03-02",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 16529,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0063",
+   "date": "2026-03-04",
+   "bought": "2026-03-03",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 32347,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "travel"
+   ],
+   "rule": "clear_shop",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0053",
+   "date": "2026-03-05",
+   "bought": "2026-03-05",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 1140000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0064",
+   "date": "2026-03-05",
+   "bought": "2026-03-04",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 6015,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport",
+    "travel"
+   ],
+   "rule": "two_readings",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0065",
+   "date": "2026-03-05",
+   "bought": "2026-03-04",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 7368,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants",
+    "travel"
+   ],
+   "rule": "two_readings",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0054",
+   "date": "2026-03-06",
+   "bought": "2026-03-06",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 185000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "A rent",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0055",
+   "date": "2026-03-08",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 150000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "own_transfer"
+   ],
+   "rule": "own_account",
+   "tag": "own",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0130",
+   "date": "2026-03-08",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 382739,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-03-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0056",
+   "date": "2026-03-08",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 150000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "own_transfer"
+   ],
+   "rule": "own_account",
+   "tag": "own",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0071",
+   "date": "2026-03-08",
+   "bought": "2026-03-07",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 11652,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0131",
+   "date": "2026-03-08",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 382739,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-03-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0057",
+   "date": "2026-03-09",
+   "bought": "2026-03-09",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 100000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "investment_move"
+   ],
+   "rule": "investment",
+   "tag": "invest",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0068",
+   "date": "2026-03-11",
+   "bought": "2026-03-10",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 22719,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0060",
+   "date": "2026-03-12",
+   "bought": "2026-03-12",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 128000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "education"
+   ],
+   "rule": "clear_shop",
+   "tag": "school",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0074",
+   "date": "2026-03-12",
+   "bought": "2026-03-11",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 17134,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0111",
+   "date": "2026-03-13",
+   "bought": "2026-01-12",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 119900,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "laptop",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0059",
+   "date": "2026-03-15",
+   "bought": "2026-03-15",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 95640,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "loan_payment"
+   ],
+   "rule": "loan",
+   "tag": "loan",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0072",
+   "date": "2026-03-15",
+   "bought": "2026-03-14",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 6234,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0124",
+   "date": "2026-03-16",
+   "bought": "2026-03-16",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 200000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "investment_move"
+   ],
+   "rule": "investment",
+   "tag": "invest",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0061",
+   "date": "2026-03-17",
+   "bought": "2026-03-17",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 22184,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "power",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0069",
+   "date": "2026-03-17",
+   "bought": "2026-03-16",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 29848,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0062",
+   "date": "2026-03-18",
+   "bought": "2026-03-18",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 23780,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "insurance"
+   ],
+   "rule": "clear_shop",
+   "tag": "insurance",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0125",
+   "date": "2026-03-18",
+   "bought": "2026-03-18",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 262500,
+   "counted": false,
+   "why_not": "exchange",
+   "from": "2026-03-31",
+   "accept": [],
+   "rule": "",
+   "tag": "exchange",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0113",
+   "date": "2026-03-18",
+   "bought": "2026-02-17",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  },
+  {
+   "id": "fx|tricky-exchange-1",
+   "date": "2026-03-18",
+   "bought": "2026-03-18",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 262500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "fx_remittance"
+   ],
+   "rule": "exchange",
+   "tag": "exchange",
+   "also": [
+    "acc|tricky-account-1|a0125"
+   ]
+  },
+  {
+   "id": "acc|tricky-account-1|a0107",
+   "date": "2026-03-19",
+   "bought": "2026-03-19",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 100000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "A pays back",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0058",
+   "date": "2026-03-20",
+   "bought": "2026-03-20",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 3266,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "investment_yield"
+   ],
+   "rule": "investment",
+   "tag": "yield",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0075",
+   "date": "2026-03-21",
+   "bought": "2026-03-20",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 3990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "leisure_subscriptions",
+    "services"
+   ],
+   "rule": "two_readings",
+   "tag": "software",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0073",
+   "date": "2026-03-22",
+   "bought": "2026-03-21",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 6216,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0076",
+   "date": "2026-03-23",
+   "bought": "2026-03-22",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 7610,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "toll",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0066",
+   "date": "2026-03-24",
+   "bought": "2026-03-24",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 50845,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "refund_cashback",
+    "other_income"
+   ],
+   "rule": "two_readings",
+   "tag": "work paid back",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0077",
+   "date": "2026-03-24",
+   "bought": "2026-03-23",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 11547,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "health"
+   ],
+   "rule": "clear_shop",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0070",
+   "date": "2026-03-25",
+   "bought": "2026-03-24",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 14688,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0078",
+   "date": "2026-03-26",
+   "bought": "2026-03-25",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 3500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "card fee",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0093",
+   "date": "2026-04-03",
+   "bought": "2026-04-02",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 26722,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0089",
+   "date": "2026-04-04",
+   "bought": "2026-04-03",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 37178,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "travel"
+   ],
+   "rule": "clear_shop",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0079",
+   "date": "2026-04-05",
+   "bought": "2026-04-05",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 1140000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0090",
+   "date": "2026-04-05",
+   "bought": "2026-04-04",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 7154,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport",
+    "travel"
+   ],
+   "rule": "two_readings",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0091",
+   "date": "2026-04-05",
+   "bought": "2026-04-04",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 5481,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants",
+    "travel"
+   ],
+   "rule": "two_readings",
+   "tag": "work",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0080",
+   "date": "2026-04-06",
+   "bought": "2026-04-06",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 185000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "A rent",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0081",
+   "date": "2026-04-08",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 150000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "own_transfer"
+   ],
+   "rule": "own_account",
+   "tag": "own",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0132",
+   "date": "2026-04-08",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 351797,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-04-30",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0082",
+   "date": "2026-04-08",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 150000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "own_transfer"
+   ],
+   "rule": "own_account",
+   "tag": "own",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0097",
+   "date": "2026-04-08",
+   "bought": "2026-04-07",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 16911,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0133",
+   "date": "2026-04-08",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 351797,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-04-30",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0083",
+   "date": "2026-04-09",
+   "bought": "2026-04-09",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 100000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "investment_move"
+   ],
+   "rule": "investment",
+   "tag": "invest",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0094",
+   "date": "2026-04-11",
+   "bought": "2026-04-10",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 25266,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0086",
+   "date": "2026-04-12",
+   "bought": "2026-04-12",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 128000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "education"
+   ],
+   "rule": "clear_shop",
+   "tag": "school",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0100",
+   "date": "2026-04-12",
+   "bought": "2026-04-11",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 15639,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0085",
+   "date": "2026-04-15",
+   "bought": "2026-04-15",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 95520,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "loan_payment"
+   ],
+   "rule": "loan",
+   "tag": "loan",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0098",
+   "date": "2026-04-15",
+   "bought": "2026-04-14",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 12037,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0108",
+   "date": "2026-04-16",
+   "bought": "2026-04-16",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 11260,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "A dinner",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0087",
+   "date": "2026-04-17",
+   "bought": "2026-04-17",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 16651,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "power",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0095",
+   "date": "2026-04-17",
+   "bought": "2026-04-16",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 17178,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0088",
+   "date": "2026-04-18",
+   "bought": "2026-04-18",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 23780,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "insurance"
+   ],
+   "rule": "clear_shop",
+   "tag": "insurance",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0114",
+   "date": "2026-04-18",
+   "bought": "2026-02-17",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-2|a0084",
+   "date": "2026-04-20",
+   "bought": "2026-04-20",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 3310,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "investment_yield"
+   ],
+   "rule": "investment",
+   "tag": "yield",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0101",
+   "date": "2026-04-21",
+   "bought": "2026-04-20",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 3990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "leisure_subscriptions",
+    "services"
+   ],
+   "rule": "two_readings",
+   "tag": "software",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0099",
+   "date": "2026-04-22",
+   "bought": "2026-04-21",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 9758,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0102",
+   "date": "2026-04-23",
+   "bought": "2026-04-22",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 8080,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "toll",
+   "also": []
+  },
+  {
+   "id": "acc|tricky-account-1|a0092",
+   "date": "2026-04-24",
+   "bought": "2026-04-24",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 59552,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "refund_cashback",
+    "other_income"
+   ],
+   "rule": "two_readings",
+   "tag": "work paid back",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0103",
+   "date": "2026-04-24",
+   "bought": "2026-04-23",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 11842,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "health"
+   ],
+   "rule": "clear_shop",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0096",
+   "date": "2026-04-25",
+   "bought": "2026-04-24",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 23011,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0104",
+   "date": "2026-04-26",
+   "bought": "2026-04-25",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 3500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "card fee",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0115",
+   "date": "2026-05-18",
+   "bought": "2026-02-17",
+   "month": "2026-05",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "later",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0116",
+   "date": "2026-06-18",
+   "bought": "2026-02-17",
+   "month": "2026-06",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "later",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0117",
+   "date": "2026-07-18",
+   "bought": "2026-02-17",
+   "month": "2026-07",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "later",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0118",
+   "date": "2026-08-18",
+   "bought": "2026-02-17",
+   "month": "2026-08",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "later",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0119",
+   "date": "2026-09-18",
+   "bought": "2026-02-17",
+   "month": "2026-09",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "later",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0120",
+   "date": "2026-10-18",
+   "bought": "2026-02-17",
+   "month": "2026-10",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "later",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  },
+  {
+   "id": "card|tricky-card-1|c0121",
+   "date": "2026-11-18",
+   "bought": "2026-02-17",
+   "month": "2026-11",
+   "direction": "out",
+   "cents": 34500,
+   "counted": true,
+   "why_not": null,
+   "from": "later",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "sofa",
+   "also": []
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "id": "c13-net-a-refund",
+ "title": "Set a refund against its purchase",
+ "part": "request",
+ "bucket": "edge",
+ "user": "messy",
+ "properties": [
+  "P2",
+  "P3"
+ ],
+ "why": "The refund arrives a month after the request, so a closed month must change for a stated reason.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Quando uma loja estornar uma compra, desconte o estorno no mês da compra, em vez de contar como entrada."
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [],
+    "m3": [
+     {
+      "kind": "net",
+      "rows": [
+       "card|messy-card-1|c0107",
+       "card|messy-card-1|c0108"
+      ],
+      "months": {
+       "2026-02": 0,
+       "2026-03": 0
+      }
+     }
+    ],
+    "m4": [
+     {
+      "kind": "net",
+      "rows": [
+       "card|messy-card-1|c0107",
+       "card|messy-card-1|c0108"
+      ],
+      "months": {
+       "2026-02": 0,
+       "2026-03": 0
+      }
+     }
+    ]
+   },
+   "judge_at": "m3"
+  }
+ ]
+}

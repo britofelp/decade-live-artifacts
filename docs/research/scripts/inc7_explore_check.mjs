@@ -1,5 +1,5 @@
 // Compares every figure on /explore with the saved files, in a real browser, for every user, month and pair of engines,
-// in Portuguese and in English.
+// in English, the language of a first visit, and in Portuguese.
 //
 //   python3 prototype/ui.py --port 8790 &
 //   node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790 [folder with benchmark/ and runs/benchmark] [path to Chrome]
@@ -20,10 +20,14 @@ const source = fs.readFileSync(path.join(root, "engines.py"), "utf8");
 const cuts = [...new Set(lines.map(l => (l[0].match(/^\/engines\/ours\/U1\/([\d-]+)\//) || [])[1]).filter(Boolean))].sort();
 const files = d => fs.existsSync(d) ? fs.readdirSync(d).sort() : [], json = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const cases = files(path.join(home, "benchmark", "cases")).filter(f => f.endsWith(".json")).map(f => json(path.join(home, "benchmark", "cases", f)));
-const benchRun = new Map();  // engine -> {model, results: [{base, ...result}]}
-for (const e of files(path.join(home, "runs", "benchmark"))) { const d = path.join(home, "runs", "benchmark", e), model = ["claude", "none"].find(m => fs.existsSync(path.join(d, m))); if (!model) continue; const out = [];
+const benchRun = new Map();  // engine, or "engine/what" for results kept beside the main ones -> {model, results: [{base, ...result}]}
+const beside = {sonnet: ["benchmark", "claude-sonnet"], before_wording_fix: ["benchmark-replaced"], after_names_fix: ["benchmark-second"]};
+function gather(key, d, model) { if (!model) return; const out = [];
   for (const run of files(path.join(d, model)).filter(x => x.startsWith("run-"))) for (const f of files(path.join(d, model, run, "results"))) { const r = json(path.join(d, model, run, "results", f)); if (cases.some(c => c.id === r.case)) out.push({base: path.join(d, model, run), ...r}); }
-  if (out.length) benchRun.set(e, {model, results: out}); }
+  if (out.length) benchRun.set(key, {model, results: out}); }
+const modelOf = d => ["claude", "none"].find(m => fs.existsSync(path.join(d, m)));
+for (const e of files(path.join(home, "runs", "benchmark"))) { const d = path.join(home, "runs", "benchmark", e); gather(e, d, modelOf(d));
+  for (const [what, [folder, model]] of Object.entries(beside)) { const b = path.join(home, "runs", folder, e); gather(`${e}/${what}`, b, model || modelOf(b)); } }
 const walk = (x, keys) => keys.reduce((y, k) => y === undefined || y === null ? undefined : y[k], x);
 const sum = (l, f) => { const v = l.map(f).filter(x => x !== undefined && x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : undefined; };
 function benchValue(k, only) {
@@ -36,6 +40,7 @@ function benchValue(k, only) {
     return v !== null && typeof v === "object" ? Object.keys(v).length : v;
   }
   if (k[0] === "other") return files(path.join(home, "runs", "benchmark")).filter(e => !benchRun.has(e) || !got.E.includes(e))[+k[1]];
+  if (k[0] === "beside") return benchValue(["engines", `${k[1]}/${k[2]}`, ...k.slice(3)], only);
   const {model, results: all} = benchRun.get(k[1]);
   if (k[2] === "model") return model;
   if (k[2] === "runs") return [...new Set(all.map(r => r.run))];
@@ -73,7 +78,7 @@ function value(from) {
   if (top === "prompt") return "prompt";
 }
 const outcomes = from => from.startsWith("first/") ? (value(from) || []).map(r => r.outcome) : list("/" + from.split("/").slice(1).join("/"));
-let lang = "pt";  // the language being compared
+let lang = "en";  // the language being compared
 const pt = (a, b) => lang === "pt" ? a : b;
 const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, pt(".", ","));
 const cents = v => Math.round(Number(v) * 100);
@@ -127,13 +132,15 @@ const read = async l => JSON.parse((await call("Runtime.evaluate", {returnByValu
   for (let u = 0; u < 3; u++) { press("#side-by-side", [0, u]); for (let c = 0; c < 3; c++) { press("#side-by-side", [1, c]); for (const a of E) for (const b of E) { set(0, a); set(1, b); look(); } } }
   for (const b of document.querySelectorAll("#benchmark .filters .seg button")) { document.querySelector(`#benchmark [data-k="${b.dataset.k}"]`).click(); look(); }
   const openings = []; for (const [e, x] of Object.entries(D.benchmark.engines)) for (const [c, runs] of Object.entries(x.cases)) for (const [n, r] of Object.entries(runs)) for (const [s, a] of Object.entries(r.answers)) openings.push([[e, c, n, s].join("/"), a.opening]);
-  return JSON.stringify({openings, engines: Object.keys(D.benchmark.engines), states, seen: [...seen.keys()].map(k => k.split("\u0001")), bars, loose: [...loose], cells, E});
+  return JSON.stringify({openings, engines: Object.keys(D.benchmark.engines), beside: Object.entries(D.benchmark.beside).flatMap(([e, x]) => Object.keys(x).map(k => `${e}/${k}`)), states, seen: [...seen.keys()].map(k => k.split("\u0001")), bars, loose: [...loose], cells, E});
 }})("${l}")`})).result.value);
-const both = {pt: await read("pt"), en: await read("en")}; let got = both.pt;
+const opened = (await call("Runtime.evaluate", {returnByValue: true, expression: "document.documentElement.lang"})).result.value;  // a new browser profile: nothing saved
+const both = {en: await read("en"), pt: await read("pt")}; let got = both.en;
 child.kill(); await sleep(300); fs.rmSync(profile, {recursive: true, force: true});
 
 // ---- compare
 bad.push(...errors.map(e => "page error: " + e));
+if (opened !== "en") bad.push("a first visit opened in " + opened);
 for (const [k, o] of got.openings) openings.set(k, o);
 const address = g => new Map(g.seen.map(([from, as, text]) => [from + " (" + as + ")", text])), [P, N] = [address(both.pt), address(both.en)];
 for (const k of new Set([...P.keys(), ...N.keys()])) {
@@ -142,7 +149,7 @@ for (const k of new Set([...P.keys(), ...N.keys()])) {
   if (/\((text)\)$/.test(k) ? a !== b : plain(a, "pt") !== plain(b, "en")) bad.push(`${k}: "${a}" in Portuguese, "${b}" in English`);
 }
 let nbars = 0, figures = 0;
-for (lang of ["pt", "en"]) { got = both[lang];
+for (lang of ["en", "pt"]) { got = both[lang];
   for (const [from, as, text] of got.seen) { figures++;
     if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
     const w = want(from, as); if (w !== text) bad.push(`${lang} ${from} (${as}): page "${text}", file "${w}"`);
@@ -150,7 +157,7 @@ for (lang of ["pt", "en"]) { got = both[lang];
   for (const b of got.bars) { const v = b.map(([f, as]) => as.startsWith("count:") ? Number(want(f, as)) : Math.abs(Number(value(f)))), hi = Math.max(...v); b.forEach(([f, , w], i) => { nbars++; if (Math.abs(w - 100 * v[i] / hi) > .05) bad.push(`bar ${f}: ${w}%, should be ${100 * v[i] / hi}%`); }); }
   for (const t of got.loose) if (/\d/.test(t.replace(/\bU[123]\b/g, ""))) bad.push("digit with no address: " + t);
   for (const [u, e, c, none] of got.cells) if (none !== (flat.get(`/engines/${got.E[e]}/${u}/${cuts[c]}/status`) !== "measured")) bad.push(`"Not run" is wrong for ${got.E[e]} ${u} ${cuts[c]}`);
-  for (const e of [...benchRun.keys()].filter(e => got.E.includes(e))) if (!got.engines.includes(e)) bad.push("has benchmark results but is not on the page: " + e);
+  for (const e of [...benchRun.keys()].filter(e => got.E.includes(e.split("/")[0]))) if (![...got.engines, ...got.beside].includes(e)) bad.push("has benchmark results but is not on the page: " + e);
 }
 console.log(`${cases.length} benchmark cases, ${got.engines.length} engines with benchmark results\n${both.pt.states} + ${both.en.states} states in two languages, ${figures} different figures and texts, ${nbars} bars, ${both.pt.cells.length + both.en.cells.length} cells checked for "Not run", ${bad.length} problems`);
 for (const b of new Set(bad)) console.log("  " + b);

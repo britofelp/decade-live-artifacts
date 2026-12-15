@@ -63,7 +63,7 @@ strict = true
 files = ["prototype"]
 exclude = ["^prototype/tests/"]
 mypy_path = "prototype"
-untyped_calls_exclude = ["corrections"]  # called by run; goes away once corrections is typed
+untyped_calls_exclude = ["corrections", "ui_data"]  # called by run, picture and wording; goes away once they are typed
 
 # Not yet typed: only what can be checked without annotations. Remove each module as it is typed.
 [[tool.mypy.overrides]]
@@ -93,7 +93,7 @@ disable_error_code = ["misc"]  # MODULES is rebuilt from strings into lists unde
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-testpaths = ["prototype/tests"]
+testpaths = ["prototype/tests", "benchmark/tests"]
 addopts = ["--strict-markers", "--strict-config"]
 
 [tool.coverage.run]

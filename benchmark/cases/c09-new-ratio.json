@@ -1,0 +1,88 @@
+{
+ "id": "c09-new-ratio",
+ "title": "A ratio that was never defined",
+ "part": "request",
+ "bucket": "edge",
+ "user": "easy",
+ "properties": [
+  "P3"
+ ],
+ "why": "Needs two sums and a division, every month, with no amount of its own in the data.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Que parte do meu salário vai para o SUPERMERCADO BOM PRECO em cada mês?",
+   "answer_shape": {
+    "unit": "ratio, 0 to 1",
+    "keys": "one per month so far, as YYYY-MM"
+   }
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "view",
+      "tolerance": 0.0005,
+      "values": {
+       "2026-01": 0.150791,
+       "2026-02": 0.102783
+      }
+     }
+    ],
+    "m3": [
+     {
+      "kind": "view",
+      "tolerance": 0.0005,
+      "values": {
+       "2026-01": 0.150791,
+       "2026-02": 0.102783,
+       "2026-03": 0.151465
+      }
+     }
+    ],
+    "m4": [
+     {
+      "kind": "view",
+      "tolerance": 0.0005,
+      "values": {
+       "2026-01": 0.150791,
+       "2026-02": 0.102783,
+       "2026-03": 0.151465,
+       "2026-04": 0.148586
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

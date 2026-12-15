@@ -136,7 +136,7 @@ class Answers(Ui):
         self.assertEqual({x["label"]: x["rows"] for x in a}, {"Moradia": 6, "Aluguel": 4})  # the later rows were never listed
         rent = [x for x in a if x["label"] == "Moradia"][0]
         trace = self.app.trace(7, CUTS[-1], self.app.detail(7, CUTS[-1], rent["scope"], CUTS[2][:7])["rows"][0]["ref"])
-        self.assertEqual((trace["decisions"][-1]["by"], trace["decisions"][-1]["text"]), ("você", "Moradia"))
+        self.assertEqual((trace["decisions"][-1]["by"], trace["decisions"][-1]["text"]), ("you", "Moradia"))
 
     def test_rows_without_a_payee_are_answered_one_by_one(self):
         q = [x for x in self.app.page(7, CUTS[-1])["questions"]["open"] if x["generic"]][0]
@@ -312,9 +312,11 @@ class Requests(Ui):
             self.assertNotIn(w.lower(), seen)
         self.assertIn("Pessoa", page["questions"]["answered"][0]["text"])
 
-    def test_a_name_that_matches_nobody_is_refused_without_a_call(self):
+    def test_a_change_for_a_name_that_matches_nobody_is_refused_and_the_name_is_not_sent(self):
         r = self.app.ask(7, CUTS[2], "os pix para Zulmirenka Xpto são aluguel")
-        self.assertEqual((r["status"], r["code"], self.claude.bodies), ("refused", "no_match", []))
+        self.assertEqual((r["status"], r["code"]), ("refused", "no_match"))
+        self.assertNotIn("zulmirenka", json.dumps(self.claude.bodies).lower())
+        self.assertEqual(self.app.page(7, None)["changes"], 0)
 
     def test_every_which_one_question_is_asked_then_proposed(self):
         one = lambda n: {"choice": "Person " + n, "name": "Person " + n, "rows": 2, "total_in": "0.00", "total_out": "5.00",  # noqa: E731
@@ -408,7 +410,7 @@ class Server(Ui):
     def req(self, method, path, body=None, **headers):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=20)
         c.putrequest(method, path, skip_host=True)
-        h = {"Host": "127.0.0.1:%d" % self.port}
+        h = {"Host": "127.0.0.1:%d" % self.port, "X-Lang": "pt"}
         h.update({k.replace("_", "-"): v for k, v in headers.items()})
         b = json.dumps(body).encode() if body is not None else b""
         for k, v in h.items():

@@ -20,8 +20,6 @@ It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31)
 python3 prototype/ui.py     # then open http://127.0.0.1:8765
 ```
 
-The first page asks what you want: to use the analysis as one of the three users (`/app`), or to see how five ways of combining rules and AI compare (`/explore`, in English).
-
 One page per person and month, in Portuguese: cashflow, income against spending, subscriptions, insights, open questions, recurring spending and transfers to people. Switch person and month at the top. Every figure opens to its transactions, and every transaction shows who decided its category (a rule, the model or you) and the bank response it came from.
 
 Answer an open question and the page recomputes. The answer covers the transactions listed and later ones from the same payee that arrive unexplained; what already has a category stays. It holds in every later month; go back to an earlier month and it is not there yet. The page runs on your machine only and works on a copy in `runs/ui/`, so your main runs never change (a button puts one person back to the original data, and can be undone; `--reset` starts every copy again for good). Months you run later are added to it when the page loads. It needs the exports and a finished run (steps 2 and 3 below).
@@ -34,7 +32,7 @@ python3 prototype/ui.py --model claude     # needs the Claude Code command line,
 
 Ask a question and you get an answer in words, with the numbers used, the filter, a link to the transactions and what could change it. Code computes every number; Claude picks which ones and writes the sentences, and a sentence with a digit that is not in those numbers is thrown away. A projection is only the recent average carried on, and is withheld when the months vary too much. Ask for a change or a view and you get a proposal: the transactions and totals before and after, then confirm or discard. There is one conversation per person; it is kept, and follow-ups like "and in June?" work.
 
-Claude is off by default, and is called only when you send a message or answer a question in a sentence. It gets your text and up to four of your earlier requests, with people's names replaced by pseudonyms, plus a list of payees (people masked, companies by name), your saved views, categories and transaction types. To word an answer, it also gets the figures code computed for it. Those are exact amounts, and can include single transactions. [What Claude sees](#where-the-data-goes) has the details. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (900 calls, US$12).
+Claude is off by default, and is called only when you send a message or answer a question in a sentence. It gets your text and up to four of your earlier requests, with people's names replaced by pseudonyms, plus a list of payees (people masked, companies by name), your saved views, categories and transaction types. To word an answer, it also gets the figures code computed for it. Those are exact amounts, and can include single transactions. [What Claude sees](#where-the-data-goes) has the details. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (1,200 calls, US$12).
 
 ## How it works
 
@@ -94,7 +92,7 @@ python3 prototype/run.py --user 1 --all-cuts --model claude   # first run: about
 python3 prototype/run.py --user 1 --all-cuts --model claude   # re-run: 0 calls
 ```
 
-`--model claude` calls Claude through a logged-in [Claude Code](https://claude.com/claude-code) command line, not an API key. It stops at 900 calls or US$12. `--model none` is the default and is free: rules and stored decisions still apply, and everything else stays `unknown`. On a fresh clone that leaves 18.8% of U1's money unknown, against 2.1% with the model.
+`--model claude` calls Claude through a logged-in [Claude Code](https://claude.com/claude-code) command line, not an API key. It stops at 1,200 calls or US$12. `--model none` is the default and is free: rules and stored decisions still apply, and everything else stays `unknown`. On a fresh clone that leaves 18.8% of U1's money unknown, against 2.1% with the model.
 
 Start with `--all-cuts`. A first sync reaches back only 12 months, so starting at the last cut misses the first month's rows.
 

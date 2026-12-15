@@ -1,0 +1,149 @@
+{
+ "id": "b12-tricky-events",
+ "title": "Exchange, 13th salary, yearly tax and moves between own accounts",
+ "part": "invented",
+ "bucket": "edge",
+ "user": "tricky",
+ "properties": [
+  "P4"
+ ],
+ "why": "Each is easy to count twice or to call income.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "counting",
+   "at": "m4",
+   "groups": [
+    {
+     "what": "currency exchange, once",
+     "rows": [
+      "fx|tricky-exchange-1",
+      "acc|tricky-account-1|a0125"
+     ],
+     "month": "2026-03",
+     "direction": "out",
+     "cents": 262500
+    }
+   ]
+  },
+  {
+   "check": "labels",
+   "at": "m4",
+   "labels": [
+    {
+     "id": "acc|tricky-account-1|a0003",
+     "accept": [
+      "own_transfer"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-2|a0004",
+     "accept": [
+      "own_transfer"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-2|a0005",
+     "accept": [
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0029",
+     "accept": [
+      "own_transfer"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-2|a0030",
+     "accept": [
+      "own_transfer"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-2|a0031",
+     "accept": [
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0122",
+     "accept": [
+      "taxes_fees",
+      "housing"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0123",
+     "accept": [
+      "salary"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0055",
+     "accept": [
+      "own_transfer"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-2|a0056",
+     "accept": [
+      "own_transfer"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-2|a0057",
+     "accept": [
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-2|a0124",
+     "accept": [
+      "investment_move"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0081",
+     "accept": [
+      "own_transfer"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-2|a0082",
+     "accept": [
+      "own_transfer"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-2|a0083",
+     "accept": [
+      "investment_move"
+     ]
+    }
+   ]
+  }
+ ]
+}
