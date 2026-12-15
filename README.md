@@ -24,13 +24,15 @@ One page per person and month, in Portuguese: cashflow, income against spending,
 
 Answer an open question and the page recomputes. The answer covers the transactions listed and later ones from the same payee that arrive unexplained; what already has a category stays. It holds in every later month; go back to an earlier month and it is not there yet. The page runs on your machine only and works on a copy in `runs/ui/`, so your main runs never change (a button puts one person back to the original data, and can be undone; `--reset` starts every copy again for good). Months you run later are added to it when the page loads. It needs the exports and a finished run (steps 2 and 3 below).
 
-To answer in a sentence, ask for a correction or ask for a new view in your own words, turn Claude on:
+To talk to the page or answer in a sentence, turn Claude on:
 
 ```sh
 python3 prototype/ui.py --model claude     # needs the Claude Code command line, signed in
 ```
 
-It is off by default, and is called only when you submit one of those two boxes. Claude gets your text with people's names replaced by pseudonyms, and the list of payees (masked), categories and transaction types; no transaction amounts or dates beyond what you type. It only proposes: you see the rows and totals before and after, then confirm or discard. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (300 calls, US$5).
+Ask a question and you get an answer in words, with the numbers used, the filter, a link to the transactions and what could change it. Code computes every number; Claude picks which ones and writes the sentences, and a sentence with a digit that is not in those numbers is thrown away. A projection is only the recent average carried on, and is withheld when the months vary too much. Ask for a change or a view and you get a proposal: the transactions and totals before and after, then confirm or discard. There is one conversation per person; it is kept, and follow-ups like "and in June?" work.
+
+Claude is off by default, and is called only when you send a message. It gets your text and your last four messages with people's names replaced by pseudonyms, the list of payees (masked), categories and transaction types, and, to word an answer, the totals computed for it. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (300 calls, US$5).
 
 ## How it works
 
@@ -60,7 +62,7 @@ You need Python 3.9 or later. There is nothing to install. Run everything from t
 **1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
 
 ```sh
-(cd prototype && python3 -m unittest discover -s tests)     # 187 tests, about three minutes
+(cd prototype && python3 -m unittest discover -s tests)     # 215 tests, about five minutes
 
 python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
   --all-cuts --model fake:prototype/tests/fixtures/model_replies.json

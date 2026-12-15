@@ -48,7 +48,7 @@ Yes. `python3 prototype/ui.py` serves the page on this machine [doc: ../prototyp
 - An answer is refused, with the reason, if it is empty, too long, holds a document number, does not say a purpose, or names a category that does not fit the direction of the money.
 
 ### Requests in plain language
-- **Off by default.** `--model none|claude|fake:<fixture>`. Only the correction box and the answer boxes can call the model, only on submit; opening the page or changing month never does. Off, the page says how to turn it on.
+- **Off by default.** `--model none|claude|fake:<fixture>`. Only the conversation and the answer boxes can call the model, only on submit; opening the page or changing month never does. Off, the page says how to turn it on.
 - **What is sent.** The request with names already replaced by pseudonyms, the last month, a list of payees (masked name, direction, type, category, number of rows), and the category and type names. No transaction amount or date. A category the person made goes as an opaque ref (C1, C2), never by name. The engine and its privacy gate are those of `corrections.propose` [doc: 2026-12-15-increment-4-corrections.md].
 - **A category name needs no model.** An exact category, or a name the person created before, applies at once. Any other text is a proposal. With the model off it creates nothing; the page offers the typed text as a new category only as an explicit choice, and not if the local check reads a name in it. Such a name is refused as a category too.
 - **An answer stays on its question.** `corrections.propose(..., about=)` lists only that payee to the model and builds the correction from the question, not from the reply, so the result cannot land on another payee even if the text names one. Requests without `about` send the same prompt as before.
@@ -59,7 +59,24 @@ Yes. `python3 prototype/ui.py` serves the page on this machine [doc: ../prototyp
 - **While a call is out** the page still answers. A second request is refused until the first one returns.
 - **Views** are stored as typed definitions and recomputed at each cut by `analysis.view`, so they survive a restart. Each opens to its transactions. The language is fixed: filters on direction, category, payee, words, card code, payment type, amount and months; one grouping; a sum, a count, an average per transaction, or a share of income or spending. It cannot do money in minus money out, exclusions, OR across fields, days or weeks, rolling averages, two-way tables, or a refund set against its purchase.
 
-### Real check on U1 (separate store, Haiku)
+### The conversation
+
+The conversation section takes questions and changes in one box. A change is a proposal, as before. A question changes nothing.
+
+1. **Plan, first call.** The model returns a filter (the same checked language as a view) and names from a fixed list of facts. Anything else is refused. Advice, balances, and forecasts beyond arithmetic get a plain "this data cannot answer that", with the reason.
+2. **Facts, by code.** Totals by month, averages of all complete and of recent months, highest and lowest month, change, stable months, largest payees, transactions and categories, share, open instalments, projection.
+3. **Words, second call.** The model gets the masked question and those facts only. The text must pass the digit check of the report, adapted to Brazilian number format. After two failures code writes the sentence.
+
+- **Projection.** The average of the recent months that are within 10% of each other, times the months ahead. It needs three such complete months; otherwise it is withheld with the reason. Months with missing days never enter an average.
+- **Trend.** A monthly view can be stored with `display: "trend"`: real months as bars, the recent average as a line, the projection as dashed outlines. Views stored before have no such field and are unchanged. An answer suggests one view, saved only if confirmed.
+- **One thread per person,** in the page's own store, each message with its month. An answer is stored as shown, and says so if corrections changed since. The latest three exchanges show; older ones open in place.
+- **Follow-ups** send the last four requests, masked, up to 300 characters each, with the filter each led to. No earlier answer is sent, so none can be the source of a number. An earlier request that now reads as holding a name is left out.
+- **Putting a person back to the original data** sets the conversation aside too, and undoing that brings it back; what was said in between stays. Clearing the conversation keeps corrections and the record of calls.
+- **What it does not catch:** the check covers digits, not meaning. A right number beside the wrong month would pass; the numbers used are listed under each answer for that reason.
+
+**Checked with the real model** on U1 at August 2026, seven messages, two of them follow-ups, against sums made without the code that answers [data: ../research/scripts/inc4_chat_check.py]. Six were right: education by month, with a 12-month projection of R$63,465.84 from four stable months; eating out, projection withheld; the largest payees of July and of June; advice, declined; groceries, 4.3% of spending. In one of them, for July, the text skipped the fourth payee, a masked business, though the list under it had it; the prompt now forbids that. The instalments answer was wrong: the model added a payment type, so it counted 51 of 52 purchases and R$46,039.95 of R$46,535.75. Code now ignores a type there. Asked again, the model left the filter empty and was refused; code now fills it in. Both fixes are covered by tests with a fake model, and were not tried again with the real one: 14 of the 15 calls allowed were used.
+
+## Real check on U1 (separate store, Haiku)
 | Request at 2026-04 | Result at 2026-04 | At 2026-07, 0 new calls | At 2026-03 |
 |---|---|---|---|
 | Named person, transfers are music lessons | education, 12 rows | 15 rows | absent |
