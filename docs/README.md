@@ -36,6 +36,7 @@ _none yet_
 - `build/2026-12-14-increment-3-analyses.md`: D2 report (`--report`): numbers from code with trace ids, cached prose checked against the numbers, masked analyses in `../analyses/`; privacy gate and customer_data scan. Status: reviewed-with-unresolved
 - `build/2026-12-15-increment-4-corrections.md`: corrections in plain language that accept names, and custom views in a fixed language; what is sent, the real requests, limits. Status: draft
 - `build/2026-12-15-increment-4-ui.md`: the local page (`prototype/ui.py`): seven views, traces, answers, plain-language requests and custom views that hold in later months. Status: draft
+- `build/2026-12-15-telemetry-wiring.md`: timing and token records: the migration and call sites left to apply after the merge. Status: draft
 
 ## Verification (`verification/`)
 - `verification/2026-12-15-submission.md`: the final submission, PASS WITH ISSUES pending fixes (6 majors; 5 fixed and not yet confirmed, the video still to be recorded)

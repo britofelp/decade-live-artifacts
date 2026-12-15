@@ -57,16 +57,20 @@ The code is in [`prototype/`](prototype/). The decisions behind it are in [docs/
 
 You need Python 3.9 or later. There is nothing to install. Run everything from the repo root.
 
-**1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
+**1. Try it without any data.** This small demo uses invented transactions and a fake model, so it is free.
 
 ```sh
-(cd prototype && python3 -m unittest discover -s tests)     # 187 tests, about three minutes
-
 python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
   --all-cuts --model fake:prototype/tests/fixtures/model_replies.json
 ```
 
-Run the second command twice. The fake model is called in the first run and not in the second.
+Run it twice. The fake model is called in the first run and not in the second.
+
+The tests use invented data too. They need [uv](https://docs.astral.sh/uv/), which fetches pytest on first use:
+
+```sh
+uv run pytest -n auto     # a few seconds
+```
 
 **2. Add the exports.** They are personal data, so `data/` is git-ignored and not in this repo. Use this layout, with exactly one folder at each `<uuid>` level:
 
@@ -247,7 +251,7 @@ uv sync                         # once: ruff, mypy, pytest, at the versions in u
 uv run ruff check               # lint
 uv run ruff format              # format; add --check to only look
 uv run mypy                     # types
-uv run pytest -n auto           # tests, about half a minute
+uv run pytest -n auto           # tests, a few seconds
 uv run pytest -n auto --cov     # tests with coverage
 ```
 
