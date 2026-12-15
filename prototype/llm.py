@@ -8,10 +8,13 @@ Client.records keeps the time, tokens and cost of every call; times belong in th
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
 import os
 import subprocess
 import tempfile
+from collections.abc import Iterator
 from typing import Any, TypedDict, cast
 
 from telemetry import CallRecord, now_ms
@@ -209,27 +212,36 @@ class ClaudeCodeClient(Client):
         self.timeout = timeout
         self.cwd = tempfile.mkdtemp(prefix="decade-llm-")  # empty, outside the repo
 
-    def _spent(self) -> Budget:
-        if os.path.exists(self.budget_path):
-            with open(self.budget_path, encoding="utf-8") as f:
-                return cast(Budget, json.load(f))
-        return {"calls": 0, "cost_usd": 0.0, "tokens_in": 0, "tokens_out": 0}
+    @contextlib.contextmanager
+    def _shared(self) -> Iterator[Budget]:
+        """The total, read and written back under a lock: several processes share this file. The
+        whole file is replaced at once, so a reader never sees half of it."""
+        with open(self.budget_path + ".lock", "w", encoding="utf-8") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)  # freed when the file closes, also if we die
+            spent: Budget = {"calls": 0, "cost_usd": 0.0, "tokens_in": 0, "tokens_out": 0}
+            if os.path.exists(self.budget_path):
+                with open(self.budget_path, encoding="utf-8") as f:
+                    spent = cast(Budget, json.load(f))
+            yield spent
+            with open(self.budget_path + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(spent, f, sort_keys=True)
+            os.replace(self.budget_path + ".tmp", self.budget_path)
 
     def _before(self) -> None:
-        s = self._spent()
-        if s["calls"] >= self.max_calls or s["cost_usd"] >= self.max_cost:
-            raise BudgetExceeded(
-                "model budget reached: %d calls, US$%.2f" % (s["calls"], s["cost_usd"])
-            )
+        """Takes the call from the limit before asking, so two processes cannot both take the last
+        one, and a process that dies while the model works has still counted it."""
+        with self._shared() as s:
+            if s["calls"] >= self.max_calls or s["cost_usd"] >= self.max_cost:
+                raise BudgetExceeded(
+                    "model budget reached: %d calls, US$%.2f" % (s["calls"], s["cost_usd"])
+                )
+            s["calls"] += 1
 
     def _after(self, reply: Reply) -> None:
-        s = self._spent()
-        s["calls"] += 1
-        s["cost_usd"] += reply["cost_usd"]
-        s["tokens_in"] += reply["tokens_in"]
-        s["tokens_out"] += reply["tokens_out"]
-        with open(self.budget_path, "w", encoding="utf-8") as f:
-            json.dump(s, f, sort_keys=True)
+        with self._shared() as s:
+            s["cost_usd"] += reply["cost_usd"]
+            s["tokens_in"] += reply["tokens_in"]
+            s["tokens_out"] += reply["tokens_out"]
 
     def _send(self, model: str, system: str, prompt: str) -> PartialReply:
         cmd = [
