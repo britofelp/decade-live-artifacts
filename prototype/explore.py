@@ -33,6 +33,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FIRST_PROMPT = os.path.join(HERE, "engine_first_prompt.json")
 BENCH = os.path.join(os.path.dirname(HERE), "benchmark")
 BENCH_RUNS = os.path.join(os.path.dirname(HERE), "runs", "benchmark")
+# results kept beside the main ones, one folder each: the AI engines' request cases before the
+# adapter's wording was corrected, and our two engines' with the corrected name lookup
+BESIDE = {"before_wording_fix": "benchmark-replaced", "after_names_fix": "benchmark-second"}
 OURS = "ours"
 
 Json = dict[str, Any]
@@ -193,11 +196,39 @@ def pooled(results: list[Json]) -> Json:
     return out
 
 
+def engine_results(
+    folder: str, model: str, by_id: Json, name: Callable[[Json, int, bool], str] | None
+) -> Json | None:
+    """One engine on one model: its runs, pooled counts and case results, or None."""
+    found: Json = {}
+    for path in sorted(glob.glob(os.path.join(folder, model, "run-*", "results", "*.json"))):
+        result, base = read(path), os.path.dirname(os.path.dirname(path))
+        if result["case"] not in by_id:
+            continue
+        one = {k: result[k] for k in ("status", "why", "measures", "bucket", "steps")}
+        one["run"] = str(result["run"])
+        case = by_id[result["case"]]
+        one["answers"] = answers(case, base, name) if name else {}
+        found.setdefault(result["case"], {})[one["run"]] = one
+    if not found:
+        return None
+    every = [r for runs_ in found.values() for r in runs_.values()]
+    numbers = sorted({r["run"] for r in every}, key=int)
+    return {
+        "model": model,
+        "runs": numbers,
+        "pooled": pooled(every),
+        "by_run": {n: pooled([r for r in every if r["run"] == n]) for n in numbers},
+        "cases": found,
+    }
+
+
 def benchmark(bench: str = BENCH, runs: str = BENCH_RUNS) -> Json:
     """The cases, and for each engine that ran: its model, runs, pooled counts and case results.
-    Only this project's engines count: the benchmark also has fakes that test its own scoring."""
+    Only this project's engines count: the benchmark also has fakes that test its own scoring.
+    "beside": {engine: {"sonnet" | a key of BESIDE: the same}}, results the page must not mix in."""
     cases = [read(p) for p in sorted(glob.glob(os.path.join(bench, "cases", "*.json")))]
-    out: Json = {"cases": [shown_case(c) for c in cases], "engines": {}, "other": []}
+    out: Json = {"cases": [shown_case(c) for c in cases], "engines": {}, "other": [], "beside": {}}
     by_id = {c["id"]: c for c in cases}
     name = opening_name(bench) if cases else None
     for folder in sorted(glob.glob(os.path.join(runs, "*", ""))):
@@ -206,26 +237,16 @@ def benchmark(bench: str = BENCH, runs: str = BENCH_RUNS) -> Json:
         if engine not in engines.ENGINES or model is None:
             out["other"].append(engine)
             continue
-        found: Json = {}
-        for path in sorted(glob.glob(os.path.join(folder, model, "run-*", "results", "*.json"))):
-            result, base = read(path), os.path.dirname(os.path.dirname(path))
-            if result["case"] not in by_id:
-                continue
-            one = {k: result[k] for k in ("status", "why", "measures", "bucket", "steps")}
-            one["run"] = str(result["run"])
-            case = by_id[result["case"]]
-            one["answers"] = answers(case, base, name) if name else {}
-            found.setdefault(result["case"], {})[one["run"]] = one
-        if found:
-            every = [r for runs_ in found.values() for r in runs_.values()]
-            numbers = sorted({r["run"] for r in every}, key=int)
-            out["engines"][engine] = {
-                "model": model,
-                "runs": numbers,
-                "pooled": pooled(every),
-                "by_run": {n: pooled([r for r in every if r["run"] == n]) for n in numbers},
-                "cases": found,
-            }
+        made = engine_results(folder, model, by_id, name)
+        if made:
+            out["engines"][engine] = made
+        beside = {"sonnet": engine_results(folder, "claude-sonnet", by_id, name)}
+        for key, other in BESIDE.items():
+            there = os.path.join(os.path.dirname(os.path.abspath(runs)), other, engine, "")
+            beside[key] = engine_results(there, model, by_id, name)
+        beside = {key: value for key, value in beside.items() if value}
+        if beside:
+            out["beside"][engine] = beside
     return out
 
 

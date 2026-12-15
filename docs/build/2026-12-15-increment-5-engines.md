@@ -6,6 +6,8 @@
 - Depends on: D-001, D-004, D-005, D-006, D-013; `build/2026-12-14-increment-2-judgment.md`
 - Agents: executor (builder: code, tests, this doc); review rounds: none yet
 
+> **The request results below may be too low for the two AI engines.** Our text told them that requests are "valid from then on", counted from the day given. Nobody had asked for that. The benchmark (increment 6) showed the effect: without the sentence, `regenerate` did 10 of 17 requests instead of 3, and `ai_code` 12 instead of 6. This comparison was not run again, and no saved figure was changed. The same label is in `engine_results.json`, under `/about/request_wording`.
+
 ## Answer
 **Ours loses on requests.** Of five requests given once in April, code written by the model (`ai_code`) absorbed 4 and did 1 in part. Ours absorbed 3 and refused 2. Both results were the same in May and June [data: prototype/engine_results.json#corrections]. Ours also makes more calls: 18 up to April, against 1.
 

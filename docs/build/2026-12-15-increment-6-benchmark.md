@@ -54,7 +54,7 @@ What was run again: all 15 cases with a request, for both AI engines, from the r
 
 **Second pass of those cases, 2026-12-15.** 65 calls, US$0.48. All finished. `regenerate` went from 3 to 10 requests done out of 17, and `ai_code` from 6 to 12. For the whole benchmark: 336 calls and US$2.57, of the 480 and US$8.00 allowed.
 
-**Results:** `docs/evaluation.md`. Still to come: `ours` and `resolve_once` on the request cases with the corrected name lookup, published next to these.
+**Results:** `docs/evaluation.md`. The second run of `ours` and `resolve_once` is at the end of this doc.
 
 **The shared budget file.** Two writers at once could lose a count or crash on a half-written file; a test with six processes showed it, and the file is now locked while it changes. After every round the runner checked that the shared total had grown by at least its own calls. It had, every time. Other work used the same file during the runs, so this is a lower bound, not proof that nothing was lost.
 
@@ -93,3 +93,33 @@ Refusals that were wrong: 4 name lookup, 5 capability. None is a fault of a case
 | a14 in December | The bank worded the December payment differently ("instalment", with a contract number). These payments carry no counterparty id, so our code knows the payee only by the words of the description. The new words made a new payee, with the old category | **Real bug in our code: the correction did not reach a payment it should have.** `judgment.py:104` makes the key from the words, and `:113` matches corrections by it. `resolve_once` shares the code and lost the same check |
 
 So the claim needs a limit. **A correction holds for as long as the bank names the payee the same way, or gives an id.** If the bank rewords a payment without an id, the correction stops reaching it, and nothing tells the person. Not fixed here: both bugs are reported for the owner to decide.
+
+## Second run of ours and `resolve_once`, with the corrected name lookup
+Commit `742c4b8` merges `ab8f594`. All 15 request cases ran again for both engines, from the request onwards: 52 calls, US$0.06, every case finished. Results are in `runs/benchmark-second/`; the first ones stay where they were. To print the tables: `inc6_benchmark_tables.py <that folder>`.
+
+**What in the merge can reach these two engines**
+- `prototype/names.py`, the lookup: a first word with a capital is no longer a name on its own; a preposition counts only if it is one that introduces a payee; more everyday words are known. Of the four words that stopped a request, two were at the start of a sentence and two followed a word ("in", "was") that does not introduce a payee.
+- `prototype/corrections.py`: a name that matches nobody is masked. Without the chat's question mode, the request is still refused before any call, as before.
+- **Not the prompt.** The new text about questions is added only in the chat's question mode, which the benchmark does not use. Checked on the saved calls: 13 of the 17 requests sent the same question to the letter in both runs, and the other 4 had sent nothing before.
+- `judgment.py`, `analysis.py`, `decisions.py`, `ledger.py` and `privacy.py` did not change, so sums and categories of the other cases cannot have moved.
+
+**What changed for ours**
+
+| Request | First run | Second run | Why |
+|---|---|---|---|
+| c03, spread a yearly tax | refused, name lookup | said done, but wrong | **Real bug.** The model read it right: 12 parts from January. The code never places a part before the month of payment, so it started in February (`prototype/analysis.py:35`), while the preview said January |
+| c05, spending on the dog | done, lost twice | done, holds | **Chance.** The same question; the model chose to follow a theme instead of a view with an end month |
+| c08, leave work spending out | refused, name lookup | refused | **Capability.** No operation takes spending out of the totals, except two payments that cancel out |
+| c10 second, "it was a house repair" | refused, name lookup | refused | **Capability.** The model does not see amounts or dates, as in a11 |
+| c11 second, "on second thought" | refused, name lookup | done, holds | The correction |
+
+The other 12 requests came out the same. `resolve_once` changed in one, c11 second, for the same reason.
+
+**Later checks:** 12 of 14 held. The two that failed are the same as before: a14 (bank reworded a payment) and c09 (share of all income).
+
+## What `/explore` needs in order to show this
+The reader is done on this branch (`prototype/explore.py`). `benchmark()` now also returns `beside`: for each engine, `sonnet`, `before_wording_fix` (AI engines) and `after_names_fix` (`ours`, `resolve_once`), each in the same shape as an entry of `engines`. The main figures are unchanged. The page, `explore.html`, is being translated on `build/increment-9-language`, so it was left alone. That branch must:
+1. Merge this one. In `explore.py`, keep its own sentences, and take `BESIDE`, `engine_results()` and the new body of the loop in `benchmark()`.
+2. Show `beside.<engine>.sonnet` next to the Haiku figures of the invented months only, marked "one run".
+3. For requests, show both results of each engine side by side: `engines` is the current one for the AI engines and the **first** one for ours and `resolve_once`; `beside` holds the other. Never add them up.
+4. Show `results.about.request_wording` above the request results of increment 5, in both languages.
