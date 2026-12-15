@@ -296,7 +296,7 @@ def compute(conn, user, n, cut, out_root):
              for k, v in sorted(kinds.items())]
     trows.append(["all", u["rows"], u["value"], pct(u["value_share"]), ""])
     facts = {"unknown_rows": u["rows"], "unknown_value": u["value"], "unknown_rows_pct": pct(u["rows_share"]),
-             "unknown_value_pct": pct(u["value_share"]), "never_asked_rows": un["rows"]}
+             "unknown_value_pct": pct(u["value_share"]), "unknown_rows_where_no_model_was_available": un["rows"]}
     S["unknown"] = ("What we could not label", facts, "%s rows worth R$%s (%s%% of value) are labelled unknown." % (
         u["rows"], u["value"], facts["unknown_value_pct"]), "haiku")
     R.blocks.append(("unknown", [
@@ -328,7 +328,7 @@ def compute(conn, user, n, cut, out_root):
                  "labels_changed_by_correction": fl["changed_by_correction"],
                  "labels_changed_with_new_rows_on_key": len(fl["changed_with_new_rows_on_key"]),
                  "closed_months_restated": len(rest),
-                 "categories_restated": len(diffs),
+                 "categories_whose_earlier_months_changed": len(diffs),
                  "new_month_inflow": brl(sum(int(Decimal(c["months"].get(cm, "0")) * 100)
                                                               for c in an["categories"] if c["direction"] == "in")),
                  "new_month_outflow": brl(sum(int(Decimal(c["months"].get(cm, "0")) * 100)
@@ -429,7 +429,9 @@ def compute(conn, user, n, cut, out_root):
     R.blocks.append(("sure", [
         ("p", "Warm re-runs replay stored decisions, so a settled label does not move unless new data or a correction "
               "says so. A cold re-run (empty store, the model asked again) shows how much the stored decisions protect."
-              + ("" if cold else " The cold check has not been run for this cut.")),
+              + ("" if cold else " The cold check has not been run for this cut.")
+              + (" The cold check ran on an earlier build of this cut (%d rows then, %d now), so it is indicative only."
+                 % (cold["rows"], len(rows)) if cold and cold["rows"] != len(rows) else "")),
         ("table", ["Measure", "Value", "Trace"], trows)], notes))
 
     s = S
