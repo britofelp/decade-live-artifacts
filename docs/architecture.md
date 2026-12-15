@@ -185,7 +185,7 @@ Before calls 1, 3 and 4, `privacy.assert_clean` checks the text again and stops 
 
 **The filter is not perfect.** The data here is mocked, but the filter is built as if it were not. The mocked account holder's name once got through, inside a company-style description, and was sent only to Anthropic. That is fixed, but two gaps remain: a sole trader whose name looks like a company's, and a name typed in lower case that is in no list and on no row. The README [describes the incident](../README.md#where-the-data-goes).
 
-Calls go through the `claude` command line with its tools switched off. A shared budget stops them at 900 calls or US$12.
+Calls go through the `claude` command line with its tools switched off. A shared budget stops them at 1,200 calls or US$12.
 
 ## 8. What would change in production
 
