@@ -1,42 +1,48 @@
-"""Mock Open Finance Brasil transmitter (D-009): serves one user's export as it was visible at an as-of cut date.
+"""Mock Open Finance Brasil transmitter (D-009): one user's export as visible at a cut date.
 
 Run standalone:  python3 prototype/ofb_mock/server.py <export_dir> --as-of 2026-01-31 [--port 0]
 In-process:      t = Transmitter(export_dir); srv, base = start(t)   (run.py and the tests do this)
 
 Rules (assumptions are marked [A]):
-- Data: accounts.json, credit_cards.json, credit_operations.json, exchanges.json. customer_data.json is never
-  opened or served.
-- As-of date C: set at startup (--as-of / Transmitter(as_of=)) or by the control endpoint
-  `PUT /__mock/as-of?date=YYYY-MM-DD`. `GET /__mock/as-of`, `GET /__mock/window` (first/last data dates) and
-  `GET /__mock/counters` are for the driver; they are not OFB endpoints and are never capped.
-- Rows are served UNCHANGED (the export's JSON objects); only lists are filtered and paginated. List items for
-  accounts / cards / contracts / operations are built from the export's ids plus a few metadata fields [A],
-  because the export has no list rows of its own.
+- Data: accounts.json, credit_cards.json, credit_operations.json, exchanges.json. customer_data.json
+  is never opened or served.
+- As-of date C: set at startup (--as-of / Transmitter(as_of=)) or by the control endpoint `PUT
+  /__mock/as-of?date=YYYY-MM-DD`. `GET /__mock/as-of`, `GET /__mock/window` (first/last data dates)
+  and `GET /__mock/counters` are for the driver; they are not OFB endpoints and are never capped.
+- Rows are served UNCHANGED (the export's JSON objects); only lists are filtered and paginated. List
+  items for accounts / cards / contracts / operations are built from the export's ids plus a few
+  metadata fields [A], because the export has no list rows of its own.
 - Envelope: {data, links{self,first,prev,next,last}, meta{totalRecords,totalPages,requestDateTime}}.
   page (1-based), page-size default 25, max 1000 (above -> 422). requestDateTime = C at 23:59:59Z (a
   simulated clock, so served bodies are reproducible).
 - Visibility at C (D-003, D-012):
-  * account transactions: date(transactionDateTime) <= C, any status (TRANSACAO_PROCESSANDO rows included, as-is);
-    window fromBookingDate/toBookingDate on the same date; toBookingDate is clamped to C.
-  * transactions-current (accounts and cards): rows of the export's transactions_current with date in [C-7, C]
-    (OFB: "last 7 days") [A].
+  * account transactions: date(transactionDateTime) <= C, any status (TRANSACAO_PROCESSANDO rows
+    included, as-is); window fromBookingDate/toBookingDate on the same date; toBookingDate is
+    clamped to C.
+  * transactions-current (accounts and cards): rows of the export's transactions_current with date
+    in [C-7, C] (OFB: "last 7 days") [A].
   * card transactions: date(transactionDateTime) <= C. Rows whose billPostDate is after C, or is the
-    0001-01-01 placeholder, are served from their transaction date and flagged only by their own fields
-    (future instalments, D-012). Window params fromTransactionDate/toTransactionDate (fromBookingDate/
-    toBookingDate accepted as aliases).
-  * bills: visible when max(dueDate, every payments[].paymentDate) <= C [A], so a bill is never served with a
-    payment from the future; fromDueDate/toDueDate filter on dueDate. Bill objects are export `bill` objects
-    (payments included); /bills/{billId}/transactions serves that bill's rows with transaction date <= C.
-  * loans / financings: contract visible when contractDate <= C; /payments serves the export's payments.data
-    object with releases[] filtered to paidDate <= C (its scalar balance fields are the snapshot's values [A]).
-  * exchanges: operation visible when date(operationDate) <= C; /events filtered to date(eventDate) <= C.
-- Monthly call caps (Manual v7.0 §5.2 minimums, Q-016 doc): counted per (endpoint, resource, month of C); only
-  2XX, non-pagination (page absent or 1) calls count; over cap -> HTTP 423. Class mapping [A]:
-  transactions with a window longer than 7 days or no fromDate: 8 ("full history"); transactions with a
-  window of 7 days or less and transactions-current: 240; balances: 420 (not served: the export holds only a
-  snapshot balance, which would leak the future); every other endpoint: 30.
-  Responses carry X-Mock-Call-Cap and X-Mock-Calls-Used headers for the sync log.
+    0001-01-01 placeholder, are served from their transaction date and flagged only by their own
+    fields (future instalments, D-012). Window params fromTransactionDate/toTransactionDate
+    (fromBookingDate/ toBookingDate accepted as aliases).
+  * bills: visible when max(dueDate, every payments[].paymentDate) <= C [A], so a bill is never
+    served with a payment from the future; fromDueDate/toDueDate filter on dueDate. Bill objects are
+    export `bill` objects (payments included); /bills/{billId}/transactions serves that bill's rows
+    with transaction date <= C.
+  * loans / financings: contract visible when contractDate <= C; /payments serves the export's
+    payments.data object with releases[] filtered to paidDate <= C (its scalar balance fields are
+    the snapshot's values [A]).
+  * exchanges: operation visible when date(operationDate) <= C; /events filtered to date(eventDate)
+    <= C.
+- Monthly call caps (Manual v7.0 §5.2 minimums, Q-016 doc): counted per (endpoint, resource, month
+  of C); only 2XX, non-pagination (page absent or 1) calls count; over cap -> HTTP 423. Class
+  mapping [A]: transactions with a window longer than 7 days or no fromDate: 8 ("full history");
+  transactions with a window of 7 days or less and transactions-current: 240; balances: 420 (not
+  served: the export holds only a snapshot balance, which would leak the future); every other
+  endpoint: 30. Responses carry X-Mock-Call-Cap and X-Mock-Calls-Used headers for the sync log.
 """
+
+from __future__ import annotations
 
 import datetime
 import json
@@ -44,11 +50,13 @@ import os
 import re
 import sys
 import threading
+from collections.abc import Mapping, Sequence
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, TypedDict, cast
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from util import date_of, parse_day  # noqa: E402
+from util import Json, date_of, parse_day
 
 FILES = ("accounts", "credit_cards", "credit_operations", "exchanges")  # never customer_data
 CAP_FULL, CAP_SHORT, CAP_BALANCE, CAP_DEFAULT = 8, 240, 420, 30
@@ -82,14 +90,29 @@ ROUTES = [  # (endpoint name, regex); resource id groups follow the path order
 ]
 
 
+Query = dict[str, list[str]]  # as parse_qs returns it
+Response = tuple[int, bytes, dict[str, str]]  # status, body, headers
+
+
+class Export(TypedDict):
+    """One user's export, with empty defaults for the files it lacks."""
+
+    accounts: list[Json]
+    credit_cards: list[Json]
+    credit_operations: dict[str, list[Json] | None]
+    exchanges: list[Json]
+
+
 class HttpError(Exception):
-    def __init__(self, status, code, msg):
-        Exception.__init__(self, msg)
+    """An error the transmitter answers with, in the Open Finance error envelope."""
+
+    def __init__(self, status: int, code: str, msg: str) -> None:
+        super().__init__(msg)
         self.status, self.code, self.msg = status, code, msg
 
 
-def load_export(export_dir):
-    out = {}
+def load_export(export_dir: str) -> Export:
+    out: dict[str, Any] = {}
     for name in FILES:
         p = os.path.join(export_dir, name + ".json")
         if os.path.exists(p):
@@ -97,33 +120,41 @@ def load_export(export_dir):
                 out[name] = json.load(f)
         else:
             out[name] = None
-    out["accounts"] = out["accounts"] or []
-    out["credit_cards"] = out["credit_cards"] or []
-    out["credit_operations"] = out["credit_operations"] or {}
-    out["exchanges"] = out["exchanges"] or []
-    return out
+    return {
+        "accounts": out["accounts"] or [],
+        "credit_cards": out["credit_cards"] or [],
+        "credit_operations": out["credit_operations"] or {},
+        "exchanges": out["exchanges"] or [],
+    }
 
 
-def _d(s):
+def _d(s: str | None) -> datetime.date | None:
     return date_of(s)
 
 
-def bill_visible_date(bill):
+def bill_visible_date(bill: Json) -> datetime.date | None:
+    """The day a bill can first be served: its due date or its last payment, whichever is later."""
     days = [_d(bill.get("dueDate"))] + [
         _d(p.get("paymentDate")) for p in bill.get("payments") or []
     ]
-    days = [x for x in days if x is not None]
-    return max(days) if days else None
+    known = [x for x in days if x is not None]
+    return max(known) if known else None
 
 
 class Transmitter:
-    """Holds the export, the as-of date and the call counters. handle() is pure enough to test without HTTP."""
+    """Holds the export, the as-of date and the call counters. handle() is pure enough to test
+    without HTTP."""
 
-    def __init__(self, export_dir, as_of=None, counters_path=None):
+    def __init__(
+        self,
+        export_dir: str,
+        as_of: datetime.date | str | None = None,
+        counters_path: str | None = None,
+    ) -> None:
         self.data = load_export(export_dir)
         self.as_of = parse_day(as_of) if isinstance(as_of, str) else as_of
         self.counters_path = counters_path
-        self.counters = {}
+        self.counters: dict[str, int] = {}
         if counters_path and os.path.exists(counters_path):
             with open(counters_path, encoding="utf-8") as f:
                 self.counters = json.load(f)
@@ -137,16 +168,19 @@ class Transmitter:
         self.ops = {x["id"]: x for x in self.data["exchanges"]}
 
     # ------------------------------------------------------------ control
-    def window(self):
-        days = []
+    def window(self) -> dict[str, str]:
+        """First and last transaction dates in the export; empty if it has none."""
+        days: list[datetime.date | None] = []
         for a in self.data["accounts"]:
             days += [_d(r.get("transactionDateTime")) for r in a.get("transactions") or []]
         for c in self.data["credit_cards"]:
             days += [_d(r.get("transactionDateTime")) for r in c.get("transactions") or []]
-        days = [x for x in days if x is not None]
-        return {"first": min(days).isoformat(), "last": max(days).isoformat()} if days else {}
+        known = [x for x in days if x is not None]
+        return {"first": min(known).isoformat(), "last": max(known).isoformat()} if known else {}
 
-    def _control(self, method, path, q):
+    def _control(
+        self, method: str, path: str, q: Query
+    ) -> tuple[int, Mapping[str, str | int | None]]:
         if path == "/__mock/as-of":
             if method in ("PUT", "POST"):
                 self.as_of = parse_day(q.get("date", [""])[0])
@@ -158,7 +192,7 @@ class Transmitter:
         raise HttpError(404, "NAO_ENCONTRADO", "unknown control path")
 
     # ------------------------------------------------------------ main entry
-    def handle(self, method, raw_path):
+    def handle(self, method: str, raw_path: str) -> Response:
         """Returns (status, body_bytes, headers dict)."""
         parts = urlsplit(raw_path)
         path, q = parts.path, parse_qs(parts.query, keep_blank_values=True)
@@ -173,7 +207,7 @@ class Transmitter:
             for name, rx in ROUTES:
                 m = rx.match(path)
                 if m:
-                    return self._serve(name, m.groups(), path, q)
+                    return self._serve(name, m.groups(), path, q, self.as_of)
             raise HttpError(404, "NAO_ENCONTRADO", "unknown path")
         except HttpError as e:
             body = {
@@ -182,36 +216,35 @@ class Transmitter:
             }
             return e.status, json.dumps(body, sort_keys=True).encode("utf-8"), {}
 
-    def _req_dt(self):
+    def _req_dt(self) -> str | None:
         return (self.as_of.isoformat() + "T23:59:59Z") if self.as_of else None
 
     # ------------------------------------------------------------ helpers
     @staticmethod
-    def _one(q, *names):
+    def _one(q: Query, *names: str) -> str | None:
         for n in names:
             if n in q and q[n][0] != "":
                 return q[n][0]
         return None
 
-    def _date_param(self, q, *names):
+    def _date_param(self, q: Query, *names: str) -> datetime.date | None:
         v = self._one(q, *names)
         if v is None:
             return None
         try:
             return parse_day(v)
         except ValueError:
-            raise HttpError(422, "PARAMETRO_INVALIDO", "bad date parameter")
+            raise HttpError(422, "PARAMETRO_INVALIDO", "bad date parameter") from None
 
-    def _window(self, q, from_names, to_names):
-        C = self.as_of
-        lo = self._date_param(q, *from_names)
-        hi = self._date_param(q, *to_names)
+    def _window(self, q: Query, C: datetime.date) -> tuple[datetime.date | None, datetime.date]:
+        lo = self._date_param(q, "fromBookingDate", "fromTransactionDate")
+        hi = self._date_param(q, "toBookingDate", "toTransactionDate")
         hi = C if hi is None or hi > C else hi
         if lo is not None and lo > hi:
             raise HttpError(422, "PARAMETRO_INVALIDO", "from after to")
         return lo, hi
 
-    def _cap(self, name, lo, hi):
+    def _cap(self, name: str, lo: datetime.date | None, hi: datetime.date) -> int:
         if name in ("accounts.transactions", "cards.transactions"):
             if lo is None or (hi - lo).days + 1 > SHORT_WINDOW_DAYS:
                 return CAP_FULL
@@ -222,24 +255,24 @@ class Transmitter:
             return CAP_BALANCE
         return CAP_DEFAULT
 
-    def _page(self, q):
+    def _page(self, q: Query) -> tuple[int, int]:
         try:
             page = int(self._one(q, "page") or 1)
             size = int(self._one(q, "page-size") or PAGE_SIZE_DEFAULT)
         except ValueError:
-            raise HttpError(422, "PARAMETRO_INVALIDO", "bad page parameter")
+            raise HttpError(422, "PARAMETRO_INVALIDO", "bad page parameter") from None
         if page < 1 or size < 1 or size > PAGE_SIZE_MAX:
             raise HttpError(
                 422, "PARAMETRO_INVALIDO", "page >= 1, 1 <= page-size <= %d" % PAGE_SIZE_MAX
             )
         return page, size
 
-    def _link(self, path, q, page):
+    def _link(self, path: str, q: Query, page: int) -> str:
         qq = {k: v[0] for k, v in q.items() if k != "page"}
         qq["page"] = str(page)
         return path + "?" + urlencode(sorted(qq.items()))
 
-    def _envelope(self, data, path, q, page, size):
+    def _envelope(self, data: list[Json] | Json, path: str, q: Query, page: int, size: int) -> Json:
         if isinstance(data, list):
             total = len(data)
             pages = max(1, (total + size - 1) // size)
@@ -271,22 +304,16 @@ class Transmitter:
         }
 
     # ------------------------------------------------------------ resources
-    def _serve(self, name, ids, path, q):
-        C = self.as_of
+    def _serve(
+        self, name: str, ids: Sequence[str], path: str, q: Query, C: datetime.date
+    ) -> Response:
         page, size = self._page(q)
-        lo = hi = None
+        lo: datetime.date | None = None
+        hi = C
         if name in ("accounts.transactions", "cards.transactions"):
-            lo, hi = self._window(
-                q,
-                ("fromBookingDate", "fromTransactionDate"),
-                ("toBookingDate", "toTransactionDate"),
-            )
+            lo, hi = self._window(q, C)
         elif name.endswith("transactions-current"):
-            lo, hi = self._window(
-                q,
-                ("fromBookingDate", "fromTransactionDate"),
-                ("toBookingDate", "toTransactionDate"),
-            )
+            lo, hi = self._window(q, C)
             floor = C - datetime.timedelta(days=CURRENT_DAYS)
             lo = floor if lo is None or lo < floor else lo
         cap = self._cap(name, lo, hi)
@@ -297,7 +324,7 @@ class Transmitter:
             used = self.counters.get(ckey, 0)
             if counted and used >= cap:
                 raise HttpError(423, "LIMITE_MENSAL_EXCEDIDO", "monthly call limit reached")
-            data = self._data(name, ids, q, lo, hi)
+            data = self._data(name, ids, q, C, lo, hi)
             body = json.dumps(
                 self._envelope(data, path, q, page, size), ensure_ascii=False, separators=(",", ":")
             ).encode("utf-8")
@@ -307,22 +334,28 @@ class Transmitter:
                 self._save_counters()
         return 200, body, {"X-Mock-Call-Cap": str(cap), "X-Mock-Calls-Used": str(used)}
 
-    def _save_counters(self):
+    def _save_counters(self) -> None:
         if self.counters_path:
             tmp = self.counters_path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(self.counters, f, sort_keys=True)
             os.replace(tmp, self.counters_path)
 
-    def _get(self, table, key):
+    def _get(self, table: Mapping[str, Json], key: str) -> Json:
         if key not in table:
             raise HttpError(404, "NAO_ENCONTRADO", "unknown resource")
         return table[key]
 
-    def _data(self, name, ids, q, lo, hi):
-        C = self.as_of
-
-        def in_win(s):
+    def _data(
+        self,
+        name: str,
+        ids: Sequence[str],
+        q: Query,
+        C: datetime.date,
+        lo: datetime.date | None,
+        hi: datetime.date,
+    ) -> list[Json] | Json:
+        def in_win(s: str | None) -> bool:
             d = _d(s)
             return d is not None and d <= C and (lo is None or d >= lo) and d <= hi
 
@@ -371,7 +404,10 @@ class Transmitter:
             out = []
             for b in self._get(self.cards, ids[0]).get("bills") or []:
                 bill = b.get("bill") or {}
-                vis, due = bill_visible_date(bill), _d(bill.get("dueDate"))
+                vis = bill_visible_date(bill)
+                due = cast(
+                    datetime.date, _d(bill.get("dueDate"))
+                )  # every bill in the exports has one
                 if vis is None or vis > C:
                     continue
                 if (flo is not None and due < flo) or (fhi is not None and due > fhi):
@@ -409,11 +445,11 @@ class Transmitter:
         if name in ("loans.payments", "financings.payments"):
             c = self._get(self.contracts[name.split(".")[0]], ids[0])
             pdata = (c.get("payments") or {}).get("data") or {}
-            out = dict(pdata)
-            out["releases"] = [
+            shown = dict(pdata)
+            shown["releases"] = [
                 r for r in pdata.get("releases") or [] if (_d(r.get("paidDate")) or C) <= C
             ]
-            return out
+            return shown
         if name == "exchanges.list":
             return [
                 {"operationId": x["id"]}
@@ -432,9 +468,9 @@ class Transmitter:
         raise HttpError(404, "NAO_ENCONTRADO", "unknown path")
 
 
-def _handler_for(transmitter):
+def _handler_for(transmitter: Transmitter) -> type[BaseHTTPRequestHandler]:
     class H(BaseHTTPRequestHandler):
-        def _go(self):
+        def _go(self) -> None:
             st, body, headers = transmitter.handle(self.command, self.path)
             self.send_response(st)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -446,14 +482,15 @@ def _handler_for(transmitter):
 
         do_GET = do_PUT = do_POST = _go
 
-        def log_message(self, *a):  # quiet
-            pass
+        def log_message(self, format: str, *args: Any) -> None:
+            """Stay quiet."""
 
     return H
 
 
-def start(transmitter, port=0):
-    """Start on 127.0.0.1 in a daemon thread. Returns (server, base_url); call server.shutdown() to stop."""
+def start(transmitter: Transmitter, port: int = 0) -> tuple[ThreadingHTTPServer, str]:
+    """Start on 127.0.0.1 in a daemon thread. Returns (server, base_url); call server.shutdown() to
+    stop."""
     srv = ThreadingHTTPServer(("127.0.0.1", port), _handler_for(transmitter))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, "http://127.0.0.1:%d" % srv.server_address[1]

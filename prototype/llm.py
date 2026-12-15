@@ -1,14 +1,17 @@
-"""One model client interface, two implementations (D-004, D-013). Follows D-001 (accepted 2026-12-14).
+"""One model client interface, two implementations (D-001, D-004, D-013).
 
-Every call, including a failed one or a retry, goes through Client.call and is counted there, so "0 calls" is a
-measurement. tokens_in = input + cache creation + cache read tokens. cost_usd = total_cost_usd as reported by Claude
-Code: list price, including Claude Code's own prompt overhead.
+Every call, including a failed one or a retry, goes through Client.call and is counted there, so "0
+calls" is a measurement. tokens_in = input + cache creation + cache read tokens. cost_usd =
+total_cost_usd as reported by Claude Code: list price, including Claude Code's own prompt overhead.
 """
+
+from __future__ import annotations
 
 import json
 import os
 import subprocess
 import tempfile
+from typing import Any, TypedDict, cast
 
 COST_NOTE = (
     "total_cost_usd as reported by Claude Code: list price, includes Claude Code prompt overhead"
@@ -16,19 +19,63 @@ COST_NOTE = (
 TIMEOUT_S = 240
 
 
+class Reply(TypedDict):
+    """What every call returns. ok is False when there is no usable text; error then says why."""
+
+    ok: bool
+    text: str
+    error: str
+    model_id: str
+    tokens_in: int
+    tokens_out: int
+    cost_usd: float
+
+
+class PartialReply(TypedDict, total=False):
+    """What an implementation sets; Client.call fills in the rest."""
+
+    ok: bool
+    text: str
+    error: str
+    model_id: str
+    tokens_in: int
+    tokens_out: int
+    cost_usd: float
+
+
+class Stats(TypedDict):
+    """Running totals of one client. calls is per model name asked for."""
+
+    calls: dict[str, int]
+    tokens_in: int
+    tokens_out: int
+    cost_usd: float
+
+
+class Budget(TypedDict):
+    """The running total on disk, across users and runs."""
+
+    calls: int
+    cost_usd: float
+    tokens_in: int
+    tokens_out: int
+
+
 class BudgetExceeded(Exception):
     """Raised before a call that could cross the cap. Stops the run; nothing is decided."""
 
 
 class Client:
-    def __init__(self):
-        self.stats = {"calls": {}, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
+    """Counts every call. Subclasses implement _send."""
 
-    def call(self, model, system, prompt):
-        """-> {ok, text, error, model_id, tokens_in, tokens_out, cost_usd}. Never raises on a bad reply."""
+    def __init__(self) -> None:
+        self.stats: Stats = {"calls": {}, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
+
+    def call(self, model: str, system: str, prompt: str) -> Reply:
+        """Ask once. Never raises on a bad reply; may raise BudgetExceeded before asking."""
         self._before()
         self.stats["calls"][model] = self.stats["calls"].get(model, 0) + 1
-        r = {
+        r: Reply = {
             "ok": False,
             "text": "",
             "error": "",
@@ -38,36 +85,43 @@ class Client:
             "cost_usd": 0.0,
         }
         r.update(self._send(model, system, prompt))
-        for k in ("tokens_in", "tokens_out", "cost_usd"):
-            self.stats[k] += r[k]
+        self.stats["tokens_in"] += r["tokens_in"]
+        self.stats["tokens_out"] += r["tokens_out"]
+        self.stats["cost_usd"] += r["cost_usd"]
         self._after(r)
         return r
 
-    def snapshot(self):
-        return json.loads(json.dumps(self.stats))
+    def snapshot(self) -> Stats:
+        """A copy of the totals so far, to measure what a step spent."""
+        return cast(Stats, json.loads(json.dumps(self.stats)))
 
-    def _before(self):
-        pass
+    def _before(self) -> None:
+        """Hook: refuse the call by raising."""
 
-    def _after(self, reply):
-        pass
+    def _after(self, reply: Reply) -> None:
+        """Hook: record what the call cost."""
 
-    def _send(self, model, system, prompt):
+    def _send(self, model: str, system: str, prompt: str) -> PartialReply:
         raise NotImplementedError
 
 
 class FakeClient(Client):
-    """Replies from a fixture: {"raw": [texts served first, in order], "low": [descriptors Haiku is unsure of],
-    "labels": {descriptor: label}, "default": label}. Reads the items the prompt carries; keeps prompts for tests."""
+    """Replies from a fixture: {"raw": [texts served first, in order], "low": [descriptors Haiku is
+    unsure of], "labels": {descriptor: label}, "default": label}. Reads the items the prompt
+    carries; keeps prompts for tests."""
 
-    def __init__(self, fixture):
-        Client.__init__(self)
+    def __init__(self, fixture: str | dict[str, Any]) -> None:
+        super().__init__()
         if isinstance(fixture, str):
             with open(fixture, encoding="utf-8") as f:
-                fixture = json.load(f)
-        self.fx, self.raw, self.prompts = fixture, list(fixture.get("raw", [])), []
+                fx: dict[str, Any] = json.load(f)
+        else:
+            fx = fixture
+        self.fx = fx
+        self.raw: list[str] = list(fx.get("raw", []))
+        self.prompts: list[str] = []
 
-    def _send(self, model, system, prompt):
+    def _send(self, model: str, system: str, prompt: str) -> PartialReply:
         self.prompts.append(system + "\n" + prompt)
         if self.raw:
             text = self.raw.pop(0)
@@ -97,35 +151,37 @@ class FakeClient(Client):
 
 
 class ClaudeCodeClient(Client):
-    """Headless Claude Code on the user's login (D-013). budget_path keeps a running total across users and runs."""
+    """Headless Claude Code on the user's login (D-013). budget_path keeps a running total across
+    users and runs."""
 
-    def __init__(self, budget_path, max_calls=300, max_cost=5.0):
-        Client.__init__(self)
+    def __init__(self, budget_path: str, max_calls: int = 300, max_cost: float = 5.0) -> None:
+        super().__init__()
         self.budget_path, self.max_calls, self.max_cost = budget_path, max_calls, max_cost
         self.cwd = tempfile.mkdtemp(prefix="decade-llm-")  # empty, outside the repo
 
-    def _spent(self):
+    def _spent(self) -> Budget:
         if os.path.exists(self.budget_path):
             with open(self.budget_path, encoding="utf-8") as f:
-                return json.load(f)
+                return cast(Budget, json.load(f))
         return {"calls": 0, "cost_usd": 0.0, "tokens_in": 0, "tokens_out": 0}
 
-    def _before(self):
+    def _before(self) -> None:
         s = self._spent()
         if s["calls"] >= self.max_calls or s["cost_usd"] >= self.max_cost:
             raise BudgetExceeded(
                 "model budget reached: %d calls, US$%.2f" % (s["calls"], s["cost_usd"])
             )
 
-    def _after(self, r):
+    def _after(self, reply: Reply) -> None:
         s = self._spent()
         s["calls"] += 1
-        for k in ("cost_usd", "tokens_in", "tokens_out"):
-            s[k] += r[k]
+        s["cost_usd"] += reply["cost_usd"]
+        s["tokens_in"] += reply["tokens_in"]
+        s["tokens_out"] += reply["tokens_out"]
         with open(self.budget_path, "w", encoding="utf-8") as f:
             json.dump(s, f, sort_keys=True)
 
-    def _send(self, model, system, prompt):
+    def _send(self, model: str, system: str, prompt: str) -> PartialReply:
         cmd = [
             "claude",
             "-p",
@@ -143,13 +199,12 @@ class ClaudeCodeClient(Client):
             "--no-session-persistence",
         ]
         try:
-            p = subprocess.run(
+            p = subprocess.run(  # noqa: S603 - fixed command, no shell; the prompt goes to stdin
                 cmd,
                 input=prompt,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
+                capture_output=True,
                 cwd=self.cwd,
-                universal_newlines=True,
+                text=True,
                 timeout=TIMEOUT_S,
                 env=dict(os.environ, DISABLE_OMC="1"),
             )
@@ -169,7 +224,7 @@ class ClaudeCodeClient(Client):
         used = d.get("modelUsage") or {}
         return {
             "ok": not bad,
-            "text": d.get("result") if not bad else "",
+            "text": d["result"] if not bad else "",
             "error": "is_error" if bad else "",
             "model_id": "+".join(sorted(used)) or model,
             "tokens_in": tin,

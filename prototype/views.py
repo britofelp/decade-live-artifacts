@@ -1,24 +1,37 @@
-"""Static read-only HTML view of one cut (D-011), generated from the store's derived tables and sync_log.
+"""Static read-only HTML view of one cut (D-011), generated from the store's derived tables and
+sync_log.
 
-People are masked ("Person A"), as is any name that may be a person's; account numbers and ids are not shown:
-resources appear as ordinal labels ("Account 1", "Card 2").
-The sync table shows the sync of record for the cut (its first sync run), so re-running a cut does not change
-the page; re-syncs are recorded in sync_log and ledger.jsonl.
+People are masked ("Person A"), as is any name that may be a person's; account numbers and ids are
+not shown: resources appear as ordinal labels ("Account 1", "Card 2"). The sync table shows the sync
+of record for the cut (its first sync run), so re-running a cut does not change the page; re-syncs
+are recorded in sync_log and ledger.jsonl.
 """
 
+from __future__ import annotations
+
 import json
+import sqlite3
+from collections.abc import Iterable, Mapping, Sequence
 from html import escape
+from typing import Any
 
 import decisions as dec
+from ledger import Ledger
 from util import brl
 
+Analysis = Mapping[str, Any]  # what analysis.analyse returns; analysis.py is not typed yet
+Row = Mapping[str, Any]  # what judgment.resolve returns; judgment.py is not typed yet
+
 CSS = """body{font-family:system-ui,sans-serif;margin:2rem;color:#222;max-width:60rem}
-table{border-collapse:collapse;margin:0.5rem 0 1.5rem}th,td{border:1px solid #ccc;padding:0.25rem 0.6rem}
+table{border-collapse:collapse;margin:0.5rem 0 1.5rem}th,td{border:1px solid #ccc;\
+padding:0.25rem 0.6rem}
 th{background:#f3f3f3;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .muted{color:#666;font-size:0.9rem}"""
 
 
-def _table(header, rows, numeric_from=1):
+def _table(
+    header: Iterable[object], rows: Iterable[Iterable[object]], numeric_from: int = 1
+) -> str:
     out = ["<table><tr>%s</tr>" % "".join("<th>%s</th>" % escape(str(h)) for h in header)]
     for r in rows:
         out.append(
@@ -32,9 +45,11 @@ def _table(header, rows, numeric_from=1):
     return "\n".join(out)
 
 
-def _judgment(conn, cut, an, rows):
-    """Category tables, corrections, themes and the decision log. People appear as 'Person A' (D-008)."""
-    months, out = an["months"], []
+def _judgment(conn: sqlite3.Connection, cut: str, an: Analysis, rows: Sequence[Row]) -> list[str]:
+    """Category tables, corrections, themes and the decision log. People appear as 'Person A'
+    (D-008)."""
+    months = an["months"]
+    out: list[str] = []
     for d, title in (("in", "Inflow by category"), ("out", "Outflow by category")):
         cats = sorted(
             (c for c in an["categories"] if c["direction"] == d), key=lambda c: -float(c["total"])
@@ -52,12 +67,15 @@ def _judgment(conn, cut, an, rows):
             ),
         ]
     u, p, n = an["unknown"], an["purpose_not_stated"], an["unknown_never_asked"]
-    pct = lambda x: [
-        "%d" % x["rows"],
-        x["value"],
-        "%.1f%%" % (100 * x["rows_share"]),
-        "%.1f%%" % (100 * x["value_share"]),
-    ]  # noqa: E731
+
+    def pct(x: Mapping[str, Any]) -> list[str]:
+        return [
+            "%d" % x["rows"],
+            x["value"],
+            "%.1f%%" % (100 * x["rows_share"]),
+            "%.1f%%" % (100 * x["value_share"]),
+        ]
+
     out += [
         "<h2>What we do not know</h2>",
         _table(
@@ -92,7 +110,7 @@ def _judgment(conn, cut, an, rows):
                 list(t["months"].items()) + [("Total (%d rows)" % t["rows"], t["total"])],
             ),
         ]
-    names = {}
+    names: dict[str, str] = {}
     for e in rows:
         names.setdefault(e["dkey"], e["name"])
         names.setdefault("tx:" + e["key"], e["name"])
@@ -131,8 +149,8 @@ def _judgment(conn, cut, an, rows):
         ),
     ]
     calls = conn.execute(
-        "SELECT id, cut, model_id, items, fields_sent, ok, tokens_in, tokens_out, cost_usd FROM llm_calls"
-        " WHERE cut<=? ORDER BY id",
+        "SELECT id, cut, model_id, items, fields_sent, ok, tokens_in, tokens_out, cost_usd"
+        " FROM llm_calls WHERE cut<=? ORDER BY id",
         (cut,),
     ).fetchall()
     out += [
@@ -156,7 +174,10 @@ def _judgment(conn, cut, an, rows):
     return out
 
 
-def render(conn, user, cut, led, an, rows):
+def render(
+    conn: sqlite3.Connection, user: str, cut: str, led: Ledger, an: Analysis, rows: Sequence[Row]
+) -> str:
+    """The whole page as one HTML string. Reads the store, writes nothing."""
     q = conn.execute
     months = q(
         "SELECT month, SUM(CASE WHEN direction='in' THEN cents ELSE 0 END),"
@@ -176,7 +197,8 @@ def render(conn, user, cut, led, an, rows):
         (
             "pending (excluded)",
             q(
-                "SELECT COUNT(*) FROM ledger_entries WHERE kind IN ('account','card') AND status='pending'"
+                "SELECT COUNT(*) FROM ledger_entries"
+                " WHERE kind IN ('account','card') AND status='pending'"
             ).fetchone()[0],
         ),
         (
@@ -230,11 +252,12 @@ def render(conn, user, cut, led, an, rows):
     return "\n".join(
         [
             "<!DOCTYPE html>",
-            '<html lang="en"><head><meta charset="utf-8"><title>Cashflow %s, cut %s</title><style>%s</style></head><body>'
-            % (escape(user), escape(cut), CSS),
+            '<html lang="en"><head><meta charset="utf-8"><title>Cashflow %s, cut %s</title>'
+            "<style>%s</style></head><body>" % (escape(user), escape(cut), CSS),
             "<h1>Cashflow: %s, cut %s</h1>" % (escape(user), escape(cut)),
-            '<p class="muted">Built from the raw landing store only. Posted rows counted once; mirrors and pending rows '
-            "excluded. Amounts in BRL. This table is the ledger before corrections.</p>",
+            '<p class="muted">Built from the raw landing store only. Posted rows counted once; '
+            "mirrors and pending rows excluded. Amounts in BRL. "
+            "This table is the ledger before corrections.</p>",
             "<h2>Cashflow by month</h2>",
             _table(("Month", "Inflow", "Outflow", "Net"), mrows),
         ]
@@ -293,8 +316,8 @@ def render(conn, user, cut, led, an, rows):
             "<h2>Ledger units by kind, status and role</h2>",
             _table(("Kind", "Status", "Role", "Units", "Sum"), krows, numeric_from=3),
             "<h2>Sync of record for this cut (calls vs monthly caps)</h2>",
-            '<p class="muted">Calls = counted (2XX, non-pagination) calls per endpoint, summed over resources; the cap '
-            "applies per resource per month.</p>",
+            '<p class="muted">Calls = counted (2XX, non-pagination) calls per endpoint, summed '
+            "over resources; the cap applies per resource per month.</p>",
             _table(
                 (
                     "Endpoint",

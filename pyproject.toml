@@ -63,6 +63,7 @@ strict = true
 files = ["prototype"]
 exclude = ["^prototype/tests/"]
 mypy_path = "prototype"
+untyped_calls_exclude = ["decisions"]  # called by views; goes away when decisions is typed
 
 # Not yet typed: only what can be checked without annotations. Remove each module as it is typed.
 [[tool.mypy.overrides]]
@@ -87,6 +88,10 @@ allow_any_generics = true
 [[tool.mypy.overrides]]
 module = ["corrections"]
 disable_error_code = ["misc"]  # `e` is both an exception and a loop variable in propose()
+
+[[tool.mypy.overrides]]
+module = ["privacy"]
+disable_error_code = ["var-annotated"]  # HOLDER
 
 [tool.pytest.ini_options]
 minversion = "8.0"
