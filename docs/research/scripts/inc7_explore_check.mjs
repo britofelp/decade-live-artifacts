@@ -1,0 +1,88 @@
+// Compares every figure on /explore with the saved files, in a real browser, for every user, month and pair of engines.
+//
+//   python3 prototype/ui.py --port 8790 &
+//   node docs/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790 [path to Chrome]
+//
+// It shares no code with the page or with prototype/engines.py: it reads the JSON files by itself and formats them again.
+// Each figure carries the address it was read from. Checked: (1) the text equals the value in the file; (2) bars are in
+// proportion to their values; (3) no digit on the page is without an address, apart from the names U1, U2, U3;
+// (4) a cell says "Not run" exactly when the file has no measurement. Exit code 1 if anything differs.
+import {spawn} from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import {fileURLToPath} from "node:url";
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "prototype");
+const url = process.argv[2] || "http://127.0.0.1:8765", chrome = process.argv[3] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+
+// ---- the files, read without the project's own reader
+const lines = JSON.parse(fs.readFileSync(path.join(root, "engine_results.json"), "utf8")), flat = new Map(lines);
+const first = JSON.parse(fs.readFileSync(path.join(root, "engine_first_prompt.json"), "utf8"));
+const source = fs.readFileSync(path.join(root, "engines.py"), "utf8");
+const cuts = [...new Set(lines.map(l => (l[0].match(/^\/engines\/ours\/U1\/([\d-]+)\//) || [])[1]).filter(Boolean))].sort();
+const bench = path.join(root, "..", "benchmark", "results");
+function results(p) {
+  if (flat.has(p)) return flat.get(p);
+  let m = p.match(/^(.*\/shown\/categories)\/(\d+)\/months\/(.+)$/);  // a category is one line: direction, label, total, one amount per month
+  if (m) { const row = flat.get(`${m[1]}/#${m[2]}`), i = flat.get(m[1].replace(/categories$/, "months")).indexOf(m[3]); return row && i >= 0 ? row[3 + i] : undefined; }
+  m = p.match(/^(.*)\/(\d+)$/);  // an item of a list of plain values, or of sentences
+  if (m) return flat.has(`${m[1]}/#${m[2]}`) ? flat.get(`${m[1]}/#${m[2]}`) : (flat.get(m[1]) || [])[+m[2]];
+  return flat.get(p.replace(/\/(\d+)(?=\/)/g, "/#$1"));
+}
+const list = p => { const out = []; for (let n = 0; flat.has(`${p}/#${n}/outcome`); n++) out.push(flat.get(`${p}/#${n}/outcome`)); return out; };
+function value(from) {
+  const [top, ...rest] = from.split("/");
+  if (top === "results") return results("/" + rest.join("/"));
+  if (top === "first") return rest.reduce((x, k) => x === undefined || x === null ? undefined : x[k], first);
+  if (top === "cuts") return cuts[+rest[0]];
+  if (top === "prompt") return "prompt";
+}
+const outcomes = from => from.startsWith("first/") ? (value(from) || []).map(r => r.outcome) : list("/" + from.split("/").slice(1).join("/"));
+const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const cents = v => Math.round(Number(v) * 100);
+const brl = c => { const a = String(Math.abs(c)).padStart(3, "0"); return (c < 0 ? "−" : "") + "R$" + group(a.slice(0, -2)) + "." + a.slice(-2); };
+const fixed = (v, n) => { const s = String(Math.round(Number((v * 10 ** n).toFixed(6)))).padStart(n + 1, "0"); return s.slice(0, -n) + "." + s.slice(-n); };
+function want(from, as) {
+  if (as === "gap") { const g = from.split("|").map(p => p ? cents(value(p)) : 0); return (g[0] > g[1] ? "+" : "") + brl(g[0] - g[1]); }
+  if (as === "len") return String(outcomes(from).length);
+  if (as.startsWith("count:")) return String(outcomes(from).filter(o => o === as.slice(6)).length);
+  const v = value(from);
+  if (v === undefined || v === null) return undefined;
+  return {usd: () => v === 0 ? "US$0" : "US$" + fixed(v, 3), usd2: () => "US$" + fixed(v, 2), int: () => group(String(v)), pct: () => fixed(v, 3).replace(/^(\d+)\.(\d\d)(\d)$/, (_, a, b, c) => `${Number(a + b)}.${c}%`), brl: () => brl(cents(v)), text: () => String(v), month: () => ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+v.slice(5, 7) - 1] + " " + v.slice(0, 4), secs: () => Math.round(v) + " seconds"}[as]();
+}
+
+// ---- the page, in every state its filters allow
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "explore-check-")), port = 9377, sleep = t => new Promise(r => setTimeout(r, t));
+const child = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, "--user-data-dir=" + profile, "about:blank"], {stdio: "ignore"});
+let tab; for (let i = 0; i < 60 && !tab; i++) { await sleep(250); try { tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === "page"); } catch {} }
+const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
+let id = 0; const wait = {}, errors = [];
+ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) wait[m.id](m.result); else if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.text); else if (m.method === "Log.entryAdded" && m.params.entry.level === "error") errors.push(m.params.entry.text); };
+const call = (method, params = {}) => new Promise(r => { wait[++id] = r; ws.send(JSON.stringify({id, method, params})); });
+await call("Runtime.enable"); await call("Log.enable"); await call("Page.enable"); await call("Page.navigate", {url: url + "/explore"}); await sleep(2500);
+const got = JSON.parse((await call("Runtime.evaluate", {returnByValue: true, awaitPromise: true, expression: `(${async () => {
+  const seen = new Map(), bars = [], loose = new Set(), cells = []; let states = 0;
+  const look = () => { states++;
+    for (const el of document.querySelectorAll("main [data-from]")) seen.set([el.dataset.from, el.dataset.as, el.textContent].join("\u0001"), 1);
+    for (const t of document.querySelectorAll("main table")) { const b = [...t.querySelectorAll("[data-bar]")].map(x => [x.dataset.bar, x.dataset.as, parseFloat(x.style.width)]); if (b.length) bars.push(b); }
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (/\d/.test(n.data) && !p.closest("[data-from], script, style, #live-test")) loose.add(n.data); }
+    const user = document.querySelector("#scorecard [aria-pressed=true]").textContent;
+    document.querySelector("#scorecard table").querySelectorAll("tbody tr").forEach((r, i) => [...r.cells].slice(1).forEach((c, j) => cells.push([user, i, j, c.textContent.startsWith("Not run")]))); };
+  const press = (where, n) => document.querySelectorAll(where + " .filters .seg")[n[0]].querySelectorAll("button")[n[1]].click();
+  const set = (i, v) => { const s = document.querySelector(`[data-side="${i}"]`); s.value = v; s.dispatchEvent(new Event("change")); };
+  const E = [...document.querySelectorAll("[data-side='0'] option")].map(o => o.value);
+  for (let u = 0; u < 3; u++) { press("#side-by-side", [0, u]); for (let c = 0; c < 3; c++) { press("#side-by-side", [1, c]); for (const a of E) for (const b of E) { set(0, a); set(1, b); look(); } } }
+  return JSON.stringify({states, seen: [...seen.keys()].map(k => k.split("\u0001")), bars, loose: [...loose], cells, E});
+}})()`})).result.value);
+child.kill(); await sleep(300); fs.rmSync(profile, {recursive: true, force: true});
+
+// ---- compare
+const bad = [...errors.map(e => "page error: " + e)];
+for (const [from, as, text] of got.seen) {
+  if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
+  const w = want(from, as); if (w !== text) bad.push(`${from} (${as}): page "${text}", file "${w}"`);
+}
+let nbars = 0;
+for (const b of got.bars) { const v = b.map(([f, as]) => as.startsWith("count:") ? Number(want(f, as)) : Math.abs(Number(value(f)))), hi = Math.max(...v); b.forEach(([f, , w], i) => { nbars++; if (Math.abs(w - 100 * v[i] / hi) > .05) bad.push(`bar ${f}: ${w}%, should be ${100 * v[i] / hi}%`); }); }
+for (const t of got.loose) if (/\d/.test(t.replace(/\bU[123]\b/g, ""))) bad.push("digit with no address: " + t);
+for (const [u, e, c, none] of got.cells) if (none !== (flat.get(`/engines/${got.E[e]}/${u}/${cuts[c]}/status`) !== "measured")) bad.push(`"Not run" is wrong for ${got.E[e]} ${u} ${cuts[c]}`);
+if (fs.existsSync(bench)) console.log("note: benchmark results exist; see the benchmark section of this script's doc");
+console.log(`${got.states} states, ${got.seen.length} different figures and texts, ${nbars} bars, ${got.cells.length} cells checked for "Not run", ${bad.length} problems`);
+for (const b of new Set(bad)) console.log("  " + b);
+process.exit(bad.length ? 1 : 0);

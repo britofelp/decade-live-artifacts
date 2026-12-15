@@ -1,0 +1,164 @@
+"""The exploration's data and the live test, with an invented case source and a fake model."""
+
+import json
+import os
+import sys
+import threading
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
+
+import engines  # noqa: E402
+import explore  # noqa: E402
+
+
+def test_missing_results_stay_missing(tmp_path):
+    page = explore.page(str(tmp_path / "none.json"), str(tmp_path / "none2.json"))
+    assert page["first"] is None
+    for users in page["results"]["engines"].values():
+        for cuts in users.values():
+            assert all(
+                e == {"status": "not run", "reason": "never measured"} for e in cuts.values()
+            )
+    for cuts in page["against"].values():
+        for lines in cuts.values():
+            assert not any(line[k] for line in lines for k in ("better", "worse", "same"))
+
+
+def test_an_engine_that_did_not_run_is_neither_beaten_nor_ahead():
+    page = explore.page()
+    data = page["results"]["engines"]
+    assert data["ai_code"]["U3"]["2026-04-30"]["status"] == "not run"
+    for line in page["against"]["U3"]["2026-04-30"]:
+        assert "ai_code" not in line["better"] + line["worse"] + line["same"]
+
+
+def test_where_ours_loses_is_listed():
+    lines = {x["measure"]: x for x in explore.page()["against"]["U1"]["2026-04-30"]}
+    assert "ai_code" in lines["absorbed"]["worse"]
+    assert {"ai_code", "regenerate", "rules_only"} <= set(lines["calls"]["worse"])
+    assert "regenerate" in lines["sums"]["better"]
+    u2 = {x["measure"]: x for x in explore.page()["against"]["U2"]["2026-04-30"]}
+    assert u2["unknown"]["worse"] == ["regenerate"]
+
+
+def test_both_prompts_are_there_and_differ():
+    page = explore.page()
+    assert page["prompt"] == engines.REGENERATE != page["first"]["prompt"]
+    tried = page["first"]["cuts"]["2026-05-31"]
+    assert tried["status"] == "no complete analysis"  # asked and paid for: not the same as not run
+
+
+class Invented:
+    """Two small cases; run() spends one call."""
+
+    def __init__(self):
+        self.ran, self.hold = [], None
+
+    def listing(self):
+        return [{"id": "c1", "title": "One"}, {"id": "c2", "title": "Two"}]
+
+    def estimate(self, case, engine):
+        return {"calls": 2, "cost_usd": 0.25}
+
+    def run(self, case, engine, client):
+        if self.hold:
+            self.hold[0].set()
+            self.hold[1].wait(10)
+        self.ran.append((case, engine))
+        return {"right": 1, "of": 1}
+
+
+class Limited:
+    """A client with a budget, like the real one."""
+
+    max_calls, max_cost = 10, 1.0
+
+    def __init__(self, calls=0, cost=0.0):
+        self.used = {"calls": calls, "cost_usd": cost}
+
+    def _spent(self):
+        return self.used
+
+
+@pytest.fixture
+def live(tmp_path):
+    made = explore.LiveTest(object(), "fake", threading.Lock(), str(tmp_path / "live"), Invented())
+    made.folder = tmp_path / "live"
+    return made
+
+
+def test_without_cases_it_is_off_and_says_what_is_missing(tmp_path):
+    off = explore.LiveTest(object(), "claude", threading.Lock(), str(tmp_path / "live"))
+    assert not off.status()["on"] and off.status()["missing"]
+    with pytest.raises(explore.Refused):
+        off.run("x")
+
+
+def test_without_a_model_it_is_refused(tmp_path):
+    cases = Invented()
+    off = explore.LiveTest(None, "none", threading.Lock(), str(tmp_path / "live"), cases)
+    assert "--model claude" in off.status()["why"]
+    for step in (lambda: off.estimate("c1", "ours"), lambda: off.run("x")):
+        with pytest.raises(explore.Refused):
+            step()
+    assert cases.ran == []
+
+
+def test_the_cost_comes_first_and_one_estimate_allows_one_run(live):
+    with pytest.raises(explore.Refused, match="estimate first"):
+        live.run("guess")
+    old = live.estimate("c1", "ours")["token"]
+    made = live.estimate("c2", "ai_code")
+    assert made["estimate"] == {"calls": 2, "cost_usd": 0.25}
+    with pytest.raises(explore.Refused):
+        live.run(old)  # a newer estimate took its place
+    live.run(made["token"])
+    with pytest.raises(explore.Refused):
+        live.run(made["token"])
+    assert live.cases.ran == [("c2", "ai_code")]
+
+
+@pytest.mark.parametrize("case, engine", [("c9", "ours"), ("c1", "mine"), ("import os", "ours")])
+def test_only_listed_cases_and_engines(live, case, engine):
+    with pytest.raises(explore.Refused, match="from the lists"):
+        live.estimate(case, engine)
+
+
+def test_the_result_is_saved_apart_from_the_official_ones(live):
+    before = os.stat(engines.RESULTS).st_mtime_ns
+    live.run(live.estimate("c1", "ours")["token"])
+    (saved,) = live.folder.iterdir()
+    record = json.loads(saved.read_text(encoding="utf-8"))
+    assert (record["case"], record["official"]) == ("c1", False)
+    assert os.stat(engines.RESULTS).st_mtime_ns == before
+
+
+def test_a_second_run_is_refused_while_one_is_out(live):
+    started, go = threading.Event(), threading.Event()
+    live.cases.hold = (started, go)
+    first = threading.Thread(target=live.run, args=(live.estimate("c1", "ours")["token"],))
+    first.start()
+    assert started.wait(10)
+    token = live.estimate("c2", "ours")["token"]
+    with pytest.raises(explore.Refused, match="Wait"):
+        live.run(token)
+    go.set()
+    first.join(10)
+    live.cases.hold = None
+    live.run(token)  # the refusal did not use up the estimate
+    assert live.cases.ran == [("c1", "ours"), ("c2", "ours")]
+
+
+@pytest.mark.parametrize("client", [Limited(calls=9), Limited(cost=0.9)])
+def test_a_run_that_would_pass_the_shared_limit_is_refused(live, client):
+    live.client = client
+    with pytest.raises(explore.Refused, match="shared limit"):
+        live.estimate("c1", "ours")
+
+
+def test_what_is_left_of_the_shared_limit_is_shown(live):
+    live.client = Limited(calls=4, cost=0.5)
+    assert live.estimate("c1", "ours")["left"] == {"calls": 6, "cost_usd": 0.5}
