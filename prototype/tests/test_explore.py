@@ -108,6 +108,7 @@ def test_benchmark_counts_are_pooled_and_shared_steps_cost_once(bench):
     mine = bench.read()["engines"]["ours"]
     assert mine["runs"] == ["1", "2"]
     assert mine["pooled"]["all"]["measures"]["totals"] == {"right": 3, "cells": 6}
+    assert mine["by_run"]["2"]["all"]["measures"]["totals"] == {"right": 0, "cells": 2}
     assert mine["pooled"]["edge"]["measures"]["totals"] == {"right": 1, "cells": 2}
     assert mine["pooled"]["all"]["usage"] == {"calls": 2, "cost_usd": 1.0}  # one opening, two runs
 

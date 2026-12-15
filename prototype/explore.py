@@ -218,10 +218,12 @@ def benchmark(bench: str = BENCH, runs: str = BENCH_RUNS) -> Json:
             found.setdefault(result["case"], {})[one["run"]] = one
         if found:
             every = [r for runs_ in found.values() for r in runs_.values()]
+            numbers = sorted({r["run"] for r in every}, key=int)
             out["engines"][engine] = {
                 "model": model,
-                "runs": sorted({r["run"] for r in every}, key=int),
+                "runs": numbers,
                 "pooled": pooled(every),
+                "by_run": {n: pooled([r for r in every if r["run"] == n]) for n in numbers},
                 "cases": found,
             }
     return out

@@ -24,7 +24,7 @@ for (const e of files(path.join(home, "runs", "benchmark"))) { const d = path.jo
   if (out.length) benchRun.set(e, {model, results: out}); }
 const walk = (x, keys) => keys.reduce((y, k) => y === undefined || y === null ? undefined : y[k], x);
 const sum = (l, f) => { const v = l.map(f).filter(x => x !== undefined && x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : undefined; };
-function benchValue(k) {
+function benchValue(k, only) {
   if (k[0] === "cases") {
     if (k.length === 1) return cases;
     const c = cases[+k[1]], v = walk(c, k.slice(2));
@@ -37,7 +37,8 @@ function benchValue(k) {
   const {model, results: all} = benchRun.get(k[1]);
   if (k[2] === "model") return model;
   if (k[2] === "runs") return [...new Set(all.map(r => r.run))];
-  if (k[2] === "pooled") { const l = all.filter(r => k[3] === "all" || r.bucket === k[3]);
+  if (k[2] === "by_run") return benchValue(["engines", k[1], "pooled", ...k.slice(4)], k[3]);
+  if (k[2] === "pooled") { const l = all.filter(r => (k[3] === "all" || r.bucket === k[3]) && (!only || String(r.run) === only));
     if (k[4] === "status") return l.filter(r => r.status === k[5]).length || undefined;
     if (k[4] === "measures") return sum(l, r => walk(r.measures, k.slice(5)));
     const steps = new Map(); for (const r of l) for (const [s, u] of Object.entries(r.steps)) steps.set(r.run + s, u.usage);
@@ -89,7 +90,7 @@ function want(from, as) {
   const v = value(from);
   if (v === undefined || v === null) return undefined;
   if (as in want2) return want2[as](v);
-  return {usd: () => v === 0 ? "US$0" : "US$" + fixed(v, 3), usd2: () => "US$" + fixed(v, 2), int: () => group(String(v)), brl: () => brl(cents(v)), text: () => String(v), secs: () => Math.round(v) + " seconds"}[as]();
+  return {usd: () => v === 0 ? "US$0" : v < .001 ? "under US$0.001" : "US$" + fixed(v, 3), usd2: () => "US$" + fixed(v, 2), int: () => group(String(v)), brl: () => brl(cents(v)), text: () => String(v), secs: () => Math.round(v) + " seconds"}[as]();
 }
 
 // ---- the page, in every state its filters allow

@@ -58,7 +58,7 @@ const ORDER = Object.keys(NAMES);  // from fixed rules to AI alone
 const EN = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const mEn = m => EN[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
 const money = v => { const n = Number(v); return (n < 0 ? "−" : "") + "R$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
-const AS = {usd: v => v === 0 ? "US$0" : "US$" + v.toFixed(3), usd2: v => "US$" + v.toFixed(2), int: v => v.toLocaleString("en-US"), pct: v => (Math.round(+(1000 * v).toFixed(6)) / 10).toFixed(1) + "%", brl: money, text: String, month: mEn, len: v => String(v.length), cents: v => money(v / 100), num: String, zero: v => v.toLocaleString("en-US"), secs: v => Math.round(v) + "\u00a0seconds"};
+const AS = {usd: v => v === 0 ? "US$0" : v < .001 ? "under US$0.001" : "US$" + v.toFixed(3), usd2: v => "US$" + v.toFixed(2), int: v => v.toLocaleString("en-US"), pct: v => (Math.round(+(1000 * v).toFixed(6)) / 10).toFixed(1) + "%", brl: money, text: String, month: mEn, len: v => String(v.length), cents: v => money(v / 100), num: String, zero: v => v.toLocaleString("en-US"), secs: v => Math.round(v) + "\u00a0seconds"};
 const get = path => path.split("/").reduce((x, k) => x === null || x === undefined ? undefined : x[k], D);
 function raw(path, as) {
   const v = get(path);
@@ -216,7 +216,7 @@ function vSide() {
 // nothing was measured. In shares, the address is "part|total".
 const BUCKET = {all: "All", happy: "Ordinary", sad: "Sad", edge: "Edge"};
 const BMEASURE = [
-  ["Categories, by value", "accuracy", "cents", [["Right", "right_cents"], ["Wrong, and stated as fact", "wrong_cents"], ["Said unknown, though it could be known", "unknown_cents"]]],
+  ["Categories, by value", "accuracy", "cents", [["Right", "right_cents"], ["Wrong, and stated as fact", "wrong_cents"], ["Said unknown, though it could be known", "unknown_cents"], ["Of that, person known but purpose not stated", "purpose_not_stated_cents"], ["Missing from the analysis", "missing_cents"]]],
   ["Counting", "totals", "cells", [["Monthly totals right", "right"]]],
   [null, "counting", "events", [["Named events counted right", "right"]]],
   [null, "trace", "asked", [["Totals that open into the right rows", "right"]]],
@@ -230,8 +230,14 @@ const DONE = {totals: [["right", "cells", "totals right"]], accuracy: [["right_c
 function part0(base, top, bottom) {  // "39 of 40", or a share of the money
   const all = get(`${base}/${bottom}`);
   if (!all) return get(base + "/not_measurable") ? h("span", {class: "nr"}, "Cannot be measured: the engine gives no rows") : h("span", {class: "nr"}, "Not measured");
+  if (top === "purpose_not_stated_cents" && get(base + "/by_category_month")) return h("span", {class: "nr"}, "Not measured");  // only rows tell
   if (bottom === "cents") return [h("span", {class: "num2", "data-from": `${base}/${top}|${base}/cents`, "data-as": "share"}, AS.pct((get(`${base}/${top}`) || 0) / all)), h("small", {}, "of ", V(base + "/cents", "cents"))];
   return [h("span", {class: "num2", "data-from": `${base}/${top}`, "data-as": "zero"}, AS.zero(get(`${base}/${top}`) || 0)), " of ", V(`${base}/${bottom}`, "int")];
+}
+function spread(e, m, top, bottom) {  // the lowest and highest run, when they differ
+  const at = n => `benchmark/engines/${e}/by_run/${n}/${P.bucket}/measures/${m}`, runs = get(`benchmark/engines/${e}/runs`).filter(n => get(`${at(n)}/${bottom}`)).map(n => [n, (get(`${at(n)}/${top}`) || 0) / get(`${at(n)}/${bottom}`)]).sort((a, b) => a[1] - b[1]);
+  const one = ([n]) => h("span", {class: "num2", "data-from": `${at(n)}/${top}|${at(n)}/${bottom}`, "data-as": "share"}, AS.pct((get(`${at(n)}/${top}`) || 0) / get(`${at(n)}/${bottom}`)));
+  return runs.length > 1 && runs[0][1] !== runs[runs.length - 1][1] && h("small", {}, "runs: ", one(runs[0]), " to ", one(runs[runs.length - 1]));
 }
 function pooled() {
   const B = "benchmark/engines", eng = e => `${B}/${e}/pooled/${P.bucket}`;
@@ -240,7 +246,7 @@ function pooled() {
     row("Case runs finished", p => [h("span", {class: "num2", "data-from": p + "/status/ok", "data-as": "zero"}, AS.zero(get(p + "/status/ok") || 0)), ["not_run", "error"].filter(s => get(`${p}/status/${s}`)).map(s => h("small", {}, V(`${p}/status/${s}`, "int"), s === "error" ? " failed" : " not run"))]),
     row("Runs of each case", (p, e) => [V(`${B}/${e}/runs`, "len"), h("small", {}, get(`${B}/${e}/model`) === "none" ? "no model" : "with Claude")]),
     row("Model cost, all runs", p => get(p + "/usage/cost_usd") === undefined ? h("span", {class: "nr"}, "Not reported") : [V(p + "/usage/cost_usd", "usd2"), h("small", {}, get(p + "/usage/calls") === undefined ? "calls not reported" : [V(p + "/usage/calls", "int"), " calls"]), get(p + "/usage/cost_usd_not_reported") && h("small", {}, V(p + "/usage/cost_usd_not_reported", "int"), " steps not reported")]),
-    BMEASURE.flatMap(([group, m, bottom, lines]) => [group && h("tr", {class: "grp"}, h("th", {colspan: 6}, group)), ...lines.map(([t, top]) => row(t, p => part0(`${p}/measures/${m}`, top, bottom)))].filter(Boolean)))));
+    BMEASURE.flatMap(([group, m, bottom, lines]) => [group && h("tr", {class: "grp"}, h("th", {colspan: 6}, group)), ...lines.map(([t, top]) => row(t, (p, e) => [part0(`${p}/measures/${m}`, top, bottom), spread(e, m, top, bottom)]))].filter(Boolean)))));
 }
 function expected(c, i) {  // what the case holds an engine to, one line per check
   const p = `benchmark/cases/${c}/expect/${i}`, e = get(p), n = k => V(`${p}/${k}`, "int"), step = h("span", {}, " (after step ", V(p + "/at", "text"), ")");
@@ -281,7 +287,8 @@ function vBench() {
     B.cases.length > 0 && part(() => [h("div", {css: {marginTop: some ? "0" : "22px"}}, filters("bench", seg("Cases", Object.entries(BUCKET), P.bucket, k => { P.bucket = k; }))),
       some && pooled(),
       B.other.length > 0 && caveat("Also in the results folder, and not shown because they are not among the five engines: ", B.other.map((x, n) => [n > 0 && ", ", V(`benchmark/other/${n}`, "text")]), "."),
-      some && caveat("Every case and run pooled. Counts come first, so a share of very few cases is easy to see. The provided users have no checked categories, so only the invented ones count under categories."),
+      ...ORDER.filter(e => ["accuracy/by_category_month", "settled/by_month_total"].some(k => get(`benchmark/engines/${e}/pooled/all/measures/${k}`))).map(e => caveat(NAMES[e], " gives no rows, so its categories are scored by month total with the best possible overlap, and its closed months by total. That is more generous than scoring row by row.")),
+      some && caveat("Every case and run pooled; “runs” gives the lowest and highest when they differ. The provided users have no checked categories, so only the invented ones count under categories."),
       h("h3", {css: {margin: "28px 0 8px"}}, V("benchmark/cases", P.bucket === "all" ? "len" : "bucket:" + P.bucket), " cases"),
       B.cases.map((C, c) => (P.bucket === "all" || C.bucket === P.bucket) && oneCase(C, c)).filter(Boolean)]));
 }
