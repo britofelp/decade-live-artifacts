@@ -64,7 +64,16 @@ Decided by the owner on 2026-12-15: an answer uses the language the person write
 | Projection | "se o nível recente continuar" | "if the recent level continues" / "se o nível recente continuar" |
 | Masked names | "Pessoa A" and "Empresa B" | "Person A" and "Business B" / "Pessoa A" and "Empresa B" |
 
+Two sentences were added after the first test with the real model, the same in both languages:
+- 'A name ending like "_from_2025-09_to_2026-06" is an average of those months only: if you say its period, say that one, never "period".'
+- '"overview" is the last complete month beside the average of the months before it: in at most three sentences, say first what came in, went out and was left that month, then how that compares with the averages; code adds what has no explanation, and the list has the rest.'
+
 The facts sent with it name the categories, and the reason for no projection, in the language of the answer. The note that asks for a second try can now also say "not every sentence is in English". The prompts that plan an answer or read a request did not change.
+
+**After the real model answered ten questions, 2026-12-15.** Every fact and language was right. Three things were not, and are corrected [doc: ../../prototype/tests/test_chat_periods.py]:
+- **An average said of the wrong months.** Each average now has its months in its name, and a reply that ties a figure to other months is turned down. The same check found this in two more of those replies, about one-off costs.
+- **Overviews too long.** The last complete month comes first, then the comparison, then one line on what has no explanation: four sentences at most. The rest is under "Numbers used".
+- **True sentences turned down.** What is said in brackets about one payee is no longer read as said of the next one. "Envios", "de nenhum deles", a month covered only in part, a category called "No category" in a list, and a merchant code that is part of a payee's name now pass. The false versions of each are still turned down.
 
 ### Checks of part 2, 2026-12-15
 - `docs/research/scripts/inc9_app_check.mjs`: three users, five months each, both languages, at 1280 and 390 px: 180 sections, 4,003 and 3,925 figures, 491 figures opened and 656 row histories per width, 0 problems [doc: ../research/scripts/inc9_app_check.mjs]. One centavo added on purpose to some English amounts was found.
@@ -73,13 +82,13 @@ The facts sent with it name the categories, and the reason for no projection, in
 - The Portuguese data of the page before and after, 3,259 entries: the same but for one corrected phrase ("no último mês completo") and one list joined with commas. The conversation's figures got clearer names, with their unit.
 - A browser run with an invented model: questions, a saved view, an answered question, the selector in the middle of a conversation, going back to the original and undoing it, for three users in both languages at both widths.
 
-No real model was called. The English answers of the real model are still to be tested: `docs/research/scripts/chat_questions_check.py --twins` asks each question in the other language.
+No real model was called in these checks. To test with it, `docs/research/scripts/chat_questions_check.py --twins` asks each question in the other language.
 
 ## Inconsistencies
 None.
 
 ## Unresolved
-- The real model has not answered in English with these checks yet, so how often a right reply is turned down is not known.
+- The real model has not answered again since the period check and the shorter overview, so how often a right reply is turned down is not known.
 - The word rules were tried on phrases written by the builder. A person will find others.
 - No one has used the selector with a screen reader. Roles, labels and focus were checked by script.
 

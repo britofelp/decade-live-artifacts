@@ -152,11 +152,18 @@ TRUE = [
            " Transport (R$182,040.82), Services (R$147,800.51), No category (R$70,980.04, no"
            " purpose given by the bank), and Travel (R$60,697.85)."),
     ("en", "August 2026 is not fully covered by the data."),
+    ("pt", "Os maiores são Pessoa AF e Pessoa AM, e o banco não informa a finalidade de nenhum"
+           " deles."),
+    ("en", "The largest are Transport (R$182,040.82), No category (R$70,980.04) and Travel"
+           " (R$60,697.85), and the bank gives no purpose for Transfers with people or No"
+           " category."),
     ("pt", "Agosto de 2026 não está coberto por inteiro nos dados."),
 ]  # fmt: skip
 FALSE = [
     ("pt", "O banco não informa a finalidade das compras de supermercado."),
     ("pt", "O banco não informa os envios."),
+    ("en", "There is no category for Travel in the data."),
+    ("pt", "Nenhum salário aparece nos dados."),
     ("pt", "Os dados não mostram a renda (R$ 10,00 em agosto)."),
     ("pt", "Pessoa AM (R$ 18.888,10, sem renda informada nos dados) e Joalheria."),
     ("en", "The data does not show your salary (R$10.00, a month covered only in part)."),

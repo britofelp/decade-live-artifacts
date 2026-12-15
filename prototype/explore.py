@@ -372,11 +372,7 @@ class Cases(Protocol):
         """Runs it and scores it. Code written by a model runs only through sandbox.run."""
 
 
-MISSING = [  # keys in texts/, like every sentence below
-    "live.missing.adapters",
-    "live.missing.estimate",
-    "live.missing.code",
-]
+MISSING = ["live.missing.code"]
 
 
 class LiveTest:
@@ -409,8 +405,7 @@ class LiveTest:
         }
         if self.cases is None:
             why = "live.off.cases"
-            first = ["live.missing.branch"]
-            return dict(base, why=why, missing=MISSING if os.path.isdir(BENCH) else first + MISSING)
+            return dict(base, why=why, missing=MISSING)
         if self.client is None:
             why = "live.off.model"
             return dict(base, why=why)

@@ -88,7 +88,7 @@ PURPOSE = re.compile(
     r" (was|were|is|are) for\b|\bpara que (serv\w+|fo(i|ram)|sao)\b"
 )
 OF_PURPOSE = re.compile(
-    r"\b(transferencias?|envios?|remessas?|pessoas?|pagamentos?|lancamentos?|transac\w+|categorias?|enviad\w+"
+    r"\b(transferencias?|envios?|nenhuma?|remessas?|pessoas?|pagamentos?|lancamentos?|transac\w+|categorias?|enviad\w+"
     r"|recebid\w+"
     r"|dinheiro|gastos?|pessoais|transfers?|people|payments?|money|sent|received|category"
     r"|valor(es)?|transactions?|entries|uncategori[sz]ed|categories|spending|personal|amounts?)\b"
@@ -198,6 +198,10 @@ def false_lack(text: str, short: Iterable[str] = ()) -> str | None:
     missing_days = [intent.fold(NAMES[lang][int(m[5:]) - 1]) for m in short]
     text = re.sub(
         r"(?i)\bwith(out)? no category\b|\bwithout (a )?category\b", "uncategorised", text
+    )
+    # the name of a category in a list, not a claim: "No category (R$ 10.00) and Travel"
+    text = re.sub(
+        r"\b(No category|Sem categoria)\b(?=\s*([(,;.]|and\b|or\b|e\b|ou\b|$))", " ", text
     )
     for sentence in re.split(r"(?<=[^\d])[.;:!?](?:\s|$)|\b(?:mas|porem|but)\b", intent.fold(text)):
         for m in LACKS.finditer(sentence):

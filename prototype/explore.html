@@ -196,9 +196,9 @@ function vSide() {
 }
 // The benchmark keeps counts, not percentages. A counter that is absent beside its total is a zero; without the total,
 // nothing was measured. In shares, the address is "part|total".
-const BMEASURE = [["accuracy", "cents", ["right_cents", "wrong_cents", "unknown_cents", "purpose_not_stated_cents", "missing_cents"]], ["totals", "cells", ["right"]], ["counting", "events", ["right"]], ["trace", "asked", ["right"]],
+const BMEASURE = [["accuracy", "rows", ["right_rows", "wrong_rows", "unknown_rows"]], ["accuracy", "cents", ["right_cents", "wrong_cents", "unknown_cents", "purpose_not_stated_cents", "missing_cents"]], ["totals", "cells", ["right"]], ["counting", "events", ["right"]], ["trace", "asked", ["right"]],
   ["repeat", "items", ["same"]], ["settled", "items", ["changed_without_cause"]], ["requests", "asked_of_engine", ["done", "partly", "asked_rightly", "refused_rightly", "refused", "asked_needlessly", "accepted_but_wrong"]], ["requests", "later_checks", ["held"]]];
-const OPENS = {accuracy: "cents", totals: "cells", repeat: "items", requests: "asked_of_engine"};  // the lines that start a group, and their total
+const OPENS = {accuracy: "rows", totals: "cells", repeat: "items", requests: "asked_of_engine"};  // the lines that start a group, and their total
 const DONE = {totals: [["right", "cells"]], accuracy: [["right_cents", "cents"], ["wrong_cents", "cents"]], labels: [["right_rows", "rows"]], counting: [["right", "events"]], repeat: [["same", "items"]], settled: [["changed_without_cause", "items"]], trace: [["right", "asked"]],
   requests: [...["done", "partly", "asked_rightly", "refused_rightly", "refused", "asked_needlessly", "accepted_but_wrong"].map(x => [x, "asked_of_engine"]), ["held", "later_checks"]]};
 function part0(base, top, bottom) {  // "39 of 40", or a share of the money
@@ -206,10 +206,12 @@ function part0(base, top, bottom) {  // "39 of 40", or a share of the money
   if (!all) return gone(get(base + "/not_measurable") ? "state.no_rows" : "state.not_measured");
   if (top === "purpose_not_stated_cents" && get(base + "/by_category_month")) return gone("state.not_measured");  // only rows tell
   if (bottom === "cents") return [shown(`${base}/${top}|${base}/cents`, "share", pct(v / all)), " ", h("small", {}, ofTotal(V(base + "/cents", "cents")))];
-  return of(shown(`${base}/${top}`, "zero", number(v)), V(`${base}/${bottom}`, "int"));
+  if (bottom === "rows") return [shown(`${base}/${top}|${base}/rows`, "share", pct(v / all)), " ", h("small", {}, count(base, top, bottom))];
+  return count(base, top, bottom);
 }
-function spread(e, m, top, bottom) {  // the lowest and highest run, when they differ
-  const at = n => `benchmark/engines/${e}/by_run/${n}/${P.bucket}/measures/${m}`, runs = get(`benchmark/engines/${e}/runs`).filter(n => get(`${at(n)}/${bottom}`)).map(n => [n, (get(`${at(n)}/${top}`) || 0) / get(`${at(n)}/${bottom}`)]).sort((a, b) => a[1] - b[1]);
+const count = (base, top, bottom) => of(shown(`${base}/${top}`, "zero", number(get(`${base}/${top}`) || 0)), V(`${base}/${bottom}`, "int"));
+function spread(base, m, top, bottom) {  // the lowest and highest run, when they differ
+  const at = n => `${base}/by_run/${n}/${P.bucket}/measures/${m}`, runs = get(`${base}/runs`).filter(n => get(`${at(n)}/${bottom}`)).map(n => [n, (get(`${at(n)}/${top}`) || 0) / get(`${at(n)}/${bottom}`)]).sort((a, b) => a[1] - b[1]);
   const one = ([n, v]) => shown(`${at(n)}/${top}|${at(n)}/${bottom}`, "share", pct(v));
   return runs.length > 1 && runs[0][1] !== runs[runs.length - 1][1] && h("small", {}, T("bench.spread", {a: one(runs[0]), b: one(runs[runs.length - 1])}));
 }
@@ -220,7 +222,35 @@ function pooled() {
     row(t("bench.finished"), p => [shown(p + "/status/ok", "zero", number(get(p + "/status/ok") || 0)), ["not_run", "error"].filter(s => get(`${p}/status/${s}`)).map(s => h("small", {}, T(`bench.status.${s}`, {n: V(`${p}/status/${s}`, "int")})))]),
     row(t("bench.runs"), (p, e) => { const model = get(`${B}/${e}/model`); return [V(`${B}/${e}/runs`, "len"), h("small", {}, t(`bench.model.${model}`))]; }),
     row(t("bench.cost"), p => get(p + "/usage/cost_usd") === undefined ? gone("state.not_reported") : [V(p + "/usage/cost_usd", "usd2"), h("small", {}, get(p + "/usage/calls") === undefined ? t("bench.no_calls") : many("word.calls", get(p + "/usage/calls"), {n: V(p + "/usage/calls", "int")})), get(p + "/usage/cost_usd_not_reported") && h("small", {}, T("bench.no_cost", {n: V(p + "/usage/cost_usd_not_reported", "int")}))]),
-    BMEASURE.flatMap(([m, bottom, lines]) => [OPENS[m] === bottom && h("tr", {class: "grp"}, h("th", {colspan: 6}, t(`bench.group.${m}`))), ...lines.map(top => row(t(`bench.line.${m}.${top}`), (p, e) => [part0(`${p}/measures/${m}`, top, bottom), spread(e, m, top, bottom)]))].filter(Boolean)))));
+    BMEASURE.flatMap(([m, bottom, lines]) => [OPENS[m] === bottom && h("tr", {class: "grp"}, h("th", {colspan: 6}, t(`bench.group.${m}`))), ...lines.map(top => row(t(`bench.line.${m}.${top}`), (p, e) => [part0(`${p}/measures/${m}`, top, bottom), spread(`${B}/${e}`, m, top, bottom)]))].filter(Boolean)))));
+}
+// Results kept beside the main ones. They are shown in columns of their own and never added to the rest.
+const BESIDE = {sonnet: "bench.model.sonnet", before_wording_fix: "bench.run.before", after_names_fix: "bench.run.second"};
+const main = e => `benchmark/engines/${e}`, beside = (e, k) => `benchmark/beside/${e}/${k}`;
+function columns(region, cols, measures) {  // cols: [engine, address, what the column is]
+  return h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t(region)}, h("table", {class: "pool"}, h("thead", {}, h("tr", {}, h("th", {}, t(`bench.bucket.${P.bucket}`)), cols.map(([e, , what]) => h("th", {scope: "col"}, NAME(e), h("small", {css: {display: "block", fontWeight: "400"}}, t(what)))))),
+    h("tbody", {}, measures.flatMap(([m, bottom, lines]) => lines.map(top => h("tr", {}, h("th", {scope: "row"}, t(`bench.line.${m}.${top}`)), cols.map(([, base]) => h("td", {}, get(`${base}/pooled/${P.bucket}`) ? [part0(`${base}/pooled/${P.bucket}/measures/${m}`, top, bottom), spread(base, m, top, bottom)] : notRun()))))))));
+}
+function standing() {  // where ours loses and where it holds, in the same size; only with results of every engine it names
+  if (!["ours", "ai_code", "regenerate", "resolve_once"].every(e => get(main(e)))) return [];
+  const at = (e, bucket, m) => `${main(e)}/pooled/${bucket}/measures/${m}`, n = (e, m, top, bottom) => count(at(e, "all", m), top, bottom);
+  const rows = (e, bucket) => { const a = at(e, bucket, "accuracy"); return shown(`${a}/right_rows|${a}/rows`, "share", pct(get(a + "/right_rows") / get(a + "/rows"))); };
+  const three = (key, m, top, bottom) => T(key, {ours: n("ours", m, top, bottom), code: n("ai_code", m, top, bottom), again: n("regenerate", m, top, bottom)}), second = beside("ours", "after_names_fix") + "/pooled/all/measures/requests";
+  const list = (title, items) => [h("h3", {css: {margin: "28px 0 4px"}}, t(title)), h("ul", {class: "plain"}, items.filter(Boolean).map(x => h("li", {}, x)))];
+  return [...list("bench.loses", [three("bench.loses.requests", "requests", "done", "asked_of_engine"), get(second) && T("bench.loses.refused", {n: V(at("ours", "all", "requests") + "/refused", "int"), m: V(second + "/refused", "int")}), three("bench.loses.held", "requests", "held", "later_checks"),
+    T("bench.loses.easy", {ours: rows("ours", "happy"), again: rows("regenerate", "happy")}), T("bench.loses.once", {name: NAME("resolve_once"), ours: rows("ours", "all"), once: rows("resolve_once", "all")}), t("bench.loses.month"), t("bench.loses.faults")]),
+  ...list("bench.holds", [three("bench.holds.sums", "totals", "right", "cells"), three("bench.holds.same", "repeat", "same", "items"), three("bench.holds.closed", "settled", "changed_without_cause", "items"), t("bench.holds.level"),
+    get(second) && T("bench.holds.false", {ours: n("ours", "requests", "accepted_but_wrong", "asked_of_engine"), second: count(second, "accepted_but_wrong", "asked_of_engine"), again: n("regenerate", "requests", "accepted_but_wrong", "asked_of_engine")})])];
+}
+function bothRuns() {
+  const ai = ["regenerate", "ai_code"].flatMap(e => [[e, beside(e, "before_wording_fix"), "bench.run.before"], [e, main(e), "bench.run.after"]]), ours = ["resolve_once", "ours"].flatMap(e => [[e, main(e), "bench.run.first"], [e, beside(e, "after_names_fix"), "bench.run.second"]]);
+  if (![...ai, ...ours].some(([, base]) => base.includes("/beside/") && get(base))) return [];
+  return [h("h3", {css: {margin: "28px 0 4px"}}, t("bench.two")), columns("bench.two.region", [...ai, ["rules_only", main("rules_only"), "bench.run.only"], ...ours], BMEASURE.filter(x => x[0] === "requests")),
+    caveat(t("bench.two.ai")), caveat(t("bench.two.ours", {name: NAME("resolve_once")})), caveat(t("bench.two.chance"))];
+}
+function larger() {
+  const cols = ["regenerate", "ai_code"].flatMap(e => [[e, main(e), "bench.model.haiku"], [e, beside(e, "sonnet"), "bench.model.sonnet"]]);
+  return cols.some(([, base]) => base.includes("/beside/") && get(base)) ? [h("h3", {css: {margin: "28px 0 4px"}}, t("bench.sonnet")), columns("bench.sonnet.region", cols, BMEASURE.filter(x => x[0] === "accuracy")), caveat(t("bench.sonnet.note"))] : [];
 }
 function expected(c, i) {  // what the case holds an engine to, one line per check
   const p = `benchmark/cases/${c}/expect/${i}`, e = get(p), n = k => V(`${p}/${k}`, "int");
@@ -244,10 +274,10 @@ function numbers(c) {  // the case's own figures beside each engine's, for total
 }
 function oneCase(C, c) {
   const p = `benchmark/cases/${c}`;
-  const did = ORDER.map(e => { const runs = get(`benchmark/engines/${e}/cases/${C.id}`);
-    return h("tr", {}, h("th", {scope: "row"}, NAME(e)), h("td", {}, !runs ? notRun() : Object.keys(runs).sort((a, b) => a - b).map(n => { const q = `benchmark/engines/${e}/cases/${C.id}/${n}`, r = runs[n];
+  const did = ORDER.map(e => { const found = [[main(e), null], ...Object.keys(BESIDE).map(k => [beside(e, k), BESIDE[k]])].flatMap(([base, which]) => Object.keys(get(`${base}/cases/${C.id}`) || {}).sort((a, b) => a - b).map(n => [`${base}/cases/${C.id}/${n}`, which]));
+    return h("tr", {}, h("th", {scope: "row"}, NAME(e)), h("td", {}, !found.length ? notRun() : found.map(([q, which]) => { const r = get(q);
       const lines = Object.keys(r.measures).flatMap(m => (DONE[m] || []).filter(([top, bottom]) => r.measures[m][bottom] && (m !== "requests" || top === "held" || r.measures[m][top])).map(([top, bottom]) => h("li", {}, T(`case.said.${m}.${top}`, {x: part0(`${q}/measures/${m}`, top, bottom)}))));
-      return h("div", {}, h("small", {}, T("case.run", {n: V(q + "/run", "text")})), r.status !== "ok" && h("p", {css: {margin: "0"}}, T(r.status === "error" ? "case.failed" : "case.not_run", {why: said(q + "/why")})), lines.length > 0 && h("ul", {class: "plain"}, lines)); }))); });
+      return h("div", {}, h("small", {}, T(which ? "case.run_of" : "case.run", {n: V(q + "/run", "text"), which: which && t(which)})), r.status !== "ok" && h("p", {css: {margin: "0"}}, T(r.status === "error" ? "case.failed" : "case.not_run", {why: said(q + "/why")})), lines.length > 0 && h("ul", {class: "plain"}, lines)); }))); });
   const user = C.part === "provided" ? t("case.provided", {user: C.user.toUpperCase()}) : t("case.invented", {user: C.user});
   return h("details", {class: "case"}, h("summary", {}, said(p + "/title"), h("small", {}, t(`case.about.${C.bucket}`, {user}))),
     h("div", {class: "open"}, h("p", {}, said(p + "/why")), C.unsure && h("p", {class: "note"}, T("case.unsure", {text: said(p + "/unsure")})),
@@ -260,10 +290,14 @@ function vBench() {
   return section("benchmark", t("bench.title"), t("bench.intro"),
     !some && h("div", {class: "off"}, h("h3", {}, t("bench.none")), h("p", {css: {marginTop: "6px"}}, t("bench.none.text"))),
     B.cases.length > 0 && part(() => { const k = P.bucket === "all" ? "len" : "bucket:" + P.bucket; return [h("div", {css: {marginTop: some ? "0" : "22px"}}, filters("bench", seg("cases", ["all", "happy", "sad", "edge"].map(b => [b, t(`bench.bucket.${b}`)]), P.bucket, b => { P.bucket = b; }))),
+      ...standing(),
+      some && [h("h3", {css: {margin: "28px 0 4px"}}, t("bench.all")), h("p", {class: "note", css: {margin: "0 0 8px"}}, t("bench.all.note", {name: NAME("resolve_once")}))],
       some && pooled(),
       B.other.length > 0 && caveat(T("bench.other", {names: join(B.other.map((x, n) => V(`benchmark/other/${n}`, "text")), ", ")})),
       ...ORDER.filter(e => ["accuracy/by_category_month", "settled/by_month_total"].some(k => get(`benchmark/engines/${e}/pooled/all/measures/${k}`))).map(e => caveat(t("bench.no_rows", {engine: NAME(e)}))),
       some && caveat(t("bench.caveat")),
+      ...bothRuns(), ...larger(),
+      some && [h("h3", {css: {margin: "28px 0 4px"}}, t("bench.know")), h("ul", {class: "plain"}, ["team", "rows", "few", "best"].map(x => h("li", {}, t(`bench.know.${x}`))))],
       h("h3", {css: {margin: "28px 0 4px"}}, many("bench.cases", raw("benchmark/cases", k), {n: V("benchmark/cases", k)})), h("p", {class: "note", css: {margin: "0 0 8px"}}, t("bench.recorded")),
       B.cases.map((C, c) => (P.bucket === "all" || C.bucket === P.bucket) && oneCase(C, c)).filter(Boolean)]; }));
 }
@@ -278,7 +312,9 @@ function vRequests() {
     const find = (e, c, id) => { const l = get(`${E(e, P.u, c)}/corrections/requests`) || [], n = l.findIndex(r => r.id === id); return n < 0 ? null : `${E(e, P.u, c)}/corrections/requests/${n}`; };
     const some = reqs.some(r => ORDER.some(e => D.cuts.some(c => { const p = find(e, c, r.id); return p && get(p + "/outcome") !== "not run"; })));
     const table = cell => h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, t("requests.engine")), D.cuts.map(c => h("th", {scope: "col"}, mon(c))))), h("tbody", {}, ORDER.map(e => h("tr", {class: e === "ours" && "us"}, h("th", {scope: "row"}, NAME(e)), D.cuts.map(c => h("td", {}, cell(e, c)))))));
-    return [filters("req", userSeg()), h("p", {class: "note", css: {margin: "0 0 18px"}}, t("requests.key")),
+    const done = base => count(`${base}/pooled/all/measures/requests`, "done", "asked_of_engine"), old = ["regenerate", "ai_code"].map(e => beside(e, "before_wording_fix"));
+    const wording = get("results/about/request_wording") && caveat(old.every(x => get(x)) ? T("requests.wording", {a1: done(old[0]), a2: done(main("regenerate")), b1: done(old[1]), b2: done(main("ai_code")), again: NAME("regenerate"), code: NAME("ai_code")}) : t("requests.wording.bare"));
+    return [filters("req", userSeg()), wording, h("p", {class: "note", css: {margin: "14px 0 18px"}}, t("requests.key")),
       !some && h("div", {class: "off"}, h("h3", {}, t("requests.none", {user: P.u})), reqs.length > 0 && h("p", {css: {marginTop: "6px"}}, T("requests.reason", {reason: said(at0 + "/0/detail")}))),
       some && h("div", {class: "grid2"}, reqs.map((r, i) => { const typed = find("rules_only", D.cuts[0], r.id); return h("div", {class: "box req"}, h("h3", {}, t(`requests.kind.${r.kind}`)), h("p", {lang: "pt-BR"}, "“", V(`${at0}/${i}/text`, "text"), "”"),
         table((e, c) => { const p = find(e, c, r.id); return p ? outcome(p) : notRun(); }),
