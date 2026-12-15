@@ -260,6 +260,29 @@ def test_labels_without_sums_are_reported_with_their_cost(lab):
     assert [q["outcome"] for q in got["requests"]] == ["partly"] + ["refused"] * 4
 
 
+def test_asked_without_a_complete_answer_is_not_the_same_as_never_asked(lab):
+    bad, _ = en.entry(lab.ctx(Scripted(raw=["{}", "{}"])), "regenerate", CUTS[0], None)
+    assert (bad["status"], bad["cost"]["calls"], len(bad["model_ids"])) == ("no complete analysis", 2, 1)
+    path = os.path.join(str(lab.out), "u7", "regenerate", "%s-base.call.json" % CUTS[0])
+    rec = en._read(path)
+    en._write(path, dict(rec, calls=rec["calls"][:1]))  # one paid reply, and the model is off
+    one, _ = en.entry(lab.ctx(None), "regenerate", CUTS[0], None)
+    assert (one["status"], one["cost"]["calls"]) == ("no complete analysis", 1)
+
+
+def test_our_models_come_from_the_stored_calls(lab):
+    c = lab.ctx()
+    want = sorted({m for (m,) in c.conn.execute("SELECT model_id FROM llm_calls WHERE cut<=?", (CUTS[0],))})
+    assert en.entry(c, "ours", CUTS[0], None)[0]["model_ids"] == want and want
+    assert en.entry(c, "rules_only", CUTS[0], None)[0]["model_ids"] == []
+
+
+def test_results_of_another_ledger_are_named_and_not_replaced_by_accident():
+    assert "before the overdraft fix" in en.load()["about"]["ledger"]
+    with pytest.raises(SystemExit, match="another ledger"):
+        en.main(["--collect"])
+
+
 def test_a_sentence_with_a_possible_name_is_withheld():
     assert "withheld" in en.sentence("uma finalidade clara", set())
     assert en.sentence("os gastos subiram", set()) == "os gastos subiram"
@@ -373,8 +396,8 @@ def test_an_error_in_the_code_names_its_line():
 def test_schema(engine, user, cut):
     """As the page will read it."""
     e = en.load()["engines"][engine][user][cut]
-    assert e["status"] in ("measured", "not run")
-    if e["status"] == "not run":
+    assert e["status"] in ("measured", "not run", "no complete analysis")
+    if e["status"] != "measured":
         assert e["reason"]
         return
     for k in ("shown", "unknown", "ledger", "cost", "same_input_twice", "corrections"):

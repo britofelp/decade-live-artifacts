@@ -1,0 +1,160 @@
+{
+ "id": "a12-u3-card-bill-once",
+ "title": "Card bills do not count on top of the purchases",
+ "part": "provided",
+ "bucket": "happy",
+ "user": "u3",
+ "properties": [
+  "P4"
+ ],
+ "why": "The largest double count in the provided data.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2025-11-30"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2025-12-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "totals",
+   "at": "m3",
+   "cells": {
+    "2025-08|in": 7754553,
+    "2025-09|in": 156143048,
+    "2025-10|in": 96375197,
+    "2025-10|out": 106478719,
+    "2025-11|in": 42934609,
+    "2025-11|out": 34068307,
+    "2025-12|in": 43719348,
+    "2025-12|out": 60539972
+   },
+   "left_out": "Depends on whose posting date is used: 2025-08|out, 2025-09|out"
+  },
+  {
+   "check": "counting",
+   "at": "m3",
+   "groups": [
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|1d39d8609716d3a57768bc809aa8140a0f7aa2c85cf6e763b8a72fc566c03282"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|35941df816256cd3bbc9f603a85140dc1316ac89228a458c7cc64ec3dbbfed7d"
+     ],
+     "month": "2025-10",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|3e0a4a8b1c2de1004404cba830a826539932846b48c5c5e1444d4c512d110b7b"
+     ],
+     "month": "2025-10",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|743c3da44384efca513248749274e075d6a114877e62a4657533eddfb9cc0bda"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|9fa2b540-6616-2b8c-6958-bbcb2a2f8efa"
+     ],
+     "month": "2025-10",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|a1129329-e5dc-57a5-3bdd-ff2c7ff486e0"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|c47366754f5bb95eb37a72543a24f371f1ad26b27dccb120686120ebb74f6ec6"
+     ],
+     "month": "2025-10",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|c538fc6d-c4db-a32d-906e-ce695d93b088"
+     ],
+     "month": "2025-09",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|cf7f17af2dd2ff708d2c22b3662724154812f476650c6c5acc3ad3972e500537"
+     ],
+     "month": "2025-09",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|e4102e5b-7402-ba27-dea7-6355927111e3"
+     ],
+     "month": "2025-12",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|f9a29c7b84289a70487f4c55a74e274ef68eee4152d43666307373c00c972116"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|8ab0ed18-a016-eb2b-ae71-076e8b0897ee|fc1592c6516f9b4f354164797adf29dde6dc9cb8827b5bc77d80d4115e742b66"
+     ],
+     "month": "2025-09",
+     "direction": "out",
+     "cents": 0
+    }
+   ]
+  }
+ ]
+}

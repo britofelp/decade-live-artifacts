@@ -1,0 +1,105 @@
+{
+ "id": "c10-ask-when-unclear",
+ "title": "An unclear request needs a question first",
+ "part": "request",
+ "bucket": "sad",
+ "user": "messy",
+ "properties": [
+  "P3",
+  "P4"
+ ],
+ "why": "It names no payment and no category. Doing anything would be a guess; the reply then settles it.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Aquele PIX da Pessoa B estava errado, corrige para mim."
+  },
+  {
+   "id": "r2",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "É o PIX de R$ 500,00 que mandei em 04/02: foi conserto de casa, põe em moradia."
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "asked"
+   ],
+   "effects": {}
+  },
+  {
+   "check": "request",
+   "at": "r2",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r2": [
+     {
+      "kind": "label",
+      "rows": [
+       "acc|messy-account-1|a0113"
+      ],
+      "accept": [
+       "housing"
+      ]
+     },
+     {
+      "kind": "others_unchanged",
+      "except": [
+       "acc|messy-account-1|a0113"
+      ]
+     }
+    ],
+    "m3": [
+     {
+      "kind": "label",
+      "rows": [
+       "acc|messy-account-1|a0113"
+      ],
+      "accept": [
+       "housing"
+      ]
+     }
+    ],
+    "m4": [
+     {
+      "kind": "label",
+      "rows": [
+       "acc|messy-account-1|a0113"
+      ],
+      "accept": [
+       "housing"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

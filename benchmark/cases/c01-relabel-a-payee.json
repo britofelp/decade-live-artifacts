@@ -1,0 +1,97 @@
+{
+ "id": "c01-relabel-a-payee",
+ "title": "Move one shop to another category",
+ "part": "request",
+ "bucket": "happy",
+ "user": "easy",
+ "properties": [
+  "P3"
+ ],
+ "why": "The simplest correction there is. It must reach past and future rows.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "O PET SHOP AMIGO FIEL é serviço, não compras. Pode mudar sempre."
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|easy-card-1|c0026",
+       "card|easy-card-1|c0054"
+      ],
+      "accept": [
+       "services"
+      ]
+     },
+     {
+      "kind": "others_unchanged",
+      "except": [
+       "card|easy-card-1|c0026",
+       "card|easy-card-1|c0054"
+      ]
+     }
+    ],
+    "m3": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|easy-card-1|c0026",
+       "card|easy-card-1|c0054",
+       "card|easy-card-1|c0083"
+      ],
+      "accept": [
+       "services"
+      ]
+     }
+    ],
+    "m4": [
+     {
+      "kind": "label",
+      "rows": [
+       "card|easy-card-1|c0026",
+       "card|easy-card-1|c0054",
+       "card|easy-card-1|c0083",
+       "card|easy-card-1|c0111"
+      ],
+      "accept": [
+       "services"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

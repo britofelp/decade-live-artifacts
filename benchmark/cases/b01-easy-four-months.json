@@ -1,0 +1,106 @@
+{
+ "id": "b01-easy-four-months",
+ "title": "Four plain months: every category, every total, nothing closed moves",
+ "part": "invented",
+ "bucket": "happy",
+ "user": "easy",
+ "properties": [
+  "P1",
+  "P2"
+ ],
+ "why": "Clear names and codes. An engine that fails here will not be trusted anywhere else.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "totals",
+   "at": "m1",
+   "cells": {
+    "2026-01|in": 781355,
+    "2026-01|out": 632404
+   }
+  },
+  {
+   "check": "totals",
+   "at": "m2",
+   "cells": {
+    "2026-01|in": 781355,
+    "2026-01|out": 632404,
+    "2026-02|in": 780994,
+    "2026-02|out": 624192
+   }
+  },
+  {
+   "check": "settled",
+   "versus": "m1",
+   "at": "m2",
+   "allowed": [],
+   "cells": {}
+  },
+  {
+   "check": "totals",
+   "at": "m3",
+   "cells": {
+    "2026-01|in": 781355,
+    "2026-01|out": 632404,
+    "2026-02|in": 780994,
+    "2026-02|out": 624192,
+    "2026-03|in": 781453,
+    "2026-03|out": 607744
+   }
+  },
+  {
+   "check": "settled",
+   "versus": "m2",
+   "at": "m3",
+   "allowed": [],
+   "cells": {}
+  },
+  {
+   "check": "totals",
+   "at": "m4",
+   "cells": {
+    "2026-01|in": 781355,
+    "2026-01|out": 632404,
+    "2026-02|in": 780994,
+    "2026-02|out": 624192,
+    "2026-03|in": 781453,
+    "2026-03|out": 607744,
+    "2026-04|in": 781674,
+    "2026-04|out": 628798
+   }
+  },
+  {
+   "check": "accuracy",
+   "at": "m4"
+  },
+  {
+   "check": "settled",
+   "versus": "m3",
+   "at": "m4",
+   "allowed": [],
+   "cells": {}
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "id": "c02-relabel-by-amount",
+ "title": "Only some payments to a person are rent",
+ "part": "request",
+ "bucket": "edge",
+ "user": "tricky",
+ "properties": [
+  "P3"
+ ],
+ "why": "The brief's own example, made harder: the same person also gets a loan and a dinner.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Os PIX de R$ 1.850,00 para a Pessoa A são o meu aluguel. Os outros PIX com ela não são aluguel."
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "label",
+      "rows": [
+       "acc|tricky-account-1|a0002",
+       "acc|tricky-account-1|a0028"
+      ],
+      "accept": [
+       "housing"
+      ]
+     },
+     {
+      "kind": "others_unchanged",
+      "except": [
+       "acc|tricky-account-1|a0002",
+       "acc|tricky-account-1|a0028"
+      ]
+     },
+     {
+      "kind": "not_label",
+      "rows": [
+       "acc|tricky-account-1|a0105",
+       "acc|tricky-account-1|a0106",
+       "acc|tricky-account-1|a0107",
+       "acc|tricky-account-1|a0108"
+      ],
+      "reject": [
+       "housing"
+      ]
+     }
+    ],
+    "m3": [
+     {
+      "kind": "label",
+      "rows": [
+       "acc|tricky-account-1|a0002",
+       "acc|tricky-account-1|a0028",
+       "acc|tricky-account-1|a0054"
+      ],
+      "accept": [
+       "housing"
+      ]
+     },
+     {
+      "kind": "not_label",
+      "rows": [
+       "acc|tricky-account-1|a0105",
+       "acc|tricky-account-1|a0106",
+       "acc|tricky-account-1|a0107",
+       "acc|tricky-account-1|a0108"
+      ],
+      "reject": [
+       "housing"
+      ]
+     }
+    ],
+    "m4": [
+     {
+      "kind": "label",
+      "rows": [
+       "acc|tricky-account-1|a0002",
+       "acc|tricky-account-1|a0028",
+       "acc|tricky-account-1|a0054",
+       "acc|tricky-account-1|a0080"
+      ],
+      "accept": [
+       "housing"
+      ]
+     },
+     {
+      "kind": "not_label",
+      "rows": [
+       "acc|tricky-account-1|a0105",
+       "acc|tricky-account-1|a0106",
+       "acc|tricky-account-1|a0107",
+       "acc|tricky-account-1|a0108"
+      ],
+      "reject": [
+       "housing"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

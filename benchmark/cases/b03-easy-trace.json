@@ -1,0 +1,50 @@
+{
+ "id": "b03-easy-trace",
+ "title": "Each total opens into the rows behind it",
+ "part": "invented",
+ "bucket": "happy",
+ "user": "easy",
+ "properties": [
+  "P4"
+ ],
+ "why": "A total nobody can open has to be taken on faith.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "trace",
+   "at": "m4",
+   "totals": [
+    "2026-01|in",
+    "2026-01|out",
+    "2026-02|in",
+    "2026-02|out",
+    "2026-03|in",
+    "2026-03|out",
+    "2026-04|in",
+    "2026-04|out"
+   ]
+  }
+ ]
+}

@@ -76,6 +76,7 @@ module = [
     "sandbox",
     "ui",
     "ui_data",
+    "wording",
 ]
 allow_untyped_calls = true
 allow_untyped_defs = true
@@ -93,7 +94,7 @@ disable_error_code = ["misc"]  # MODULES is rebuilt from strings into lists unde
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-testpaths = ["prototype/tests"]
+testpaths = ["prototype/tests", "benchmark/tests"]
 addopts = ["--strict-markers", "--strict-config"]
 
 [tool.coverage.run]

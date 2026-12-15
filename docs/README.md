@@ -38,6 +38,9 @@ _none yet_
 - `build/2026-12-15-increment-4-corrections.md`: corrections in plain language that accept names, and custom views in a fixed language; what is sent, the real requests, limits. Status: draft
 - `build/2026-12-15-increment-4-ui.md`: the local page (`prototype/ui.py`): seven views, traces, answers, plain-language requests and custom views that hold in later months. Status: draft
 - `build/2026-12-15-increment-5-engines.md`: the brief's three directions, rules only and ours on the same rows: cost, stability, sums, and five requests over three months. Ours loses to code written by the model on requests. Status: draft
+- `build/2026-12-15-increment-6-benchmark.md`: the benchmark run: the protocol written before it, the log, and an adapter fault that was corrected. Status: draft
+- `evaluation.md`: five engines on 42 cases with locked answers. Ours loses on requests, and is level with `resolve_once` on categories. No overall score. Status: draft
+- `../benchmark/README.md`: the same five engines against 42 cases whose answers were locked first; how to run it, what each engine cannot give, and what a real run costs
 - `build/2026-12-15-telemetry-wiring.md`: timing and token records: the migration of old stores, the call sites, and what the page does when a copy fails. Status: draft
 - `build/2026-12-15-increment-7-pages.md`: three pages: an opening chat, the product at `/app`, and the engines compared at `/explore` with every figure checked against the files. The benchmark section and the live test wait for real runs. Status: draft
 - `build/2026-12-15-increment-9-language.md`: a PT | EN selector on the three pages; one file of sentences per language, the same figures in both; the conversation answers in the language of the question. Status: draft
