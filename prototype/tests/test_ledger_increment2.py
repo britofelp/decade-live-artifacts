@@ -88,7 +88,8 @@ class Rules(unittest.TestCase):
         self.put(C1, "cards.bill-transactions", "k/b1", [card("b", "10.00", billId="b1")])
         led = build(self.conn, C1)
         self.assertEqual(led["counts"]["card_cross_id_duplicates"],
-                         {"pairs": 1, "posted_value_removed": "10.00", "ambiguous_rows": 0})
+                         {"pairs": 1, "posted_value_removed": "10.00", "ambiguous_rows": 0,
+                          "kept_posted_bt_over_pending_cc": 0})
         self.assertEqual(led["totals"]["outflow"], "10.00")
         self.assertEqual(led["totals"]["excluded"]["duplicate_cross_id"], "10.00")
         links = self.conn.execute("SELECT kind, from_key, to_key FROM ledger_links").fetchall()
@@ -125,6 +126,40 @@ class Rules(unittest.TestCase):
         self.put(C1, "cards.transactions", "k", [card("a", "10.00", billId="b1")])
         self.put(C1, "cards.bill-transactions", "k/b2", [card("b", "10.00", billId="b2")])
         self.assertEqual(build(self.conn, C1)["counts"]["card_cross_id_duplicates"]["pairs"], 0)
+
+    def test_tax_line_next_to_its_purchase_stays_separate(self):
+        self.put(C1, "cards.transactions", "k", [card("a", "10.00", "USD", "50.00", chargeNumber=1)])
+        self.put(C1, "cards.bill-transactions", "k/b1", [
+            card("b", "10.00", "USD", "50.00", chargeNumber=0),
+            card("c", "10.00", "USD", "1.75", chargeNumber=0, transactionType="OUTROS")])
+        led = build(self.conn, C1)
+        self.assertEqual(led["counts"]["card_cross_id_duplicates"]["pairs"], 1)
+        self.assertEqual(led["totals"]["outflow"], "51.75")  # purchase once, IOF line kept
+        status = dict(self.conn.execute("SELECT key, status FROM ledger_entries").fetchall())
+        self.assertEqual((status["card|k|b"], status["card|k|c"]), ("duplicate", "posted"))
+
+    def test_charge_number_0_and_1_mean_no_instalments(self):
+        self.put(C1, "cards.transactions", "k", [card("a", "10.00", chargeNumber=1)])
+        self.put(C1, "cards.bill-transactions", "k/b1", [card("b", "10.00", chargeNumber=0)])
+        led = build(self.conn, C1)
+        self.assertEqual(led["counts"]["card_cross_id_duplicates"]["pairs"], 1)
+        self.assertEqual(led["totals"]["outflow"], "10.00")
+
+    def test_pending_cc_copy_gives_way_to_posted_bt_copy(self):
+        self.put(C1, "cards.transactions", "k", [card("a", "10.00", post="0001-01-01")])
+        self.put(C1, "cards.bill-transactions", "k/b1", [card("b", "10.00")])
+        led = build(self.conn, C1)
+        self.assertEqual(led["counts"]["card_cross_id_duplicates"]["kept_posted_bt_over_pending_cc"], 1)
+        self.assertEqual(led["totals"]["outflow"], "10.00")  # the purchase stays in the cut
+        status = dict(self.conn.execute("SELECT key, status FROM ledger_entries").fetchall())
+        self.assertEqual((status["card|k|a"], status["card|k|b"]), ("duplicate", "posted"))
+
+    def test_different_names_need_counterparty_and_mcc_match(self):
+        self.put(C1, "cards.transactions", "k", [card("a", "10.00", transactionType="TARIFA")])
+        self.put(C1, "cards.bill-transactions", "k/b1", [card("b", "10.00", transactionType="TARIFA",
+                                                              transactionName="SYNTHETIC OTHER")])
+        self.assertEqual(build(self.conn, C1)["counts"]["card_cross_id_duplicates"]["pairs"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

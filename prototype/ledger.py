@@ -31,11 +31,14 @@ Rules (Q-008 count-once, D-003 / D-012 pending):
   the purchase beside it), `odd`, or `no_reference`. The check flags; it does not change totals.
 - Cross-id duplicates (second dedupe pass, after the union by id): a CC-only row and a BT-only row with different
   ids are the same event when they share card, direction, amount in cents and currency, purchase date,
-  chargeIdentificator and chargeNumber (each both null or equal) and, when both sides carry it, the same bill (billId
+  transactionType (so an IOF tax line never folds onto its purchase), chargeIdentificator (both null or equal) and
+  chargeNumber (0, 1 and null all mean "no instalments") and, when both sides carry it, the same bill (billId
   if both have one, else the billPostDate month). Matching is one-to-one and greedy in a fixed order (bill confirmed
   before unconfirmed, then by keys), so two identical same-day purchases are never folded onto one row. The CC copy
-  wins; the BT row gets status `duplicate` (excluded) and a `duplicate_cross_id` link. Rows with more than one
-  candidate are counted as ambiguous.
+  wins unless it is still pending and the BT copy is posted (then the posted copy is kept, so the purchase stays in
+  the cut); the other row gets status `duplicate` (excluded) and a `duplicate_cross_id` link. Rows with more than one
+  candidate are folded greedily by the same order and counted as ambiguous. Two rows whose descriptors differ
+  are paired only if both carry the same counterparty id and the same MCC.
 - Restatements: the previous cut is recomputed from raw; closed months whose totals differ are listed with causes.
 """
 import datetime
@@ -235,8 +238,10 @@ def compute(conn, cut):
                         "fx_check": check, **_row_fields(row, vs)})
         srcs = {v[2] for v in vs}
         if raw_c is not None and tx_d is not None and len(srcs & {"cc", "bt"}) == 1:
-            sig = (cid, row.get("creditDebitType"), raw_c, cur, tx_d,
-                   *(None if row.get(f) is None else str(row.get(f)) for f in ("chargeIdentificator", "chargeNumber")))
+            cn = None if row.get("chargeNumber") is None else str(row.get("chargeNumber"))
+            sig = (cid, row.get("creditDebitType"), row.get("transactionType"), raw_c, cur, tx_d,
+                   None if row.get("chargeIdentificator") is None else str(row.get("chargeIdentificator")),
+                   None if cn in ("0", "1") else cn)
             bill = (row.get("billId"), None if is_sentinel(bpd_raw) or bpd is None else bpd.strftime("%Y-%m"))
             twins.setdefault(sig, {"cc": [], "bt": []})["cc" if "cc" in srcs else "bt"].append((entries[-1], bill))
 
@@ -254,16 +259,22 @@ def compute(conn, cut):
         for c, cb in twins[sig]["cc"]:
             for b, bb in twins[sig]["bt"]:
                 conf = same_bill(cb, bb)
+                if c["descriptor"] != b["descriptor"] and not (
+                        c["cp_id"] and c["mcc"] and (c["cp_id"], c["mcc"]) == (b["cp_id"], b["mcc"])):
+                    conf = None  # different names need a positive counterparty id and MCC match
                 if conf is not None:
                     edges.append((conf, c["key"], b["key"], c, b))
                     cand[c["key"]] = cand.get(c["key"], 0) + 1
                     cand[b["key"]] = cand.get(b["key"], 0) + 1
     edges.sort(key=lambda e: e[:3])
-    used, dup_cents = set(), []
+    used, dup_cents, kept_bt = set(), [], 0
     for conf, ck, bk, c, b in edges:
         if ck in used or bk in used:
             continue
         used.update((ck, bk))
+        if c["status"] == "pending" and b["status"] == "posted":
+            c, b, ck, bk = b, c, bk, ck  # keep the posted copy so the purchase stays in the cut
+            kept_bt += 1
         dup_cents.append(b["cents"] if b["status"] == "posted" and b["cents"] is not None else 0)
         b["status"] = "duplicate"
         links.append(("duplicate_cross_id", bk, ck, 0, 0))
@@ -372,7 +383,8 @@ def compute(conn, cut):
         "fx_missing_brl": sum(1 for e in tx if e["role"] == "fx_no_brl"),
         "bill_only_fx_check": {k: checks.count(k) for k in ("ok", "tax_sized", "odd", "no_reference")},
         "card_cross_id_duplicates": {"pairs": len(dup_cents), "posted_value_removed": brl(sum(dup_cents)),
-                                     "ambiguous_rows": sum(1 for v in cand.values() if v > 1)},
+                                     "ambiguous_rows": sum(1 for v in cand.values() if v > 1),
+                                     "kept_posted_bt_over_pending_cc": kept_bt},
         "transactions_total": len(tx),
         "account_transactions": sum(1 for e in tx if e["kind"] == "account"),
         "card_transactions": sum(1 for e in tx if e["kind"] == "card"),
