@@ -43,6 +43,10 @@ cachorro cachorros cachorra gato gatos bicho bichos animal animais estimacao rac
 marido namorada namorado amigo amiga familia faxineira diarista baba personal terapia psicologa dentista aulas aula presente presentes
 comida delivery almoco jantar mercados feira carros moto gasolina alugueis moradia apartamento predio luz celular streaming doacao doacoes
 mesada ajuda reembolsos estornos emprestei emprestimos divida dividas bairro cidade brasil centro loja
+maneira maneiras jeito jeitos forma formas modo modos alternativa alternativas dica dicas sugestao sugestoes conselho
+conselhos ideia ideias cortar corto corte cortes reduzir reduzo reducao diminuir diminuo economizar economizo economia
+economias poupar enxugar baixar controlar evitar melhorar caro cara investir acoes devo deveria ali existe alguem opcao opcoes
+possivel ajudar ajude consigo saber entender detalhe detalhes
 i me my mine you your he she his her it its we our they them their this that these those the an of to from in on at by for with and or
 not no is are was were be been has have had do does did will would can could should please want need show list see give make create start
 stop tracking track count how much many what which who when where why all every each any some other others another same total sum average

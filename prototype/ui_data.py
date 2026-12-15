@@ -877,7 +877,7 @@ def propose(store, cut, text, client, choices=(), about=None, questions=False, t
                                     row[1:-1] + (ids.get(row[-1]),)).lastrowid
                 _basis(store, pid, basis)
             store.commit()
-        if r["status"] == "question":
+        if r["status"] in ("question", "no_answer"):
             r = dict(r, id=pid)
         if r["status"] == "proposed":
             r = dict(r, id=pid, token=token(store, pid))
@@ -1053,6 +1053,9 @@ def stats(v, p):
         if min(vals) <= 0 or 100 * max(vals) > (100 + TOLERANCE) * min(vals):
             break
         run.insert(0, m)
+    def spread(ms):
+        lo, hi = (min(ser[m] for m in ms), max(ser[m] for m in ms)) if ms else (0, 0)
+        return Decimal(hi - lo) / lo if lo > 0 else None
     recent = run if len(run) >= ENOUGH else comp[-ENOUGH:]
     why = None
     if p.get("to", "9999") < (v.complete or [v.cm])[-1]:
@@ -1064,7 +1067,7 @@ def stats(v, p):
         why = "os últimos %d meses completos variam mais de %d%% entre si" % (ENOUGH, TOLERANCE) if any(
             ser[m] for m in comp[-ENOUGH:]) else "não houve nada nos últimos %d meses completos" % ENOUGH
     return {"series": ser, "complete": comp, "stable": run, "recent": recent, "level": v.avg(ser, recent) if recent else None,
-            "average": v.avg(ser, comp) if comp else None, "why": why, "keys": x["rows"], "left": x["internal_moves_left_out"]}
+            "average": v.avg(ser, comp) if comp else None, "why": why, "spread": spread(run), "last_spread": spread(comp[-ENOUGH:]), "keys": x["rows"], "left": x["internal_moves_left_out"]}
 
 
 def trend(v, p, s=None):
@@ -1072,7 +1075,7 @@ def trend(v, p, s=None):
     s = s or stats(v, p)
     return {"months": [{"m": m, "cents": c, "partial": v.partial.get(m)} for m, c in sorted(s["series"].items())],
             "level": s["level"], "n": len(s["recent"]), "first": s["recent"][0] if s["recent"] else None,
-            "last": s["recent"][-1] if s["recent"] else None, "why": s["why"], "tolerance": TOLERANCE,
+            "last": s["recent"][-1] if s["recent"] else None, "why": s["why"], "tolerance": TOLERANCE, "spread": None if s["spread"] is None else pct_pt(s["spread"]),
             "ahead": [] if s["why"] else [_add_months(v.cm, i) for i in range(1, min(p.get("ahead", 6), 12) + 1)]}
 
 
