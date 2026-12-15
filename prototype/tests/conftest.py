@@ -25,15 +25,10 @@ def quick_server_stop():
 
 
 @pytest.fixture
-def env():
-    """test_judgment.Env outside a TestCase: same set-up and clean-up, in the order unittest runs them."""
-    from test_judgment import Env
-    e = Env()
-    try:
-        e.setUp()
-        try:
-            yield e
-        finally:
-            e.tearDown()
-    finally:
-        e.doCleanups()
+def env(tmp_path):
+    """test_judgment.World in its own folder, with the fake model's prompts kept."""
+    from test_judgment import World
+    e = World().build(tmp_path / "world")
+    with e.recording():
+        yield e
+    e.close()

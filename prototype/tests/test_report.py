@@ -189,7 +189,7 @@ class World:
     """The synthetic world of test_judgment after every cut, with the report command."""
 
     def __init__(self, env):
-        self.env, self.runs = env, env.tmp.name
+        self.env, self.runs = env, env.root
 
     def replies(self, raw):
         """A fake model that gives these replies in order."""
