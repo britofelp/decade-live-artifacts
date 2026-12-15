@@ -176,7 +176,9 @@ def print_answer(r):
         for c in r["candidates"]:
             print("  %s: %s rows, in %s, out %s, last %s" % (c["choice"], c["rows"], c["total_in"], c["total_out"], c["last_date"]))
         print("Nothing was sent. Run it again with --choose \"%s\"" % r["candidates"][0]["choice"])
-    elif r["status"] == "proposed":
+    elif r["status"] in ("proposed", "changed"):
+        if r["status"] == "changed":
+            print("other corrections were stored since this preview: nothing was applied. This is how it looks now:")
         print("proposal #%d (%s): %s" % (r["id"], r["kind"], r["summary"]))
         for c in r["preview"]["categories"]:
             print("  %s %s: %s -> %s" % (c["direction"], c["label"], c["before"], c["after"]))

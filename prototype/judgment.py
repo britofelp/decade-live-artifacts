@@ -110,6 +110,12 @@ def decision_key(kind, key, direction, tx_type, descriptor, cp_id, mcc):
     return "merchant:%s|%s|%s" % (pv.short_hash(text), mcc or "-", tail)
 
 
+def party_key(dkey):
+    """The payee and direction behind a decision key, whatever the payment type (or, on a card, the merchant code)."""
+    part = dkey.split("|")
+    return part[0] + "|" + part[-1] if dkey.startswith(("id:", "desc:", "merchant:")) else dkey
+
+
 ROW_COLS = ("key", "kind", "date", "month", "direction", "cents", "tx_type", "descriptor", "cp_id", "cp_person", "mcc",
             "fx_check", "raw_id")
 
@@ -292,6 +298,8 @@ def matches(params, e):
     if "tx" in params:
         return e["key"] in params["tx"]
     if "key" in params and e["dkey"] != params["key"]:
+        return False
+    if "party" in params and party_key(e["dkey"]) != params["party"]:
         return False
     if "words" in params and not set(params["words"]) <= set(pv.tokens(e["descriptor"])):
         return False
