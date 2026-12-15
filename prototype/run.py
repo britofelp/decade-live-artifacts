@@ -40,6 +40,7 @@ import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import judgment as jd  # noqa: E402
 import metrics  # noqa: E402
+import privacy as pv  # noqa: E402
 from analysis import analyse, trace  # noqa: E402
 from ledger import build  # noqa: E402
 from llm import COST_NOTE, BudgetExceeded, ClaudeCodeClient, FakeClient  # noqa: E402
@@ -314,6 +315,7 @@ def main(argv=None):
         args.cut = parse_day(args.cut).isoformat()
     user = "U%d" % args.user
     export = args.export_dir or find_export(args.data_root, args.user)
+    pv.load_holder(os.path.join(export, "customer_data.json"))  # memory only: never stored, served or sent
     out_root = os.path.join(args.runs_root, "u%d" % args.user)
     os.makedirs(out_root, exist_ok=True)
     conn = open_store(os.path.join(out_root, "store.sqlite"))

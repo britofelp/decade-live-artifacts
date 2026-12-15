@@ -118,6 +118,7 @@ def counted_rows(conn):
     out = []
     for r in conn.execute("SELECT %s FROM ledger_entries WHERE counted=1 ORDER BY date, key" % ", ".join(ROW_COLS)):
         e = dict(zip(ROW_COLS, r))
+        e["descriptor"] = pv.mask_holder(e["descriptor"])
         e["dkey"] = decision_key(e["kind"], e["key"], e["direction"], e["tx_type"], e["descriptor"], e["cp_id"], e["mcc"])
         out.append(e)
     return out

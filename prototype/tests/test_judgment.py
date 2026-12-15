@@ -181,6 +181,23 @@ class Privacy(Env):
         self.assertIn("Business", "".join(p for _, p in self.prompts))  # the sole trader went as a pseudonym
         self.assertIn("Person A", html)
 
+    def test_holder_name_in_a_boleto_is_masked_in_prompt_and_html(self):
+        holder = "GLORBIN VEXWORTH"  # invented; company-marked, so only the holder list can catch it
+        with open(os.path.join(self.dir, "customer_data.json"), "w", encoding="utf-8") as f:
+            json.dump({"identifications": {"data": [{"civilName": holder, "documents": {"cpfNumber": CPF}}]}}, f)
+        tx, cards = export()
+        tx.append(acc("bol-0", "2026-01-16", "Boleto %s LTDA" % holder, "250.00", "BOLETO", cp="66777888000199"))
+        with open(os.path.join(self.dir, "accounts.json"), "w", encoding="utf-8") as f:
+            json.dump([{"id": "A", "transactions": tx}], f)
+        self.cut(CUTS[0])
+        html = open(os.path.join(self.tmp.name, "u7", "cut-" + CUTS[0], "index.html"), encoding="utf-8").read()
+        sent = "".join(p for _, p in self.prompts)
+        for text in (sent, html):
+            for word in holder.split():
+                self.assertNotIn(word.lower(), text.lower())
+        self.assertIn("boleto holder ltda", sent.lower())
+        pv.load_holder(None)
+
     def test_gate_refuses_a_name_or_a_cpf(self):
         for bad in ("maria", "quimby", "111.222.333-44", CPF):
             with self.assertRaises(pv.PrivacyError):

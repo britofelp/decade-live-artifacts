@@ -11,8 +11,13 @@ dates, document ids). Descriptor classes:
 A card descriptor with a single unknown word is treated as a brand and sent unless it looks like a name.
 "Looks like a name" = the public first-name/surname list below, or a word seen on a person row of this store
 (deny words, computed at run time, never written to code).
+Holder: customer_data.json is read at run time into memory only (load_holder); it is never stored, served or sent.
+Its name-like fields and ids become a denylist, and any match in a descriptor is replaced by "Holder" (mask_holder)
+before a decision key, a prompt, HTML or an analysis is built from it.
 """
 import hashlib
+import json
+import os
 import re
 import unicodedata
 
@@ -37,6 +42,7 @@ school books music tickets museum digital tecnologia informatica online digitais
 rende facil account inv giftcard internaltransfer internal transfer remunerada adesao previdencia certificado utilities
 aquisicao cotas fic rf fidc estruturado transferido mens mensalidade brasilprev recompra sobras dist prog eletropaulo pm sp
 receita federal estadual municipal detran ipva iptu inss fgts das darf dare gps tributos condominial associados
+holder
 """.split())
 # words that only describe a payment; the sole words kept from a person row
 PAYMENT_WORDS = set("""
@@ -82,6 +88,53 @@ FACILITATORS = {"pag", "mp", "pagseguro", "mercadopago", "picpay", "paypal", "su
 CPF_LIKE = re.compile(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}|\d{9,}")
 
 
+HOLDER = {"tokens": set(), "ids": set()}
+_HOLDER_NAME_FIELDS = {"civilName", "socialName", "brandName", "name", "employerName"}
+_HOLDER_ID_FIELDS = {"cpfNumber", "companiesCnpj", "companyCnpj", "cnpjCpf", "employerCnpjCpf", "number"}
+
+
+def load_holder(path):
+    """Build the holder denylist from customer_data.json, in memory only. A missing file leaves it empty."""
+    HOLDER["tokens"], HOLDER["ids"] = set(), set()
+    if not path or not os.path.exists(path):
+        return HOLDER
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+
+    def walk(x, field=None):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, k)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v, field)
+        elif isinstance(x, str) and field in _HOLDER_NAME_FIELDS:
+            HOLDER["tokens"].update(t for t in tokens(x) if len(t) > 2 and t not in SAFE)
+        elif isinstance(x, str) and field in _HOLDER_ID_FIELDS and len(digits(x)) in (11, 14):
+            HOLDER["ids"].add(digits(x))
+    walk(data)
+    return HOLDER
+
+
+def _holder_word(w):
+    if HOLDER["ids"] and any(i in digits(w) for i in HOLDER["ids"]):
+        return True
+    return any(t == p or (len(t) >= 4 and len(p) > len(t) and (p.startswith(t) or p.endswith(t)))
+               for p in re.findall(r"[a-z]+", fold(w)) for t in HOLDER["tokens"])
+
+
+def mask_holder(descriptor):
+    """Replace every holder name token or id in a descriptor by "Holder" (consecutive ones collapse)."""
+    if descriptor is None or not (HOLDER["tokens"] or HOLDER["ids"]):
+        return descriptor
+    out = []
+    for w in str(descriptor).split():
+        w = "Holder" if _holder_word(w) else w
+        if not (w == "Holder" and out and out[-1] == "Holder"):
+            out.append(w)
+    return " ".join(out)
+
+
 def fold(s):
     s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode("ascii").casefold()
     return re.sub(r"\bs\s*[./]?\s*a\b\.?", "sa", s)
@@ -115,7 +168,7 @@ def deny_words(conn):
     for d, i, p in conn.execute("SELECT descriptor, cp_id, cp_person FROM ledger_entries WHERE kind='account'"):
         if is_person_row("account", i, p):
             out.update(t for t in unknown_words(tokens(d)) if len(t) > 2)
-    return out
+    return out | HOLDER["tokens"]
 
 
 def looks_like_name(tok, deny):

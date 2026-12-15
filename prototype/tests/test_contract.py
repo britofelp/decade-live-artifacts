@@ -158,8 +158,31 @@ class WarmCheckCanFail(unittest.TestCase):
         self.assertEqual(before, after)
 
 
-class CustomerDataNeverOpened(unittest.TestCase):
-    def test_customer_data_file_is_never_read_or_served(self):
+class CustomerDataNeverServedStoredOrSent(unittest.TestCase):
+    def test_customer_data_is_never_served_stored_or_sent(self):
+        """The run reads it in memory to mask the holder; no output, store or call log holds any of its values."""
+        with tempfile.TemporaryDirectory() as d:
+            exp, runs = os.path.join(d, "exp"), os.path.join(d, "runs")
+            shutil.copytree(FIX, exp)
+            with open(os.path.join(exp, "customer_data.json"), "w", encoding="utf-8") as f:
+                json.dump({"identifications": {"data": [{"civilName": "SYNTHCUSTOMERSENTINEL",
+                                                         "documents": {"cpfNumber": "98765432100"}}]}}, f)
+            self.assertEqual(quiet_main(["--user", "9", "--export-dir", exp, "--runs-root", runs,
+                                         "--all-cuts"])[0], 0)
+            for root, _, files in os.walk(runs):
+                for name in files:
+                    with open(os.path.join(root, name), "rb") as f:
+                        body = f.read()
+                    self.assertNotIn(b"SYNTHCUSTOMERSENTINEL", body, name)
+                    self.assertNotIn(b"98765432100", body, name)
+                    self.assertNotIn(b"customer_data", body, name)
+            t = Transmitter(exp, "2026-01-31")
+            self.assertNotIn("customer_data", t.data)
+            for path in ("/open-banking/customers/v2/personal/identifications", "/customer_data", "/__mock/window"):
+                st, body, _ = t.handle("GET", path)
+                self.assertNotIn(b"SYNTHCUSTOMERSENTINEL", body or b"")
+
+    def test_mock_server_never_opens_customer_data(self):
         with tempfile.TemporaryDirectory() as d:
             for name in os.listdir(FIX):
                 shutil.copy(os.path.join(FIX, name), d)
