@@ -43,7 +43,8 @@ Files keep their names, so `git log --follow` works and the diff is only imports
 ### Files that are not in git
 | Today | New place |
 |---|---|
-| `runs/u<N>/store.sqlite` | `storage/main/u<N>.sqlite`, committed |
+| `runs/u<N>/store.sqlite` | `storage/main/u<N>.sqlite`, committed; only `rebuild.py` changes it |
+| the same, for normal runs | `storage/work/u<N>.sqlite`, ignored; copied from `storage/main/` when missing |
 | `runs/ui/u<N>/` | `storage/page/u<N>/`: Felipe's answers, views and chat |
 | `runs/model_budget.json` | `storage/model_budget.json`, with its `.lock` |
 | `runs/u<N>/mock_counters.json` | `storage/mock/u<N>.json`: the mock bank's call counters are its state |
@@ -106,7 +107,7 @@ Today's stores are 20.00 MB, so compacting (`VACUUM INTO`) saves under 1%: the s
 
 - Two small tool-state files and `.DS_Store` files sit inside `data/`. Delete them first and add the 15 files by name.
 - `.gitignore` has both `data/` and `*.json`. Both need an exception. Add `.gitattributes` with `*.sqlite binary`.
-- Export folder names contain `:`. Git cannot check them out on Windows. Moving them would change the mocked export, so the README should say macOS or Linux.
+- Export folder names contain `:`. Git cannot check them out on Windows. They stay as delivered; the README says Windows needs WSL.
 - This replaces part of D-006 and D-008. Felipe records the new decision before the commit. It covers a private repository only: once pushed, the files stay in its history.
 
 ## Order of commits
@@ -121,12 +122,12 @@ Every commit leaves the tests passing, except 2 and 3, which only make sense wit
 | 4 | Imports, `sys.path`, script roots, `pyproject.toml`, `.gitignore` exceptions for JSON, CI | same test count as before; the two-names test; baseline identical; `privacy_gate.py` still refuses a real value |
 | 5 | Benchmark imports and `frozen_code` | `lock.py` passes; `perfect` scores full marks; a fake model's scores equal the baseline |
 | 6 | Commands and paths in code strings, README, `CLAUDE.md`, `.claude/commands/` | search for `prototype/` finds only the rows marked "leave" |
-| 7 | `--storage` and `--outputs`, the new defaults, and `.gitignore` for the new folders | full run in an empty folder; then the files move (below) |
+| 7 | `--storage` and `--outputs`, the new defaults, `storage/work/` created from `storage/main/`, and `.gitignore` for the new folders | full run in an empty folder; a normal run leaves the hashes of `storage/main/` unchanged; then the files move (below) |
 | 8 | `analyses/` regenerated with `--model none` | differs from before only in paths; 0 calls; no "template" paragraph that was not there |
 | 9 | `schema.sql` | a new store's `sqlite_master` equals the old one; an old 13-column store still migrates |
 | 10 | Decision recorded; `data/openfinance/` | hashes equal the owner's files |
 | 11 | `storage/main/` | rows equal before compacting; hashes recorded |
-| 12 to 15 | Split `ui_data.py` and `ui.html`; type and format the remaining modules, one commit per area | baseline identical; browser check at 1280 and 390 px |
+| 12 to 15 | Split `ui_data.py` and `ui.html`, only at clear seams | baseline identical; browser check at 1280 and 390 px |
 | 16 | The last `unittest` files to pytest, then `Env` removed | old and new tests fail on the same deliberate breaks |
 | 17 | `docs/worklog/README.md` and links between documents | every relative link opens |
 
@@ -147,13 +148,14 @@ Every commit leaves the tests passing, except 2 and 3, which only make sense wit
 Until commit 7, `git revert` is enough. After it, rename `runs/` back as well. Nothing is deleted before Felipe confirms.
 
 ## Inconsistencies
-- The approved layout commits `storage/main/`, but running a month writes to it. One rebuild adds about 210 to 330 raw rows per person, so git shows a change after every run and each committed version adds about 3 MB to the history.
+- The approved layout commits `storage/main/`, but running a month would write to it. Resolved with `storage/work/` (below). Each rebuild still adds about 210 to 330 raw rows per person, and each committed version about 3 MB to the history.
 - A fresh clone has no `outputs/`. The reports there lose the cold-check and "held 3 cuts later" lines, which read `cold-check/` and `corrections-check/` (11 MB for U1 and 36 MB). The committed `analyses/` keep them.
 
-## Unresolved
-- Should normal runs write to the committed stores? Proposal: no. The committed files are a starting point, and the first run copies them to an ignored `storage/work/`. The approved layout would gain one folder.
-- Should `spikes/` be kept at all? Proposal: yes, in the working notes: rejected paths are a deliverable.
-- Is 12 to 16 worth doing before the deadline? Proposal: 0 to 11 first, then 17. Splitting and typing change nothing a reader of the case sees.
+## Settled on 2026-12-15
+- Normal runs work on `storage/work/`, which git ignores and which is created from `storage/main/` when missing. The committed databases change only through `rebuild.py`.
+- The export folders keep the names they were delivered with. Windows needs WSL to check them out.
+- Typing and formatting do not wait for the move: they are done module by module, as each module stops changing on other branches. Files are split only at clear seams, during the move.
+- `spikes/` is kept, in the working notes: rejected paths are a deliverable.
 
 ## Review log
 None yet.

@@ -85,6 +85,8 @@ data/openfinance/openfinance-2/...    (U2)
 data/openfinance/openfinance-3/...    (U3)
 ```
 
+The folder names contain `:`, as delivered, which Windows does not allow: use WSL there.
+
 **3. First run, then re-run.**
 
 ```sh
