@@ -179,7 +179,7 @@ def test_without_cases_it_is_off_and_says_what_is_missing(tmp_path):
 def test_without_a_model_it_is_refused(tmp_path):
     cases = Invented()
     off = explore.LiveTest(None, "none", threading.Lock(), str(tmp_path / "live"), cases)
-    assert "--model claude" in off.status()["why"]
+    assert off.status()["why"] == "live.off.model"
     for step in (lambda: off.estimate("c1", "ours"), lambda: off.run("x")):
         with pytest.raises(explore.Refused):
             step()
@@ -187,7 +187,7 @@ def test_without_a_model_it_is_refused(tmp_path):
 
 
 def test_the_cost_comes_first_and_one_estimate_allows_one_run(live):
-    with pytest.raises(explore.Refused, match="estimate first"):
+    with pytest.raises(explore.Refused, match="live.error.estimate"):
         live.run("guess")
     old = live.estimate("c1", "ours")["token"]
     made = live.estimate("c2", "ai_code")
@@ -202,7 +202,7 @@ def test_the_cost_comes_first_and_one_estimate_allows_one_run(live):
 
 @pytest.mark.parametrize("case, engine", [("c9", "ours"), ("c1", "mine"), ("import os", "ours")])
 def test_only_listed_cases_and_engines(live, case, engine):
-    with pytest.raises(explore.Refused, match="from the lists"):
+    with pytest.raises(explore.Refused, match="live.error.lists"):
         live.estimate(case, engine)
 
 
@@ -222,7 +222,7 @@ def test_a_second_run_is_refused_while_one_is_out(live):
     first.start()
     assert started.wait(10)
     token = live.estimate("c2", "ours")["token"]
-    with pytest.raises(explore.Refused, match="Wait"):
+    with pytest.raises(explore.Refused, match="live.error.busy"):
         live.run(token)
     go.set()
     first.join(10)
@@ -234,7 +234,7 @@ def test_a_second_run_is_refused_while_one_is_out(live):
 @pytest.mark.parametrize("client", [Limited(calls=9), Limited(cost=0.9)])
 def test_a_run_that_would_pass_the_shared_limit_is_refused(live, client):
     live.client = client
-    with pytest.raises(explore.Refused, match="shared limit"):
+    with pytest.raises(explore.Refused, match="live.error.limit"):
         live.estimate("c1", "ours")
 
 

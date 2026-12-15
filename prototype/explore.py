@@ -40,7 +40,7 @@ _saved: Callable[[str], Json] = engines.load  # typed here: engines.py has no an
 
 
 class Refused(Exception):
-    """Not done; the text says why, for the person."""
+    """Not done. str() is the key of the sentence that says why, in texts/."""
 
 
 # -------------------------------------------------- saved results
@@ -253,19 +253,23 @@ MONEY = (
     r"emprestim|investiment|rend\b|educac|escola|saude|farmacia|moradia|transporte|"
     r"uber|ifood|streaming|entrou|sairam|saiu\b|entraram|categoria|favorecid|"
     r"orcamento|divida|juros|spend|spent|income|expens|salary|rent\b|savings|"
-    r"groceries|meu\b|minha|meus\b|minhas|my\b"
+    r"groceries|meu\b|minha|meus\b|minhas|my\b|i (?:earn|receive|pay)|earn(?:ed|ings)?\b|"
+    r"pay\b|paid|payments?\b|bills?\b|cards?\b|subscription|money|balance|budget|debts?\b|"
+    r"loans?\b|tax(?:es)?\b|"
+    r"mortgage|bought|purchase|receiv|accounts?\b|invest(?:ed|ments?)|health|travel"
 )
 TOPICS: list[tuple[str, str]] = [  # section, words; the first section that matches wins
-    ("live-test", "ao vivo|testar|live test|rodar um teste|try it"),
+    ("live-test", "ao vivo|testar|live test|rodar um teste|try it|run a test"),
     ("limits", "limitac|limites?|limitations?|limits"),
     ("benchmark", "benchmark|gabarito|casos? de teste|test cases?|edge case|happy path"),
-    ("requests", "pedidos? (?:ao longo|depois|mant)|mantem|absor[bv]|flexib|requests?"),
-    ("breaks", "quebra|falha|onde erra|perdem?|breaks?|fails?|failures?"),
-    ("side-by-side", "lado a lado|side by side"),
+    ("requests", "pedidos?|mantem|absor[bv]|atendid|flexib|requests?"),
+    ("breaks", "quebra|falha|onde erra|perdem?|breaks?|fails?|failures?|loses?|weakness"),
+    ("side-by-side", "lado a lado|side[ -]by[ -]side"),
     (
         "scorecard",
         r"custos?\b|custam? (?:rodar|cada motor|a ia)|precos?|tokens?|chamadas?|costs?|estabil|"
-        "estavel|determinis|repetib|stab|reproduz|verificab|verificav|rastrea|rapid|latenc|placar|scorecard",
+        "estavel|determinis|repetib|stab|reproduz|verificab|verificav|rastrea|rapid|latenc|placar|"
+        r"scorecard|prices?\b|cheap|barat|expensive|verifiab|traceab|fast",
     ),
     (
         "engines",
@@ -273,12 +277,18 @@ TOPICS: list[tuple[str, str]] = [  # section, words; the first section that matc
         r"approach(?:es)?|trade-?offs?|arquitetura|compar\w*",
     ),
 ]
-EXPLORE = r"explor\w*|comparacao|entre regras e ia"
+EXPLORE = r"explor\w*|comparacao|entre regras e ia|between rules and ai"
 USE = (
     r"(?:quero |vou )?(?:usar|ver|abrir|entrar n)\w*(?: a| o| na| no)? (?:analise|produto|pagina)"
-    r"(?: como usuario| d[oae])?"
+    r"(?: como usuario| d[oae])?|"
+    r"(?:i want to |id like to |let me )?(?:use|see|open|try)(?: the| an?)? "
+    r"(?:analysis|product|page)"
+    r"(?: as an?| as| of| for)?(?: user)?"
 )
-HELLO = r"oi|ola|bom dia|boa tarde|boa noite|hi|hello|hey|ajuda|help"
+HELLO = (
+    r"oi|ola|bom dia|boa tarde|boa noite|ajuda|"
+    r"hi|hello|hey|good morning|good afternoon|good evening|help"
+)
 
 
 def fold(text: str) -> str:
@@ -299,20 +309,22 @@ def route(text: str) -> Json:
     ask: the text is itself a question for the product, to be asked there once a user is known."""
     t = fold(text)
     if not t or len(text) > 1000:
-        raise Refused("Escreva uma mensagem de até 1000 caracteres.")
+        raise Refused("route.length")
     who = re.search(r"\b(?:u|usuari[oa]s? |user )(\d{1,4})\b", t) or re.fullmatch(r"(\d{1,4})", t)
     user = int(who.group(1)) if who else None
     bare = re.sub(
         r"[^\w ]", "", re.sub(r"\b(?:u|usuari[oa]s? |user )?\d{1,4}\b", "", t) if who else t
     ).strip()
     money = re.search(r"\b(?:%s)" % MONEY, t)
-    topic = section(t)
+    # "How much did the rent cost" is about the rent, unlike "how much does each engine cost".
+    topic = section(re.sub(r"\bcosts?\b", "", t) if re.search(r"\bdid\b", t) else t)
     out: Json = {"to": "which", "section": None, "user": user, "ask": False}
     if (
         user
         and not bare
         or re.fullmatch(USE, bare)
-        or bare in ("usuario", "usar", "analise", "user")
+        or bare
+        in ("usuario", "usar", "analise", "user", "use", "analysis", "as a user", "como usuario")
     ):
         return dict(out, to="app")
     if money and not topic:
@@ -339,10 +351,10 @@ class Cases(Protocol):
         """Runs it and scores it. Code written by a model runs only through sandbox.run."""
 
 
-MISSING = [
-    "an adapter for each of the five engines: it has only fakes that test its scoring",
-    "calls and cost measured on those cases, for the estimate shown before running",
-    "the code that lists, estimates and runs a case for this page (Cases in explore.py)",
+MISSING = [  # keys in texts/, like every sentence below
+    "live.missing.adapters",
+    "live.missing.estimate",
+    "live.missing.code",
 ]
 
 
@@ -375,11 +387,11 @@ class LiveTest:
             "left": self.left(),
         }
         if self.cases is None:
-            why = "No engine can run on the benchmark's cases yet, so it is switched off."
-            first = ["the benchmark's cases and scoring, which are on another branch"]
+            why = "live.off.cases"
+            first = ["live.missing.branch"]
             return dict(base, why=why, missing=MISSING if os.path.isdir(BENCH) else first + MISSING)
         if self.client is None:
-            why = "The page was started without a model. Start it with --model claude to run one."
+            why = "live.off.model"
             return dict(base, why=why)
         return dict(base, on=True, why=None, cases=self.cases.listing())
 
@@ -392,10 +404,10 @@ class LiveTest:
     def estimate(self, case: str, engine: str) -> Json:
         cases = self._check()
         if case not in {c["id"] for c in cases.listing()} or engine not in engines.ENGINES:
-            raise Refused("Pick a case and an engine from the lists.")
+            raise Refused("live.error.lists")
         cost, left = cases.estimate(case, engine), self.left()
         if left and (cost["calls"] > left["calls"] or cost["cost_usd"] > left["cost_usd"]):
-            raise Refused("This would pass the shared limit of model calls, so it cannot run.")
+            raise Refused("live.error.limit")
         token = secrets.token_urlsafe(16)
         self.offered = {token: (case, engine)}  # only the newest estimate can be confirmed
         return {"token": token, "case": case, "engine": engine, "estimate": cost, "left": left}
@@ -405,10 +417,10 @@ class LiveTest:
         if not self.busy.acquire(
             blocking=False
         ):  # shared with the product's chat: one use of the model at a time
-            raise Refused("Another request is using the model. Wait for it to finish.")
+            raise Refused("live.error.busy")
         try:
             if token not in self.offered:
-                raise Refused("See the estimate first, then confirm it.")
+                raise Refused("live.error.estimate")
             case, engine = self.offered.pop(token)
             made = cases.run(case, engine, self.client)
             record: Json = {

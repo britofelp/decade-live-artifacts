@@ -56,7 +56,7 @@ def test_each_page_is_served_locked_down_and_asks_nothing_outside(ask, path):
     policy = headers["Content-Security-Policy"]
     assert "default-src 'none'" in policy and "connect-src 'self'" in policy
     nonce = re.search(r"script-src 'nonce-([^']+)'", policy).group(1)
-    assert "{{nonce}}" not in html and html.count('nonce="%s"' % nonce) >= 3
+    assert "{{nonce}}" not in html and html.count('nonce="%s"' % nonce) >= 4
     assert not [
         u for u in re.findall(r"[a-z]+://[^\s\"'`]+", html) if "www.w3.org/2000/svg" not in u
     ]
@@ -64,7 +64,8 @@ def test_each_page_is_served_locked_down_and_asks_nothing_outside(ask, path):
 
 
 @pytest.mark.parametrize(
-    "path, ctype", [("/page.css", "text/css"), ("/page.js", "text/javascript")]
+    "path, ctype",
+    [("/page.css", "text/css"), ("/page.js", "text/javascript"), ("/texts.js", "text/javascript")],
 )
 def test_shared_files_have_the_same_host_check(ask, path, ctype):
     status, _, headers = ask("GET", path)
@@ -109,7 +110,7 @@ def test_the_opening_and_the_exploration_work_with_no_database_and_make_none(ask
 
 def test_the_live_test_says_what_is_missing_when_off(ask):
     live = json.loads(ask("GET", "/api/explore")[1])["live"]
-    assert live["why"] and any("adapter" in m for m in live["missing"])
+    assert live["why"] and "live.missing.adapters" in live["missing"]
 
 
 def test_the_exploration_never_opens_a_store(ask, monkeypatch):
