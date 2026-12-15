@@ -397,7 +397,7 @@ class App:
         r["lang"] = lang
         if r.get("code") == "busy":
             raise ud.Refused(texts.say("busy.already"))
-        if r["status"] == "proposed" and "?" in text:
+        if r["status"] == "proposed" and "?" in text and r.get("kind") != "view":  # "can you make a view?" is no mistake
             r["asked"] = True
         with self.lock:
             store, v = self._view(n, cut)

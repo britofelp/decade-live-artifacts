@@ -1,0 +1,40 @@
+# Build increment 10: three bugs, day ranges, asking back, and what the chat can do
+- Phase: build
+- Date: 2026-12-15
+- Status: draft
+- Question / scope: Fix three faults the benchmark found, and let the conversation handle a range of days, ask what an unclear request means, turn an answer into a view, and say what it can do.
+- Depends on: D-003, D-004, D-006; `build/2026-12-15-increment-4-ui.md`, `build/2026-12-15-increment-6-benchmark.md`
+- Agents: executor (builder: code, tests, this doc); review rounds: none yet
+
+## Answer
+All of it works in views and questions, in both languages. The benchmark measured the version before this increment and has not been run again.
+
+## The three bugs
+- **A payment the bank rewords.** A corrected payment with no id that comes back under other words gets a question, yes or no, and stays unresolved until it is answered. With every such payee assumed corrected, over 39 user-months, this asks once. `docs/research/scripts/reworded_payments_check.py` prints it.
+- **Where a spread starts.** The preview now gives the month the first part really counts in. No part counts before the month of payment: that rule was kept, so a request for an earlier start still begins at the payment.
+- **A view that stopped by itself.** An end month that the request does not name is dropped.
+
+## How it works
+- **Days** (`prototype/dates.py`). Code reads the range from the words and the model's dates are ignored. A card purchase counts on the day it was made if the bank gives it, otherwise on the posting day; the answer says how many rows used each. A year that is not given is the latest one in the data, and the answer says so. Monthly totals still follow D-003, so a range can differ from a month. A saved view of fixed days changes only if rows for those days arrive late, and says when that happened.
+- **Asking back** (`prototype/asking.py`). The model says which payees, payments, categories or meanings a request fits. Code keeps those that exist and shows at most four and "something else". The choice binds the reply to the original request. There is no second question in a row.
+- **A view of the answer before** (`prototype/followup.py`). Code reads the stored plan of that answer; no model call. One-off payments use the answer's own rule (`prototype/oneoff.py`), worked out again at every cut, so that view can shrink.
+- **What the chat can do** (`prototype/helping.py`). The reply is built from the definitions requests are checked against. A test fails if an operation, filter or fact has no entry, and another runs every example. An example only fills the box.
+- **Refusals** carry none of the model's words, and say what to do next.
+
+| Answer | As a view |
+|---|---|
+| One-off payments, a category, a payee, a range of days, largest categories or payees, fixed and average costs, above average, subscriptions | The same rows |
+| Money with no explanation, or a question about both directions | What went out only |
+| Overview, changes | Nearest: spending by category |
+| Income minus spending | Nearest: spending by month |
+| Open installments | Nearest: what those payees were already paid |
+| Fees | Nearest: the whole taxes and fees category |
+
+## Checks
+- `prototype/tests/`: `test_dates.py`, `test_days.py`, `test_asking.py`, `test_followup.py`, `test_helping.py`, `test_reworded.py`, `test_previews.py`, and 24 turns in both languages in `chat_questions.py`.
+- 35 real Haiku calls on a throwaway copy of U1, each reply read. They showed four faults, now corrected: a journey given by its days was counted in one category only; a text gave the month for a range of days; an amount was written in the other language's format; and one payee with two means of payment was asked about twice.
+- `python3 docs/research/scripts/chat_questions_check.py --talk en` counts the calls of these turns; `--yes` makes them.
+
+## Limits
+- Not done: weekends, the share of one income, picking a payment by amount or date, matching a refund to its purchase, leaving something out of a sum.
+- The committed `analyses/u1.md` is older than a counting fix already merged, so a new U1 report differs from it. This increment does not change any of the three reports.

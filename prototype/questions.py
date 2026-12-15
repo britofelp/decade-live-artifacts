@@ -480,7 +480,7 @@ def settle(v, r):
     want = set(plan["facts"])
     if want <= corrections.WHOLE:
         narrow = set(p) & {"labels", "keys", "words", "mcc", "type", "min_cents", "max_cents"}
-        if want <= {"one_offs"}:
+        if "one_offs" in want and want <= {"one_offs", "instalments"}:  # the rows behind it are the payments it names
             plan.update(view={k: p[k] for k in ("title", "group_by", "measure")}, also=None, only_one_offs=True)
             plan["view"]["direction"] = "out"
         elif not want <= {"instalments"} or not narrow:

@@ -60,12 +60,14 @@ def test_the_view_of_the_one_off_payments_has_the_same_total_and_payments(chat):
     total = sum(v.series("one").values())
     for text in ("turn it into a view", "consegue montar uma visao pra isso?"):
         chat.app.clear(7)
-        ask(chat, SPORADIC, ["one_offs", "instalments"])
+        a = ask(chat, SPORADIC, ["one_offs", "instalments"])
+        assert a["rows"] == len(v.once)
         calls = len(chat.claude.bodies)
         m = chat.say(text)
         assert m["status"] == "proposed" and len(chat.claude.bodies) == calls, "no model call"
         assert m["block"]["total"] == total > 0 and m["rows_total"] == len(v.once)
         assert texts.t(m["lang"], "view.one_off") in m["text"]  # it can shrink
+        assert "asked" not in m  # a view was asked for, so it was no misreading
     chat.app.decide(7, m["id"], m["token"], True)
     b = chat.app.page(7, CUTS[4])["requests"]["views"][-1]
     assert b["total"] == total and texts.t("pt", "view.one_off") in b["notes"]

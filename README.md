@@ -199,6 +199,8 @@ How to read it:
 
 Sources: [increment 2](docs/build/2026-12-14-increment-2-judgment.md) (labels, cost, stability), [increment 3](docs/build/2026-12-14-increment-3-analyses.md) (report). The per-run records are in `runs/`, which is not committed.
 
+The benchmark measured the version before day ranges, asking back and the fixes of increment 10, and has not been run again (`docs/evaluation.md`).
+
 ## Corrections: what holds, what breaks
 
 Eight example corrections were chosen by a script, not by a person. Each was given at 2026-04-30 and checked three cuts later; all eight held. They are left out of the main numbers in the analyses, and an appendix shows what each one changes.

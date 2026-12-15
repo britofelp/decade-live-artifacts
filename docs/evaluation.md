@@ -7,6 +7,8 @@
 - Agents: executor (adapters, runs, this doc); the cases, answers and scoring are another agent's; review rounds: none yet
 
 ## What was measured
+The benchmark measured the version before day ranges, asking back and the fixes of increment 10, and has not been run again (`build/2026-12-15-increment-10-chat.md`).
+
 42 cases: 16 on the three provided users, 13 on months of three invented users, and 13 that ask for a change or a figure. The answers were written and locked before any engine ran. Plain code scores them; no model judges anything. There is no overall score.
 
 The invented months ran three times with each engine that uses a model, and everything else once. Both AI engines (`regenerate`, `ai_code`) used Haiku. They also ran the invented months once on Sonnet. `ours` and `resolve_once` use Haiku, and Sonnet where Haiku is unsure. The request cases of four engines ran twice, for the reasons given below. In all: 388 calls and US$2.63. Every case run finished, and no call timed out [data: runs/benchmark, runs/benchmark-replaced, runs/benchmark-second; script: docs/research/scripts/inc6_benchmark_tables.py].
