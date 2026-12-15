@@ -39,10 +39,13 @@ from urllib.parse import parse_qs, quote, urlencode, urlsplit
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import asking  # noqa: E402
 import chat  # noqa: E402
 import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import explore  # noqa: E402
+import followup  # noqa: E402
+import helping  # noqa: E402
 import live  # noqa: E402
 import privacy as pv  # noqa: E402
 import questions  # noqa: E402
@@ -333,7 +336,7 @@ class App:
         new = out["status"] == "refused" and self._with(u, cut, lambda s, v: ud.can_create(v, text))
         return dict(out, create=text if new else None)
 
-    def ask(self, u, cut, text, choices=(), ref=None):
+    def ask(self, u, cut, text, choices=(), ref=None, chosen=None):
         """One request in free text -> proposal, question or refusal. With ref it can only be about that question's payee."""
         if not self.asking.acquire(blocking=False):
             return {"status": "refused", "code": "busy", "reason": texts.say("busy.already")}
@@ -344,7 +347,13 @@ class App:
                 try:
                     cut, about = v.cut, ud.target(store, v, ref)[1] if ref else None
                     client = _Waiting(self, n) if self.client else None
-                    r = ud.propose(store, cut, text, client, choices, about, questions=not ref, turns=() if ref else chat.turns(store))
+                    if not (ref or choices or chosen):  # about this chat, or about the answer before it: no model call
+                        topic = helping.topic_of(text)
+                        r = helping.reply(v, topic) if topic else followup.reply(store, v, cut, text, chat.turns(store))
+                        if r:
+                            return r
+                    r = ud.propose(store, cut, text, client, choices, about, questions=not ref, turns=() if ref else chat.turns(store),
+                                   chosen=chosen, again=not ref and (bool(choices) or bool(chosen) or chat.just_asked(store)))
                     if r["status"] in ("question", "no_answer"):
                         again, v = self._view(n, cut)  # another request may have dropped it during the call
                         again.close()
@@ -353,6 +362,10 @@ class App:
                     store.close()
                 store, v = self._view(n, cut)  # another request may have dropped the view during the call
                 try:
+                    if r["status"] == "unclear":
+                        return asking.question(v, r)
+                    if r["status"] == "help":
+                        return helping.reply(v, r["topic"], r["id"])
                     return ud.reply_json(v, r, store)
                 finally:
                     store.close()
@@ -362,27 +375,32 @@ class App:
     def chat(self, u, cut, text, after=None, choice=None):
         """One message of the conversation, stored with its reply. after, choice: the answer to a "which one?"; that
         request goes on where it stopped, about the month it was typed in. -> the conversation"""
-        choices, n = [], self._user(u)
+        choices, n, chosen = [], self._user(u), None
         if after is not None:
             cut, text, choices, offered = self._with(u, cut, lambda s, v: chat.waiting(s, after))
             if choice not in offered:
                 raise ud.Refused(texts.say("which.pick"))
             choices = choices + [choice]
+            chosen = self._with(u, cut, lambda s, v: chat.picked(s, after, choice))
         text = " ".join(str(text or "").split())
         if not text:
             raise ud.Refused(texts.say("chat.empty"))
         if len(text) > 1000:
             raise ud.Refused(texts.say("chat.too_long"))
-        cut, lang = self._with(u, cut, lambda s, v: v.cut), texts.language_of(text) or texts.now()
+        cut, lang = self._with(u, cut, lambda s, v: v.cut), texts.language_of(text) or helping.tongue(text) or texts.now()
         with texts.use(lang):  # the reply is in the language of the message, whatever the page is in
             try:
-                r = self.ask(u, cut, text, choices)
+                if choice == asking.OTHER:  # they say it again in their own words, and are not asked a second time
+                    r = {"status": "no_answer", "reason": texts.say("unclear.other"), "reworded": True}
+                else:
+                    r = self.ask(u, cut, text, [c for c in choices if not c.startswith("=")], chosen=chosen)
             except ud.Refused as e:
                 r = {"status": "refused", "reason": str(e)}
+            r = self._with(u, cut, lambda s, v: helping.after_refusal(v, r))  # and what can be done next
         r["lang"] = lang
         if r.get("code") == "busy":
             raise ud.Refused(texts.say("busy.already"))
-        if r["status"] == "proposed" and "?" in text:
+        if r["status"] == "proposed" and "?" in text and r.get("kind") != "view":  # "can you make a view?" is no mistake
             r["asked"] = True
         with self.lock:
             store, v = self._view(n, cut)

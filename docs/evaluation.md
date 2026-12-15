@@ -11,7 +11,7 @@
 
 The invented months ran three times with each engine that uses a model, and everything else once. Both AI engines (`regenerate`, `ai_code`) used Haiku. They also ran the invented months once on Sonnet. `ours` and `resolve_once` use Haiku, and Sonnet where Haiku is unsure. The request cases of four engines ran twice, for the reasons given below. In all: 388 calls and US$2.63. Every case run finished, and no call timed out [data: benchmark/results/main, sonnet, replaced, second; script: docs/research/scripts/inc6_benchmark_tables.py].
 
-**The version measured.** These results are of our engine before three faults they showed were corrected (`921dea1`, on `build/increment-10-bugs`), and before it could take a range of days or ask back. The benchmark has not been run again, so nothing here says what those changes are worth.
+**The version measured.** These results are of an earlier version of our engine. The three bugs they showed are fixed (`921dea1`), and two features were added after the measurement: ranges of days, and asking back when a request is unclear (`build/2026-12-15-increment-10-chat.md`). The benchmark has not been run again, so nothing here says what those changes are worth.
 
 **In short**
 - **Requests: ours loses.** It carried out 7 of 17, and 8 after its name lookup was corrected. Code written by the model carried out 12, and the model redoing everything 10.

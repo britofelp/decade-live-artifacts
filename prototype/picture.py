@@ -277,12 +277,18 @@ def one_offs(v: ud.View, label: Label) -> Block:
         row = {"name": name, "month": m, "value": brl(c), "category": label(e["label"])}
         known["largest"].append(dict(row, **purpose(e["label"])))
         show.append((say("fact.one_off", name=name, month=ud.month_pt(m)), ud.brl_pt(c)))
-    line = say("said.no_one_off", rule=rule)
+    line = say("said.no_one_off")
     if top:
-        line = many(
+        said = []
+        for c, m, e in top[:TOP]:
+            key = "said.one_off_item" + (".open" if e["label"] in ud.OPEN else "")
+            name = ud.name_pt(e["name"], e["dkey"])
+            said.append(say(key, name=name, month=ud.month_pt(m), value=ud.brl_pt(c)))
+        many_more = "said.one_offs_top" if len(top) > TOP else "said.one_offs_all"
+        line = many(many_more, len(said), list="; ".join(said)) + " "
+        line += many(
             "said.one_offs",
             len(top),
-            rule=rule,
             total=ud.brl_pt(total),
             rest=ud.brl_pt(without),
         )
@@ -340,18 +346,28 @@ def recurring(v: ud.View, label: Label) -> Block:
     return Block(dated(known, v.window), line, [brl(r["total"])], show)
 
 
+def rises(v: ud.View) -> list[tuple[str, int, int]]:
+    """(category, last complete month, average before) of spending well above its average."""
+    return [
+        (lab, now, avg)
+        for _, d, lab, now, avg in changes_by_category(v)
+        if d == "out" and lab not in ud.OPEN and avg > 0
+        if now - avg >= AT_LEAST and 100 * now >= (100 + ABOVE) * avg
+    ]
+
+
+def rose(v: ud.View) -> list[str]:
+    """Those categories, or none if there are too few months to tell."""
+    return sorted(x[0] for x in rises(v)) if len(v.earlier) >= ud.ENOUGH else []
+
+
 def above_average(v: ud.View, label: Label) -> Block:
     """Spending categories well above their own average in the last complete month."""
     month = ud.month_pt(v.ref_month)
     if len(v.earlier) < ud.ENOUGH:
         known = {"withheld": "too few complete months", "needs_months": ud.ENOUGH}
         return Block(known, say("said.few_months"), [])
-    up = [
-        (lab, now, avg)
-        for _, d, lab, now, avg in changes_by_category(v)
-        if d == "out" and lab not in ud.OPEN and avg > 0
-        if now - avg >= AT_LEAST and 100 * now >= (100 + ABOVE) * avg
-    ]
+    up = rises(v)
     known = {
         "month": v.ref_month,
         "averages_cover": covers(v.earlier),

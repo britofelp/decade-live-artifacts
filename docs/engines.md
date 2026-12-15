@@ -4,7 +4,7 @@ For a reviewer. We built five engines for the same job: take a month of bank dat
 
 **Where the numbers come from.** Every figure is from [evaluation.md](evaluation.md), in the section named in brackets. It is our own benchmark: 42 cases whose answers were locked before any engine ran, including 17 requests. We built all five engines; another agent wrote the cases and the scoring.
 
-**The benchmark is older than two features.** It measured the version before requests could cover a range of days and before ours could ask back when a request is unclear. It has not been run again, so nothing here shows whether they help.
+**The benchmark is older than the code.** The three bugs it found in ours are fixed, and two features were added after the measurement: a request can cover a range of days, and ours can ask back when a request is unclear. It has not been run again, so nothing here shows whether any of this helps.
 
 | | `rules_only` | `resolve_once` | `ours` | `ai_code` | `regenerate` |
 |---|---|---|---|---|---|
@@ -30,7 +30,7 @@ For a reviewer. We built five engines for the same job: take a month of bank dat
 - **Good at:** categories. It had the highest share of rows right, 95.3%, level with ours because they share that part. [Categories]
 - **Bad at:** anything beyond a relabel. It refused 13 of 17 requests that could be done, then 12. [Requests]
 - **A new month:** US$0.0007, about 2 seconds. [Cost and time]
-- **Choose it when** the categories are fixed and nobody asks for more. It is simpler than ours and just as good at that.
+- **Choose it when** the categories are fixed and nobody asks for more. It is simpler than ours and as good at that.
 
 ## 3. Ours (`ours`)
 **How it works.** It labels like `resolve_once`, then turns a request into one of a few typed operations that code carries out. Each decision and each request is a stored record that code applies every month.
@@ -41,7 +41,7 @@ For a reviewer. We built five engines for the same job: take a month of bank dat
 - **Choose it when** people rely on the figures, correct them, and ask where they came from.
 
 ## 4. AI writes the code (`ai_code`)
-**How it works.** AI sees a sample of rows and writes one program that labels and adds up. The program runs every month without AI, and a request means asking AI for a new version.
+**How it works.** AI sees a sample of rows and writes one script that labels and adds up. The script runs every month without AI, and a request means asking AI for a new version.
 
 - **Good at:** requests. It did 12 of 17, said "done" wrongly on none, and all 21 later checks held. Its sums were all right. [Requests; Sums]
 - **Bad at:** labels, a little: 91.7% of rows right, against 94.8% for ours, with 7.6% left open that the data settles. Its totals do not open into rows with a reason. [Categories; Sums]
@@ -77,8 +77,8 @@ On this benchmark's requests, it is the better engine. It did 12 of 17 against o
 
 Our reasons for not choosing it are about what surrounds the answer. They are judgments, not results:
 
-- **Checking it means reading code.** With ours, a person sees "this payee is rent, you said so in April". With a program, the reason is somewhere inside it. The benchmark did not test whether a trace could be added; its answers simply do not carry one. [Sums]
-- **A request replaces the whole program.** Ours adds one record and leaves the rest alone. The new program could change something nobody asked about, so each version needs a full comparison with the last.
+- **Checking it means reading code.** With ours, a person sees "this payee is rent, you said so in April". With a script, the reason is somewhere inside it. The benchmark did not test whether a trace could be added; its answers simply do not carry one. [Sums]
+- **A request replaces the whole script.** Ours adds one record and leaves the others alone. The new script could change something nobody asked about, so each version needs a full comparison with the last.
 - **It is code nobody wrote, running on bank data.** For this comparison it ran in a restricted process ([sandbox.py](../prototype/sandbox.py)), which is not a full security boundary. A product would need one.
 
 The gap is large enough to act on. The next thing we would try is both together: keep our stored labels and records, and when no operation fits, let the model write one small read-only function for that request. The person would see its result and its rows before saving it. **This is not built or tested.**

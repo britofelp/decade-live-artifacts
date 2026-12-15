@@ -138,7 +138,7 @@ Other corrections:
 
 Each also needs `--user` and `--cut` (the latest month run). Ledger keys come from `--trace`. Run the month again to apply the correction.
 
-A fifth kind, `view`, is a table you ask for, such as "spending on restaurants by month". It has a filter, a grouping and a measure, is recomputed every month, and never changes a total. It is proposed only from plain language, on the page or with the command below.
+A fifth kind, `view`, is a table you ask for, such as "spending on groceries by month". It has a filter, a grouping and a measure, is recomputed every month, and never changes a total. It is proposed only from plain language, on the page or with the command below.
 
 In plain language, with a model: `--correct-text "<your words>" --model claude` prints a proposed correction, and `--confirm <id>` stores it.
 
@@ -198,6 +198,8 @@ How to read it:
 - **Warm checks on all three users used a fake model** that counts calls: one in the first run, none in the second. The check with Claude, on U1, had nothing new to ask.
 
 Sources: [increment 2](docs/build/2026-12-14-increment-2-judgment.md) (labels, cost, stability), [increment 3](docs/build/2026-12-14-increment-3-analyses.md) (report). The per-run records are in `runs/`, which is not committed.
+
+The benchmark measured an earlier version. The three bugs it found are fixed, and two features came after it: ranges of days, and asking back. It has not been run again (`docs/evaluation.md`).
 
 ## Corrections: what holds, what breaks
 

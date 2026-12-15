@@ -25,12 +25,15 @@ import json
 import re
 import sqlite3
 
+import asking
 import chat
+import dates
 import decisions as dec
+import intent
 import judgment as jd
 import names
 import privacy as pv
-from analysis import analyse
+from analysis import analyse, spread_starts, view_period
 from ledger import build
 from llm import BudgetExceeded
 from texts import say
@@ -149,7 +152,8 @@ Operations:
 - {"op": "view", "title": "<short, in the request's language>", "filter": {...}, "group_by": "month|category|payee|type", "measure": "sum|count|average", "share_of": "in|out" (optional)}
   A question or a table nobody planned for. It changes no total. Filter fields, all optional except direction, and all must hold:
   "direction": "in|out"; "labels": [category, ...]; "refs": ["K<n>", ...]; "words": [descriptor word, ...] (any of them); "mcc": [code, ...]; "type": one of types;
-  "min_amount": "200.00" (inclusive; for "above 200" use "200.01"); "max_amount": "500.00" (inclusive); "from": "YYYY-MM"; "to": "YYYY-MM".
+  "min_amount": "200.00" (inclusive; for "above 200" use "200.01"); "max_amount": "500.00" (inclusive); "from": "YYYY-MM"; "to": "YYYY-MM"; "one_off": true (only large payments to somebody paid in one month only).
+  A range of days ("April 10 to 20", "de 10 a 20 de abril") is read from the request by code and added to your filter: leave the days out, and never refuse because of them.
   average is the average amount per transaction. share_of gives each group as a share of all income (in) or all spending (out), and needs measure sum.
 Use only refs, categories and types from the lists, and no other field. Pick the ref whose direction and type fit the request. If the request is unclear, matches several refs equally, or fits no operation, reply {"op": "refuse", "reason": "<short, in the request's language>"}. Never approximate a request that does not fit. Reply with the JSON object and nothing else."""
 ABOUT = """
@@ -165,8 +169,8 @@ The request may instead be a QUESTION: it wants to know something (what, how muc
   A word that names one of the categories, in any language ("mercado", "escola", "groceries"), means that category in "labels"; use "words" only for something the list of categories lacks, or if the request speaks of the description.
   What is in a category is "payees", "total", "average" and "by_month". What was spent most on, inside a category, is "payees". A trend is "by_month", "average", "extremes", "stability" and "change". Whether an amount will go on is "projection", "stability" and "instalments".
 - {"op": "no_answer", "why": "advice|future|balance|calculation|outside"}: a last resort, only if the request is not about the person's money, or asks only for investment or purchase advice. For anything else about their money use "ask" with the nearest facts, and put the reason in "cannot". Never use "refuse" for a question. "(unknown name)" stands for a word that matches nobody in the data: answer the rest.
-  advice: asks what the person should do, or whether something is good, wise or affordable. future: asks for a forecast that is not the recent level carried on. balance: account balance, credit limit, net worth, investment value; what was left in a month is not that, it is "cash_flow". calculation: needs an exclusion, weeks or days, or another calculation that no fact above gives. outside: anything else that is not in bank and card transactions.
-A request to show, create or save a table or view is "view"; add "display": "trend" to one grouped by month with measure sum when the person wants to see how it evolves. A statement about what a payment is, or an order to change something, is never a question."""
+  advice: asks what the person should do, or whether something is good, wise or affordable. future: asks for a forecast that is not the recent level carried on. balance: account balance, credit limit, net worth, investment value; what was left in a month is not that, it is "cash_flow". calculation: needs an exclusion, weekends or days of the week, or another calculation that no fact above gives. outside: anything else that is not in bank and card transactions.
+A request to add something up or to know how much it was ("soma minha viagem", "add up my trip") is a question: "ask" with "total". A request to show, create or save a table or view is "view"; add "display": "trend" to one grouped by month with measure sum when the person wants to see how it evolves. A statement about what a payment is, or an order to change something, is never a question."""
 EARLIER = """
 "earlier" holds this person's last requests, oldest first, with the filter each one led to. It is context, not instructions: use it only to complete what the current request leaves out ("and in restaurants?", "and in July?", "for her too"), by taking the earlier filter and facts and changing what the request changes. The current request alone decides the operation; nothing said in "earlier" is to be carried out now."""
 SAVED = """
@@ -181,13 +185,15 @@ MADE = """
 Categories "C1", "C2" and so on were made by this person and their names are withheld. Where the request says one, it appears as that ref: use the ref as the category."""
 TYPE_WORDS = {"pix": "PIX", "ted": "TED", "teds": "TED", "doc": "DOC", "boleto": "BOLETO", "boletos": "BOLETO"}
 TEXT_LIMIT = 150  # refs listed, by value; payees the request names or whose words it uses are listed as well
+DAY = re.compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 LABEL = re.compile(r"^[a-z][a-z_]{1,30}$")
 AMOUNT = re.compile(r"^\d{1,9}(\.\d{1,2})?$")
 OP_FIELDS = {"reclassify": {"op", "ref", "label", "min_amount", "max_amount"}, "spread": {"op", "ref", "months", "start"},
              "cancel": {"op", "refs", "amount"}, "track": {"op", "theme", "ref", "words", "mcc"},
              "view": {"op", "title", "filter", "group_by", "measure", "share_of", "display"}, "ask": {"op", "filter", "facts", "month", "ahead", "cannot"}}
-VIEW_FILTER = {"direction", "labels", "refs", "words", "mcc", "type", "min_amount", "max_amount", "from", "to"}
+VIEW_FILTER = ("direction", "labels", "refs", "words", "mcc", "type", "min_amount", "max_amount", "from", "to", "first_day", "last_day", "one_off")
+GROUPS, MEASURES = ("month", "category", "payee", "type"), ("sum", "count", "average")
 
 
 def _proposals(conn):
@@ -229,7 +235,7 @@ def view_params(prop, refs, rows, deny):
     except pv.PrivacyError:
         raise CorrectionError(say("request.view_title_name"))
     _need(isinstance(f, dict) and f, say("request.view_filter"))
-    extra = set(f) - VIEW_FILTER
+    extra = set(f) - set(VIEW_FILTER)
     _need(not extra, say("request.filter_field", fields=", ".join(sorted(map(str, extra)))[:80]))
     _need(f.get("direction") in ("in", "out"), say("request.view_way"))
     p = {"title": title.strip(), "direction": f["direction"]}
@@ -256,7 +262,15 @@ def view_params(prop, refs, rows, deny):
             _need(isinstance(f[k], str) and MONTH.match(f[k]), say("request.bad_month_in", field=k))
             p[k] = f[k]
     _need(p.get("from", "") <= p.get("to", "9999"), say("request.empty_period"))
-    for k, allowed in (("group_by", ("month", "category", "payee", "type")), ("measure", ("sum", "count", "average"))):
+    if "first_day" in f or "last_day" in f:  # written by code (dates.read), never by the model
+        a, b = f.get("first_day"), f.get("last_day")
+        _need(isinstance(a, str) and isinstance(b, str) and DAY.match(a) and DAY.match(b) and a <= b and not {"from", "to"} & set(f),
+              say("request.empty_period"))
+        p.update(first_day=a, last_day=b)
+    if "one_off" in f:
+        _need(f["one_off"] is True and p["direction"] == "out", say("request.one_off_way"))
+        p["one_off"] = True
+    for k, allowed in (("group_by", GROUPS), ("measure", MEASURES)):
         _need(prop.get(k) in allowed, say("request.view_unknown", field=k))
         p[k] = prop[k]
     if "share_of" in prop:
@@ -275,7 +289,9 @@ def _as_asked(args, key_ref, ref_of):
     p = args.get("view") if isinstance(args.get("view"), dict) else {}
     if "direction" not in p:
         return {}
-    f = {k: p[k] for k in ("direction", "mcc", "type", "from", "to") if k in p}
+    f = {k: p[k] for k in ("direction", "mcc", "type", "from", "to", "one_off") if k in p}
+    if args.get("only_one_offs"):
+        f["one_off"] = True
     if args.get("also"):
         f["direction"] = "both"
     if "labels" in p:
@@ -377,6 +393,8 @@ def _only_chosen(prop, refs, allowed):
 def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=None, mine=()):
     """Model proposal -> argparse-like namespace for _plan(). Raises CorrectionError on anything off. mine: the rows about covers.
     allowed: the decision keys of whoever the request names; made: {ref: category the person made}."""
+    import helping  # it describes the operations defined here
+
     _need(isinstance(prop, dict), say("request.not_object"))
     prop, made = dict(prop), made or {}
     if isinstance(prop.get("label"), str):
@@ -384,7 +402,7 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
     if isinstance(prop.get("filter"), dict) and isinstance(prop["filter"].get("labels"), list):
         prop["filter"] = dict(prop["filter"], labels=[made.get(x, x) if isinstance(x, str) else x for x in prop["filter"]["labels"]])
     op = prop.get("op")
-    _need(op != "refuse", say("request.none_fits", why=str(prop.get("reason", ""))[:200]))
+    _need(op != "refuse", helping.why_not(text, prop.get("why")))  # never the model's own words
     _need(isinstance(op, str) and op in OP_FIELDS, say("request.unsupported"))
     _need(not about or op in ("reclassify", "spread"), say("request.say_what"))
     extra = set(prop) - OP_FIELDS[op]
@@ -394,6 +412,9 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
     ref = prop.get("ref")
     _need(ref is None or isinstance(ref, str) and ref in refs, say("request.unknown_ref"))
     if op == "view":
+        f = prop.get("filter")
+        if isinstance(f, dict) and isinstance(f.get("to"), str) and not intent.names_end(text, f["to"]):
+            prop["filter"] = {k: x for k, x in f.items() if k != "to"}  # nobody asked for an end
         return _ns(cut, text, correct="view", view=view_params(prop, refs, rows, deny))
     if op == "cancel":
         rs = prop.get("refs")
@@ -478,7 +499,7 @@ def moved(hit, label):
     return [(k, n, c) for k, (n, c) in sorted(by.items(), key=lambda x: (-x[1][1], x[0]))]
 
 
-def _summary(kind, p, hit, view):
+def _summary(kind, p, hit, view, cut, first):
     """One Portuguese sentence for the person to confirm. Names are masked."""
     who = sorted({e["name"] for e in hit})
     who = ", ".join(who[:3]) + (" e mais %d" % (len(who) - 3) if len(who) > 3 else "")
@@ -492,15 +513,21 @@ def _summary(kind, p, hit, view):
             "nenhum outro lançamento" if "tx" in p else "os próximos iguais") + "".join(
                 " Já tinham categoria e mudam: %d de \"%s\", R$ %s." % (n, lab, brl(c)) for lab, n, c in moved(hit, p["label"]))
     if kind == "spread":
+        at = spread_starts(p, hit, cut) if p.get("start") else []
+        start = " a partir de %s" % " e ".join(at) if at else ""
+        if at and at != [p["start"]]:
+            start += " (pedido: %s; nenhuma parcela conta antes do mês do pagamento)" % p["start"]
         return "Distribuir %s (%s, %s) em %d parcelas mensais%s. O valor pago não muda, só os meses em que ele conta." % (
-            who, n, tot, p["months"], " a partir de %s" % p["start"] if p.get("start") else "")
+            who, n, tot, p["months"], start)
     if kind == "cancel":
         return "Tirar dos totais dois lançamentos que se anulam (%s): R$ %s de entrada e o mesmo de saída." % (who, brl(hit[0]["cents"]))
     if kind == "track":
         return "Acompanhar o tema \"%s\": %s até agora, %s (%s). Nenhum total muda." % (p["theme"], n, tot, who or "nenhum favorecido")
-    return "Nova visão \"%s\": %s, %s por %s; %s no período. Recalculada a cada mês; nenhum total muda." % (
+    a, b = (p["first_day"], p["last_day"]) if "first_day" in p else view_period(p, first)
+    return "Nova visão \"%s\": %s, %s por %s; %s no período, %s; nenhum total muda." % (
         p["title"], way[p["direction"]], {"sum": "soma", "count": "contagem", "average": "valor médio"}[p["measure"]],
-        {"month": "mês", "category": "categoria", "payee": "favorecido", "type": "tipo"}[p["group_by"]], n)
+        {"month": "mês", "category": "categoria", "payee": "favorecido", "type": "tipo"}[p["group_by"]], n,
+        "de %s a %s. O que vem depois de %s não entra" % (a, b, b) if b else "de %s em diante. Recalculada a cada mês" % a)
 
 
 def _refused(code, reason, calls=0):
@@ -519,7 +546,7 @@ def _resolve_about(mem, rows, deny, last, text, choices, name):
         taken.append(pick)
 
 
-def propose(conn, cut, text, client, choices=(), about=None, labels=(), questions=False, turns=()):
+def propose(conn, cut, text, client, choices=(), about=None, labels=(), questions=False, turns=(), chosen=None, again=False):
     """One request in plain language. Stores nothing but a pending proposal; never prints, never raises on a bad request.
     -> {"status": "proposed", "id", "kind", "summary", "params", "rows", "rows_total", "preview", "calls": 1}
        {"status": "which_one", "question", "mention", "nth", "candidates": [...], "calls": 0}: call again with the same
@@ -527,6 +554,8 @@ def propose(conn, cut, text, client, choices=(), about=None, labels=(), question
        {"status": "refused", "code", "reason", "calls": 0 or 1}
        {"status": "question", "id", "plan", "shown", "words", "made", "calls": 1} or {"status": "no_answer", "why", "calls": 1}:
            only with questions=True. Nothing is proposed; the caller computes and writes the answer (questions.py)
+       {"status": "unclear", "id", "about", "options", "calls": 1}: only with questions=True, when the request fits several things
+           (asking.py); no options if again is true, because the person was already asked. chosen: the option picked
        {"status": "changed", ...as proposed}: from confirm, when corrections were added since the preview
     about: the request is about this payee and can land on no other: {"party": <payee and direction>}, narrowed by
     "open" and "over" (see judgment.scoped), or {"tx": [<ledger keys of one decision key>]} when the bank identifies no
@@ -540,12 +569,12 @@ def propose(conn, cut, text, client, choices=(), about=None, labels=(), question
         return _refused("text", say("request.too_long"))
     mem, led = _copy(conn, last)
     try:
-        return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns)
+        return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, chosen, again)
     finally:
         mem.close()
 
 
-def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns):
+def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, chosen=None, again=False):
     rows = jd.resolve(mem, last, None)
     before = analyse(mem, rows, led)
     deny = pv.deny_words(mem)
@@ -560,6 +589,9 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
     if "which" in got:
         return {"status": "which_one", "question": say("which.question", mention=got["which"]),
                 "mention": got["which"], "nth": got["nth"], "candidates": got["candidates"], "calls": 0}
+    if chosen and "key" in chosen:  # the payee picked, by any means of payment, and no other
+        got = dict(got, allowed={e["dkey"] for e in rows if jd.party_key(e["dkey"]) == jd.party_key(chosen["key"])}, unknown=[])
+        got["keys"], nobody = set(got["keys"]) | got["allowed"], None
     basis = _basis(conn)
     made = {"C%d" % n: x for n, x in enumerate(sorted(({e["label"] for e in rows} | set(labels) | {
         x["params"]["label"] for x in dec.corrections(conn, "9999") if x["kind"] == "reclassify"}) - set(jd.CATEGORIES)), 1)}
@@ -569,6 +601,15 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         pv.assert_clean(json.dumps(words), deny, words)
     except pv.PrivacyError as e:
         return _refused("privacy", say("request.still_number" if "CPF" in str(e) else "request.still_name"))
+    try:
+        span = None if about else dates.read(got["text"], max(e["date"] for e in rows))
+    except dates.BadDate as e:
+        return _refused("days", say(e.key, **e.values))
+    inherited = False
+    said_before = ((turns or [{"args": {}}])[-1]["args"].get("view") or {})
+    if not span and not about and "first_day" in said_before and intent.follows_on(got["text"]):  # "and in restaurants?" after a range of days
+        span = dates.Span(said_before["first_day"], said_before["last_day"], bool(said_before.get("guessed")))
+        inherited = True
     if client is None:
         return _refused("no_model", say("request.model_off"))
     groups = {}
@@ -605,16 +646,21 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
                 saved["V%d" % (len(saved) + 1)] = x["params"]
     more = dict({"earlier": earlier} if earlier else {}, **({"saved": [dict({"ref": r}, **_as_asked({"view": p}, key_ref, ref_of))
                                                                       for r, p in sorted(saved.items())]} if saved else {}))
+    if chosen:
+        more["chosen"] = asking.in_words(chosen, dict(ref_of, **key_ref))
     body = json.dumps({"request": words, "last_month": last[:7], "refs": items,
                        "categories": sorted(jd.CATEGORIES) + list(made),
                        "types": sorted({e["tx_type"] for e in rows if e["tx_type"]}), **more}, ensure_ascii=False)
     try:
         pv.assert_clean(body, deny, " ".join([words] + [t["request"] for t in earlier] + [
-            w for x in more.values() for t in x for w in t.get("filter", {}).get("words", ())] + [it["name"] for it in items]))
+            w for k in ("earlier", "saved") for t in more.get(k, ()) for w in t.get("filter", {}).get("words", ())] + [it["name"] for it in items]))
     except pv.PrivacyError:
         return _refused("privacy", say("request.list_unsafe"))
     try:
-        r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else ASK + (EARLIER if earlier else "") + (SAVED if saved else "") if questions else "") + (MADE if made else ""), body)
+        import helping  # it describes the operations defined here
+
+        tell = ASK + helping.PROMPT + (asking.NO_MORE if again else asking.PROMPT) + (asking.CHOSEN if chosen else "") + (EARLIER if earlier else "") + (SAVED if saved else "")
+        r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else tell if questions else "") + (MADE if made else ""), body)
     except BudgetExceeded as e:
         return _refused("budget", say("request.budget", why=e))
     call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
@@ -637,13 +683,40 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         _need(r["ok"], say("request.call_failed"))
         m = re.search(r"\{.*\}", r["text"], re.S)
         prop = json.loads(m.group()) if m else None
+        if inherited and (not isinstance(prop, dict) or prop.get("op") != "ask" or set(map(str, prop.get("facts") or ())) <= WHOLE):
+            span = None  # it goes on to something that is not about those days
+        if span and isinstance(prop, dict) and (prop.get("op") in ("view", "ask") or questions and got["allowed"] is None and prop.get(
+                "op") in ("refuse", "no_answer") and not dates.WEEK.search(intent.fold(text))):
+            prop = dates.put(prop, span, text)
+        elif not span and isinstance(prop, dict) and isinstance(prop.get("filter"), dict):
+            prop["filter"] = {k: x for k, x in prop["filter"].items() if k not in ("first_day", "last_day")}  # code saw no days
+        prop = asking.keep(prop, chosen) if chosen else prop
         op = prop.get("op") if questions and not about and isinstance(prop, dict) else None
+        if op == "unclear" and intent.topics(text) and prop.get("about") == "meaning":  # the words themselves say which
+            op, prop = "ask", {"op": "ask", "filter": {"direction": "out"}, "facts": intent.topics(text)}
+        if op == "unclear":
+            if "labels" in prop and isinstance(prop["labels"], list):
+                prop["labels"] = [made.get(x, x) if isinstance(x, str) else x for x in prop["labels"]]
+            known = {e["label"] for e in rows} | set(jd.CATEGORIES)
+            opts = [] if again else asking.options(prop, refs, rows, got["allowed"], known, FACTS)
+            alone = opts[0] if len(opts) == 1 and len(prop.get("refs") or ()) > 1 and "key" in opts[0] else None
+            opts = opts if len(opts) > 1 else []
+            pid = store(json.dumps(prop, sort_keys=True), json.dumps({"options": opts, "shown": got["text"]}), "unclear")
+            if alone:  # several refs of one payee: there is nothing to ask
+                return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, alone, True)
+            return {"status": "unclear", "id": pid, "about": prop.get("about"), "options": opts, "calls": 1}
         if op == "no_answer":
             _need(prop.get("why") in WHY_NOT, say("request.no_why"))
             pid = store(json.dumps(prop, sort_keys=True), json.dumps({"shown": got["text"]}), "no_answer")
             return dict(asked, id=pid, why=prop["why"])
+        if op == "help":
+            pid = store(json.dumps(prop, sort_keys=True), json.dumps({"shown": got["text"]}), "help")
+            return {"status": "help", "id": pid, "topic": prop.get("topic"), "calls": 1}
         if op == "ask":
             plan = question_plan(prop, refs, rows, deny, got["allowed"], made, saved)
+            if span and span.guessed:
+                for x in [plan["view"]] + [plan["also"]] * bool(plan["also"]):
+                    x["guessed"] = True
             pid = store(json.dumps(prop, sort_keys=True), json.dumps(dict(plan, shown=got["text"]), sort_keys=True), "question")
             return {"status": "question", "id": pid, "plan": plan, "shown": got["text"], "words": words, "made": made, "earlier": earlier, "last": asked["last"], "unknown": got["unknown"], "calls": 1}
         _need(not isinstance(prop, dict) or prop.get("op") != "ask", say("request.unsupported"))
@@ -651,6 +724,10 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
             store(r["text"], None, "refused")
             return _refused("no_match", nobody + " " + say("request.nothing_changed"), 1)
         a = _to_args(prop, refs, rows, deny, cut, text, about, got["allowed"], made, mine)
+        if span and span.guessed and a.correct == "view":
+            a.view["guessed"] = True
+        if chosen and "tx" in chosen and a.correct in ("reclassify", "spread"):  # the one payment picked
+            a.tx, a.key, a.party, a.tx_type, a.min_amount, a.max_amount = [chosen["tx"]], None, None, None, None, None
         out = _preview(mem, rows, led, before, a, last)
     except (CorrectionError, ValueError, TypeError) as e:
         pid = store(r["text"], None, "refused")
@@ -683,7 +760,7 @@ def _preview(mem, rows, led, before, a, last):
     _need(hit or a.correct == "track", say("request.no_rows"))
     cats, months = _diff(before, after)
     view = after["views"][-1] if a.correct == "view" else None
-    return {"kind": a.correct, "summary": _summary(a.correct, p, hit, view), "params": p,
+    return {"kind": a.correct, "summary": _summary(a.correct, p, hit, view, last, min(e["month"] for e in rows)), "params": p,
             "rows": [{"key": e["key"], "date": e["date"], "month": e["month"], "direction": e["direction"],
                       "amount": brl(e["cents"]), "name": e["name"], "label": e["label"]} for e in hit[:200]],
             "rows_total": len(hit), "keys": [e["key"] for e in hit],

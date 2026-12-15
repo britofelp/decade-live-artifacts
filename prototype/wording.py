@@ -87,6 +87,13 @@ PURPOSE = re.compile(
     r"\b(motivos?|finalidade|proposito|purposes?|reasons?)\b|\bwhat (it|they|these|this|that)"
     r" (was|were|is|are) for\b|\bpara que (serv\w+|fo(i|ram)|sao)\b"
 )
+# "(o banco não informa o motivo)" after a payment: true of each one, whatever follows it
+IN_BRACKETS = re.compile(
+    r"(?i)((o )?banco n[ãa]o (informa|informou|diz|d[áa]|indica) (o |a )?(motivo|finalidade)"
+    r"|(motivo|finalidade) n[ãa]o informad[oa]( pelo banco)?|sem motivo informado"
+    r"|((the )?bank (gives|gave|states) )?no (purpose|reason)( (is )?given)?( by the bank)?"
+    r"|(purpose|reason) not given( by the bank)?)\)"
+)
 OF_PURPOSE = re.compile(
     r"\b(transferencias?|envios?|nenhuma?|remessas?|pessoas?|pagamentos?|lancamentos?|transac\w+|categorias?|enviad\w+"
     r"|recebid\w+"
@@ -159,7 +166,7 @@ def plain(text: str, names: list[str]) -> str:
         flags=re.I,
     )
     text = re.sub(
-        r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d{1,2}\b(?!\.)",
+        r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d{1,2}\b(?!\.\d)",
         lambda m: m.group().replace(".", "").replace(",", "."),
         text,
     )
@@ -194,7 +201,7 @@ def false_lack(text: str, short: Iterable[str] = ()) -> str | None:
 
     Whatever is left of the claim once the things truly missing are taken out must be nothing.
     short: the months that miss days, "2026-08"."""
-    lang, text = texts.now(), apart(text)
+    lang, text = texts.now(), apart(IN_BRACKETS.sub(")", text))
     missing_days = [intent.fold(NAMES[lang][int(m[5:]) - 1]) for m in short]
     text = re.sub(
         r"(?i)\bwith(out)? no category\b|\bwithout (a )?category\b", "uncategorised", text
@@ -308,7 +315,7 @@ def periods(facts: Any, own: Span | None = None, whole: Span | None = None) -> d
         ends = [facts.get(k) for k in ("from", "to")]
         p = facts.get("period")
         if isinstance(p, dict) and p.get("from"):
-            whole = (p["from"], p["to"])
+            whole = (p["from"][:7], p["to"][:7])
         if all(isinstance(x, str) for x in ends):
             own = (str(ends[0])[:7], str(ends[1])[:7])
         elif isinstance(facts.get("month"), str):
@@ -397,6 +404,13 @@ def sentences(text: str) -> int:
 END = {"from": "first", "to": "last"}
 
 
+# an amount written the way of the other language
+OTHER_WAY = {
+    "pt": re.compile(r"R\$\s?\d{1,3}(,\d{3})*\.\d{2}(?![\d.,]*\d)"),
+    "en": re.compile(r"R\$\s?\d{1,3}(\.\d{3})*,\d{2}(?![\d.,]*\d)"),
+}
+
+
 def rejected(
     text: str,
     known: dict[str, Any],
@@ -421,6 +435,8 @@ def rejected(
         why.append("the rule of %d%% given as how much the months vary" % ud.TOLERANCE)
     if NO_PERIOD.search(text):
         why.append("it says the period is unknown")
+    if OTHER_WAY[texts.now()].search(text):
+        why.append("amounts are written as %s" % ud.brl_pt(123456))
     p = known.get("period") or {}
     short = [p[k] for k in ("from", "to") if p.get(END[k] + "_month_complete") is False]
     advice, lack = ADVICE.search(text), false_lack(text, short)

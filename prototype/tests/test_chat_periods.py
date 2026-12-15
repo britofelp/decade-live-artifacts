@@ -192,3 +192,17 @@ def test_a_code_that_is_part_of_a_name_is_known_and_another_is_not(lang):
     assert check(lang, "Joalheria, MCC 5944.", known, [JEWELLER[lang]]) is None
     assert "5945" in check(lang, "Joalheria, MCC 5945.", known, [JEWELLER[lang]])
     assert "5944" in check(lang, "Joalheria, MCC 5944.", known, ["Joalheria"])
+
+
+def test_days_that_cross_a_month_are_not_another_period():
+    """The period of a range of days is written with its days, in the facts and in the text."""
+    days = {"from": "2026-05-28", "to": "2026-06-03", "first_day": 28, "last_day": 3}
+    known = {
+        "period": days,
+        "total": {"sum_of_period": "900.00"},
+        "largest_payees": [{"name": "Mercado Azul", "sum_of_period": "300.00"}],
+    }
+    text = "De 28 de maio a 3 de junho de 2026, saíram R$ 900,00, e R$ 300,00 foram para Mercado Azul."
+    assert check("pt", text, known, ["Mercado Azul"]) is None
+    text = "From 28 May 2026 to 3 June 2026, R$300.00 went to Mercado Azul."
+    assert check("en", text, known, ["Mercado Azul"]) is None

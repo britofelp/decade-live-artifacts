@@ -437,3 +437,22 @@ def test_typed_originals_never_reach_a_prompt(chat, text, style):
     assert chat.thread()[0]["text"] == typed
     sent = json.dumps([chat.claude.bodies, chat.claude.facts], ensure_ascii=False).lower()
     assert not [w for w in PERSON.lower().split() + [CPF] if w in sent]
+
+
+@pytest.mark.parametrize("lang", texts.LANGS)
+@pytest.mark.parametrize("item", cq.TALK, ids=lambda x: (x["after"] or x["en"])[:40].encode("ascii", "ignore").decode())
+def test_turns_that_end_in_something_else_than_an_answer(chat, item, lang):
+    if item["after"]:
+        before = next(x for x in cq.QUESTIONS if x["text"] == item["after"])
+        chat.claude.plan = the_plan(before)
+        assert chat.say(before["text"])["status"] == "answer"
+    chat.claude.plan = item["reply"]
+    calls = len(chat.claude.bodies)
+    m = chat.say(item[lang])
+    got = cq.came_to(m)
+    none = texts.t(lang, "follow.near.none")  # nothing of the kind in the invented data
+    assert got == item["want"] or m.get("intro") == none, m
+    assert len(chat.claude.bodies) - calls == (1 if item["reply"] else 0)
+    assert m["lang"] == lang
+    if m["status"] == "refused":
+        assert m["next"] and m["examples"]

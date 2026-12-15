@@ -19,10 +19,12 @@ import chat
 import corrections
 import decisions as dec
 import judgment as jd
+import oneoff
 import privacy as pv
 import report
+import reworded
 import texts
-from analysis import _add_months, placed, raw_id
+from analysis import _add_months, counted_in, placed, raw_id, spread_starts, view_period
 from analysis import view as run_view
 from ledger import build
 from texts import say
@@ -51,8 +53,7 @@ TYPES = {k[5:] for k in texts.TEXTS["pt"] if k.startswith("type.") and k[5:].isu
 CAUSES = {"row seen later": "cause.late", "became mirror_bill_payment": "cause.bill", "became mirror_card_payment": "cause.credit"}
 PREFIX = re.compile(r"^(pagamento de boleto( outros bancos)?|pagamento de pix qr code|pix (enviado|recebido)|transferencia "
                     r"(enviada|recebida)|ted (enviada|recebida)) (?=\S)", re.I)
-WINDOW = 12      # months in the per-category averages
-ONE_OFF = 0.05   # a one-off payment is at least this share of the average month's spending
+WINDOW, ONE_OFF = oneoff.WINDOW, oneoff.ONE_OFF  # months in the averages; least share of an average month's spending
 
 
 class Refused(Exception):
@@ -123,6 +124,12 @@ def slug(text):
 # ------------------------------------------------------------------------------------------ one cut
 def cuts_of(conn):
     return [r[0] for r in conn.execute("SELECT DISTINCT cut FROM sync_log ORDER BY cut")]
+
+
+def sentence(reason):
+    """A reason as a sentence of the page: a capital first and one full stop at the end."""
+    t = scrub(reason)
+    return cap(t) + ("" if t.endswith((".", "?", "!")) else ".")
 
 
 def as_of(conn, cut):
@@ -279,57 +286,34 @@ class View:
         return {m: say(k, day=texts.day_month(texts.now(), d)) for m, (k, d) in self._partial.items()}
 
     def _months(self):
-        dates = [e["date"] for e in self.rows] or [self.cut]
-        first, self.last_day = min(dates), max(dates)
-        self.months = [first[:7]]
-        while self.months[-1] < self.cm:
-            self.months.append(_add_months(self.months[-1], 1))
-        self._partial = {}
-        if first[8:] != "01":
-            self._partial[first[:7]] = ("partial.from", first)
-        if self.last_day < month_end(parse_day(self.cm + "-01")).isoformat():
-            self._partial[self.cm] = ("partial.to", self.last_day)
-        self.complete = [m for m in self.months if m not in self._partial]
+        self.months, self._partial, self.complete, self.window, self.last_day = oneoff.calendar(self.rows, self.cut)
         self.ref_month = self.complete[-1] if self.complete else self.months[-1]
         self.earlier = [m for m in self.complete if m < self.ref_month]
-        self.window = self.complete[-WINDOW:] or self.months[-1:]
 
     def _buckets(self):
         """fixed, one-off or variable for every outflow row (the rules are shown on the page, see RULES)."""
-        self.recs, self.plans = report.commitments(self.conn, self.live, self.cm)
-        self.inst = report._instalments(self.conn, self.live)
-        keys, paid = {r[-1] for r in self.recs}, {}
-        for e, m, _ in self.parts:
-            paid.setdefault(e["dkey"], set()).add(e["month"])
-        self.threshold = int(ONE_OFF * self.avg(self.series("out"), self.window))
-        self.bucket = {}
-        for e in self.live:
-            if e["direction"] != "out":
-                continue
-            once = e["dkey"].startswith(("row:", "label:")) or len(paid.get(e["dkey"], ())) == 1
-            self.bucket[e["key"]] = (
-                "fix" if e["key"] in self.inst or e["label"] == "loan_payment" or e["dkey"] in keys
-                else "one" if once and self.threshold and e["cents"] >= self.threshold else "var")
+        self.recs, self.plans, self.inst, self.threshold, self.bucket = oneoff.split(self.conn, self.live, self.parts, self.window, self.cm)
+        self.once = {k for k, b in self.bucket.items() if b == "one"}
 
     def view(self, p):
         """A stored or proposed view, by analysis.view, over this cut's rows (names as this page masks them)."""
-        return run_view(p, self.rows, self.gone, self.spreads, self.cut, self.an["months"])
+        return run_view(p, self.rows, self.gone, self.spreads, self.cut, self.an["months"], self.once)
 
     def _custom(self, s):
-        """The rows of "view:<id>" or "theme:<id>" -> (title, {ledger key}, months shown), or None."""
+        """The rows of "view:<id>" or "theme:<id>" -> (title, {ledger key}, the filter), or None."""
         kind, _, n = s.partition(":")
         if kind == "asked" and n.isdigit() and int(n) in self.asked:
             views, one = self.asked[int(n)]
             p, keys = views[0], set().union(*(self.view(q)["rows"] for q in views))
-            return say("scope.asked"), {k for k in keys if not one or self.bucket.get(k) == "one"}, (p.get("from", ""), p.get("to", "9999"))
+            return say("scope.asked"), {k for k in keys if not one or self.bucket.get(k) == "one"}, p
         c = next((c for c in self.cors if str(c["id"]) == n and c["kind"] == {"view": "view", "theme": "track"}.get(kind)), None)
         if not c:
             return None
         p = c["params"]
         if kind == "view":
-            return p["title"], set(self.view(p)["rows"]), (p.get("from", ""), p.get("to", "9999"))
+            return p["title"], set(self.view(p)["rows"]), p
         return theme_pt(p["theme"]), {e["key"] for e in self.live if e["direction"] == "out" and any(
-            jd.matches(q, e) for q in p["any"])}, ("", "9999")
+            jd.matches(q, e) for q in p["any"])}, {}
 
     def parts_of(self, s):
         """(row, month, cents) behind a scope. Views and themes may hold moves between own accounts; nothing else does.
@@ -338,9 +322,10 @@ class View:
         if not mine:
             pick = self.scope(s)[2]
             return [x for x in self.parts if pick(x[0])]
-        _, keys, (lo, hi) = mine
+        _, keys, p = mine
+        lo, hi = p.get("from", ""), p.get("to", "9999")
         spreads = () if s.startswith("theme:") else self.spreads
-        return [(e, m, c) for e in self.live if e["key"] in keys for m, c in placed(e, spreads)[0]
+        return [(e, m, c) for e in self.live if e["key"] in keys for m, c in counted_in(p, e, spreads)
                 if m <= self.cm and lo <= m <= hi]
 
     # -------------------------------------------------------------------------------- scopes: which rows a figure adds
@@ -421,7 +406,7 @@ def row_json(v, e, cents):
     kind = say("type.CARTAO") if e["kind"] == "card" else type_name(e["tx_type"])
     return {"ref": ref(e["key"]), "date": e["date"], "name": name_pt(e["name"]), "dir": e["direction"], "cents": cents,
             "row_cents": e["cents"], "type": say("type.part", type=kind, i=n[0], n=n[1]) if n else kind,
-            "label": v.label(e["label"]), "by": who(e["source"])}
+            "label": v.label(e["label"]), "by": who(e["source"]), "bought": e["day"] if e["day"] != e["date"] else None}
 
 
 # ------------------------------------------------------------------------------------------ detail and trace
@@ -577,7 +562,7 @@ def asks(v):
     person whose purpose is not stated), largest first. An answer covers these rows, and later ones that are open."""
     by = {}
     for e in v.rows:
-        if e["label"] in OPEN:
+        if e["label"] in OPEN and "same_as" not in e:
             by.setdefault(e["party"], []).append(e)
     out = ([], [])
     for k, g in by.items():
@@ -597,12 +582,32 @@ def settled(v, g):
         [v.label(k) for k in sorted(by, key=lambda k: (-len(by[k]), k))], "word.and")) if by else ""
 
 
+def same_as(v):
+    """{ref: (what is asked, the rows)} of payments that may be ones corrected before, in new words."""
+    out = {}
+    for e in v.rows:
+        if "same_as" in e:
+            out.setdefault(ref("same|" + e["party"]), (e["same_as"], []))[1].append(e)
+    return out
+
+
+def asked_again(v):
+    """Those payments as open questions with two answers."""
+    for r, (ask, g) in same_as(v).items():
+        old = [e for e in v.rows if e["party"] == ask["old"]]
+        e, was = g[0], old[-1]
+        yield {"ref": r, "same": True, "title": say("ask.same.title"), "dir": e["direction"], "cents": sum(x["cents"] for x in g), "rows": len(g),
+               "why": say("ask.same.why", name=name_pt(shown_name(g), e["dkey"]), value=brl_pt(e["cents"]), day=texts.day(texts.now(), e["date"]),
+                          old=name_pt(shown_name(old), was["dkey"]), before=brl_pt(was["cents"]), old_day=texts.day(texts.now(), was["date"]), label=v.label(ask["label"])),
+               "facts": texts.many("word.rows", len(g)), "generic": False, "person": False, "settled": "", "scope": "ask:" + ref(e["party"])}
+
+
 def questions(v):
     """Open questions (the unknowns worth most, then the largest transfers with a person) and the answers in force."""
     unk_v = sum(e["cents"] for e in v.rows if e["label"] == "unknown") or 1
     ppl_v = sum(e["cents"] for e in v.rows if e["label"] == "transfer_person") or 1
     unk, ppl = asks(v)
-    out = []
+    out = list(asked_again(v))
     for k, g, person in [x + (False,) for x in unk[:5]] + [x + (True,) for x in ppl[:5]]:
         e, total = dict(g[0], name=shown_name(g)), sum(x["cents"] for x in g)
         generic = e["dkey"].startswith(("label:", "row:"))
@@ -806,6 +811,12 @@ def answer(store, v, r, text, create=False):
     """Store an answer that is a category name as a typed `reclassify` given at the view's cut. -> (label, is it new), or
     None if the words name no category and the person did not ask for a new one."""
     text = clean_answer(text)
+    if r in same_as(v):
+        ask, _ = same_as(v)[r]
+        if text not in ("yes", "no"):
+            raise Refused(say("ask.same.only"))
+        dec.add_correction(store, v.cut, *reworded.reply(ask, text == "yes", v.cors), None)
+        return ask["label" if text == "yes" else "now"], False
     e, about = target(store, v, r)
     lab = known_label(v, text, e["direction"])
     if not lab and not create:
@@ -844,7 +855,7 @@ def token(conn, pid):
     return ref("|".join(map(str, (pid, holder) + row))) if row else None
 
 
-def propose(store, cut, text, client, choices=(), about=None, questions=False, turns=()):
+def propose(store, cut, text, client, choices=(), about=None, questions=False, turns=(), chosen=None, again=False):
     """corrections.propose on a copy that stops at the cut; then the model call and the proposal go to the UI's own store,
     even when the reply was refused, so every prompt and its cost stay on record. Returns the engine's reply."""
     corrections._proposals(store)
@@ -852,7 +863,7 @@ def propose(store, cut, text, client, choices=(), about=None, questions=False, t
     try:
         calls, props = _last(ws, "llm_calls"), _last(ws, "correction_proposals")
         try:
-            r = corrections.propose(ws, cut, text, client, choices, about=about, questions=questions, turns=turns, labels=[
+            r = corrections.propose(ws, cut, text, client, choices, about=about, questions=questions, turns=turns, chosen=chosen, again=again, labels=[
                 c["params"]["label"] for c in dec.corrections(store, "9999") if c["kind"] == "reclassify"])
         finally:
             ids = {}
@@ -863,7 +874,7 @@ def propose(store, cut, text, client, choices=(), about=None, questions=False, t
                                     row[1:-1] + (ids.get(row[-1]),)).lastrowid
                 _basis(store, pid, basis)
             store.commit()
-        if r["status"] in ("question", "no_answer"):
+        if r["status"] in ("question", "no_answer", "unclear", "help"):
             r = dict(r, id=pid)
         if r["status"] == "proposed":
             r = dict(r, id=pid, token=token(store, pid))
@@ -951,6 +962,43 @@ def limits(v, p, hit):
     return ", ".join(out + [say(w, value=brl_pt(p[k])) for k, w in (("min_cents", "limit.min"), ("max_cents", "limit.max")) if p.get(k)])
 
 
+def day_long(d):
+    return texts.date(texts.now(), d)
+
+
+def days_note(v, p, keys, given=None):
+    """What to know of a range of days: which day was used for how many rows, the days without data, the difference from
+    a month's total and, for a view given at an earlier cut, the rows that arrived for those days since."""
+    hit = [e for e in v.rows if e["key"] in keys]
+    posted = sum(1 for e in hit if e["by_posting"])
+    out = [say("days.guessed", a=day_long(p["first_day"]), b=day_long(p["last_day"]))] if p.get("guessed") else []
+    if hit:
+        out.append(texts.many("days.bought", len(hit) - posted) + (texts.many("days.posted", posted) if posted else "") + ".")
+    first = min([e["day"] for e in v.rows] or [v.cut])
+    if p["first_day"] < first or p["last_day"] > v.last_day:
+        out.append(say("days.no_data", a=day_long(first), b=day_long(v.last_day)))
+    if any(e["kind"] == "card" for e in hit):
+        out.append(say("days.not_the_month"))
+    if given:
+        seen = dict(v.conn.execute("SELECT key, first_seen FROM ledger_entries"))
+        late = sum(1 for e in hit if (seen.get(e["key"]) or "") > given)
+        if late:
+            out.append(texts.many("days.late", late, month=month_pt(given[:7])))
+    return out
+
+
+def notes(v, p, keys, given=None):
+    """The sentences a view needs beside its filter: on a range of days, or on one-off payments."""
+    return (days_note(v, p, keys, given) if "first_day" in p else []) + ([say("view.one_off")] if p.get("one_off") else [])
+
+
+def which_facts(hit):
+    """How a payee or category is told from the others offered beside it: rows, money each way, the last date."""
+    way = lambda d: brl_pt(sum(e["cents"] for e in hit if e["direction"] == d))  # noqa: E731
+    return say("which.facts", rows=texts.many("word.rows", len(hit)), inn=way("in"), out=way("out"),
+               date=texts.date(texts.now(), max(e["date"] for e in hit)))
+
+
 def filter_pt(v, kind, p):
     """The stored filter of a view, or the words and codes of a theme, written from the spec and not by the model."""
     def words(ws):
@@ -972,6 +1020,8 @@ def filter_pt(v, kind, p):
     out = [say("filter." + p["direction"])]
     out.append(say("filter.label.one" if len(p["labels"]) == 1 else "filter.label.other", labels=texts.join(
         [v.label(x) for x in p["labels"]], "word.or")) if "labels" in p else say("filter.all_labels"))
+    if p.get("one_off"):
+        out.append(say("filter.one_off"))
     if "keys" in p:
         out.append(say("filter.payee", names=payees(lambda e: e["dkey"] in p["keys"])))
     if "words" in p:
@@ -985,7 +1035,8 @@ def filter_pt(v, kind, p):
                else say("limit.min", value=brl_pt(lo)) if lo is not None
                else say("limit.max", value=brl_pt(hi)) if hi is not None else say("filter.any_value"))
     a, b = p.get("from"), p.get("to")
-    out.append(say("filter.between", a=month_pt(a), b=month_pt(b)) if a and b else say("filter.since", a=month_pt(a)) if a
+    out.append(say("filter.between", a=day_long(p["first_day"]), b=day_long(p["last_day"])) if "first_day" in p
+               else say("filter.between", a=month_pt(a), b=month_pt(b)) if a and b else say("filter.since", a=month_pt(a)) if a
                else say("filter.until", b=month_pt(b)) if b else say("filter.all_months"))
     return "; ".join(out)
 
@@ -1010,8 +1061,11 @@ def what(v, kind, p, hit):
         return say("change.label", names=names, label=v.label(p["label"])), "%s%s. %s" % (
             text, ", " + lim if lim else "", only if "tx" in p else follow)
     if kind == "spread":
-        text = [say("change.spread.from", rows=n, total=total, month=month_pt(p["start"])) if p.get("start")
+        at = spread_starts(p, hit, v.cut) if p.get("start") else []
+        text = [say("change.spread.from", rows=n, total=total, month=texts.join([month_pt(m) for m in at], "word.and")) if at
                 else say("change.spread.text", rows=n, total=total)]
+        if at and at != [p["start"]]:
+            text.append(say("change.spread.not_before", month=month_pt(p["start"])))
         if any(m > v.cm for e in hit for m, _ in placed(e, [{"id": 0, "cut": v.cut, "params": p}])[0]):
             text.append(say("change.spread.later", month=month_pt(v.cm)))
         return say("change.spread", names=names, n=p["months"]), " ".join(text + ([only] if "tx" in p else []))
@@ -1019,7 +1073,12 @@ def what(v, kind, p, hit):
         return say("change.cancel", names=names), say("change.cancel.text", value=brl_pt(hit[0]["cents"]))
     if kind == "track":
         return say("change.track", theme=theme_pt(p["theme"])), say("change.track.text", rows=n, total=total)
-    return say("change.view", title=scrub(p["title"])), say("change.view.text", rows=n)
+    if "first_day" in p:
+        return say("change.view", title=scrub(p["title"])), " ".join([say("change.view.days", rows=n, first=day_long(
+            p["first_day"]), last=day_long(p["last_day"]))] + notes(v, p, {e["key"] for e in hit}))
+    a, b = view_period(p, v.months[0])
+    return say("change.view", title=scrub(p["title"])), " ".join([
+        say("change.view.ends", rows=n, first=month_pt(a), last=month_pt(b)) if b else say("change.view.text", rows=n, first=month_pt(a))] + notes(v, p, ()))
 
 
 TOLERANCE = 10  # %: months count as about equal while the highest is at most this much above the lowest
@@ -1113,8 +1172,7 @@ def reply_json(v, r, store):
                                              out=brl_pt(int(Decimal(c["total_out"] or "0") * 100)), date=texts.date(texts.now(), c["last_date"]))
                                 if c["rows"] else say("which.own")} for c in r["candidates"]]}
     if r["status"] == "refused":
-        t = scrub(r["reason"])
-        return {"status": "refused", "code": r["code"], "reason": t[:1].upper() + t[1:] + ("" if t.endswith((".", "?", "!")) else ".")}
+        return {"status": "refused", "code": r["code"], "reason": sentence(r["reason"])}
     by_key = {e["key"]: e for e in v.rows}
     hit = [by_key[k] for k in r["keys"] if k in by_key]
     head, text = what(v, r["kind"], r["params"], hit)
@@ -1164,7 +1222,8 @@ def requests(v):
     for c in v.cors:
         p, text = c["params"], v.texts.get(c["id"]) or ""
         if c["kind"] in ("view", "track"):
-            blocks.append(dict(block(v, c["kind"], p), text=text, cut=c["cut"],
+            notes_ = notes(v, p, set(v.view(p)["rows"]), c["cut"]) if c["kind"] == "view" else []
+            blocks.append(dict(block(v, c["kind"], p), text=text, cut=c["cut"], notes=" ".join(notes_),
                                scope="%s:%d" % ("view" if c["kind"] == "view" else "theme", c["id"])))
         elif c["kind"] in ("spread", "cancel"):
             hit = [by_key[k] for k in p["tx"] if k in by_key] if c["kind"] == "cancel" else [e for e in v.rows if jd.matches(p, e)]

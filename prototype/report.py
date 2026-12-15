@@ -688,6 +688,10 @@ def _what(
 ) -> tuple[str, Sequence[Row | AnalysisRow | None]]:
     if c["kind"] == "reclassify":
         return "relabel as %s" % p["label"], [e for e in rows if e["decision"] in decided]
+    if c["kind"] == "distinct":
+        return "not the payment corrected before", [
+            e for e in rows if jd.party_key(e["dkey"]) == p["party"]
+        ]
     if c["kind"] == "spread":
         return "spread over %d months" % p["months"], [
             r for r in an["rows"] if r["spread_by"] == c["id"]

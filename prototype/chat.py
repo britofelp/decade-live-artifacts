@@ -7,6 +7,7 @@ as typed stay on this machine: in the message the person sees, and in `raw` to f
 """
 import json
 
+import asking
 import corrections
 import names
 import privacy as pv
@@ -69,6 +70,22 @@ def waiting(conn, mid):
     return row[0], row[1], b["choices"], [c["choice"] for c in b["candidates"]]
 
 
+def picked(conn, mid, choice):
+    """What a choice of an "unclear" question stands for, or None for a name picked in a "which one?"."""
+    if not str(choice).startswith("=") or choice == asking.OTHER:
+        return None
+    args, = conn.execute("SELECT p.args FROM chat_messages m JOIN correction_proposals p ON p.id=m.proposal WHERE m.id=?", (mid,)).fetchone()
+    return json.loads(args)["options"][int(choice[1:]) - 1]
+
+
+def just_asked(conn):
+    """Whether the last reply asked what the person means: the next one may not ask again."""
+    init(conn)
+    row = conn.execute("SELECT body FROM chat_messages WHERE who='page' ORDER BY id DESC LIMIT 1").fetchone()
+    b = json.loads(row[0]) if row else {}
+    return b.get("status") == "which_one" or bool(b.get("reworded"))
+
+
 def renew(conn, pid, r):
     """A proposal was previewed again: the message shows the new preview."""
     init(conn)
@@ -117,7 +134,7 @@ def turns(conn):
     init(conn)
     corrections._proposals(conn)
     rows = conn.execute("SELECT m.shown, m.cut, p.status, p.args FROM chat_messages m JOIN correction_proposals p ON p.id=m.proposal "
-                        "WHERE m.who='me' AND m.shown IS NOT NULL ORDER BY m.id DESC LIMIT ?", (TURNS,)).fetchall()
+                        "WHERE m.who='me' AND m.shown IS NOT NULL AND p.status NOT IN ('unclear', 'help') ORDER BY m.id DESC LIMIT ?", (TURNS,)).fetchall()
     return [{"shown": s[:TURN_CHARS], "cut": c, "status": st, "args": json.loads(a or "{}")} for s, c, st, a in reversed(rows)]
 
 

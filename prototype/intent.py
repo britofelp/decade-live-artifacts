@@ -158,6 +158,23 @@ def about_money(text: str) -> bool:
     return bool(MONEY.search(fold(text)) or topics(text))
 
 
+WHEN = (
+    r"(o |a |the )?((inicio|comeco|fim|start|end) (de |do |of )?)?"
+    r"(20\d\d-\d\d|\d\d?/20\d\d|20\d\d|(%s)\b(,? (de |of )?20\d\d)?"
+    r"|mes passado|last month|ano passado|last year)"
+    % "|".join(sorted(MONTHS, key=len, reverse=True))
+)
+SINCE = re.compile(
+    r"\b(desde|a partir d[eo]|since|from|starting( in| from)?|depois d[eo]|after) " + WHEN
+)
+AFTER = re.compile(WHEN + r" (em|para) (diante|frente)\b|" + WHEN + r" onwards?\b")
+# a period that has an end without a month's name
+LAST = re.compile(
+    r"\b(mes passado|ultimo mes|(este|esse|neste|nesse) mes|mes atual|ano passado|(este|neste) ano"
+    r"|last month|this month|last year|this year|trimestre|semestre|quarter|primeiros|first)\b"
+)
+
+
 def named_months(text: str) -> set[int]:
     """The months a message names, as numbers."""
     t = fold(text)
@@ -166,11 +183,29 @@ def named_months(text: str) -> set[int]:
     return found | {int(m) for m in re.findall(r"\b20\d\d-(0[1-9]|1[0-2])\b", t)}
 
 
+def names_end(text: str, month: str) -> bool:
+    """Whether a message names this month (YYYY-MM) as the end of a period, and not only a start."""
+    t = AFTER.sub(" ", SINCE.sub(" ", fold(text)))
+    if LAST.search(t):
+        return True
+    got = named_months(t)
+    return int(month[5:7]) in got if got else bool(re.search(r"\b%s\b" % month[:4], t))
+
+
+def follows_on(text: str) -> bool:
+    """Whether the message goes on from the one before it and says nothing about time."""
+    t = fold(text)
+    timed = named_months(text) or ONE_MONTH.search(t) or RANGE.search(t)
+    return bool(FOLLOWS.search(t)) and not timed
+
+
 def keep_period(plan: Plan, text: str, last: Plan, months: list[str]) -> Plan:
     """The plan with no single month and no limits of time that nobody asked for.
 
     A month counts if the message names it, or if the message follows up on an answer about it.
     A question that names one month and nothing else about time is about that month."""
+    if "first_day" in plan["view"]:  # days were read by code (dates.read): no month beside them
+        return dict(plan, view=dict(plan["view"]), month=None)
     t, named = fold(text), named_months(text)
     follows = bool(FOLLOWS.search(t))
     out = dict(plan, view=dict(plan["view"]))

@@ -45,6 +45,7 @@ _none yet_
 - `build/2026-12-15-telemetry-wiring.md`: timing and token records: the migration of old stores, the call sites, and what the page does when a copy fails. Status: draft
 - `build/2026-12-15-increment-7-pages.md`: three pages: an opening chat, the product at `/app`, and the engines compared at `/explore` with every figure checked against the files. The benchmark's results are in `../benchmark/results/`, and one small live test can be run. Status: draft
 - `build/2026-12-15-increment-9-language.md`: a PT | EN selector on the three pages; one file of sentences per language, the same figures in both; the conversation answers in the language of the question. Status: draft
+- `build/2026-12-15-increment-10-chat.md`: three bugs the benchmark found; day ranges, asking back, a view of the answer before, and what the chat can do. Status: draft
 - `build/package-move-plan.md`: the move of the code into `cashflow/`: new places, imports, old paths in strings and caches, sizes of what gets committed, order of commits and checks. Nothing moved yet. Status: draft
 
 ## Verification (`verification/`)
