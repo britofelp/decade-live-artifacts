@@ -22,6 +22,7 @@ import privacy as pv
 import report
 from analysis import _add_months, placed, raw_id
 from analysis import view as run_view
+from ledger import build
 from util import month_end, parse_day
 
 LABELS = {
@@ -167,9 +168,9 @@ def own_ids(ui, *others, tables=tuple(OWN)):
     return out
 
 
-def append(ui, new, own):
+def append(ui, new, own, kept=()):
     """Append the person's own rows to another store, in order and with their months. They keep their numbers unless the
-    other store already used them; then every mention of a number moves with it."""
+    other store already used them; then every mention of a number moves with it. kept: see keep_rows."""
     corrections._proposals(new)
     moved = {}
     for t in OWN:
@@ -178,14 +179,32 @@ def append(ui, new, own):
         for r in table(ui, t):
             if r[0] not in moved[t]:
                 continue
-            r = [moved[t][r[0]]] + list(r[1:])
+            old, r = r[0], [moved[t][r[0]]] + list(r[1:])
             at = {"corrections": 3, "correction_proposals": 4}.get(t)  # params and args may name earlier corrections
             p = json.loads(r[at]) if at and r[at] else {}
             if p.get("over"):
-                r[at] = json.dumps(dict(p, over=sorted(moved["corrections"].get(i, i) for i in p["over"])), sort_keys=True)
+                p["over"] = sorted(moved["corrections"].get(i, i) for i in p["over"])
+                r[at] = json.dumps(p, sort_keys=True)
+            if t == "corrections" and old in kept:
+                r[at] = json.dumps(dict(p, rows=kept[old]), sort_keys=True)
             if t == "correction_proposals":
                 r[-1] = moved["llm_calls"].get(r[-1], r[-1])
             new.execute("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * len(r))), r)
+
+
+def keep_rows(ui, ids):
+    """Corrections stored before they kept the rows they covered: {id: those rows}, as this copy shows them at their month,
+    read before decisions made since then come in."""
+    out = {}
+    for c in dec.corrections(ui, "9999"):
+        if c["id"] in ids and c["kind"] == "reclassify" and jd.scoped(c["params"]) and "rows" not in c["params"]:
+            ws = as_of(ui, c["cut"])
+            try:
+                _, rows, _ = report._at(ws, c["cut"], "")
+                out[c["id"]] = sorted(k for k, i in decided(ws, rows).items() if i == c["id"])
+            finally:
+                ws.close()
+    return out
 
 
 def bring(ui, new):
@@ -206,7 +225,7 @@ def bring(ui, new):
         return None
     else:
         redo = False
-    append(ui, new, own)
+    append(ui, new, own, keep_rows(ui, own["corrections"]))
     if redo:
         new.execute("UPDATE correction_proposals SET status='discarded' WHERE status='proposed'")
     new.commit()
@@ -751,8 +770,8 @@ def decided(conn, rows):
 
 
 def later(store, since, keys):
-    """The corrections that decide any of these rows at a month from `since` on. A new answer given while an earlier month
-    is on screen is still the latest word, so it stands in for them there too."""
+    """The corrections that decide any of these rows at a month from `since` on: a new answer is the latest word on the
+    rows it covers there too, even when it is given with an earlier month on screen."""
     keys, out = set(keys), set()
     for cut in sorted({since} | {c["cut"] for c in dec.corrections(store, "9999") if c["cut"] >= since and c["kind"] == "reclassify"}):
         ws = as_of(store, cut)
@@ -766,7 +785,9 @@ def later(store, since, keys):
 
 def target(store, v, r):
     """What a question or an answer on the page stands for -> (a row, what a correction must cover): for a question, the
-    payee's rows that are open; for an answer, the rows it decides. Later rows follow the same rule."""
+    payee's rows that are open; for an answer, the rows it decides. Those rows keep it whatever is decided later. Rows that
+    arrive later follow it only while they are open or, for a changed answer, would have followed the answer it replaces.
+    An answer given with an earlier month on screen takes from a later one only the rows it listed."""
     g = [e for e in v.rows if ref(e["party"]) == r and e["label"] in OPEN]
     old = None
     if not g:
@@ -778,10 +799,7 @@ def target(store, v, r):
     p = next((c["params"] for c in v.cors if c["id"] == old), {})
     if "tx" in p or g[0]["dkey"].startswith(("label:", "row:")):  # not a payee: the answer covers these rows only
         return g[0], {"tx": sorted(e["key"] for e in g)}
-    over = {old} if old else set()
-    if v.later:
-        over |= later(store, v.cut, [e["key"] for e in g])
-    out = {"over": sorted(over)} if over else {}
+    out = {"over": [old]} if old else {}  # the stored correction also keeps the rows it covers now (corrections._plan)
     if len({e["party"] for e in g}) == 1:
         out["party"] = g[0]["party"]
     return g[0], out if old else dict(out, open=True)
@@ -807,6 +825,7 @@ def answer(store, v, r, text, create=False):
     # correction older than the store it is given to), then appended to the UI's own store
     ws = as_of(store, v.cut)
     try:
+        build(ws, v.cut)  # the copy's ledger was of the newest month
         corrections.correct(ws, corrections._ns(v.cut, text, correct="reclassify", label=lab, **about))
         c = dec.corrections(ws, v.cut)[-1]
     except corrections.CorrectionError as x:
@@ -855,12 +874,12 @@ def propose(store, cut, text, client, choices=(), about=None):
         ws.close()
 
 
-def _basis(store, pid, basis, over=None):
-    """Note on a pending proposal the last correction, of any month, that its preview knew about, and what it replaces."""
+def _basis(store, pid, basis, rows=None):
+    """Note on a pending proposal the last correction, of any month, that its preview knew about, and the rows it is about."""
     args, = store.execute("SELECT args FROM correction_proposals WHERE id=?", (pid,)).fetchone()
     if args:
         store.execute("UPDATE correction_proposals SET args=? WHERE id=?", (
-            json.dumps(dict(json.loads(args), basis=basis, **({"over": sorted(over)} if over else {})), sort_keys=True), pid))
+            json.dumps(dict(json.loads(args), basis=basis, **({"rows": rows} if rows else {})), sort_keys=True), pid))
 
 
 def confirm(store, pid, tok):
@@ -875,7 +894,7 @@ def confirm(store, pid, tok):
             row[2], "recusada"))
     args, basis = json.loads(row[3]), _last(store, "corrections")
     if args.get("basis") != basis and (args.get("open") or args.get("over")):  # the rows asked about may have newer answers
-        _basis(store, pid, args.get("basis"), set(args.get("over") or ()) | later(store, row[0], args.get("keys") or ()))
+        _basis(store, pid, args.get("basis"), args.get("keys"))
         store.commit()
     ws = as_of(store, row[0])
     try:

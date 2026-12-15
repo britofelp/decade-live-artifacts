@@ -128,13 +128,14 @@ class Answers(Ui):
         self.assertEqual(self.sha(), self.before)
         self.assertEqual(len(self.prompts), self.asked)  # no model call
 
-    def test_the_last_answer_wins_even_if_given_at_an_earlier_month(self):
+    def test_the_last_answer_wins_on_its_rows_even_if_given_at_an_earlier_month(self):
         ref = self.question(CUTS[2], person=True)["ref"]
         self.app.answer(7, CUTS[3], ref, "Aluguel", create=True)
         self.app.answer(7, CUTS[2], ref, "Moradia")
         a = self.app.page(7, CUTS[-1])["questions"]["answered"]
-        self.assertEqual([x["label"] for x in a], ["Moradia"])
-        trace = self.app.trace(7, CUTS[-1], self.app.detail(7, CUTS[-1], a[0]["scope"], None)["rows"][0]["ref"])
+        self.assertEqual({x["label"]: x["rows"] for x in a}, {"Moradia": 6, "Aluguel": 4})  # the later rows were never listed
+        rent = [x for x in a if x["label"] == "Moradia"][0]
+        trace = self.app.trace(7, CUTS[-1], self.app.detail(7, CUTS[-1], rent["scope"], CUTS[2][:7])["rows"][0]["ref"])
         self.assertEqual((trace["decisions"][-1]["by"], trace["decisions"][-1]["text"]), ("você", "Moradia"))
 
     def test_rows_without_a_payee_are_answered_one_by_one(self):

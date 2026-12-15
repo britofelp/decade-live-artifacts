@@ -56,6 +56,8 @@ def _target(a):
         p["open"] = True
     if getattr(a, "over", None):  # and what these earlier corrections decide
         p["over"] = sorted(a.over)
+    if getattr(a, "rows", None):  # and these rows, whatever was decided of them since
+        p["rows"] = sorted(a.rows)
     if a.key:
         _need(not a.key.startswith(("label:", "row:")), "this key is a generic label, not a payee: use --payee or --tx")
         p["key"] = a.key
@@ -109,6 +111,8 @@ def _plan(conn, a):
             p["label"] = a.label
         hit = [e for e in rows if jd.matches(p, e)] if not jd.scoped(p) else jd.covers(conn, rows, last, p)
         _need(hit or not jd.scoped(p), "nenhum lançamento corresponde a esse filtro")
+        if jd.scoped(p) and kind == "reclassify":  # these stay with the correction when the rules or the model settle the payee
+            p["rows"] = sorted(e["key"] for e in hit)
         if kind == "reclassify" and a.label in jd.CATEGORIES:
             wrong = {e["direction"] for e in hit} - set(jd.CATEGORIES[a.label][1].split())
             _need(not wrong, "esta categoria é só para dinheiro que %s" % (
@@ -168,7 +172,7 @@ def _proposals(conn):
 
 
 def _ns(cut, text, **kw):
-    a = argparse.Namespace(**{k: None for k in ("payee", "key", "party", "open", "over", "mcc", "tx", "tx_type", "direction", "min_amount",
+    a = argparse.Namespace(**{k: None for k in ("payee", "key", "party", "open", "over", "rows", "mcc", "tx", "tx_type", "direction", "min_amount",
                                                 "max_amount", "months", "start", "theme", "words", "label", "view")})
     a.cut, a.text = cut, text
     for k, v in kw.items():

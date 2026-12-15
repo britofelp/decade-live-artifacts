@@ -36,7 +36,10 @@ Yes. `python3 prototype/ui.py` serves the page on this machine [doc: ../prototyp
 - Each view is computed from an in-memory copy of the store that holds only what existed at that cut. An answer is checked by `corrections.correct` on that copy, then appended to the page's own store with that cut.
 - **It covers** the rows the question lists: the payee's rows in that direction with no category, or sent to a person with no stated purpose, by any means of payment. Later rows of that payee that arrive in that state follow it. The question, the proposal and the result count the same rows.
 - **It does not cover** rows that a rule or the model has settled, now or later. The question says how many the payee has and in which category. Moving them takes a request about the payee as a whole, whose proposal says how many settled rows move, from which category and for how much.
-- If the person names a means or an amount, only those rows. Changing an answer moves only the rows that answer decides. The scope is stored in the correction, so replay gives the same rows; corrections stored before this rule keep their meaning.
+- If the person names a means or an amount, only those rows. Changing an answer moves the rows that answer decides at the month on screen, and later rows that would have followed it.
+- **The rows listed are stored in the correction and keep the answer whatever is decided later**, for example when the main store is run again with the model on. If that run gives the payee a category, rows that arrive after the answer take the model's category, like any settled row; the listed ones stay with the person. A row whose id changes when the bank posts it again is followed through the ledger's links.
+- An answer given with an earlier month on screen takes only the rows it listed from an answer given at a later month. Both then show as answers about that payee.
+- Answers stored before they kept their rows still work, and get them, as they stood, the next time the page brings data from the main store.
 - Earlier cuts do not show an answer, and the page says one exists later.
 - Among the person's own corrections, the latest one that covers a row wins, whether it was given for a payee, an amount range or single rows, and even if it was given while looking at an earlier month. The proposal names the answers it replaces.
 - Rows with no identifiable payee are answered as a fixed set, so later ones need a new answer. The page says this.
@@ -127,5 +130,7 @@ Both rows of amounts equal the headline tables, and the shares equal the "How su
 | 1 | Spread text, theme total, two averages, section text, docstring, phone header | minor | Corrected |
 | 2 | An answer moved settled rows of the same payee without saying so | blocker | Covers open rows only; settled ones move through a proposal that counts them |
 | 2 | An earlier correction by amount beat a later one for the whole payee | major | The latest correction covering a row wins |
+| 3 | A later model run on the main store took rows out of an answer | major | The correction stores the rows it covered, and they stay |
+| 3 | An answer at an earlier month moved rows its question never listed | major | Only the listed rows move; a later answer keeps its other rows |
 | 2 | Corrections that came with the main store were counted as the person's, which blocked undo | major | Only the person's own are counted |
 | 2 | Themes about a named payee could include others; undo dropped call records; only the last reset can be undone; privacy wording too strong | minor | Limited; kept; said in the dialog and here; corrected |

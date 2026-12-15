@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import judgment as jd  # noqa: E402
+import ledger  # noqa: E402
 import test_judgment as tj  # noqa: E402
 import test_ui as tu  # noqa: E402
 import ui  # noqa: E402
@@ -184,7 +185,8 @@ class Stale(Review):
             self.yes(p)  # the old preview can no longer be confirmed
         self.assertEqual(self.yes(r)["status"], "confirmed")
         self.assertEqual(len(self.claude.bodies), calls)
-        self.assertEqual({e["label"] for e in self.paid(CUTS[3])}, {"housing"})
+        self.assertEqual({e["month"]: e["label"] for e in self.paid(CUTS[3])}, dict(
+            {c[:7]: "housing" for c in CUTS[:3]}, **{CUTS[3][:7]: "education"}))  # only what the preview listed moves
 
     def test_the_totals_confirmed_are_the_totals_shown(self):
         a, b = [q["ref"] for q in self.app.page(7, CUTS[2])["questions"]["open"] if q["dir"] == "out"][:2]
@@ -428,6 +430,64 @@ class Scope(Review):
         self.app.answer(7, CUTS[4], a["ref"], "Saúde")  # changing one answer leaves the other alone
         for x, lab in self.of(CUTS[4], k).items():
             self.assertEqual(lab, "education" if x.startswith("rent") else "health", x)
+
+    def settle(self, dkeys, label="restaurants"):
+        """A later model run on the main store: decisions about these payees, dated at the first month, as a replay writes them."""
+        with closing(sqlite3.connect(self.store)) as c:
+            for k in sorted(dkeys):
+                cur = dec.active(c, k, CUTS[4])
+                dec.record(c, k, label, "high", "late model run", [], "claude-haiku-5-5", CUTS[0], cur and cur["id"])
+            c.commit()
+
+    def test_an_answer_outlives_a_later_model_run(self):
+        k = self.party(CUTS[2], "gx-2")
+        self.app.answer(7, CUTS[2], ud.ref(k), "Saúde")
+        self.settle({e["dkey"] for e in self.view(CUTS[2]).rows if e["key"].endswith("|gx-2")})
+        for c in CUTS[2:]:
+            self.assertEqual({x: lab for x, lab in self.of(c, k).items() if x[:2] == "gx"}, dict(
+                [("gx-%d" % n, "health") for n in range(3)] + [("gx-%d" % n, "restaurants") for n in range(3, CUTS.index(c) + 1)]))
+        self.assertEqual([a["rows"] for a in self.app.page(7, CUTS[4])["questions"]["answered"]], [3])
+
+    def test_an_answer_stored_before_it_kept_its_rows_outlives_it_too(self):
+        k = self.party(CUTS[2], "gx-2")
+        self.app.answer(7, CUTS[2], ud.ref(k), "Saúde")
+        path = self.app._path(7)
+        with closing(sqlite3.connect(path)) as c:  # as the previous version stored it
+            p = json.loads(c.execute("SELECT params FROM corrections").fetchone()[0])
+            p.pop("rows", None)
+            for name, in c.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='corrections'").fetchall():
+                c.execute("DROP TRIGGER " + name)
+            c.execute("DELETE FROM corrections")
+            dec.add_correction(c, CUTS[2], "reclassify", p, "Saúde")
+        self.app._drop(7)
+        self.assertEqual({lab for x, lab in self.of(CUTS[4], k).items() if x[:2] == "gx"}, {"health"})
+        self.settle({e["dkey"] for e in self.view(CUTS[2]).rows if e["key"].endswith("|gx-2")})
+        self.assertEqual([lab for x, lab in sorted(self.of(CUTS[4], k).items()) if x[:2] == "gx"], ["health"] * 3 + ["restaurants"] * 2)
+
+    def test_an_answer_given_at_an_earlier_month_moves_only_the_rows_it_listed(self):
+        k = self.party(CUTS[3], "gx-3")
+        self.app.answer(7, CUTS[3], ud.ref(k), "Compras")
+        q = [q for q in self.app.page(7, CUTS[1])["questions"]["open"] if q["ref"] == ud.ref(k)][0]
+        self.assertEqual(q["rows"], 2)
+        self.app.answer(7, CUTS[1], q["ref"], "Saúde")
+        for c in CUTS[3:]:
+            self.assertEqual([lab for x, lab in sorted(self.of(c, k).items()) if x[:2] == "gx"],
+                             ["health"] * 2 + ["shopping"] * (CUTS.index(c) - 1))
+
+    def test_an_answer_follows_a_row_whose_number_changes(self):
+        k = self.party(CUTS[2], "gx-2")
+        self.app.answer(7, CUTS[2], ud.ref(k), "Saúde")
+        with closing(sqlite3.connect(self.app._path(7))) as store:
+            for late in ("", "restaurants"):
+                ws = ud.as_of(store, CUTS[2])
+                ledger.build(ws, CUTS[2])
+                old, dkey = next((e["key"], e["dkey"]) for e in jd.counted_rows(ws) if e["key"].endswith("|gx-2"))
+                ws.execute("UPDATE ledger_entries SET key='card|K|posted' WHERE key=?", (old,))
+                ws.execute("INSERT INTO ledger_links VALUES ('duplicate_cross_id', ?, 'card|K|posted', 0, 0)", (old,))
+                if late:
+                    dec.record(ws, dkey, late, "high", "late model run", [], "claude-haiku-5-5", CUTS[0], dec.active(ws, dkey, CUTS[2])["id"])
+                self.assertEqual({e["key"]: e["label"] for e in jd.resolve(ws, CUTS[2], None)}["card|K|posted"], "health")
+                ws.close()
 
     def test_a_question_spread_takes_the_listed_rows_only(self):
         k = self.party(CUTS[2], "gx-2")
