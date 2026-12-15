@@ -36,9 +36,11 @@ from urllib.parse import parse_qs, quote, urlsplit
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import chat  # noqa: E402
 import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import privacy as pv  # noqa: E402
+import questions  # noqa: E402
 import report  # noqa: E402
 import ui_data as ud  # noqa: E402
 from llm import ClaudeCodeClient, FakeClient  # noqa: E402
@@ -124,14 +126,14 @@ class App:
                 path, kept = self._path(n), self._snapshots(n)
                 store = self._store(n)
                 try:
-                    changes = self._changes(n, store)
+                    changes, talk = self._changes(n, store), bool(chat.thread(store))
                 finally:
                     store.close()
                 if undo and changes:
                     raise ud.Refused("Já há mudanças novas. Volte ao original antes de recuperar as anteriores.")
                 if undo and not kept:
                     raise ud.Refused("Não há mudanças anteriores para recuperar.")
-                if not undo and not changes:
+                if not undo and not changes and not talk:
                     raise ud.Refused("Não há mudanças para desfazer.")
                 if undo:
                     self._keep_calls(n, path, kept[-1])
@@ -147,10 +149,12 @@ class App:
             self.asking.release()
 
     def _keep_calls(self, n, path, kept):
-        """The copy an undo drops has no changes, but may hold model calls: their record and cost go to the one restored."""
+        """The copy an undo drops has no changes, but may hold model calls and messages: they go to the one restored."""
         cur, back = sqlite3.connect(path), sqlite3.connect(kept)
         try:
-            own = self._own(n, cur, back)
+            dec.migrate(cur)
+            dec.migrate(back)
+            own = self._own(n, cur)  # all since the reset, even what repeats the kept copy word for word
             corrections._proposals(back)
             last = ud._last(back, "correction_proposals")
             ud.append(cur, back, dict(own, corrections=[]))
@@ -176,7 +180,9 @@ class App:
                 src.close()
             self._save(mem, path)
         self._holder(n)
-        return sqlite3.connect(path)
+        conn = sqlite3.connect(path)
+        dec.migrate(conn)
+        return conn
 
     def _sync(self, n):
         """Bring months the main store gained since the copy was made. The copy is built again from the main store and the
@@ -193,6 +199,8 @@ class App:
             if not src.execute("SELECT 1 FROM sqlite_master WHERE name='decisions'").fetchone() or not ud.cuts_of(src):
                 return
             new = report.without(src, report.demo_ids(src))
+            dec.migrate(ui)
+            dec.migrate(new)
             self.notice[n] = ud.bring(ui, new)
             if self.notice[n] == "new":
                 self.notice[n] = None
@@ -200,8 +208,12 @@ class App:
                 self._drop(n)
                 self.late.pop(n, None)
             self.synced[n] = stamp
-        except sqlite3.OperationalError:  # a run is writing: next page load
-            pass
+        except sqlite3.OperationalError as e:
+            if "locked" in str(e) or "busy" in str(e):  # a run is writing: next page load
+                return
+            print("U%d: the new months could not be added: %s" % (n, e), file=sys.stderr)
+            self.notice[n] = ("Não foi possível trazer os meses novos: %s. Você ainda vê a cópia anterior, com as suas mudanças. "
+                              "A página tenta de novo a cada carregamento." % e)
         finally:
             src.close()
             ui.close()
@@ -274,10 +286,13 @@ class App:
         n = int(v.user[1:])
         store = self._store(n)
         try:
-            changes = self._changes(n, store)
+            changes, talk, cost = self._changes(n, store), chat.thread(store), chat.cost(store, v.cut)
         finally:
             store.close()
-        return dict(ud.page(v), users=self.users(), model=self.model, changes=changes, notice=self.notice.get(n),
+        page = ud.page(v)
+        if page["requests"]:
+            page["requests"].update(cost)
+        return dict(page, users=self.users(), model=self.model, changes=changes, chat=talk, notice=self.notice.get(n),
                     undo=not changes and bool(self._snapshots(n)))
 
     def _fresh(self, n, cut):
@@ -320,7 +335,12 @@ class App:
                 store, v = self._view(n, cut)
                 try:
                     cut, about = v.cut, ud.target(store, v, ref)[1] if ref else None
-                    r = ud.propose(store, cut, text, _Waiting(self, n) if self.client else None, choices, about)
+                    client = _Waiting(self, n) if self.client else None
+                    r = ud.propose(store, cut, text, client, choices, about, questions=not ref, turns=() if ref else chat.turns(store))
+                    if r["status"] in ("question", "no_answer"):
+                        again, v = self._view(n, cut)  # another request may have dropped it during the call
+                        again.close()
+                        return questions.answer(store, v, text, r, client)
                 finally:
                     store.close()
                 store, v = self._view(n, cut)  # another request may have dropped the view during the call
@@ -328,6 +348,46 @@ class App:
                     return ud.reply_json(v, r, store)
                 finally:
                     store.close()
+        finally:
+            self.asking.release()
+
+    def chat(self, u, cut, text, after=None, choice=None):
+        """One message of the conversation, stored with its reply. after, choice: the answer to a "which one?"; that
+        request goes on where it stopped, about the month it was typed in. -> the conversation"""
+        choices, n = [], self._user(u)
+        if after is not None:
+            cut, text, choices, offered = self._with(u, cut, lambda s, v: chat.waiting(s, after))
+            if choice not in offered:
+                raise ud.Refused("Escolha um dos nomes da lista.")
+            choices = choices + [choice]
+        text = " ".join(str(text or "").split())
+        if not text:
+            raise ud.Refused("Escreva uma pergunta ou o que você quer mudar.")
+        if len(text) > 1000:
+            raise ud.Refused("Escreva em até 1000 caracteres.")
+        cut = self._with(u, cut, lambda s, v: v.cut)
+        try:
+            r = self.ask(u, cut, text, choices)
+        except ud.Refused as e:
+            r = {"status": "refused", "reason": str(e)}
+        if r.get("code") == "busy":
+            raise ud.Refused(r["reason"])
+        if r["status"] == "proposed" and "?" in text:
+            r["asked"] = True
+        with self.lock:
+            store, v = self._view(n, cut)
+            try:
+                chat.add(store, v, text, r, choices, after)
+                return {"chat": chat.thread(store)}
+            finally:
+                store.close()
+
+    def clear(self, u):
+        """Empty the conversation only. Corrections, views and the record of model calls stay."""
+        if not self.asking.acquire(blocking=False):
+            raise ud.Refused("Há um pedido em andamento. Espere a resposta dele.")
+        try:
+            return self._with(u, None, lambda s, v: chat.clear(s) or {"chat": []})
         finally:
             self.asking.release()
 
@@ -345,7 +405,9 @@ class App:
                 if again:
                     s, v = self._view(n, cut)
                     s.close()
-                    return ud.reply_json(v, again, store)
+                    again = ud.reply_json(v, again, store)
+                    chat.renew(store, pid, again)
+                    return again
             finally:
                 store.close()
             self._drop(n)
@@ -422,7 +484,7 @@ def handler(app):
             try:
                 d = json.loads(self.rfile.read(int(size)).decode("utf-8"))
                 path = urlsplit(self.path).path
-                kind = {"/api/answer": {"u", "m", "ref", "text"}, "/api/ask": {"u", "m", "text"},
+                kind = {"/api/answer": {"u", "m", "ref", "text"}, "/api/chat": {"u", "m", "text"}, "/api/pick": {"u", "m", "after", "choice"}, "/api/clear-chat": {"u"},
                         "/api/confirm": {"u", "id", "token"}, "/api/discard": {"u", "id", "token"},
                         "/api/reset": {"u"}, "/api/undo-reset": {"u"}}.get(path)
                 if kind is None:
@@ -440,8 +502,12 @@ def handler(app):
                                                     choices))
             if path in ("/api/reset", "/api/undo-reset"):
                 return self._run(lambda: app.restore(d["u"], path == "/api/undo-reset"))
-            if path == "/api/ask":
-                return self._run(lambda: app.ask(d["u"], str(d["m"]), str(d["text"]), choices))
+            if path == "/api/chat":
+                return self._run(lambda: app.chat(d["u"], str(d["m"]), str(d["text"])))
+            if path == "/api/pick":
+                return self._run(lambda: app.chat(d["u"], str(d["m"]), "", int(d["after"]) if str(d["after"]).isdigit() else 0, str(d["choice"])))
+            if path == "/api/clear-chat":
+                return self._run(lambda: app.clear(d["u"]))
             return self._run(lambda: app.decide(d["u"], d["id"], str(d["token"]), path == "/api/confirm"))
     return Handler
 

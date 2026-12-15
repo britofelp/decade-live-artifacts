@@ -121,11 +121,16 @@ ROW_COLS = ("key", "kind", "date", "month", "direction", "cents", "tx_type", "de
 
 
 def counted_rows(conn):
-    out = []
+    """Counted ledger rows with their decision key. was: the keys the same purchase or payment had before the bank posted
+    it under another id (ledger_links), so what a person said of one follows it."""
+    out, was = [], {}
+    for old, new in conn.execute("SELECT from_key, to_key FROM ledger_links WHERE kind IN ('duplicate_cross_id', 'pending_replaced')"):
+        was.setdefault(new, []).append(old)
     for r in conn.execute("SELECT %s FROM ledger_entries WHERE counted=1 ORDER BY date, key" % ", ".join(ROW_COLS)):
         e = dict(zip(ROW_COLS, r))
         e["descriptor"] = pv.mask_holder(e["descriptor"])
         e["dkey"] = decision_key(e["kind"], e["key"], e["direction"], e["tx_type"], e["descriptor"], e["cp_id"], e["mcc"])
+        e["was"] = was.get(e["key"], ())
         out.append(e)
     return out
 
@@ -281,9 +286,10 @@ def ask(conn, client, tier, keyed, deny, cut):
     for _ in range(2):
         r = client.call(tier, SYSTEM, prompt)
         call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
-                            " tokens_in, tokens_out, cost_usd) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                            " tokens_in, tokens_out, cost_usd, ms, claude_ms, api_ms, tokens_new, tokens_cache_write, tokens_cache_read)"
+                            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                             (cut, tier, r["model_id"], fields, len(items), prompt, r["text"], int(r["ok"]), r["error"],
-                             r["tokens_in"], r["tokens_out"], r["cost_usd"])).lastrowid
+                             r["tokens_in"], r["tokens_out"], r["cost_usd"]) + dec.measured(r)).lastrowid
         conn.commit()
         parsed = parse_reply(r["text"], items) if r["ok"] else None
         if parsed is not None:
@@ -298,7 +304,8 @@ OPEN = ("unknown", "transfer_person")  # labels that do not say what the money w
 
 def scoped(params):
     """Does this relabel cover less than every row it matches? "open": only rows with no stated purpose when it is
-    applied; "over": also the rows those earlier corrections decide. Both together: either."""
+    applied; "over": also the rows those earlier corrections decide; "rows": the ones it covered when it was given, which
+    it keeps whatever is decided later. Any of them is enough. Corrections stored before "rows" existed have none."""
     return "open" in params or "over" in params
 
 
@@ -333,7 +340,7 @@ def winners(conn, rows, cut, extra=None):
     for c in cors:
         p = c["params"]
         for e in rows:
-            if matches(p, e) and (not scoped(p) or e["key"] in win and win[e["key"]]["id"] in p.get("over", ())
+            if matches(p, e) and (not scoped(p) or is_one(e, p.get("rows", ())) or e["key"] in win and win[e["key"]]["id"] in p.get("over", ())
                                   or p.get("open") and is_open(e, c)):
                 win[e["key"]] = c
     return win
@@ -345,10 +352,14 @@ def covers(conn, rows, cut, params):
     return [e for e in rows if e["key"] in win and win[e["key"]]["id"] is None]
 
 
+def is_one(e, keys):
+    return e["key"] in keys or any(k in keys for k in e.get("was", ()))
+
+
 def matches(params, e):
     """Does a reclassify / spread / track target fit this row? All given conditions must hold (see scoped, winners)."""
     if "tx" in params:
-        return e["key"] in params["tx"]
+        return is_one(e, params["tx"])
     if "key" in params and e["dkey"] != params["key"]:
         return False
     if "party" in params and party_key(e["dkey"]) != params["party"]:

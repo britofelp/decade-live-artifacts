@@ -128,13 +128,14 @@ class Answers(Ui):
         self.assertEqual(self.sha(), self.before)
         self.assertEqual(len(self.prompts), self.asked)  # no model call
 
-    def test_the_last_answer_wins_even_if_given_at_an_earlier_month(self):
+    def test_the_last_answer_wins_on_its_rows_even_if_given_at_an_earlier_month(self):
         ref = self.question(CUTS[2], person=True)["ref"]
         self.app.answer(7, CUTS[3], ref, "Aluguel", create=True)
         self.app.answer(7, CUTS[2], ref, "Moradia")
         a = self.app.page(7, CUTS[-1])["questions"]["answered"]
-        self.assertEqual([x["label"] for x in a], ["Moradia"])
-        trace = self.app.trace(7, CUTS[-1], self.app.detail(7, CUTS[-1], a[0]["scope"], None)["rows"][0]["ref"])
+        self.assertEqual({x["label"]: x["rows"] for x in a}, {"Moradia": 6, "Aluguel": 4})  # the later rows were never listed
+        rent = [x for x in a if x["label"] == "Moradia"][0]
+        trace = self.app.trace(7, CUTS[-1], self.app.detail(7, CUTS[-1], rent["scope"], CUTS[2][:7])["rows"][0]["ref"])
         self.assertEqual((trace["decisions"][-1]["by"], trace["decisions"][-1]["text"]), ("você", "Moradia"))
 
     def test_rows_without_a_payee_are_answered_one_by_one(self):
@@ -320,7 +321,7 @@ class Requests(Ui):
                          "last_date": "2026-03-02", "direction": "out", "total": "5.00"}
         real, seen = ud.corrections.propose, []
 
-        def propose(conn, cut, text, client, choices=(), about=None, labels=()):
+        def propose(conn, cut, text, client, choices=(), about=None, labels=(), questions=False, turns=()):
             seen.append(list(choices))
             if len(choices) < 2:
                 return {"status": "which_one", "question": "", "mention": "ana", "nth": len(choices) + 1,
@@ -353,7 +354,9 @@ class Requests(Ui):
                 d = again.detail(7, c, v["scope"], m)
                 self.assertEqual(sum(x["cents"] for x in d["rows"]), d["cents"])
             self.assertEqual(sum(x["cents"] for x in d["months"]), v["total"])
-        self.assertEqual(again.page(7, CUTS[1])["requests"], {"others": [], "views": [], "calls": 0, "usd": 0})
+        early = again.page(7, CUTS[1])["requests"]
+        self.assertTrue(early.pop("examples"))
+        self.assertEqual(early, {"others": [], "views": [], "calls": 0, "usd": 0})
         self.assertEqual(len(self.claude.bodies), 1)
 
     def test_confirm_after_switching_month_lands_where_it_was_asked(self):
@@ -452,15 +455,15 @@ class Server(Ui):
         self.req("GET", "/api/page?u=7")
         self.assertEqual(claude.bodies, [])
         body = {"u": 7, "m": CUTS[2][:7], "text": "quanto gastei por mês"}
-        for path, b in (("/api/ask", body), ("/api/confirm", {"u": 7, "id": 1, "token": "a"}), ("/api/discard", {"u": 7, "id": 1, "token": "a"})):
+        for path, b in (("/api/chat", body), ("/api/pick", {"u": 7, "m": "", "after": 1, "choice": "x"}), ("/api/clear-chat", {"u": 7}), ("/api/confirm", {"u": 7, "id": 1, "token": "a"}), ("/api/discard", {"u": 7, "id": 1, "token": "a"})):
             self.assertEqual(self.req("POST", path, b, Content_Type=js)[0], 403)
             self.assertEqual(self.req("POST", path, b, Content_Type=js, Origin="http://evil.example")[0], 403)
             self.assertEqual(self.req("POST", path, b, Content_Type=js, Origin=mine, Host="evil.example")[0], 403)
             self.assertEqual(self.req("POST", path, b, Content_Type="text/plain", Origin=mine)[0], 415)
-        self.assertEqual(self.req("POST", "/api/ask", dict(body, choices="x"), Content_Type=js, Origin=mine)[0], 400)
-        self.assertEqual(self.req("GET", "/api/ask")[0], 404)
+        self.assertEqual(self.req("POST", "/api/chat", dict(body, text=["x"]), Content_Type=js, Origin=mine)[0], 400)
+        self.assertEqual(self.req("GET", "/api/chat")[0], 404)
         self.assertEqual(claude.bodies, [])
-        p = json.loads(self.req("POST", "/api/ask", body, Content_Type=js, Origin=mine)[1])
+        p = json.loads(self.req("POST", "/api/chat", body, Content_Type=js, Origin=mine)[1])["chat"][-1]
         st, out, _ = self.req("POST", "/api/confirm", {"u": 7, "id": p["id"], "token": p["token"]}, Content_Type=js, Origin=mine)
         self.assertEqual((st, json.loads(out)["cut"]), (200, CUTS[2]))
         self.assertEqual(self.req("POST", "/api/confirm", {"u": 7, "id": p["id"], "token": p["token"]}, Content_Type=js, Origin=mine)[0], 422)

@@ -24,3 +24,6 @@ runs/
 !benchmark/keys/*.json
 !benchmark/users/*/export/*.json
 .ruff_cache/
+# Test and lint caches
+.coverage
+coverage.md

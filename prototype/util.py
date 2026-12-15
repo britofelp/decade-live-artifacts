@@ -1,33 +1,43 @@
-"""Small shared helpers: money as integer cents, ISO dates, canonical JSON. Stdlib only (Python 3.9)."""
+"""Small shared helpers: integer cents, ISO dates, canonical JSON. Stdlib only (Python 3.9)."""
+
+from __future__ import annotations
+
 import datetime
 import json
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any, overload
+
+Json = dict[str, Any]  # an object exactly as the bank sent it: its fields vary by bank and product
 
 SENTINEL_YEAR = 1  # 0001-01-01 placeholder dates in the exports
 
 
-def cents(s):
+@overload
+def cents(s: None) -> None: ...
+@overload
+def cents(s: str) -> int: ...
+def cents(s: str | None) -> int | None:
     """Decimal string ("12.3400") -> int cents, half away from zero. None -> None."""
     if s is None:
         return None
     return int((Decimal(str(s).strip()) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
-def money(obj):
+def money(obj: Json | None) -> tuple[int | None, str | None]:
     """{'amount': str, 'currency': str} -> (cents, currency); missing -> (None, None)."""
     if not obj or obj.get("amount") is None:
         return None, None
     return cents(obj["amount"]), obj.get("currency")
 
 
-def brl(c):
+def brl(c: int) -> str:
     """int cents -> '1234.56' (no thousands separator, deterministic)."""
     s = "-" if c < 0 else ""
     c = abs(c)
     return "%s%d.%02d" % (s, c // 100, c % 100)
 
 
-def date_of(s):
+def date_of(s: str | None) -> datetime.date | None:
     """ISO date/datetime string -> datetime.date; None, '' and 0001-01-01 -> None."""
     if not s:
         return None
@@ -35,20 +45,20 @@ def date_of(s):
     return None if d.year == SENTINEL_YEAR else d
 
 
-def is_sentinel(s):
+def is_sentinel(s: str | None) -> bool:
     return bool(s) and str(s)[:4] == "0001"
 
 
-def parse_day(s):
+def parse_day(s: str) -> datetime.date:
     return datetime.date.fromisoformat(s)
 
 
-def month_end(d):
+def month_end(d: datetime.date) -> datetime.date:
     nxt = (d.replace(day=28) + datetime.timedelta(days=4)).replace(day=1)
     return nxt - datetime.timedelta(days=1)
 
 
-def month_ends(first, last):
+def month_ends(first: datetime.date, last: datetime.date) -> list[datetime.date]:
     """Month-end dates from first's month to last's month, inclusive."""
     out, d = [], month_end(first)
     while d <= month_end(last):
@@ -57,6 +67,8 @@ def month_ends(first, last):
     return out
 
 
-def canonical(obj):
+def canonical(obj: object) -> bytes:
     """Canonical JSON bytes: sorted keys, fixed separators, UTF-8, trailing newline."""
-    return (json.dumps(obj, sort_keys=True, ensure_ascii=False, indent=1, separators=(",", ": ")) + "\n").encode("utf-8")
+    return (
+        json.dumps(obj, sort_keys=True, ensure_ascii=False, indent=1, separators=(",", ": ")) + "\n"
+    ).encode("utf-8")

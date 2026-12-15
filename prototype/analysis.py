@@ -178,11 +178,25 @@ def raw_id(conn, e, cut):
     return None
 
 
+def uncounted(conn, key):
+    """Why a ledger row is in no total: its status or role, and the row it was paired with."""
+    out = []
+    for date, cents, status, role in conn.execute("SELECT date, cents, status, role FROM ledger_entries WHERE key=? AND counted=0",
+                                                  (key,)):
+        out.append("ROW %s  %s %s  not counted: %s" % (key, date, brl(cents or 0), role if status == "posted" else status))
+        for kind, a, b, days in conn.execute("SELECT kind, from_key, to_key, day_gap FROM ledger_links WHERE ? IN (from_key, "
+                                             "to_key) ORDER BY kind, from_key, to_key", (key,)):
+            out.append("  %s: paired with %s, %d day(s) apart" % (kind, b if a == key else a, days))
+    return out
+
+
 def trace(conn, rows, an, label=None, month=None, tx=None, limit=20, view=None):
     """Printed lines: category total -> rows -> decision chain -> model call -> raw Open Finance response id."""
     out, cut = [], an["cut"]
     if tx:
         picked = [e for e in rows if e["key"] == tx]
+        if not picked:
+            out += uncounted(conn, tx)
     elif view:
         v = [x for x in an.get("views", ()) if x["correction"] == view]
         if not v:

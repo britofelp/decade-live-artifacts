@@ -36,7 +36,10 @@ Yes. `python3 prototype/ui.py` serves the page on this machine [doc: ../prototyp
 - Each view is computed from an in-memory copy of the store that holds only what existed at that cut. An answer is checked by `corrections.correct` on that copy, then appended to the page's own store with that cut.
 - **It covers** the rows the question lists: the payee's rows in that direction with no category, or sent to a person with no stated purpose, by any means of payment. Later rows of that payee that arrive in that state follow it. The question, the proposal and the result count the same rows.
 - **It does not cover** rows that a rule or the model has settled, now or later. The question says how many the payee has and in which category. Moving them takes a request about the payee as a whole, whose proposal says how many settled rows move, from which category and for how much.
-- If the person names a means or an amount, only those rows. Changing an answer moves only the rows that answer decides. The scope is stored in the correction, so replay gives the same rows; corrections stored before this rule keep their meaning.
+- If the person names a means or an amount, only those rows. Changing an answer moves the rows that answer decides at the month on screen, and later rows that would have followed it.
+- **The rows listed are stored in the correction and keep the answer whatever is decided later**, for example when the main store is run again with the model on. If that run gives the payee a category, rows that arrive after the answer take the model's category, like any settled row; the listed ones stay with the person. A row whose id changes when the bank posts it again is followed through the ledger's links.
+- An answer given with an earlier month on screen takes only the rows it listed from an answer given at a later month. Both then show as answers about that payee.
+- Answers stored before they kept their rows still work, and get them, as they stood, the next time the page brings data from the main store.
 - Earlier cuts do not show an answer, and the page says one exists later.
 - Among the person's own corrections, the latest one that covers a row wins, whether it was given for a payee, an amount range or single rows, and even if it was given while looking at an earlier month. The proposal names the answers it replaces.
 - Rows with no identifiable payee are answered as a fixed set, so later ones need a new answer. The page says this.
@@ -45,7 +48,7 @@ Yes. `python3 prototype/ui.py` serves the page on this machine [doc: ../prototyp
 - An answer is refused, with the reason, if it is empty, too long, holds a document number, does not say a purpose, or names a category that does not fit the direction of the money.
 
 ### Requests in plain language
-- **Off by default.** `--model none|claude|fake:<fixture>`. Only the correction box and the answer boxes can call the model, only on submit; opening the page or changing month never does. Off, the page says how to turn it on.
+- **Off by default.** `--model none|claude|fake:<fixture>`. Only the conversation and the answer boxes can call the model, only on submit; opening the page or changing month never does. Off, the page says how to turn it on.
 - **What is sent.** The request with names already replaced by pseudonyms, the last month, a list of payees (masked name, direction, type, category, number of rows), and the category and type names. No transaction amount or date. A category the person made goes as an opaque ref (C1, C2), never by name. The engine and its privacy gate are those of `corrections.propose` [doc: 2026-12-15-increment-4-corrections.md].
 - **A category name needs no model.** An exact category, or a name the person created before, applies at once. Any other text is a proposal. With the model off it creates nothing; the page offers the typed text as a new category only as an explicit choice, and not if the local check reads a name in it. Such a name is refused as a category too.
 - **An answer stays on its question.** `corrections.propose(..., about=)` lists only that payee to the model and builds the correction from the question, not from the reply, so the result cannot land on another payee even if the text names one. Requests without `about` send the same prompt as before.
@@ -56,7 +59,24 @@ Yes. `python3 prototype/ui.py` serves the page on this machine [doc: ../prototyp
 - **While a call is out** the page still answers. A second request is refused until the first one returns.
 - **Views** are stored as typed definitions and recomputed at each cut by `analysis.view`, so they survive a restart. Each opens to its transactions. The language is fixed: filters on direction, category, payee, words, card code, payment type, amount and months; one grouping; a sum, a count, an average per transaction, or a share of income or spending. It cannot do money in minus money out, exclusions, OR across fields, days or weeks, rolling averages, two-way tables, or a refund set against its purchase.
 
-### Real check on U1 (separate store, Haiku)
+### The conversation
+
+The conversation section takes questions and changes in one box. A change is a proposal, as before. A question changes nothing.
+
+1. **Plan, first call.** The model returns a filter (the same checked language as a view) and names from a fixed list of facts. Anything else is refused. Advice, balances, and forecasts beyond arithmetic get a plain "this data cannot answer that", with the reason.
+2. **Facts, by code.** Totals by month, averages of all complete and of recent months, highest and lowest month, change, stable months, largest payees, transactions and categories, share, open instalments, projection.
+3. **Words, second call.** The model gets the masked question and those facts only. The text must pass the digit check of the report, adapted to Brazilian number format. After two failures code writes the sentence.
+
+- **Projection.** The average of the recent months that are within 10% of each other, times the months ahead. It needs three such complete months; otherwise it is withheld with the reason. Months with missing days never enter an average.
+- **Trend.** A monthly view can be stored with `display: "trend"`: real months as bars, the recent average as a line, the projection as dashed outlines. Views stored before have no such field and are unchanged. An answer suggests one view, saved only if confirmed.
+- **One thread per person,** in the page's own store, each message with its month. An answer is stored as shown, and says so if corrections changed since. The latest three exchanges show; older ones open in place.
+- **Follow-ups** send the last four requests, masked, up to 300 characters each, with the filter each led to. No earlier answer is sent, so none can be the source of a number. An earlier request that now reads as holding a name is left out.
+- **Putting a person back to the original data** sets the conversation aside too, and undoing that brings it back; what was said in between stays. Clearing the conversation keeps corrections and the record of calls.
+- **What it does not catch:** the check covers digits, not meaning. A right number beside the wrong month would pass; the numbers used are listed under each answer for that reason.
+
+**Checked with the real model** on U1 at August 2026, seven messages, two of them follow-ups, against sums made without the code that answers [data: ../research/scripts/inc4_chat_check.py]. Six were right: education by month, with a 12-month projection of R$63,465.84 from four stable months; eating out, projection withheld; the largest payees of July and of June; advice, declined; groceries, 4.3% of spending. In one of them, for July, the text skipped the fourth payee, a masked business, though the list under it had it; the prompt now forbids that. The instalments answer was wrong: the model added a payment type, so it counted 51 of 52 purchases and R$46,039.95 of R$46,535.75. Code now ignores a type there. Asked again, the model left the filter empty and was refused; code now fills it in. Both fixes are covered by tests with a fake model, and were not tried again with the real one: 14 of the 15 calls allowed were used.
+
+## Real check on U1 (separate store, Haiku)
 | Request at 2026-04 | Result at 2026-04 | At 2026-07, 0 new calls | At 2026-03 |
 |---|---|---|---|
 | Named person, transfers are music lessons | education, 12 rows | 15 rows | absent |
@@ -84,7 +104,7 @@ In U3, an answer given in December 2025, when the payee had been paid by one mea
 | U3, 2026-04 | 198 | 2 | 16 | 462 | 462 | 0 |
 | U3, 2026-08 | 237 | 2 | 62 | 674 | 674 | 0 |
 
-Every payee and direction with open rows was answered on its own copy, with no model; the page itself asks about the ten largest. The rows moved were exactly the rows listed [data: ../research/scripts/inc4_answer_scope.py]. Command: `python3 docs/research/scripts/inc4_answer_scope.py`, about seven minutes.
+Every payee and direction with open rows was answered on its own copy, with no model; the page itself asks about the ten largest. The rows moved were exactly the rows listed. Two more cases were simulated on each question: a later model run that gives the payee a category, and an answer at the latest month followed by one at April. No listed row lost its answer and no unlisted row moved. Three rows of U3 answered at April are no longer counted in August, because the ledger has since matched them to card bills [data: ../research/scripts/inc4_answer_scope.py]. Command: `python3 docs/research/scripts/inc4_answer_scope.py`, about half an hour.
 
 ### Figures against the committed analyses
 | At cut 2026-08-31 | U1 | U2 | U3 |
@@ -96,7 +116,7 @@ Every payee and direction with open rows was answered on its own copy, with no m
 Both rows of amounts equal the headline tables, and the shares equal the "How sure are we" sections [doc: ../analyses/u1.md] [doc: ../analyses/u2.md] [doc: ../analyses/u3.md]. The page shows July because August data stops on the 11th, 10th and 29th.
 
 ### Checks
-- `cd prototype && python3 -m unittest discover -s tests`: 187 tests pass (2026-12-15). The tests of requests use a fake model: fixed payee, a name absent from stored prompts, every candidate question, double submit, confirming after a month change, restart, main store unchanged.
+- `cd prototype && python3 -m unittest discover -s tests`: 214 tests pass (2026-12-15). The tests of requests use a fake model: fixed payee, a name absent from stored prompts, every candidate question, double submit, confirming after a month change, restart, main store unchanged.
 - Read in headless Chrome at 1280 and 390 pixels wide: no element wider than the page for any user at the latest cut. The modal, a hover, an answer, four refusals and a first-month page were also looked at.
 - After the review fixes, the new-month, stale-preview, filter, name and direction cases were repeated in headless Chrome on copies of the real stores, with a fake model.
 - Every page and detail response for three cuts per user was scanned: no holder word, no CPF-shaped number, no listed first name or surname taken from a person's row.
@@ -127,5 +147,7 @@ Both rows of amounts equal the headline tables, and the shares equal the "How su
 | 1 | Spread text, theme total, two averages, section text, docstring, phone header | minor | Corrected |
 | 2 | An answer moved settled rows of the same payee without saying so | blocker | Covers open rows only; settled ones move through a proposal that counts them |
 | 2 | An earlier correction by amount beat a later one for the whole payee | major | The latest correction covering a row wins |
+| 3 | A later model run on the main store took rows out of an answer | major | The correction stores the rows it covered, and they stay |
+| 3 | An answer at an earlier month moved rows its question never listed | major | Only the listed rows move; a later answer keeps its other rows |
 | 2 | Corrections that came with the main store were counted as the person's, which blocked undo | major | Only the person's own are counted |
 | 2 | Themes about a named payee could include others; undo dropped call records; only the last reset can be undone; privacy wording too strong | minor | Limited; kept; said in the dialog and here; corrected |

@@ -52,6 +52,7 @@ from ledger import build  # noqa: E402
 from llm import COST_NOTE, BudgetExceeded, ClaudeCodeClient, FakeClient  # noqa: E402
 from ofb_mock.server import Transmitter, start  # noqa: E402
 from sync import http_get, open_store, sync_cut  # noqa: E402
+from telemetry import Recorder  # noqa: E402
 from util import canonical, month_end, month_ends, parse_day  # noqa: E402
 from views import render  # noqa: E402
 
@@ -88,18 +89,27 @@ def http_get_put(url):
 def run_cut(conn, base, user, cut, out_root, mode, jsonl_path, client=None):
     """Sync + rebuild + write outputs for one cut. Returns (record, ledger_bytes, html_bytes)."""
     t0 = time.perf_counter()
-    set_as_of(base, cut)
-    summary = sync_cut(conn, base, cut)
-    led = build(conn, cut)
+    timed = Recorder(client.records if client else ())  # goes to ledger.jsonl only, never to a compared output
+    with timed.stage("sync") as s:
+        set_as_of(base, cut)
+        summary = sync_cut(conn, base, cut)
+        s.rows = summary["raw_rows"]
+    with timed.stage("ledger") as s:
+        led = build(conn, cut)
+        s.rows = led["counts"]["transactions_total"]
     led["user"] = user
     ledger_bytes = canonical(led)
     dec.init(conn)
     before = client.snapshot() if client else None
     known = {r[0] for r in conn.execute("SELECT DISTINCT key FROM decisions")}
-    rows = jd.resolve(conn, cut, client)
-    an = analyse(conn, rows, led)
-    analysis_bytes = canonical(an)
-    html_bytes = render(conn, user, cut, led, an, rows).encode("utf-8")
+    with timed.stage("decisions") as s:
+        rows = jd.resolve(conn, cut, client)
+        s.rows = len(rows)
+    with timed.stage("analysis") as s:
+        an = analyse(conn, rows, led)
+        analysis_bytes = canonical(an)
+        html_bytes = render(conn, user, cut, led, an, rows).encode("utf-8")
+        s.rows = len(rows)
     spent = {"calls": {}, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
     if client:  # measured by the client wrapper, the only way to reach a model
         now = client.snapshot()
@@ -138,6 +148,7 @@ def run_cut(conn, base, user, cut, out_root, mode, jsonl_path, client=None):
         "ledger_sha256": hashlib.sha256(ledger_bytes).hexdigest(),
         "analysis_sha256": hashlib.sha256(analysis_bytes).hexdigest(),
         "html_sha256": hashlib.sha256(html_bytes).hexdigest(),
+        "telemetry": timed.run(),
     }
     with open(os.path.join(d, "ledger_meta.json"), "w", encoding="utf-8") as f:
         json.dump({"built_at_utc": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
@@ -400,7 +411,12 @@ def main(argv=None):
         return 0
     if args.report:
         try:
-            print(report.write(conn, user, args.user, args.cut, out_root, client))
+            timed = Recorder(client.records if client else ())
+            with timed.stage("report"):
+                line = report.write(conn, user, args.user, args.cut, out_root, client)
+            with open(os.path.join(out_root, "telemetry.jsonl"), "a", encoding="utf-8") as f:  # ledger.jsonl holds cuts only
+                f.write(json.dumps(dict(timed.run(), user=user, cut=args.cut), sort_keys=True) + "\n")
+            print(line)
             return 0
         except BudgetExceeded as e:
             print("STOPPED: %s" % e)

@@ -1,0 +1,132 @@
+"""The conversation on the page: what the person typed and what the page replied, kept in the UI's own store.
+
+A reply is stored as it was shown, with the month it was about, and is not computed again. Whether a proposal was
+confirmed is read from the proposal itself. Later requests may refer to earlier ones, so the last few turns go with
+them: the masked request and the checked plan, never a reply's text or numbers, and never a typed name. The words as
+typed stay in `raw`, on this machine, only to finish a request that had to ask "which one?".
+"""
+import json
+
+import corrections
+import names
+import privacy as pv
+import ui_data as ud
+
+TURNS, TURN_CHARS = 4, 300  # how much of the conversation a new request carries
+SHOWN = 400  # messages the page gets
+
+
+def init(conn):
+    conn.execute("CREATE TABLE IF NOT EXISTS chat_messages (id INTEGER PRIMARY KEY, cut TEXT NOT NULL, who TEXT NOT NULL,"
+                 " body TEXT NOT NULL, raw TEXT, shown TEXT, proposal INTEGER, suggested INTEGER)")
+
+
+def changes(conn):
+    return conn.execute("SELECT COUNT(*) FROM corrections WHERE kind NOT IN ('view', 'track')").fetchone()[0]
+
+
+def hide(v, text):
+    """The request with anything read as a name left out, for when it never got a pseudonym."""
+    hidden, visible = names.payees(v.conn, v.rows, v.deny, v.cut)
+    for start, end, _, _ in reversed(names.mentions(text, hidden, visible, v.deny)):
+        text = text[:start] + "(nome)" + text[end:]
+    return ud.scrub(text)
+
+
+def add(conn, v, raw, r, choices=(), after=None):
+    """Store one request and its reply. after: the "which one?" message this answers."""
+    init(conn)
+    args = None
+    if r.get("id"):
+        args, = conn.execute("SELECT args FROM correction_proposals WHERE id=?", (r["id"],)).fetchone() or (None,)
+    shown = json.loads(args or "{}").get("shown")
+    sugg = (r.get("suggest") or {}).pop("id", None)
+    me = {"text": ud.scrub(shown) if shown else hide(v, raw)}
+    if after:
+        prev, = conn.execute("SELECT body FROM chat_messages WHERE id=?", (after,)).fetchone()
+        prev = dict(json.loads(prev), picked=choices[-1])
+        conn.execute("UPDATE chat_messages SET body=? WHERE id=?", (json.dumps(prev, ensure_ascii=False), after))
+        me["text"] = next((c["name"] for c in prev["candidates"] if c["choice"] == choices[-1]), me["text"])
+        me["picked"] = True
+    conn.execute("INSERT INTO chat_messages VALUES (NULL,?,?,?,?,?,?,?)", (v.cut, "me", json.dumps(me, ensure_ascii=False), None, shown, r.get("id"), None))
+    body = {k: x for k, x in r.items() if k not in ("id", "token", "scope")}
+    if r["status"] == "which_one":
+        body["choices"] = list(choices)
+    conn.execute("INSERT INTO chat_messages VALUES (NULL,?,?,?,?,?,?,?)", (
+        v.cut, "page", json.dumps(dict(body, changes=changes(conn)), ensure_ascii=False), raw if r["status"] == "which_one" else None, None,
+        r.get("id"), sugg))
+    conn.commit()
+
+
+def cost(conn, cut):
+    """Model calls made from the page up to this month: requests, and the answers worded."""
+    corrections._proposals(conn)
+    n, usd = conn.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM llm_calls WHERE cut<=? AND (id IN "
+                          "(SELECT llm_call FROM correction_proposals) OR fields_sent=?)", (cut, ud.ANSWER_FIELDS)).fetchone()
+    return {"calls": n, "usd": usd}
+
+
+def waiting(conn, mid):
+    """A "which one?" not answered yet -> (cut, the request as typed, the choices already made, those offered)."""
+    init(conn)
+    row = conn.execute("SELECT cut, raw, body FROM chat_messages WHERE id=? AND who='page'", (mid,)).fetchone()
+    b = json.loads(row[2]) if row else {}
+    if b.get("status") != "which_one" or b.get("picked") or not row[1]:
+        raise ud.Refused("Esta pergunta já foi respondida ou não existe mais.")
+    return row[0], row[1], b["choices"], [c["choice"] for c in b["candidates"]]
+
+
+def renew(conn, pid, r):
+    """A proposal was previewed again: the message shows the new preview."""
+    init(conn)
+    for i, old, sugg in conn.execute("SELECT id, body, suggested FROM chat_messages WHERE who='page' AND ? IN (proposal, suggested)", (pid,)).fetchall():
+        old, new = json.loads(old), {k: x for k, x in r.items() if k not in ("id", "token")}
+        if sugg == pid:
+            new = dict(old, suggest={"title": r["title"], "block": r["block"], "changed": True})
+        conn.execute("UPDATE chat_messages SET body=? WHERE id=?", (json.dumps(dict(new, changes=changes(conn)), ensure_ascii=False), i))
+    conn.commit()
+
+
+def clear(conn):
+    init(conn)
+    conn.execute("DELETE FROM chat_messages")
+    conn.commit()
+
+
+def thread(conn):
+    """The messages as the page shows them, oldest first."""
+    init(conn)
+    now, out = changes(conn), []
+    state = dict(conn.execute("SELECT id, status FROM correction_proposals").fetchall()) if ud.table(conn, "correction_proposals", "id") else {}
+    for i, cut, who, body, pid, sugg in conn.execute("SELECT id, cut, who, body, proposal, suggested FROM chat_messages ORDER BY id DESC LIMIT ?", (SHOWN,)):
+        m = dict(json.loads(body), n=i, cut=cut, who=who)
+        if m.get("status") == "proposed":
+            m.update(id=pid, token=ud.token(conn, pid), state=state.get(pid))
+        elif m.get("status") == "answer":
+            m["scope"] = "asked:%d" % pid
+            m["old"] = now != m["changes"]
+            if sugg:
+                m["suggest"].update(id=sugg, token=ud.token(conn, sugg), state=state.get(sugg))
+        out.append(m)
+    return out[::-1]
+
+
+def turns(conn):
+    """The last requests that reached the model, oldest first: [{"shown", "cut", "status", "args"}]."""
+    init(conn)
+    corrections._proposals(conn)
+    rows = conn.execute("SELECT m.shown, m.cut, p.status, p.args FROM chat_messages m JOIN correction_proposals p ON p.id=m.proposal "
+                        "WHERE m.who='me' AND m.shown IS NOT NULL ORDER BY m.id DESC LIMIT ?", (TURNS,)).fetchall()
+    return [{"shown": s[:TURN_CHARS], "cut": c, "status": st, "args": json.loads(a or "{}")} for s, c, st, a in reversed(rows)]
+
+
+def safe(conn, rows, deny, cut, text):
+    """An earlier request may go along only if nothing in it reads as a name today."""
+    bare = corrections.PSEUDONYM.sub(" ", text)
+    if names.holds_name(conn, rows, deny, cut, bare):
+        return False
+    try:
+        pv.assert_clean(json.dumps(text), deny, bare)
+    except pv.PrivacyError:
+        return False
+    return True

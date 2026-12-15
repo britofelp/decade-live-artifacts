@@ -91,8 +91,19 @@ form.ans input{flex:1;min-width:0;background:var(--panel);border:1px solid trans
 form.ans input::placeholder{color:#716f6a}form.ans input:focus{border-color:#b9b6b0;background:#fff;outline:0}
 .btn{background:var(--ink);color:#fff;border-radius:9px;padding:9px 18px;font-size:14px;white-space:nowrap}.btn:hover{background:#3a3937}.btn:disabled{opacity:.5}
 .ghost{border:1px solid #b9b6b0;border-radius:9px;padding:8px 16px;font-size:14px}.ghost:hover{background:var(--panel)}.ghost:disabled{opacity:.5}
-form.ask{display:block}form.ask textarea{display:block;width:100%;min-height:74px;resize:vertical;font:inherit;color:inherit;background:var(--panel);border:1px solid transparent;border-radius:9px;padding:11px 14px}
-form.ask textarea::placeholder{color:#716f6a}form.ask textarea:focus{border-color:#b9b6b0;background:#fff;outline:0}
+form.say{display:flex;gap:10px;align-items:flex-end;margin-top:16px}form.say textarea{flex:1;min-width:0;resize:vertical;font:inherit;color:inherit;background:#fff;border:1px solid #b9b6b0;border-radius:12px;padding:11px 14px}
+form.say textarea::placeholder{color:#716f6a}form.say textarea:focus{border-color:var(--ink);outline:0}
+.sub{color:var(--soft);margin:-12px 0 18px}.tools{display:flex;gap:16px;white-space:nowrap}
+.log{display:flex;flex-direction:column;gap:22px}.turn{display:flex;flex-direction:column;gap:10px}.turn>*,.log .more{scroll-margin:120px 0 30px}.log .more{align-self:center}
+.when{font-size:12px;color:var(--mute);text-align:center}
+.me{align-self:flex-end;max-width:78%;background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 15px;overflow-wrap:anywhere;white-space:pre-wrap}
+.bot{align-self:flex-start;width:min(100%,780px);background:var(--panel);border-radius:16px 16px 16px 4px;padding:14px 18px;overflow-wrap:anywhere}
+.me:focus,.bot:focus{outline:0}.bot .say{font-size:15.5px}.bot .fine{font-size:13px;color:var(--soft);margin-top:8px}.bot .note{margin-top:8px}.bot>.prop:first-child{margin-top:0}.bot .done{margin:12px 0 0}.bot details{margin-top:10px}.bot table{width:100%}.bot td{white-space:normal}.bot td:last-child{white-space:nowrap;padding-right:0}
+.pick.on{border-color:var(--ink);font-weight:600}.pick:disabled{cursor:default}.pick:disabled:not(.on){opacity:.55}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #b9b6b0;background:#fff;border-radius:18px;padding:8px 15px;font-size:14px;text-align:left}.chip:hover{background:var(--panel)}
+.past{background:#fff;border:1px solid var(--line);border-radius:12px;max-height:290px;overflow-y:auto;margin-bottom:20px}.past button{display:block;width:100%;text-align:left;padding:10px 16px;border-top:1px solid var(--line)}.past button:first-child{border-top:0}.past button:hover{background:var(--panel)}
+.past span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.past small{color:var(--mute);font-size:12.5px}
+.small{margin-top:12px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .wait{display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--soft);font-size:14px}
 .wait i{flex:none;width:14px;height:14px;border:2px solid #c9c6c0;border-top-color:var(--ink);border-radius:50%;animation:turn .9s linear infinite}
@@ -128,6 +139,7 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--panel);padding:8px 
 footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--mute);font-size:13px}footer p+p{margin-top:8px}
 [hidden]{display:none!important}
 @media(max-width:760px){
+.me{max-width:88%}.bot{padding:12px 14px}#conversa .head{flex-wrap:wrap;gap:6px 16px}.sub{margin-top:-8px}
 .wrap{padding:0 18px}.bar{flex-wrap:wrap;gap:8px 12px}.brand{font-size:17px}.seg button{padding:4px 10px}
 .brand{flex:1 1 40%}.month{flex:1 1 55%;min-width:0;justify-content:space-between}.month select{flex:1;min-width:0;text-align:center}.reset .long{display:none}.reset .short{display:inline}.reset{padding:5px 9px}
 html{scroll-padding-top:108px}section{padding:34px 0 36px}h1{font-size:29px}h2{font-size:23px}.lead{font-size:15.5px}
@@ -343,7 +355,7 @@ function flow(d, at, send, form) {
       if (r.status === "proposed") { Object.assign(F, {wait: false, r}); F.draw(); return; }
       if (!yes) { Object.assign(F, {wait: false, r: null}); F.draw(); return; }
       delete FLOW[key];
-      const was = S.u === u && S.m === m ? S.d.unexplained.both : null, sect = at === "ask" ? "correcao" : "perguntas";
+      const was = S.u === u && S.m === m ? S.d.unexplained.both : null, sect = "perguntas";
       await load(S.u, S.m, null, n => ({sect, text: `${d.user}, guardado em ${monthL(p.cut)}: ${p.title}. Vale deste mês em diante.` + (was !== null && n.unexplained.both !== was ? ` Dinheiro sem explicação: ${pct(was)} → ${pct(n.unexplained.both)}.` : "")}));
       shown(sect);
     } catch (x) { Object.assign(F, {wait: false, r: null, err: x.message}); F.draw(); }
@@ -373,7 +385,7 @@ function proposal(p, busy, decide) {
     p.moves && h("p", {class: "moves"}, h("b", {}, "Atenção: "), p.moves),
     p.replaces && h("p", {}, "Substitui o que você já respondeu: " + p.replaces + "."),
     p.block && h("p", {class: "filter"}, h("b", {}, "O que entra: "), p.block.filter + "."),
-    p.block && h("div", {css: {marginTop: "12px"}}, groupsOf(p.block)),
+    p.block && h("div", {css: {marginTop: "12px"}}, viewOf(p.block)),
     h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, same ? "Totais (nada muda)" : "Totais"), h("th", {}, "Antes"), h("th", {}, "Depois"))), h("tbody", {}, p.lines.map(line)))),
     p.rows.length > 0 && h("details", {open: p.rows.length <= N}, h("summary", {}, num(p.rows_total, "transação coberta", "transações cobertas")), body),
     h("div", {class: "acts"}, h("button", {class: "btn", type: "button", disabled: busy, onclick: () => decide(true)}, "Confirmar"), h("button", {class: "ghost", type: "button", disabled: busy, onclick: () => decide(false)}, "Descartar"),
@@ -393,33 +405,128 @@ function ansForm(q, id, d, label) {
     return [h("form", {class: "ans", onsubmit: e => { e.preventDefault(); F.text = inp.value; go(); }}, inp, h("button", {class: "btn", type: "submit", disabled: F.wait}, label))];
   });
 }
-function vAsk(d) {
-  const R = d.requests, on = d.model !== "none", g = S.msg;
-  if (!R) return h("section", {id: "correcao", hidden: true});
-  return h("section", {id: "correcao"}, h("div", {class: "head"}, h("h2", {}, "Peça uma correção"), h("span", {class: "r"}, "Com suas palavras: trocar uma categoria, distribuir, anular, seguir um tema ou criar uma visão")),
-    g && g.sect === "correcao" && okMsg(g.text),
-    on ? flow(d, "ask", b => post("/api/ask", b), (F, go, typed) => {
-      const inp = h("textarea", {maxlength: 1000, "aria-label": "Pedido", placeholder: "Por exemplo: “os pix para (nome) acima de 1000 são aluguel”, ou “quero ver quanto gasto com delivery por mês”", disabled: F.wait, oninput: () => { F.text = inp.value; typed(); },
-        onkeydown: e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); F.text = inp.value; go(); } }});
-      inp.value = F.text;
-      return [h("form", {class: "ask", onsubmit: e => { e.preventDefault(); F.text = inp.value; go(); }}, inp, h("div", {class: "acts"}, h("button", {class: "btn", type: "submit", disabled: F.wait}, "Ver proposta")))];
-    }) : h("div", {class: "info"}, "O Claude está desligado. Para pedir com suas palavras, pare a página e inicie de novo com: ", h("code", {css: {marginTop: "8px", background: "#fff"}}, "python3 prototype/ui.py --model claude")),
-    h("p", {class: "note"}, "Os nomes que a página reconhece são trocados por Pessoa A, B… nesta máquina; um nome em minúsculas que não está nos seus dados nem nas listas pode passar como palavra comum. O Claude (Anthropic) recebe o pedido assim, a lista de favorecidos com nomes mascarados, as categorias e os tipos; valores e datas das transações não vão. Ele só propõe: o cálculo é feito aqui, e o que você confirma é refeito a cada mês sem nova chamada.",
-      R.calls > 0 && ` Até este mês: ${num(R.calls, "chamada", "chamadas")}, US$ ${R.usd.toLocaleString("pt-BR", {minimumFractionDigits: 3, maximumFractionDigits: 3})}.`),
-    R.others.length > 0 && h("ol", {class: "items", css: {marginTop: "20px"}}, R.others.map(o => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, o.title), h("p", {}, o.what), h("div", {class: "meta"}, (o.text ? `Você pediu “${o.text}” em ` : "Desde ") + monthL(o.cut)))))));
+// ---------------------------------------------------------------- the conversation: one per person, kept by the server
+const CHAT = {}, LATEST = 3;
+function vChat(d) {
+  const R = d.requests, on = d.model !== "none", u = S.u;
+  if (!R) return h("section", {id: "conversa", hidden: true});
+  const C = CHAT[d.user] = CHAT[d.user] || {text: "", wait: null, err: null, all: false, list: false, ok: null};
+  C.msgs = d.chat;
+  const log = h("div", {class: "log", role: "log", "aria-label": "Conversa"}), tools = h("div", {class: "tools"}), past = h("div", {}), foot = h("div", {});
+  const here = () => S.u === u, keep = msgs => { C.msgs = msgs; if (here()) S.d.chat = msgs; };
+  const call = async (path, body, show) => {
+    if (C.wait) return;
+    Object.assign(C, {wait: show, err: null, ok: null}); C.draw(); C.end();
+    try { const r = await post(path, {u, ...body}); if (r.chat) keep(r.chat); C.wait = null; C.draw(); C.end(); return r; }
+    catch (x) { Object.assign(C, {wait: null, err: x.message, text: C.text || show.text || ""}); C.draw(); C.end(); }
+  };
+  const send = t => { t = t.trim(); if (!t || C.wait) return; C.text = ""; call("/api/chat", {m: S.m, text: t}, {text: t, note: "Lendo a pergunta e fazendo as contas. Leva alguns segundos."}); };
+  const pick = (m, c) => call("/api/pick", {m: S.m, after: m.n, choice: c.choice}, {text: c.name, note: "Lendo o pedido. Leva alguns segundos."});
+  const decide = async (p, n, yes) => {
+    const was = S.d.unexplained.both;
+    const r = await call(yes ? "/api/confirm" : "/api/discard", {id: p.id, token: p.token}, {note: "Guardando…"});
+    if (!r || !here()) return;
+    const fresh = await load(S.u, S.m, null, q => { C.ok = r.status === "confirmed" ? {n, text: q.unexplained.both !== was ? `Dinheiro sem explicação: ${pct(was)} → ${pct(q.unexplained.both)}.` : ""} : null; return null; });
+    const at = $("msg-" + n); if (at) { at.scrollIntoView({block: "nearest"}); at.focus({preventScroll: true}); }
+    return fresh;
+  };
+  const turns = () => C.msgs.reduce((t, m) => { if (m.who === "me" && !m.picked || !t.length) t.push([]); t[t.length - 1].push(m); return t; }, []);
+  const led = t => {  // what an exchange came to, for the list of earlier ones
+    const r = t[t.length - 1], s = r.suggest ? r.suggest.state : r.state;
+    return r.status === "answer" ? s === "confirmed" ? "respondida, virou visão" : "respondida" : r.status === "proposed" ? (s === "confirmed" ? r.block ? "virou visão" : "virou mudança" : s === "proposed" ? "esperando você confirmar" : "descartada")
+      : r.status === "which_one" ? "esperando você escolher" : "sem resposta";
+  };
+  const bubble = (m, text) => h("div", {class: "me", id: m && "msg-" + m.n, tabindex: "-1"}, text);
+  const reply = m => {
+    const box = (...c) => h("div", {class: "bot", id: "msg-" + m.n, tabindex: "-1"}, ...c), done = C.ok && C.ok.n === m.n && C.ok.text;
+    const kept = (view, cut) => h("div", {class: "done"}, (view ? "Guardada em “Suas visões”" : "Guardado") + `. Vale de ${monthL(cut)} em diante.`, done && " " + done);
+    if (m.status === "proposed") return m.state === "proposed"
+      ? box(m.asked && h("p", {class: "note"}, "Entendi como um pedido de mudança, e não como pergunta. Se era só uma pergunta, descarte."), proposal(m, !!C.wait, y => decide(m, m.n, y)))
+      : box(h("div", {class: "prop"}, h("h3", {}, m.title), h("p", {}, m.text), m.state === "confirmed" ? kept(!!m.block, m.cut) : h("p", {class: "note"}, "Descartada. Nada mudou.")));
+    if (m.status === "which_one") return box(h("p", {}, m.question), m.candidates.map(c => h("button", {class: "pick" + (m.picked === c.choice ? " on" : ""), type: "button", disabled: !!m.picked || !!C.wait, onclick: () => pick(m, c)}, c.name, h("small", {}, c.facts))), !m.picked && h("p", {class: "note"}, "Nada foi enviado ao Claude ainda."));
+    if (m.status !== "answer") return box(h("p", {}, m.reason), m.status === "refused" && h("p", {class: "note"}, "Nada mudou."));
+    const G = m.suggest, p = (m.months || []).filter(x => x.partial);
+    return box(h("p", {class: "say"}, m.text),
+      m.numbers.length + (m.months || []).length > 0 && h("details", {}, h("summary", {}, "Números usados"), h("table", {}, h("tbody", {}, m.months.map(x => h("tr", {}, h("td", {}, cap(monthL(x.m)) + (x.partial ? "*" : "")), h("td", {}, brl(x.cents)))), m.numbers.map(x => h("tr", {}, h("td", {}, x.name), h("td", {}, x.value))))),
+        p.length > 0 && h("p", {class: "note"}, "* Mês incompleto, fora das médias.")),
+      h("p", {class: "fine"}, h("b", {}, "O que entra: "), m.filter + ". ", m.rows > 0 && h("button", {class: "link", type: "button", onclick: () => open_(m.scope, m.cut.slice(0, 7), m.cut.slice(0, 7))}, `Ver ${num(m.rows, "a transação", "as transações").replace(/^(\S+) (as?) /, "$2 $1 ")}`)),
+      m.limits.length > 0 && h("p", {class: "fine"}, h("b", {}, "Limites: "), m.limits.join(" ")),
+      h("p", {class: "fine"}, `Sobre os dados até ${monthL(m.cut)}. Esta resposta não mudou nada.`, m.old && " Suas correções mudaram desde então, e os números acima não foram refeitos."),
+      G && (G.state === "proposed" ? h("div", {class: "prop"}, G.changed && h("div", {class: "info", role: "alert"}, "Algo mudou desde a prévia anterior, então nada foi aplicado. Confira e guarde de novo."), h("h3", {}, "Visão sugerida: " + G.block.title), viewOf(G.block),
+          h("div", {class: "acts"}, h("button", {class: "btn", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, true)}, "Guardar esta visão"), h("button", {class: "ghost", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, false)}, "Agora não")))
+        : G.state === "confirmed" ? kept(true, m.cut) : null));
+  };
+  const jump = n => { C.all = true; C.list = false; C.draw(); const el = $("msg-" + n); if (el) { el.scrollIntoView({block: "start"}); el.focus({preventScroll: true}); } };
+  C.end = () => { const el = log.lastElementChild; if (el && here()) el.scrollIntoView({block: "nearest"}); };
+  C.draw = () => {
+    const T = turns(), hidden = C.all ? 0 : Math.max(0, T.length - LATEST);
+    tools.replaceChildren(...(T.length ? [h("button", {class: "link", type: "button", "aria-expanded": String(C.list), onclick: () => { C.list = !C.list; C.draw(); }}, "Perguntas anteriores"),
+      h("button", {class: "link", type: "button", disabled: !!C.wait, onclick: wipe}, "Limpar conversa")] : []));
+    past.replaceChildren(...(C.list && T.length ? [h("div", {class: "past"}, T.slice().reverse().map(t => h("button", {type: "button", onclick: () => jump(t[0].n)}, h("span", {}, t[0].text), h("small", {}, `${monthL(t[0].cut)} · ${led(t)}`))))] : []));
+    log.replaceChildren(...(hidden ? [h("button", {class: "link more", type: "button", onclick: () => { C.all = true; C.draw(); }}, `Ver conversa anterior (${hidden})`)] : []),
+      ...T.slice(hidden).map(t => h("div", {class: "turn"}, h("div", {class: "when"}, cap(monthL(t[0].cut))), t.map(m => m.who === "me" ? bubble(m, m.text) : reply(m)))),
+      ...(C.wait ? [h("div", {class: "turn"}, C.wait.text && bubble(null, C.wait.text), h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), C.wait.note))] : []),
+      ...(C.err ? [h("p", {class: "err", role: "alert"}, C.err)] : []),
+      ...(!T.length && !C.wait && on ? [h("div", {class: "chips"}, R.examples.map(x => h("button", {class: "chip", type: "button", onclick: () => send(x)}, x)))] : []));
+    const b = foot.querySelector("button"); if (b) b.disabled = !!C.wait;
+    const i = foot.querySelector("textarea"); if (i && i.value !== C.text) i.value = C.text;
+  };
+  const wipe = () => {
+    const dlg = $("dlg"), err = h("div", {role: "alert"});
+    dlg.replaceChildren(h("div", {class: "dh"}, h("h2", {id: "dlgt"}, `Limpar a conversa de ${d.user}?`)), h("p", {}, "As mensagens somem desta página e não podem ser recuperadas. O que você confirmou continua valendo: respostas, correções e visões."), err,
+      h("div", {class: "acts"}, h("button", {class: "btn", type: "button", onclick: async () => { try { const r = await post("/api/clear-chat", {u}); keep(r.chat); Object.assign(C, {all: false, list: false, err: null, ok: null}); dlg.close(); await load(S.u, S.m, null); } catch (x) { err.replaceChildren(h("p", {class: "err"}, x.message)); } }}, "Limpar"), h("button", {class: "ghost", type: "button", onclick: () => dlg.close()}, "Cancelar")));
+    dlg.showModal();
+  };
+  if (on) {
+    const inp = h("textarea", {rows: 2, maxlength: 1000, "aria-label": "Mensagem", placeholder: "Pergunte ou peça uma mudança…", oninput: () => { C.text = inp.value; },
+      onkeydown: e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(inp.value); } }});
+    foot.append(h("form", {class: "say", onsubmit: e => { e.preventDefault(); send(inp.value); }}, inp, h("button", {class: "btn", type: "submit"}, "Enviar")));
+  } else foot.append(h("div", {class: "info"}, "O Claude está desligado. Para conversar, pare a página e inicie de novo com: ", h("code", {css: {marginTop: "8px", background: "#fff"}}, "python3 prototype/ui.py --model claude")));
+  C.draw();
+  return h("section", {id: "conversa"}, h("div", {class: "head"}, h("h2", {}, "Converse com suas finanças"), tools),
+    h("p", {class: "sub"}, "Respostas embasadas no seu contexto: seus dados, suas correções e as conversas anteriores."), past, log, foot,
+    h("details", {class: "small"}, h("summary", {}, "Vão ao Claude (Anthropic), com nomes mascarados: a mensagem, os favorecidos e os totais usados. ", h("span", {class: "link"}, "Saiba mais")),
+      h("p", {class: "note"}, "Em cada mensagem vão: o texto, com os nomes que a página reconhece trocados por Pessoa A, B…; as últimas 4 mensagens suas, do mesmo jeito, e o filtro de cada uma; a lista de favorecidos com nomes mascarados, as categorias, os tipos e as visões guardadas. Para escrever uma resposta, vão também os números calculados aqui para ela: totais, médias, meses e os maiores favorecidos ou transações, com nomes mascarados. CPF, conta e a lista completa de transações não vão."),
+      h("p", {class: "note"}, "Um nome em minúsculas que não está nos seus dados nem nas listas pode passar como palavra comum. Todo número é calculado nesta máquina e conferido no texto da resposta. Uma resposta antiga nunca serve de fonte para um número novo. Uma mudança só vale depois que você confirma, e é refeita a cada mês sem nova chamada.",
+        R.calls > 0 && ` Até este mês: ${num(R.calls, "chamada", "chamadas")}, US$ ${R.usd.toLocaleString("pt-BR", {minimumFractionDigits: 3, maximumFractionDigits: 3})}.`)),
+    R.others.length > 0 && h("details", {}, h("summary", {}, `Mudanças guardadas (${R.others.length})`), h("ol", {class: "items", css: {marginTop: "14px"}}, R.others.map(o => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, o.title), h("p", {}, o.what), h("div", {class: "meta"}, (o.text ? `Você pediu “${o.text}” em ` : "Desde ") + monthL(o.cut))))))));
+}
+// The `trend` display: real months as bars, the recent average as a line, the projection as empty dashed bars.
+const viewOf = b => b.trend ? trendOf(b.trend) : groupsOf(b);
+function trendOf(t) {
+  const box = h("div", {class: "chart"}), real = t.months, all = real.map(m => ({...m, v: m.cents})).concat(t.ahead.map(m => ({m, v: t.level, ahead: true})));
+  const draw = () => {
+    const W = box.clientWidth || 600, H = 190, T = 12, B = 24, L = 58, hi = Math.max(1, ...all.map(x => x.v), t.level || 0), step = nice(hi / 3), top = Math.ceil(hi / step) * step;
+    const y = v => T + (H - T - B) * (1 - Math.max(v, 0) / top), bw = (W - L) / all.length, w = Math.min(30, bw * .62), every = Math.ceil(30 / bw);
+    const g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Valor por mês, média recente e projeção; os valores estão na tabela abaixo"});
+    for (let v = 0; v <= top + 1; v += step) add(g, [s("line", {x1: L, x2: W, y1: y(v), y2: y(v), stroke: v ? "#e4e2de" : "#b9b6b0"}), s("text", {x: L - 7, y: y(v) + 4, "text-anchor": "end"}, axis(v))]);
+    all.forEach((x, i) => { const cx = L + bw * (i + .5), yy = y(x.v), tall = y(0) - yy;
+      add(g, [s("g", {}, s("title", {}, `${cap(monthL(x.m))}: ${brl(x.v)}${x.ahead ? " (projeção)" : x.partial ? " (mês incompleto)" : ""}`), s("rect", {x: L + bw * i, y: T, width: bw, height: H - T - B, fill: "#000", "fill-opacity": 0}),
+        tall > 0 && (x.ahead ? s("rect", {x: cx - w / 2, y: yy, width: w, height: tall, fill: "none", stroke: "#42527f", "stroke-dasharray": "3 3"}) : s("path", {d: topRound(cx - w / 2, yy, w, tall, Math.min(3, tall)), fill: "#42527f", opacity: x.partial ? .45 : 1}))),
+        i % every === 0 && s("text", {x: cx, y: H - 7, "text-anchor": "middle", "font-size": 10.5}, mon(x.m) + (x.partial ? "*" : ""))]); });
+    const a = real.findIndex(m => m.m === t.first), b = real.findIndex(m => m.m === t.last);
+    if (t.level !== null && a >= 0) add(g, [s("line", {x1: L + bw * a, x2: L + bw * (b + 1), y1: y(t.level), y2: y(t.level), stroke: "#1b1b1a", "stroke-width": 1.5})]);
+    if (t.ahead.length) add(g, [s("line", {x1: L + bw * real.length, x2: L + bw * real.length, y1: T, y2: H - B, stroke: "#8b8882"})]);
+    box.replaceChildren(g);
+  };
+  new ResizeObserver(draw).observe(box);
+  const part = real.filter(m => m.partial);
+  return h("div", {}, box, h("div", {class: "legend"}, h("span", {}, h("i", {class: "sw", css: {background: "#42527f"}}), "Mês real"), t.level !== null && h("span", {}, h("i", {class: "dash", css: {borderTop: "2px solid #1b1b1a"}}), `Média de ${monthL(t.first)} a ${monthL(t.last)}: ${brl(t.level)}`), t.ahead.length > 0 && h("span", {}, h("i", {class: "sw", css: {border: "1px dashed #42527f"}}), "Projeção")),
+    h("p", {class: "note"}, part.length > 0 && `* Incompleto, fora da média: ${part.map(m => `${monthL(m.m)} (${m.partial})`).join("; ")}. `, t.ahead.length ? `A projeção repete a média ${num(t.n, "do último mês completo", "dos últimos meses completos").replace(/^(\S+) dos/, "dos $1")}, que variam até ${t.tolerance}% entre si. Não é promessa.` : t.why && `Sem projeção: ${t.why}.`),
+    h("details", {}, h("summary", {}, "Ver como tabela"), h("table", {}, h("tbody", {}, all.map(x => h("tr", {}, h("td", {}, monY(x.m) + (x.partial ? "*" : x.ahead ? ", projeção" : "")), h("td", {}, brl(x.v))))))));
 }
 function vViews(d) {
   const V = d.requests ? d.requests.views : [];
   return h("section", {id: "visoes", hidden: !V.length}, h("div", {class: "head"}, h("h2", {}, "Suas visões"), h("span", {class: "r"}, "Recalculadas a cada mês, sem chamar o Claude")),
     h("div", {class: "views"}, V.map(b => h("div", {class: "view"}, h("h3", {}, b.title), h("div", {class: "meta"}, b.about), b.filter && h("div", {class: "meta"}, h("b", {}, "O que entra: "), b.filter + "."), b.text && h("div", {class: "meta"}, `Você pediu “${b.text}” em ${monthL(b.cut)}`),
-      groupsOf(b), b.total !== null && h("div", {class: "sum", css: {margin: "14px 0 6px"}}, h("span", {}, b.about.includes("valor médio") ? "Média geral" : "Total"), h("b", {}, b.money ? brl(b.total) : b.total.toLocaleString("pt-BR"), b.share !== null && b.share !== undefined && ` · ${n1(b.share)}%`)),
+      viewOf(b), b.total !== null && h("div", {class: "sum", css: {margin: "14px 0 6px"}}, h("span", {}, b.about.includes("valor médio") ? "Média geral" : "Total"), h("b", {}, b.money ? brl(b.total) : b.total.toLocaleString("pt-BR"), b.share !== null && b.share !== undefined && ` · ${n1(b.share)}%`)),
       b.left && h("p", {class: "note", css: {margin: "4px 0"}}, b.left), b.rows ? src("Ver " + num(b.rows, "transação", "transações"), b.scope) : h("p", {class: "note"}, "Nenhuma transação até este mês.")))));
 }
 function vQuestions(d) {
   const Q = d.questions, g = S.msg;
   return h("section", {id: "perguntas"}, h("div", {class: "head"}, h("h2", {}, "Perguntas em aberto"), h("span", {class: "r"}, `${Q.answered.length} de ${Q.answered.length + Q.open.length} confirmadas`)),
     ["in", "out"].map(k => h("datalist", {id: "opt-" + k}, Q.options[k].map(o => h("option", {value: o})))),
-    g && g.sect !== "correcao" && g.sect !== "fluxo" && okMsg(g.text || `Resposta guardada como “${g.label}”${g.new ? ", uma categoria nova" : ""}. Dinheiro sem explicação: ${pct(g.before)} → ${pct(g.after)}.`),
+    g && g.sect !== "fluxo" && okMsg(g.text || `Resposta guardada como “${g.label}”${g.new ? ", uma categoria nova" : ""}. Dinheiro sem explicação: ${pct(g.before)} → ${pct(g.after)}.`),
     Q.later > 0 && h("div", {class: "info"}, num(Q.later, "correção foi feita", "correções foram feitas"), " em um corte posterior. Em ", monthL(d.cut), Q.later === 1 ? " ela ainda não existia." : " elas ainda não existiam.", " Avance o mês para vê-la", Q.later === 1 ? "." : "s."),
     h("p", {class: "note", css: {margin: "-8px 0 22px"}}, `Uma resposta cobre as transações listadas na pergunta e as próximas do mesmo favorecido que chegarem sem categoria ou sem motivo, por qualquer meio de pagamento, de ${monthL(d.cut)} em diante. O que já tem categoria não muda. Nos cortes anteriores ela não aparece. Se houver duas, vale a última que você deu.`),
     h("ol", {class: "items"}, Q.answered.map(a => h("li", {}, h("span", {class: "num ok", "aria-label": "Confirmada"}, "✓"), h("div", {}, h("h3", {}, a.name + ": " + a.label),
@@ -447,12 +554,12 @@ function vPeople(d) {
 }
 
 // ---------------------------------------------------------------- one figure in detail: the modal, and the people section
-async function pane(box, scope, month, title) {
+async function pane(box, scope, month, title, asof) {  // asof: another month than the one on screen, for an earlier answer
   let d;
-  try { d = await api("/api/detail", {u: S.u, m: S.m, scope, month: month || ""}); }
+  try { d = await api("/api/detail", {u: S.u, m: asof || S.m, scope, month: month || ""}); }
   catch (e) { box.replaceChildren(h("p", {class: "err"}, e.message)); return; }
   if (title) title.textContent = d.title;
-  const i = d.months.findIndex(m => m.m === d.month), go = m => pane(box, scope, m, title), inc = d.base === "in", ramp = inc ? GREENS : REDS, hi = inc ? "#3f8652" : d.base ? "#b34a48" : "#5c5b58";
+  const i = d.months.findIndex(m => m.m === d.month), go = m => pane(box, scope, m, title, asof), inc = d.base === "in", ramp = inc ? GREENS : REDS, hi = inc ? "#3f8652" : d.base ? "#b34a48" : "#5c5b58";
   const W = Math.min(640, box.clientWidth || 600), H = 150, B = 20, T = 18, vals = d.months.map(m => m.cents).concat(d.avg), mx = Math.max(...vals, 1), mn = Math.min(...vals, 0);
   const y = v => T + (H - T - B) * (mx - v) / (mx - mn), bw = W / d.months.length;
   const g = s("svg", {viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Valor por mês"});
@@ -464,11 +571,11 @@ async function pane(box, scope, month, title) {
   const up = (v, w) => h("div", {}, h("b", {}, v), w), cmp = (v, t) => v === 0 ? up("igual", t("a", "ao")) : up((v > 0 ? "↑ " : "↓ ") + brl(Math.abs(v)), (v > 0 ? "acima " : "abaixo ") + t("da", "do"));
   const pp = d.prev_cents > 0 && d.vs_prev ? ` (${plus(100 * d.vs_prev / d.prev_cents, v => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("pt-BR") : n1(v))}%)` : "";
   const body = h("div", {class: "tx"}), N = 10;
-  const rows = all => body.replaceChildren(...d.rows.slice(0, all ? undefined : N).map((r, k) => txRow(r, d.base ? shade(ramp, k) : r.dir === "in" ? "#3f8652" : "#b34a48")), ...(d.rows.length > N && !all ? [h("button", {class: "link", type: "button", css: {padding: "12px 0"}, onclick: () => rows(true)}, `Mostrar todas as ${d.rows.length} transações`)] : []));
+  const rows = all => body.replaceChildren(...d.rows.slice(0, all ? undefined : N).map((r, k) => txRow({...r, asof}, d.base ? shade(ramp, k) : r.dir === "in" ? "#3f8652" : "#b34a48")), ...(d.rows.length > N && !all ? [h("button", {class: "link", type: "button", css: {padding: "12px 0"}, onclick: () => rows(true)}, `Mostrar todas as ${d.rows.length} transações`)] : []));
   rows(false);
   const sg = d.rows.filter(r => r.cents > 0), cut = sg.slice(0, 12), rest = sg.slice(12).reduce((a, r) => a + r.cents, 0);
   box.replaceChildren(h("div", {class: "pane"},
-    d.other && h("div", {class: "sw2"}, h("div", {class: "seg"}, [["out", "Saídas"], ["in", "Entradas"]].map(([k, t]) => { const on = scope.split(":")[1] === k; return h("button", {type: "button", "aria-pressed": String(on), onclick: () => on || pane(box, d.other, d.month, title)}, t); }))),
+    d.other && h("div", {class: "sw2"}, h("div", {class: "seg"}, [["out", "Saídas"], ["in", "Entradas"]].map(([k, t]) => { const on = scope.split(":")[1] === k; return h("button", {type: "button", "aria-pressed": String(on), onclick: () => on || pane(box, d.other, d.month, title, asof)}, t); }))),
     h("div", {class: "pm"}, h("button", {class: "arrow", type: "button", "aria-label": "Mês anterior", disabled: i === 0, onclick: () => go(d.months[i - 1].m)}, "‹"), h("div", {}, h("span", {}, cap(monthL(d.month))), h("strong", {}, brl(d.cents))),
       h("button", {class: "arrow", type: "button", "aria-label": "Próximo mês", disabled: i === d.months.length - 1, onclick: () => go(d.months[i + 1].m)}, "›")),
     h("div", {class: "chart"}, g), d.avg_months > 1 && h("p", {class: "note", css: {margin: "4px 0 0", textAlign: "center"}}, h("i", {class: "dash", css: {borderColor: "#73716d"}}), `média ${brl(d.avg)} em ${d.avg_months} meses completos`),
@@ -483,7 +590,7 @@ function txRow(r, color) {
   const box = h("div", {hidden: true}), b = h("button", {class: "row", type: "button", "aria-expanded": "false", onclick: async () => {
     box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden));
     if (box.hidden || box.childNodes.length) return;
-    try { box.replaceChildren(trace(await api("/api/trace", {u: S.u, m: S.m, row: r.ref}))); } catch (e) { box.replaceChildren(h("p", {class: "err"}, e.message)); }
+    try { box.replaceChildren(trace(await api("/api/trace", {u: S.u, m: r.asof || S.m, row: r.ref}))); } catch (e) { box.replaceChildren(h("p", {class: "err"}, e.message)); }
   }}, h("span", {class: "dot", css: {background: color}}), h("span", {class: "nm"}, r.name, h("small", {}, `${day(r.date)} · ${r.type} · ${r.label}, ${BY[r.by]}`)), h("span", {class: "am"}, brl(r.cents)));
   return h("div", {}, b, box);
 }
@@ -492,10 +599,10 @@ function trace(t) {
       x.by === "você" ? `Você respondeu “${x.text}” em ${monthL(x.cut)}.` : [x.by === "regra" ? "Regra" : `Modelo ${x.model}, chamada nº ${x.call}`, `: ${x.why}. Confiança ${x.confidence}, decidido em ${monthL(x.cut)} (decisão nº ${x.id}).`])) : h("p", {}, "Nenhuma decisão guardada: nem regra nem modelo avaliou esta transação."),
     h("p", {}, h("b", {}, "Origem"), t.raw ? ` · resposta nº ${t.raw.id} do banco (${t.raw.endpoint}), recebida em ${monthL(t.raw.cut)}, sha256 ${t.raw.sha}…` : " · resposta do banco não encontrada."));
 }
-function open_(scope, month) {
+function open_(scope, month, cut) {
   const t = h("h2", {id: "dlgt"}, "…"), box = h("div", {}), dlg = $("dlg");
   dlg.replaceChildren(h("div", {class: "dh"}, t, h("button", {class: "x", type: "button", "aria-label": "Fechar", onclick: () => dlg.close()}, "✕")), box);
-  pane(box, scope, month || S.d.ref_month, t);
+  pane(box, scope, month || S.d.ref_month, t, cut);
   if (!dlg.open) dlg.showModal();
 }
 function reset() {
@@ -505,13 +612,14 @@ function reset() {
     try {
       await post(undo ? "/api/undo-reset" : "/api/reset", {u});
       for (const k of Object.keys(FLOW)) if (k.startsWith(d.user + "|")) delete FLOW[k];
+      delete CHAT[d.user];
       dlg.close();
       await load(S.u, S.m, null, () => ({sect: "fluxo", text: undo ? `${d.user}: suas mudanças estão de volta.` : `${d.user} voltou aos dados originais. Suas mudanças ficaram guardadas: use “Recuperar mudanças”, no topo, para trazê-las de volta.`}));
       scrollTo(0, 0);
     } catch (x) { go.disabled = false; err.replaceChildren(h("p", {class: "err"}, x.message)); }
   }}, undo ? "Recuperar" : "Voltar ao original");
   dlg.replaceChildren(h("div", {class: "dh"}, h("h2", {id: "dlgt"}, undo ? `Recuperar as mudanças de ${d.user}?` : `Voltar ${d.user} aos dados originais?`), h("button", {class: "x", type: "button", "aria-label": "Fechar", onclick: () => dlg.close()}, "✕")),
-    h("p", {}, undo ? "As respostas, correções e visões que você tinha antes de voltar ao original valem de novo." : `Isto tira da página ${n} que você fez em ${d.user}, em todos os meses: respostas, correções e visões. Os outros usuários não mudam.`),
+    h("p", {}, undo ? "As respostas, correções, visões e a conversa que você tinha antes de voltar ao original estão de volta. O que você conversou desde então continua na conversa." : `Isto tira da página ${d.changes ? n + " que você fez" : "a conversa"} em ${d.user}, em todos os meses${d.changes ? ": respostas, correções e visões, e a conversa" : ""}. Os outros usuários não mudam.`),
     !undo && h("p", {css: {marginTop: "8px"}}, "Uma cópia das mudanças fica guardada nesta máquina, e você pode recuperá-la. Só a última cópia volta por este botão: se você fizer mudanças novas e voltar ao original de novo, as de agora ficam no arquivo, fora da página."),
     err, h("div", {class: "acts"}, go, h("button", {class: "ghost", type: "button", onclick: () => dlg.close()}, "Cancelar")));
   if (!dlg.open) dlg.showModal();
@@ -520,7 +628,7 @@ $("reset").addEventListener("click", reset);
 $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
 
 // ---------------------------------------------------------------- the page
-const NAV = [["fluxo", "Fluxo de caixa"], ["mensal", "Receita vs despesa"], ["assinaturas", "Assinaturas"], ["insights", "Insights"], ["perguntas", "Perguntas"], ["correcao", "Peça uma correção"], ["visoes", "Suas visões"], ["recorrente", "Despesa recorrente"], ["pessoas", "Transferências"]];
+const NAV = [["fluxo", "Fluxo de caixa"], ["mensal", "Receita vs despesa"], ["assinaturas", "Assinaturas"], ["insights", "Insights"], ["perguntas", "Perguntas"], ["conversa", "Converse com suas finanças"], ["visoes", "Suas visões"], ["recorrente", "Despesa recorrente"], ["pessoas", "Transferências"]];
 function foot(d) {
   return h("footer", {}, h("p", {}, `Conferência: de ${monthL(d.totals.first)} a ${monthL(d.cut)} entraram ${brl(d.totals.in)} e saíram ${brl(d.totals.out)}, em ${num(d.totals.rows, "transação contada", "transações contadas")} (com as internas). É a mesma conta do relatório em analyses/ para o mesmo corte, enquanto não houver respostas suas aqui.`),
     h("p", {}, "Três diferenças de definição: os cartões do topo mostram o último mês completo, e não o mais recente; “Assinaturas e débitos fixos” soma gastos regulares de valor variável aos débitos fixos do relatório; a despesa recorrente é uma média mensal que inclui transferências a pessoas."),
@@ -531,14 +639,14 @@ function render() {
   $("users").replaceChildren(...d.users.map(n => h("button", {type: "button", "aria-pressed": String(String(n) === String(S.u)), onclick: () => load(n, S.m, true)}, "U" + n)));
   const gone = !!d.missing; $("reset").hidden = gone; $("nav").hidden = gone; document.querySelector(".month").hidden = gone;
   if (gone) { $("main").replaceChildren(h("section", {}, h("h1", {}, "Nada para mostrar ainda"), h("p", {class: "lead"}, d.missing.text), d.missing.command && [h("p", {}, "Rode este comando do README (passo 3) e recarregue a página:"), h("p", {css: {marginTop: "12px"}}, h("code", {}, d.missing.command))])); return; }
-  const b = $("reset"); b.disabled = !d.changes && !d.undo; const full = d.undo ? "Recuperar mudanças" : "Voltar ao original" + (d.changes ? ` (${d.changes})` : "");
+  const b = $("reset"); b.disabled = !d.changes && !d.undo && !d.chat.length; const full = d.undo ? "Recuperar mudanças" : "Voltar ao original" + (d.changes ? ` (${d.changes})` : "");
   b.replaceChildren(h("span", {class: "long"}, full), h("span", {class: "short", "aria-hidden": "true"}, d.undo ? "Recuperar" : "Original" + (d.changes ? ` (${d.changes})` : ""))); b.setAttribute("aria-label", full);
   b.title = b.disabled ? "Você ainda não mudou nada aqui" : "";
   document.title = `${d.user} · ${monthL(d.cut)} · Fluxo de caixa`;
   $("month").replaceChildren(...d.cuts.map(c => h("option", {value: c.slice(0, 7), selected: c === d.cut}, cap(monthL(c)))));
   const k = d.cuts.indexOf(d.cut); $("prev").disabled = k === 0; $("next").disabled = k === d.cuts.length - 1;
   $("main").replaceChildren(vCash(d), vMonthly(d), vSubs(d), vInsights(d), vQuestions(d),
-    vAsk(d), vViews(d),
+    vChat(d), vViews(d),
     vRecurring(d), vPeople(d), foot(d));
   for (const a of $("nav").children) a.hidden = !!document.querySelector(a.getAttribute("href") + "[hidden]");
 }

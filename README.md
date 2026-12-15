@@ -24,13 +24,15 @@ One page per person and month, in Portuguese: cashflow, income against spending,
 
 Answer an open question and the page recomputes. The answer covers the transactions listed and later ones from the same payee that arrive unexplained; what already has a category stays. It holds in every later month; go back to an earlier month and it is not there yet. The page runs on your machine only and works on a copy in `runs/ui/`, so your main runs never change (a button puts one person back to the original data, and can be undone; `--reset` starts every copy again for good). Months you run later are added to it when the page loads. It needs the exports and a finished run (steps 2 and 3 below).
 
-To answer in a sentence, ask for a correction or ask for a new view in your own words, turn Claude on:
+To talk to the page or answer in a sentence, turn Claude on:
 
 ```sh
 python3 prototype/ui.py --model claude     # needs the Claude Code command line, signed in
 ```
 
-It is off by default, and is called only when you submit one of those two boxes. Claude gets your text with people's names replaced by pseudonyms, and the list of payees (masked), categories and transaction types; no transaction amounts or dates beyond what you type. It only proposes: you see the rows and totals before and after, then confirm or discard. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (300 calls, US$5).
+Ask a question and you get an answer in words, with the numbers used, the filter, a link to the transactions and what could change it. Code computes every number; Claude picks which ones and writes the sentences, and a sentence with a digit that is not in those numbers is thrown away. A projection is only the recent average carried on, and is withheld when the months vary too much. Ask for a change or a view and you get a proposal: the transactions and totals before and after, then confirm or discard. There is one conversation per person; it is kept, and follow-ups like "and in June?" work.
+
+Claude is off by default, and is called only when you send a message. It gets your text and your last four messages with people's names replaced by pseudonyms, the list of payees (masked), categories and transaction types, and, to word an answer, the totals computed for it. What you confirm is recomputed in later months without another call. Calls count against the same limit as the runs (300 calls, US$5).
 
 ## How it works
 
@@ -57,16 +59,20 @@ The code is in [`prototype/`](prototype/). The decisions behind it are in [docs/
 
 You need Python 3.9 or later. There is nothing to install. Run everything from the repo root.
 
-**1. Try it without any data.** The tests and this small demo use invented transactions and a fake model, so they are free.
+**1. Try it without any data.** This small demo uses invented transactions and a fake model, so it is free.
 
 ```sh
-(cd prototype && python3 -m unittest discover -s tests)     # 187 tests, about three minutes
-
 python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
   --all-cuts --model fake:prototype/tests/fixtures/model_replies.json
 ```
 
-Run the second command twice. The fake model is called in the first run and not in the second.
+Run it twice. The fake model is called in the first run and not in the second.
+
+The tests use invented data too. They need [uv](https://docs.astral.sh/uv/), which fetches pytest on first use:
+
+```sh
+uv run pytest -n auto     # a few seconds
+```
 
 **2. Add the exports.** They are personal data, so `data/` is git-ignored and not in this repo. Use this layout, with exactly one folder at each `<uuid>` level:
 
@@ -237,6 +243,21 @@ The design makes this possible because judgment is data. Each decision is a stor
 - **Paragraph checks cover digits, not meaning.** A correct number described wrongly would pass.
 - **Updates come only from dates inside one export**, such as pending rows that post later. No bank edit or deletion was simulated.
 - **The trace commands printed in `analyses/` need the original `runs/` folder**, which is not committed. Your own run prints its own, and a few labels may differ, as in the cold check.
+
+## Working on the code
+
+The checks use [uv](https://docs.astral.sh/uv/), which installs the pinned tools into `.venv` on first use. The project itself needs none of them.
+
+```sh
+uv sync                         # once: ruff, mypy, pytest, at the versions in uv.lock
+uv run ruff check               # lint
+uv run ruff format              # format; add --check to only look
+uv run mypy                     # types
+uv run pytest -n auto           # tests, a few seconds
+uv run pytest -n auto --cov     # tests with coverage
+```
+
+GitHub runs the same checks on every pull request, on Python 3.9 and 3.13. They need no bank data and no Claude. Files not yet formatted, linted or typed are listed by name in `pyproject.toml`; take a file off the list when you clean it up.
 
 ## Where things are
 
