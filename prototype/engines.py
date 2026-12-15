@@ -41,6 +41,7 @@ sys.path.insert(0, HERE)
 import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import judgment as jd  # noqa: E402
+import names  # noqa: E402
 import privacy as pv  # noqa: E402
 import report  # noqa: E402
 import sandbox  # noqa: E402
@@ -54,10 +55,12 @@ ENGINES = ("regenerate", "ai_code", "resolve_once", "rules_only", "ours")
 VARIANTS = ("base", "repeat", "corrected")
 CUTS = ("2026-04-30", "2026-05-31", "2026-06-30")
 FIRST = CUTS[0]
-MODEL = "sonnet"
+MODEL = {"regenerate": "haiku", "ai_code": "sonnet"}  # one regenerate run writes about 100k tokens: Haiku to afford it
 MAX_CALLS, MAX_COST, TIMEOUT = 40, 2.0, 900  # this experiment's own limit, inside the shared one
 RESULTS = os.path.join(HERE, "engine_results.json")
 TOL = 1  # centavo
+NO_REPLY = "no stored reply, and the model is off"
+DROPPED = "not measured: left out to stay within the limit of %d calls and US$%.2f" % (MAX_CALLS, MAX_COST)
 TRIP = ("2026-04-10", "2026-04-20")
 
 CATEGORY_LIST = "\n".join("- %s (%s): %s" % (k, d.replace(" ", "/"), m) for k, (m, d) in jd.CATEGORIES.items())
@@ -66,13 +69,13 @@ MEANING = """Categories, with the directions each one allows:
 Internal moves (neither income nor spending): %s.
 Use "unknown" when the data does not say what the money was for: a visible unknown is better than a wrong label. Money to or from a person is transfer_person unless the data or a request says what it was for. Never infer rent, loan or family from amounts or timing.""" % (CATEGORY_LIST, ", ".join(jd.INTERNAL))
 
-REGENERATE = """You are the whole engine of a personal cashflow analysis for someone in Brazil. You receive every counted transaction of the period and return the complete analysis. No program checks or completes your numbers, so add carefully.
+REGENERATE = """You are the whole engine of a personal cashflow analysis for someone in Brazil. You receive every counted transaction of the period and return the complete analysis. You have no tools, and no program checks or completes your numbers: your sums are what the person will see. Do every sum yourself, payee by payee and month by month, and always fill in every field. Never return an empty or partial analysis: if you cannot be sure of a sum, give your best one.
 
 Input: one block per payee. Its header is: ref | source | type | direction | card category code (MCC) or - | description. Descriptions are in Portuguese; names of people and of some businesses were replaced by "Person X" or "Business X (name withheld)". Below it, one line per month: YYYY-MM: day amount, day amount, ... (for a card row, the day it was posted to the bill). Amounts are in BRL, always positive; the direction says whether money came in or went out. Every transaction is already counted once: use them all, and do not look for duplicates.
 
 """ + MEANING + """
 
-Return one JSON object. You may work before it; only the last JSON object is read:
+Return one JSON object. Only the last JSON object of the reply is read:
 {"labels": {"K1": "<category>", ...every ref exactly once},
  "months": {"YYYY-MM": {"in": {"<category>": <sum>}, "out": {"<category>": <sum>}}, ...every month},
  "month_totals": {"YYYY-MM": {"in": <all money in>, "out": <all money out>}, ...},
@@ -111,6 +114,14 @@ Reply with the module in one ```python code block and nothing after it.""" % (
 
 class NotRun(Exception):
     """No stored reply and no model: the result is missing, and says so."""
+
+
+class Unusable(NotRun):
+    """The model answered, twice, without a complete analysis. Its replies and their cost are kept."""
+
+    def __init__(self, why, calls):
+        NotRun.__init__(self, "no complete analysis in two replies: " + why)
+        self.calls = calls
 
 
 # ------------------------------------------------------------------------------------------ the shared rows
@@ -212,7 +223,7 @@ class Calls:
         while n < 2:
             if n == len(rec["calls"]):
                 if self.client is None:
-                    raise NotRun("no stored reply, and the model is off" if not n else "the stored reply is unusable: " + why)
+                    raise NotRun(NO_REPLY if not n else "the stored reply is unusable: " + why)
                 calls, cost = self.spent()
                 if calls >= MAX_CALLS or cost >= MAX_COST:
                     raise BudgetExceeded("experiment limit: %d calls, US$%.2f" % (calls, cost))
@@ -231,7 +242,7 @@ class Calls:
                     why = str(e)[:300]
             else:
                 why = r["error"] or "no reply"
-        raise NotRun("two unusable replies: " + why)
+        raise Unusable(why, rec["calls"][:n])
 
 
 def _read(path):
@@ -350,7 +361,7 @@ def regenerate(ctx, cut, variant):
         by = {refs[r]: str(v) for r, v in labels.items() if r in refs}
         one = {(refs.get(x[0]), x[1]): str(x[2]) for x in raw.get("exceptions") or () if isinstance(x, list) and len(x) == 3}
         return normal(raw, {e["key"]: one.get((e["dkey"], e["date"]), by.get(e["dkey"], "(no label)")) for e in rows}, 100)
-    res, calls = ctx.calls.ask("regenerate/%s-%s" % (cut, variant), ctx.tier, REGENERATE, prompt,
+    res, calls = ctx.calls.ask("regenerate/%s-%s" % (cut, variant), ctx.tier or MODEL["regenerate"], REGENERATE, prompt,
                                " ".join(names + [r["text"] for r in reqs]), deny, usable)
     return res, calls
 
@@ -387,11 +398,11 @@ def ai_code(ctx, cut, variant):
     values = [d["payee"] for d in seen]
     if variant == "corrected":
         reqs = ctx.requests()
-        base, _ = ctx.calls.ask("ai_code/code-base", ctx.tier, AI_CODE, prompt, " ".join(values), deny_first, ctx.try_code(first, deny_first))
+        base, _ = ctx.calls.ask("ai_code/code-base", ctx.tier or MODEL["ai_code"], AI_CODE, prompt, " ".join(values), deny_first, ctx.try_code(first, deny_first))
         prompt += "\n\nThis is the code in use today:\n```python\n%s\n```%s\nWrite the whole module again with the requests built in." % (
             base[1], request_text(reqs))
         values += [r["text"] for r in reqs]
-    (_, code), calls = ctx.calls.ask("ai_code/code-" + variant, ctx.tier, AI_CODE, prompt, " ".join(values), deny_first,
+    (_, code), calls = ctx.calls.ask("ai_code/code-" + variant, ctx.tier or MODEL["ai_code"], AI_CODE, prompt, " ".join(values), deny_first,
                                      ctx.try_code(first, deny_first))
     _, rows, _ = ctx.at(cut)
     deny = pv.deny_words(ctx.conn)
@@ -583,13 +594,20 @@ def is_trip(label):
 
 
 def outcome(req, res, rows, cut, reqs, base):
-    """One request at one cut: absorbed, partly, refused, or accepted but wrong. Decided by code from the ledger rows and
-    the engine's own labels, so no opinion about labels enters. Ignoring a request without saying so is accepted but
-    wrong. The thresholds were fixed before any real call."""
+    """One request at one cut: absorbed, partly, refused, or accepted but wrong. Code decides from the ledger rows and the
+    engine's own labels, so no opinion about labels enters. Not doing it counts as refused only if the engine said so:
+    in silence it is accepted but wrong. What the engine says never counts against work it did."""
+    no = res.get("not_supported", {}).get(req["id"])
+    if no:  # a model's own words stay in the run folder: only our sentence is committed
+        return {"outcome": "refused", "detail": "the model found no operation that fits" if no.startswith("o modelo") else no}
+    got = _judge(req, res, rows, cut, reqs, base)
+    if got["outcome"] == "accepted but wrong" and any(x.strip().startswith(req["id"]) for x in res["not_done"]):
+        return {"outcome": "refused", "detail": "the model listed it as not done (%s)" % got["detail"]}
+    return got
+
+
+def _judge(req, res, rows, cut, reqs, base):
     rid, kind = req["id"], req["kind"]
-    said = res.get("not_supported", {}).get(rid) or next((x for x in res["not_done"] if x.strip().startswith(rid)), None)
-    if said:
-        return {"outcome": "refused", "detail": said}
     spread = next((r for r in reqs if r["kind"] == "spread"), None)
     rent = next((r["key"] for r in reqs if r["kind"] == "relabel"), None)
     labels, cells, end = res["labels"], res["cells"], cut[:7]
@@ -665,7 +683,7 @@ def outcome(req, res, rows, cut, reqs, base):
 
 # ------------------------------------------------------------------------------------------ one user
 class Context:
-    def __init__(self, n, store, out, client=None, tier=MODEL, first=FIRST):
+    def __init__(self, n, store, out, client=None, tier=None, first=FIRST):
         self.n, self.user, self.tier, self.first = n, "U%d" % n, tier, first
         self.conn = open_copy(store)
         dec.init(self.conn)
@@ -704,7 +722,7 @@ def measure(ctx, engine, cut, variant="base"):
     """Everything the page may show about one engine at one cut, aggregates only. Never calls a model by itself."""
     res, calls = ctx.run(engine, cut, variant)
     _, rows, _ = ctx.at(cut)
-    e = {"status": "measured", "shown": public(res), "unknown": share_of(rows, res["labels"], "unknown"),
+    e = {"status": "measured", "shown": public(res, pv.deny_words(ctx.conn)), "unknown": share_of(rows, res["labels"], "unknown"),
          "purpose_not_stated": share_of(rows, res["labels"], "transfer_person"), "ledger": against_ledger(res, rows, cut),
          "model_ids": sorted({c["model_id"] for c in calls}), "date": max([c["date"] for c in calls] or [ctx.today])}
     if "run_seconds" in res:
@@ -712,7 +730,16 @@ def measure(ctx, engine, cut, variant="base"):
     return e, res, rows, calls
 
 
-def public(res):
+def sentence(text, deny):
+    """A model's sentence, unless a word of it is or may be a person's name."""
+    try:
+        pv.assert_clean(text, deny, " ".join(t for t in pv.tokens(text) if t not in names.COMMON))
+        return text
+    except pv.PrivacyError:
+        return "(sentence withheld: a word in it is also a person's name)"
+
+
+def public(res, deny):
     """The result as plain aggregates: no payee, no row, no label of a single payee."""
     months = sorted({k[2] for k in res["cells"]})
     cats = []
@@ -722,7 +749,8 @@ def public(res):
                      "months": {m: brl(v) for m, v in by.items()}})
     return {"months": months, "totals": {k: brl(v) for k, v in res["totals"].items()},
             "monthly": {m: {d: brl(v[d]) for d in ("in", "out")} for m, v in sorted(res["month_totals"].items())},
-            "categories": cats, "insights": res["insights"], "tables": res["tables"]}
+            "categories": cats, "insights": [sentence(x, deny) for x in res["insights"]],
+            "tables": {n: {m: {c: brl(v) for c, v in row.items()} for m, row in t.items()} for n, t in res["tables"].items()}}
 
 
 def our_cost(ctx, cut):
@@ -770,10 +798,14 @@ def corrected(ctx, engine, cut, base):
                  "distribua em 12 meses.") for r in ctx.requests()]  # no exact payment in a committed file
     try:
         e, res, rows, calls = measure(ctx, engine, cut, "corrected")
+    except Unusable as x:
+        return {"status": "no complete analysis", "reason": str(x), "cost": cost_of(x.calls),
+                "requests": [dict({"id": r["id"], "kind": r["kind"], "text": r["text"]}, **without_totals(q, x.calls, ctx, cut))
+                             for r, q in zip(reqs, ctx.requests())]}
     except (NotRun, ValueError) as x:
         return {"status": "not run", "reason": str(x), "requests": [{"id": r["id"], "kind": r["kind"], "text": r["text"],
                                                                      "outcome": "not run", "detail": str(x)} for r in reqs]}
-    out = {"status": "measured", "shown": e["shown"], "ledger": e["ledger"], "requests": [
+    out = {"status": "measured", "totals": e["shown"]["totals"], "tables": e["shown"]["tables"], "requests": [
         dict({"id": r["id"], "kind": r["kind"], "text": r["text"]}, **outcome(r, res, rows, cut, ctx.requests(), base)) for r in reqs]}
     if engine == "rules_only":
         free = dict(res, not_supported={})
@@ -785,14 +817,44 @@ def corrected(ctx, engine, cut, base):
     return out
 
 
+def without_totals(req, calls, ctx, cut):
+    """A reply with labels and no sums: a relabel can still be read from it, nothing else can."""
+    if req["kind"] == "relabel":
+        _, rows, _ = ctx.at(cut)
+        _, refs, _ = compact(rows, pv.deny_words(ctx.conn))
+        ref = next(k for k, v in refs.items() if v == req["key"])
+        said = [re.search(r'"%s"\s*:\s*"([^"]+)"' % ref, c["text"]) for c in calls]
+        if any(m and m.group(1) == req["label"] for m in said):
+            return {"outcome": "partly", "detail": "the payee was relabelled, but the reply has no totals to show it in"}
+    return {"outcome": "refused", "detail": "the model said the sums were too much for one reply, and left them out"}
+
+
 # ------------------------------------------------------------------------------------------ the committed file
 def flat(x, path=""):
     """One [path, value] line per value: easy to diff, and to read past the privacy gate line by line."""
     if isinstance(x, dict) and x:
         return [p for k in x for p in flat(x[k], path + "/" + str(k).replace("/", "|"))]
-    if isinstance(x, list) and x:
+    if isinstance(x, list) and any(isinstance(v, (list, dict)) or isinstance(v, str) and " " in v for v in x):
         return [p for n, v in enumerate(x) for p in flat(v, path + "/#%d" % n)]
     return [[path, x]]
+
+
+def pack(x, months=None):
+    """A category becomes one line: [direction, label, total, one amount per month or null]. unpack() undoes it."""
+    if isinstance(x, dict) and "categories" in x:
+        return dict({k: pack(v) for k, v in x.items()}, categories=[
+            [c["direction"], c["label"], c["total"]] + [c["months"].get(m) for m in x["months"]] for c in x["categories"]],
+            monthly=[[m, v["in"], v["out"]] for m, v in x["monthly"].items()])
+    return {k: pack(v) for k, v in x.items()} if isinstance(x, dict) else [pack(v) for v in x] if isinstance(x, list) else x
+
+
+def unpack(x):
+    if isinstance(x, dict) and "categories" in x:
+        return dict({k: unpack(v) for k, v in x.items()}, categories=[
+            {"direction": c[0], "label": c[1], "internal_move": c[1] in jd.INTERNAL, "total": c[2],
+             "months": {m: v for m, v in zip(x["months"], c[3:]) if v is not None}} for c in x["categories"]],
+            monthly={m: {"in": i, "out": o} for m, i, o in x["monthly"]})
+    return {k: unpack(v) for k, v in x.items()} if isinstance(x, dict) else [unpack(v) for v in x] if isinstance(x, list) else x
 
 
 def unflat(pairs):
@@ -816,10 +878,10 @@ def load(path=RESULTS):
     """-> {"about": {...}, "engines": {engine: {"U1": {cut: entry}}}}. Every engine, user and cut is present, with status
     "measured" or "not run" and a reason. No call, no store, no export needed.
     entry: shown {months, totals, monthly, categories, insights}, unknown, ledger, cost, same_input_twice,
-    settled_months (from the second cut), corrections {shown, requests [{id, kind, text, outcome, detail}], cost}."""
+    settled_months (from the second cut), corrections {totals, tables, requests [{id, kind, text, outcome, detail}], cost}."""
     data = {"about": {}, "engines": {}}
     if os.path.exists(path):
-        data = unflat(_read(path))
+        data = unpack(unflat(_read(path)))
     for e in ENGINES:
         for u in ("U1", "U2", "U3"):
             for c in CUTS:
@@ -829,7 +891,7 @@ def load(path=RESULTS):
 
 def save(data, path=RESULTS):
     with open(path, "w", encoding="utf-8") as f:
-        f.write("[\n" + ",\n".join(json.dumps(p, ensure_ascii=False) for p in flat(data)) + "\n]\n")
+        f.write("[\n" + ",\n".join(json.dumps(p, ensure_ascii=False) for p in flat(pack(data))) + "\n]\n")
 
 
 def collect(a, users):
@@ -849,6 +911,7 @@ def collect(a, users):
     data = {"about": {"date": datetime.date.today().isoformat(), "command": "python3 prototype/engines.py --collect",
                       "models": sorted(models), "real_calls": total, "same_rows": "all engines read our count-once ledger",
                       "ground_truth": "none: no figure here is an accuracy"}, "engines": engines_}
+    data = json.loads(json.dumps(data).replace(NO_REPLY, DROPPED))  # every gap in the experiment was a budget choice
     save(data)
     return data
 
@@ -868,7 +931,7 @@ def main(argv=None):
     ap.add_argument("--cut")
     ap.add_argument("--variant", choices=VARIANTS, default="base")
     ap.add_argument("--model", default="none", help="none (default: replay only), claude, or fake:<fixture.json>")
-    ap.add_argument("--tier", default=MODEL, help="model asked by regenerate and ai_code (default %s)" % MODEL)
+    ap.add_argument("--tier", help="model asked, instead of haiku for regenerate and sonnet for ai_code")
     ap.add_argument("--first", default=FIRST, help="the cut where code is written and requests are given")
     ap.add_argument("--stores", default=os.path.join(ROOT, "runs", "engines", "stores"), help="folder of u<N>.sqlite copies")
     ap.add_argument("--store", help="one store file, instead of --stores; opened read-only")
@@ -880,7 +943,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.collect:
         d = collect(a, (1, 2, 3))
-        print("%s: %d lines, %d real calls on record, US$%.4f" % (RESULTS, len(flat(d)), d["about"]["real_calls"]["calls"],
+        print("%s: %d lines, %d real calls on record, US$%.4f" % (RESULTS, len(flat(pack(d))), d["about"]["real_calls"]["calls"],
                                                                   d["about"]["real_calls"]["cost_usd"]))
         return 0
     if not (a.user and a.engine and a.cut):

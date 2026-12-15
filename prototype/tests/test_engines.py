@@ -213,6 +213,31 @@ class Engines(Env):
             r = dict(res, labels=lab, tables={"5": {"total": {"taxa": rate + shift}}})
             self.assertEqual(en.outcome(reqs[1], r, more, CUTS[0], reqs, res)["outcome"], want)
 
+    def test_work_done_counts_even_if_the_model_lists_it_as_not_done(self):
+        c = self.ctx()
+        res, _ = c.run("ours", CUTS[0])
+        _, rows, _ = c.at(CUTS[0])
+        labels = {e["key"]: "housing" if e["dkey"] == c._req[0]["key"] else res["labels"][e["key"]] for e in rows}
+        done = dict(res, labels=labels, cells=en.split("2026-01", labels, rows), not_done=["1: aplicado"])
+        self.assertEqual(en.outcome(c._req[0], done, rows, CUTS[0], c._req, res)["outcome"], "absorbed")
+        same = dict(res, not_done=["1: aplicado"])
+        self.assertEqual(en.outcome(c._req[0], same, rows, CUTS[0], c._req, res)["outcome"], "refused")
+
+    def test_labels_without_sums_are_reported_with_their_cost(self):
+        c = self.ctx()
+        _, rows, _ = c.at(CUTS[0])
+        _, refs, _ = en.compact(rows, pv.deny_words(c.conn))
+        ref = next(k for k, v in refs.items() if v == c._req[0]["key"])
+        half = json.dumps({"labels": {ref: "housing"}, "months": {}})
+        c = self.ctx(Scripted(raw=[half, half]))
+        got = en.corrected(c, "regenerate", CUTS[0], None)
+        self.assertEqual((got["status"], got["cost"]["calls"]), ("no complete analysis", 2))
+        self.assertEqual([q["outcome"] for q in got["requests"]], ["partly"] + ["refused"] * 4)
+
+    def test_a_sentence_with_a_possible_name_is_withheld(self):
+        self.assertIn("withheld", en.sentence("uma finalidade clara", set()))
+        self.assertEqual(en.sentence("os gastos subiram", set()), "os gastos subiram")
+
     def test_experiment_limit_stops_before_the_call(self):
         fake = Scripted()
         with mock.patch.object(en, "MAX_CALLS", 1):
@@ -318,13 +343,36 @@ class Results(unittest.TestCase):
                     for r in e["corrections"]["requests"]:
                         self.assertIn(r["outcome"], ("absorbed", "partly", "refused", "accepted but wrong", "not run"))
 
-    def test_no_document_number_and_no_decision_key(self):
-        if os.path.exists(en.RESULTS):
-            with open(en.RESULTS, encoding="utf-8") as f:
-                text = f.read()
-            self.assertIsNone(pv.CPF_LIKE.search(text))
-            self.assertIsNone(re.search(r"\b(id|merchant|desc|row|label):[0-9a-f]{6}", text))
+    GENERIC = {"marco"}  # in the public name list, but here only the month of March ("março")
 
+    def setUp(self):
+        with open(en.RESULTS, encoding="utf-8") as f:
+            self.text = f.read()
+
+    def test_no_listed_name(self):
+        found = set(re.findall(r"[a-z]+", pv.fold(self.text))) & pv.NAMES
+        self.assertEqual(found - self.GENERIC, set())
+        for line in self.text.splitlines():
+            if "marco" in re.findall(r"[a-z]+", pv.fold(line)):
+                self.assertIn("março", line)
+
+    def test_no_document_number_and_no_decision_key(self):
+        self.assertIsNone(pv.CPF_LIKE.search(self.text))
+        self.assertIsNone(re.search(r"\b(id|merchant|desc|row|label|tx):[0-9a-f]{6}", self.text))
+
+    def test_no_unmasked_descriptor(self):
+        """Payees appear in one place, the relabel request, as a pseudonym. Everything else is a category, a number or a
+        sentence; a bank descriptor would show as a run of capitals, a withheld name or a payee field."""
+        self.assertIsNone(re.search(r"\b[A-ZÀ-Ý]{3,}[ *]+[A-ZÀ-Ý]{2,}", self.text))
+        self.assertNotIn("name withheld", self.text)
+        for path, value in json.loads(self.text):
+            self.assertNotRegex(path, r"/(payee|name|descriptor|key|tx|K\d+)(/|$)")
+            if re.search(r"\b(Person|Business) [A-Z]", str(value)):
+                self.assertRegex(path, r"/corrections/requests/#0/text$")
+            if "/categories/#" in path and not isinstance(value, list):
+                self.fail(path)
+            if "/categories/#" in path:
+                self.assertIn(value[1], jd.CATEGORIES)
 
 
 if __name__ == "__main__":
