@@ -47,6 +47,7 @@ import explore  # noqa: E402
 import followup  # noqa: E402
 import helping  # noqa: E402
 import live  # noqa: E402
+import paths  # noqa: E402
 import pointing  # noqa: E402
 import privacy as pv  # noqa: E402
 import questions  # noqa: E402
@@ -54,7 +55,7 @@ import report  # noqa: E402
 import texts  # noqa: E402
 import ui_data as ud  # noqa: E402
 from llm import ClaudeCodeClient, FakeClient  # noqa: E402
-from run import ROOT, find_export  # noqa: E402
+from run import find_export  # noqa: E402
 
 MAX_BODY = 8192
 MAX_VIEWS = 8  # each holds a copy of the store in memory
@@ -83,20 +84,19 @@ class _Waiting:
 
 
 class App:
-    def __init__(self, runs_root, data_root, export_dir=None, ui_root=None, client=None, model="none"):
-        self.runs_root, self.data_root, self.export_dir = runs_root, data_root, export_dir
-        self.ui_root = ui_root or os.path.join(runs_root, "ui")
+    def __init__(self, folders, data_root, export_dir=None, ui_root=None, client=None, model="none"):
+        self.folders, self.data_root, self.export_dir = folders, data_root, export_dir
+        self.ui_root = ui_root or folders.page
         self.client, self.model, self.asking = client, model, threading.Lock()
         self.lock = threading.Lock()  # one request at a time: the holder's denylist is a module global
         self.views, self.late, self.holder_of = collections.OrderedDict(), {}, None
         # real calls, or the benchmark's stand-in when the page itself runs on a fake model
         cases = live.BenchmarkCases("claude", client.budget_path) if model == "claude" and hasattr(client, "budget_path") else live.BenchmarkCases("fake:good")
-        self.live = explore.LiveTest(client, model, self.asking, os.path.join(runs_root, "live"), cases)
+        self.live = explore.LiveTest(client, model, self.asking, os.path.join(folders.outputs, "live"), cases)
         self.synced, self.notice = {}, {}  # per user: the main store's file stamp last compared, and (key, reason) of what went wrong
 
     def users(self):
-        found = {int(m.group(1)) for m in (re.match(r"^u(\d+)$", d) for d in (
-            os.listdir(self.runs_root) if os.path.isdir(self.runs_root) else ())) if m}
+        found = self.folders.users()
         return sorted(found if self.export_dir else found | {1, 2, 3})
 
     def _path(self, n):
@@ -123,7 +123,7 @@ class App:
         return len(self._own(n, store, tables=("corrections",))["corrections"])
 
     def _own(self, n, store, *others, **kw):
-        main = os.path.join(self.runs_root, "u%d" % n, "store.sqlite")
+        main = self.folders.main(n)
         src = sqlite3.connect("file:%s?mode=ro" % quote(main), uri=True) if os.path.exists(main) else sqlite3.connect(":memory:")
         try:
             return ud.own_ids(store, src, *others, **kw)
@@ -181,7 +181,7 @@ class App:
 
     def _store(self, n):
         """Connection to the UI's own copy for user n, made on first use from the main store (opened read-only)."""
-        main, path = os.path.join(self.runs_root, "u%d" % n, "store.sqlite"), self._path(n)
+        main, path = self.folders.main(n), self._path(n)
         cmd = "python3 prototype/run.py --user %d --all-cuts" % n
         if not os.path.exists(path):
             if not os.path.exists(main):
@@ -203,7 +203,7 @@ class App:
         """Bring months the main store gained since the copy was made. The copy is built again from the main store and the
         person's own corrections, model calls and proposals are appended to it, in order and with their months. Only if
         all the copy took from the main store is still there as it was; otherwise the copy stays and the page says so."""
-        main, path = os.path.join(self.runs_root, "u%d" % n, "store.sqlite"), self._path(n)
+        main, path = self.folders.main(n), self._path(n)
         if not os.path.exists(main) or not os.path.exists(path):
             return
         stamp = [(s.st_mtime_ns, s.st_size) for s in (os.stat(main + x) for x in ("", "-wal") if os.path.exists(main + x))]
@@ -602,21 +602,21 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Web UI over the stores in runs/ (a copy is used)")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--reset", action="store_true", help="recreate the UI's copies; answers given on the page are lost")
-    ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
-    ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
+    ap.add_argument("--runs-root", default=paths.RUNS.storage)
+    ap.add_argument("--data-root", default=paths.DATA)
     ap.add_argument("--export-dir", help="override the export directory (synthetic fixtures)")
     ap.add_argument("--ui-root", help="where the page keeps its copies and answers (default: ui/ in the runs root)")
     ap.add_argument("--model", default="none", help="none (default, free), claude, or fake:<fixture.json>; used only by the two "
                     "boxes that take free text, on submit")
     a = ap.parse_args(argv)
-    client = None
+    folders, client = paths.under(a.runs_root), None
     if a.model == "claude":
-        client = ClaudeCodeClient(os.path.join(a.runs_root, "model_budget.json"))  # shared limit: see llm.py
+        client = ClaudeCodeClient(folders.budget)  # shared limit: see llm.py
     elif a.model.startswith("fake:"):
         client = FakeClient(a.model[5:])
     elif a.model != "none":
         ap.error("--model is none, claude or fake:<fixture>")
-    app = App(a.runs_root, a.data_root, a.export_dir, a.ui_root, client, a.model.split(":")[0])
+    app = App(folders, a.data_root, a.export_dir, a.ui_root, client, a.model.split(":")[0])
     if a.reset:
         app.reset()
     try:

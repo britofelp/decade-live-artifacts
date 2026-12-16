@@ -14,6 +14,7 @@ import judgment as jd
 import llm
 import metrics
 import privacy as pv
+import paths
 import run
 from builders import FIX, quiet_main
 
@@ -456,5 +457,5 @@ def test_claude_client_command_tokens_and_budget(tmp_path, monkeypatch):
     assert "the prompt" not in cmd
     assert "shell" not in kw
     assert (kw["input"], kw["env"]["DISABLE_OMC"], os.listdir(kw["cwd"])) == ("the prompt", "1", [])
-    assert not kw["cwd"].startswith(run.ROOT)
+    assert not kw["cwd"].startswith(paths.ROOT)
     assert c.stats["calls"] == {"haiku": 1}

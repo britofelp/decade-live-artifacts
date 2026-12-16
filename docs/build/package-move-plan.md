@@ -1,10 +1,10 @@
 # Plan: moving the code into `cashflow/`
 - Phase: plan
 - Date: 2026-12-15
-- Status: draft, nothing moved
+- Status: accepted by Felipe on 2026-12-15; carried out from 2026-12-16 (see "Updated on 2026-12-16")
 - Question / scope: Where does each file go under the approved layout, what breaks when it moves, in what order, and how is each step checked?
 - Depends on: D-004, D-006, D-008; the approved layout (reorganization step of the owner's plan)
-- Agents: executor (this doc); review rounds: none yet
+- Agents: executor (this doc and the move); review rounds: none
 
 ## Answer
 Seventeen commits, moves apart from edits. No model question and no cache key contains a path, so nothing paid for is lost. Three things need care: the move must wait for the benchmark's paid runs, the running page must be stopped once, and the stored files must be found at their new places before the old ones go.
@@ -22,23 +22,23 @@ Files keep their names, so `git log --follow` works and the diff is only imports
 |---|---|
 | `prototype/run.py` | `cashflow/cli.py` (renamed) |
 | `prototype/rebuild.py`, `llm.py`, `telemetry.py`, `util.py` | `cashflow/` |
-| new | `cashflow/__init__.py`, `__main__.py`, `paths.py`, and an `__init__.py` in each folder |
+| new | `cashflow/__init__.py`, `__main__.py`, and an `__init__.py` in each folder |
+| `paths.py` | `cashflow/` |
 | `sync.py`, `ledger.py`, `ofb_mock/` | `cashflow/ingest/` |
-| `judgment.py`, `decisions.py`, `corrections.py`, `names.py`, `privacy.py` | `cashflow/decide/` |
-| `analysis.py`, `views.py`, `metrics.py`, `report.py` | `cashflow/analyse/` |
-| `engines.py`, `sandbox.py`, `engine_results.json`, `engine_first_prompt.json` | `cashflow/engines/` |
+| `judgment.py`, `decisions.py`, `corrections.py`, `names.py`, `privacy.py`, `reworded.py` | `cashflow/decide/` |
+| `analysis.py`, `views.py`, `metrics.py`, `report.py`, `oneoff.py` | `cashflow/analyse/` |
+| `engines.py`, `sandbox.py`, `live.py`, `engine_results.json`, `engine_first_prompt.json` | `cashflow/engines/` |
 | `ui.py` | `cashflow/web/server.py` (renamed) |
-| `ui_data.py`, `chat.py`, `questions.py`, `explore.py`, `texts.py`, `texts/`, `home.html`, `ui.html`, `explore.html`, `page.css`, `page.js` | `cashflow/web/` |
+| `chat.py`, `asking.py`, `helping.py`, `pointing.py`, `followup.py`, `intent.py`, `dates.py`, `wording.py`, `picture.py`, `questions.py` | `cashflow/chat/`: a folder of their own, because ten modules now read and answer what the person writes |
+| `ui_data.py`, `explore.py`, `texts.py`, `texts/`, `home.html`, `ui.html`, `explore.html`, `page.css`, `page.js` | `cashflow/web/` |
 | the `CREATE TABLE` text in six modules | `cashflow/schema.sql` |
 | `prototype/tests/` | `tests/` (`tests/fixtures/` included) |
-| `benchmark/` | stays; its own tests stay with it |
+| `benchmark/`, `benchmark/results/` | stays; its own tests stay with it |
 | `docs/build/`, `research/`, `verification/`, `process/`, `video-log.md`, `01` to `04-*.md`, `open-questions.md` | `docs/worklog/`, same names |
 | `docs/video-script.md` | out of the repository (Felipe's decision) |
-| `docs/00-case-brief.md`, `decisions.md`, `README.md` | stay in `docs/` |
+| `docs/00-case-brief.md`, `architecture.md`, `engines.md`, `evaluation.md`, `decisions.md`, `README.md` | stay in `docs/` |
 | `spikes/` | `docs/worklog/spikes/` (proposal: the approved layout does not name it) |
 | `analyses/`, `data/openfinance/` | stay |
-
-`docs/architecture.md`, `evaluation.md` and `engines.md` are new writing, not part of the move.
 
 ### Files that are not in git
 | Today | New place |
@@ -157,5 +157,14 @@ Until commit 7, `git revert` is enough. After it, rename `runs/` back as well. N
 - Typing and formatting do not wait for the move: they are done module by module, as each module stops changing on other branches. Files are split only at clear seams, during the move.
 - `spikes/` is kept, in the working notes: rejected paths are a deliverable.
 
+## Updated on 2026-12-16
+What arrived since the plan was written, and what changed in it:
+- Twelve new modules, the opening page and the saved benchmark results have a place in the table above. `cashflow/chat/` is new: the approved layout did not name it.
+- The start conditions are met. The stores were rebuilt on a copy (4 calls, US$0.01; only U1 changed). The page on 8765 keeps running from the old checkout until Felipe agrees to switch.
+- The standard check is now 3,582 tests, with ruff and mypy over all of `cashflow/`. `cashflow/live.py` starts itself in a second process: it must be started as a module, from the repository root.
+- The page reads `storage/work/u<N>.sqlite` when a normal run made one, and `storage/main/u<N>.sqlite` otherwise.
+- Files not in git move with `cashflow/migrate.py`: it copies, compares hashes, shows what it would do with `--dry-run`, and never deletes or overwrites.
+- Commits 12 to 15 (file splits) are left out: working code matters more two days before the deadline.
+
 ## Review log
-None yet.
+None.

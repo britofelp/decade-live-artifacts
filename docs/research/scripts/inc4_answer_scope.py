@@ -28,6 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 sys.path.insert(0, os.path.join(ROOT, "prototype"))
 import decisions as dec  # noqa: E402
 import judgment as jd  # noqa: E402
+import paths  # noqa: E402
 import ui  # noqa: E402
 import ui_data as ud  # noqa: E402
 from ledger import build  # noqa: E402
@@ -60,7 +61,7 @@ def main():
     a = ap.parse_args()
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:
-        app = ui.App(a.runs_root, a.data_root, ui_root=tmp)
+        app = ui.App(paths.under(a.runs_root), a.data_root, ui_root=tmp)
         for n in a.users:
             for month in a.months:
                 app.page(n, None)

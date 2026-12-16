@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import chat  # noqa: E402
 import test_judgment as tj  # noqa: E402
 import test_ui as tu  # noqa: E402
+from paths import under  # noqa: E402
 import ui  # noqa: E402
 import ui_data as ud  # noqa: E402
 from test_judgment import CUTS, PERSON, card  # noqa: E402
@@ -226,7 +227,7 @@ class Conversation(Chat):
     def test_it_survives_a_restart_with_each_message_at_its_month(self):
         self.say("quanto foi educação?", CUTS[3])
         self.say("e agora?")
-        again = ui.App(self.tmp.name, "/nonexistent", self.dir)
+        again = ui.App(under(self.tmp.name), "/nonexistent", self.dir)
         self.addCleanup(lambda: [v.conn.close() for v in again.views.values()])
         t = self.thread(again, CUTS[0])
         self.assertEqual([(m["who"], m["cut"]) for m in t], [("me", CUTS[3]), ("page", CUTS[3]), ("me", CUTS[4]), ("page", CUTS[4])])

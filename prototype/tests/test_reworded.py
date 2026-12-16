@@ -5,6 +5,7 @@ import json
 import privacy as pv
 import pytest
 import reworded
+from paths import under
 import ui
 import ui_data as ud
 from test_judgment import acc
@@ -122,7 +123,7 @@ def page(env):
     env.write("accounts", data)
     for c in CUTS:
         env.cut(c)
-    app = ui.App(env.root, "/nonexistent", env.dir)
+    app = ui.App(under(env.root), "/nonexistent", env.dir)
     yield app
     for v in app.views.values():
         v.conn.close()

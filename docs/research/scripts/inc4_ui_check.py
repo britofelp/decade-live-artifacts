@@ -19,6 +19,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.join(ROOT, "prototype"))
 import privacy as pv  # noqa: E402
+import paths  # noqa: E402
 import ui  # noqa: E402
 import ui_data as ud  # noqa: E402
 from llm import ClaudeCodeClient  # noqa: E402
@@ -44,7 +45,7 @@ def view(app, n, month):
 
 
 def requests(a, client):
-    app = ui.App(a.runs_root, a.data_root, ui_root=a.ui_root, client=client, model="on")
+    app = ui.App(paths.under(a.runs_root), a.data_root, ui_root=a.ui_root, client=client, model="on")
     page, v = view(app, 1, "2026-04")
     paid = {}
     for e in v.rows:
@@ -63,7 +64,7 @@ def requests(a, client):
         if again.get("changed"):
             again = app.decide(1, again["id"], again["token"], True)
         print(again["status"])
-    back = ui.App(a.runs_root, a.data_root, ui_root=a.ui_root)  # restarted, model off
+    back = ui.App(paths.under(a.runs_root), a.data_root, ui_root=a.ui_root)  # restarted, model off
     for m in ("2026-03", "2026-04", "2026-07"):
         p, _ = view(back, 1, m)
         print(m, "answers", sorted((x["label"], x["rows"]) for x in p["questions"]["answered"]), "views",
@@ -72,7 +73,7 @@ def requests(a, client):
 
 
 def payees(a):
-    app = ui.App(a.runs_root, a.data_root, ui_root=a.ui_root)
+    app = ui.App(paths.under(a.runs_root), a.data_root, ui_root=a.ui_root)
     for n in (1, 2, 3):
         page, v = view(app, n, None)
         by = {}
@@ -103,7 +104,7 @@ def payees(a):
 
 
 def classes(a):
-    app = ui.App(a.runs_root, a.data_root, ui_root=a.ui_root)
+    app = ui.App(paths.under(a.runs_root), a.data_root, ui_root=a.ui_root)
     for n in (1, 2, 3):
         s = app.page(n, None)["subscriptions"]
         print("U%d" % n, "monthly total", ud.brl_pt(s["total"]), "| from kinds of shop", ud.brl_pt(s["classes"]), "in",

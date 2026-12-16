@@ -54,6 +54,7 @@ import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import judgment as jd  # noqa: E402
 import metrics  # noqa: E402
+import paths  # noqa: E402
 import privacy as pv  # noqa: E402
 import report  # noqa: E402
 from analysis import Share, analyse, trace  # noqa: E402
@@ -72,7 +73,6 @@ from telemetry import Recorder, RunRecord  # noqa: E402
 from util import canonical, month_end, month_ends, parse_day  # noqa: E402
 from views import render  # noqa: E402
 
-ROOT = os.path.dirname(HERE)
 STATE = {
     "raw_responses": "cut<?",
     "sync_log": "cut<?",
@@ -528,11 +528,11 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
     ap.add_argument("--cut")
     ap.add_argument("--all-cuts", action="store_true")
     ap.add_argument("--warm-check", action="store_true")
-    ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
+    ap.add_argument("--data-root", default=paths.DATA)
     ap.add_argument(
         "--export-dir", help="override the export directory (tests use synthetic fixtures)"
     )
-    ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
+    ap.add_argument("--runs-root", default=paths.RUNS.storage)
     ap.add_argument(
         "--model",
         default="none",
@@ -599,14 +599,15 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
     export = args.export_dir or find_export(args.data_root, args.user)
     # memory only: never stored, served or sent
     pv.load_holder(os.path.join(export, "customer_data.json"))
-    out_root = os.path.join(args.runs_root, "u%d" % args.user)
+    folders = paths.under(args.runs_root)
+    out_root = folders.output(args.user)
     os.makedirs(out_root, exist_ok=True)
-    conn = open_store(os.path.join(out_root, "store.sqlite"))
+    conn = open_store(folders.main(args.user))
     dec.init(conn)
     if client:
         pass
     elif args.model == "claude":
-        client = ClaudeCodeClient(os.path.join(args.runs_root, "model_budget.json"))
+        client = ClaudeCodeClient(folders.budget)
     elif args.model != "none":
         client = FakeClient(args.model[5:])
     if args.correct_text or args.confirm or args.discard:
@@ -675,9 +676,7 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
         except BudgetExceeded as e:
             print("STOPPED: %s" % e)
             return 3
-    srv, base = start(
-        Transmitter(export, counters_path=os.path.join(out_root, "mock_counters.json"))
-    )
+    srv, base = start(Transmitter(export, counters_path=folders.mock(args.user)))
     try:
         if args.warm_check:
             rc = warm_check(args, export, out_root, user, conn, base, client)

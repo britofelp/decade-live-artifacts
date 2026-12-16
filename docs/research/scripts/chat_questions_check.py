@@ -30,6 +30,7 @@ import chat  # noqa: E402
 import intent  # noqa: E402
 import llm  # noqa: E402
 import picture  # noqa: E402
+import paths  # noqa: E402
 import ui  # noqa: E402
 from chat_questions import QUESTIONS, TALK, came_to, twin  # noqa: E402
 
@@ -128,7 +129,7 @@ def main() -> None:
         sys.exit("not enough calls left for the worst case, %d" % worst)
     with tempfile.TemporaryDirectory() as tmp:
         client = PlansOnly(llm.ClaudeCodeClient(budget, max_calls=a.limit), a.words)
-        app = ui.App(a.runs_root, a.data_root, ui_root=tmp, client=client, model="claude")
+        app = ui.App(paths.under(a.runs_root), a.data_root, ui_root=tmp, client=client, model="claude")
         (run_talk if a.talk else run)(app, client, items, a)
         for v in app.views.values():
             v.conn.close()

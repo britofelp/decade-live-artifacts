@@ -16,13 +16,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
 
 import explore  # noqa: E402
+from paths import under  # noqa: E402
 import ui  # noqa: E402
 
 
 @pytest.fixture
 def ask(tmp_path):
     """ask(method, path, body, **headers) -> (status, text, headers); the server has no data."""
-    app = ui.App(str(tmp_path / "runs"), str(tmp_path / "data"))
+    app = ui.App(under(str(tmp_path / "runs")), str(tmp_path / "data"))
     srv = ui.serve(app, 0)
     port = srv.server_address[1]
     thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.005})

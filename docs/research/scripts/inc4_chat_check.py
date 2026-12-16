@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 sys.path.insert(0, os.path.join(ROOT, "prototype"))
 import judgment as jd  # noqa: E402
 import llm  # noqa: E402
+import paths  # noqa: E402
 import ui  # noqa: E402
 
 CUT = "2026-08"
@@ -48,7 +49,7 @@ def main():
     if start + a.max_calls > 300 - 20:
         sys.exit("only %d calls left in the budget" % (300 - start))
     with tempfile.TemporaryDirectory() as tmp:
-        app = ui.App(a.runs_root, a.data_root, ui_root=tmp, client=llm.ClaudeCodeClient(budget), model="claude")
+        app = ui.App(paths.under(a.runs_root), a.data_root, ui_root=tmp, client=llm.ClaudeCodeClient(budget), model="claude")
         app.page(1, CUT)
         v = next(x for (u, c), x in app.views.items() if c[:7] == CUT)
         out = [e for e in v.rows if e["direction"] == "out" and e["label"] not in jd.INTERNAL]

@@ -19,6 +19,7 @@ import judgment as jd  # noqa: E402
 import ledger  # noqa: E402
 import test_judgment as tj  # noqa: E402
 import test_ui as tu  # noqa: E402
+from paths import under  # noqa: E402
 import ui  # noqa: E402
 import ui_data as ud  # noqa: E402
 from test_judgment import CPF, CUTS, PERSON, acc, card  # noqa: E402
@@ -239,7 +240,7 @@ class NewMonths(Review):
         self.assertEqual(self.app.decide(7, waiting["id"], waiting["token"], False)["status"], "discarded")
         with closing(sqlite3.connect(self.app._path(7))) as c, self.assertRaises(sqlite3.DatabaseError):
             c.execute("DELETE FROM corrections")
-        again = ui.App(self.tmp.name, "/nonexistent", self.dir)  # and on start
+        again = ui.App(under(self.tmp.name), "/nonexistent", self.dir)  # and on start
         self.addCleanup(lambda: [v.conn.close() for v in again.views.values()])
         self.assertEqual(again.page(7, None)["cut"], CUTS[3])
 

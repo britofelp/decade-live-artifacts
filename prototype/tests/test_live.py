@@ -11,6 +11,7 @@ import explore
 import live
 import llm
 import pytest
+from paths import under
 import ui
 
 ONE = "c01-relabel-a-payee"
@@ -127,7 +128,7 @@ def test_without_a_saved_run_there_is_no_estimate_and_no_test(tmp_path):
 # ------------------------------------------------------------ over HTTP
 @pytest.fixture
 def page(tmp_path):
-    app = ui.App(str(tmp_path), str(tmp_path), client=object(), model="fake")
+    app = ui.App(under(str(tmp_path)), str(tmp_path), client=object(), model="fake")
     srv = ui.serve(app, 0)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     app.port = srv.server_address[1]
@@ -160,7 +161,7 @@ def test_text_code_and_other_origins_are_refused(page):
 def test_a_closed_tab_loses_nothing_and_frees_the_model(page, capfd):
     token = post(page, "/api/live/estimate", REQUEST)[1]["token"]
     post(page, "/api/live/run", {"token": token}, read=False)
-    until, folder = time.time() + 60, os.path.join(page.runs_root, "live")
+    until, folder = time.time() + 60, os.path.join(page.folders.outputs, "live")
     while time.time() < until and not (os.path.isdir(folder) and os.listdir(folder)):
         time.sleep(0.05)
     assert len(os.listdir(folder)) == 1
@@ -175,7 +176,7 @@ def test_a_closed_tab_loses_nothing_and_frees_the_model(page, capfd):
 def test_the_page_opens_with_the_real_client_and_shows_what_is_left(tmp_path):
     spend(tmp_path, calls=825, cost=6.0)
     client = llm.ClaudeCodeClient(str(tmp_path / "budget.json"))
-    app = ui.App(str(tmp_path), str(tmp_path), client=client, model="claude")
+    app = ui.App(under(str(tmp_path)), str(tmp_path), client=client, model="claude")
     status = app.live.status()
     assert status["on"] and status["left"] == {"calls": 375, "cost_usd": 6.0}
     assert app.live.cases.model == "claude" and app.live.cases.budget == client.budget_path

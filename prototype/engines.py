@@ -42,13 +42,14 @@ import corrections  # noqa: E402
 import decisions as dec  # noqa: E402
 import judgment as jd  # noqa: E402
 import names  # noqa: E402
+import paths  # noqa: E402
 import privacy as pv  # noqa: E402
 import report  # noqa: E402
 import sandbox  # noqa: E402
 from analysis import analyse, spread_parts  # noqa: E402
 from ledger import build  # noqa: E402
 from llm import BudgetExceeded, ClaudeCodeClient, FakeClient  # noqa: E402
-from run import ROOT, STATE, find_export  # noqa: E402
+from run import STATE, find_export  # noqa: E402
 from util import brl, parse_day  # noqa: E402
 
 ENGINES = ("regenerate", "ai_code", "resolve_once", "rules_only", "ours")
@@ -982,11 +983,11 @@ def main(argv=None):
     ap.add_argument("--model", default="none", help="none (default: replay only), claude, or fake:<fixture.json>")
     ap.add_argument("--tier", help="model asked, instead of haiku for regenerate and sonnet for ai_code")
     ap.add_argument("--first", default=FIRST, help="the cut where code is written and requests are given")
-    ap.add_argument("--stores", default=os.path.join(ROOT, "runs", "engines", "stores"), help="folder of u<N>.sqlite copies")
+    ap.add_argument("--stores", default=os.path.join(paths.RUNS.outputs, "engines", "stores"), help="folder of u<N>.sqlite copies")
     ap.add_argument("--store", help="one store file, instead of --stores; opened read-only")
-    ap.add_argument("--out", default=os.path.join(ROOT, "runs", "engines"), help="where replies are kept (git-ignored)")
-    ap.add_argument("--budget", default=os.path.join(ROOT, "runs", "model_budget.json"), help="the shared call budget")
-    ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
+    ap.add_argument("--out", default=os.path.join(paths.RUNS.outputs, "engines"), help="where replies are kept (git-ignored)")
+    ap.add_argument("--budget", default=paths.RUNS.budget, help="the shared call budget")
+    ap.add_argument("--data-root", default=paths.DATA)
     ap.add_argument("--export-dir")
     ap.add_argument("--replace-old", action="store_true", help="let --collect replace results measured on another ledger")
     ap.add_argument("--collect", action="store_true", help="rewrite engine_results.json from the stored replies; no call")

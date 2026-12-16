@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 import judgment as jd  # noqa: E402
 import privacy as pv  # noqa: E402
+from paths import under  # noqa: E402
 import ui  # noqa: E402
 import ui_data as ud  # noqa: E402
 from test_judgment import CNPJ, CPF, CUTS, MEI, PERSON, Env  # noqa: E402
@@ -35,7 +36,7 @@ class Ui(Env):
             self.assertFalse(c.execute("SELECT COUNT(*) FROM corrections").fetchone()[0])
         self.before = self.sha()
         self.asked = len(self.prompts)
-        self.app = ui.App(self.tmp.name, "/nonexistent", self.dir)
+        self.app = ui.App(under(self.tmp.name), "/nonexistent", self.dir)
         self.addCleanup(lambda: [v.conn.close() for v in self.app.views.values()])
         self.addCleanup(pv.load_holder, None)
 
@@ -99,12 +100,12 @@ class Data(Ui):
 
     def test_missing_run_says_which_command(self):
         with self.assertRaises(ui.Missing) as e:
-            ui.App(self.tmp.name, "/nonexistent")._store(1)
+            ui.App(under(self.tmp.name), "/nonexistent")._store(1)
         self.assertIn("run.py --user 1 --all-cuts", e.exception.args[1])
 
     def test_without_the_export_nothing_is_shown(self):
         with self.assertRaises(ui.Missing):
-            ui.App(self.tmp.name, "/nonexistent").page(7, None)
+            ui.App(under(self.tmp.name), "/nonexistent").page(7, None)
 
 
 class Answers(Ui):
@@ -344,7 +345,7 @@ class Requests(Ui):
         p = self.app.ask(7, CUTS[2], "quanto gastei por mês")
         self.assertTrue(all(x["before"] == x["after"] for x in p["lines"]))
         self.yes(p)
-        again = ui.App(self.tmp.name, "/nonexistent", self.dir)  # restarted, model off
+        again = ui.App(under(self.tmp.name), "/nonexistent", self.dir)  # restarted, model off
         self.addCleanup(lambda: [v.conn.close() for v in again.views.values()])
         self.assertEqual(again.page(7, CUTS[2])["totals"], before)
         for c in CUTS[2:]:
