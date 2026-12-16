@@ -1,0 +1,2922 @@
+[
+ {
+  "id": "acc|casa-account|a0065",
+  "day": "2026-01-01",
+  "bought": "2026-01-01",
+  "way": "out",
+  "cents": 1200,
+  "payee": "PIX ENVIADO ESTACIONAMENTO CENTRAL",
+  "group": "transport",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0001",
+  "day": "2026-01-02",
+  "bought": "2026-01-02",
+  "way": "in",
+  "cents": 920000,
+  "payee": "SALARIO EDITORA HORIZONTE",
+  "group": "salary",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0009",
+  "day": "2026-01-04",
+  "bought": "2026-01-03",
+  "way": "out",
+  "cents": 33528,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0002",
+  "day": "2026-01-05",
+  "bought": "2026-01-05",
+  "way": "out",
+  "cents": 195000,
+  "payee": "PIX ENVIADO MARIA HELENA SOUZA",
+  "group": "person",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0015",
+  "day": "2026-01-05",
+  "bought": "2026-01-04",
+  "way": "out",
+  "cents": 11429,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0004",
+  "day": "2026-01-07",
+  "bought": "2026-01-07",
+  "way": "out",
+  "cents": 148000,
+  "payee": "COLEGIO JARDIM AZUL",
+  "group": "education",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0020",
+  "day": "2026-01-07",
+  "bought": "2026-01-06",
+  "way": "out",
+  "cents": 15694,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0072",
+  "day": "2026-01-08",
+  "bought": "2026-01-08",
+  "way": "out",
+  "cents": 187350,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0013",
+  "day": "2026-01-09",
+  "bought": "2026-01-08",
+  "way": "out",
+  "cents": 5247,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0005",
+  "day": "2026-01-10",
+  "bought": "2026-01-10",
+  "way": "out",
+  "cents": 62000,
+  "payee": "CONDOMINIO RESIDENCIAL PARQUE",
+  "group": "housing",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0018",
+  "day": "2026-01-10",
+  "bought": "2026-01-09",
+  "way": "out",
+  "cents": 2869,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0006",
+  "day": "2026-01-11",
+  "bought": "2026-01-11",
+  "way": "out",
+  "cents": 80000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0010",
+  "day": "2026-01-11",
+  "bought": "2026-01-10",
+  "way": "out",
+  "cents": 33204,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0016",
+  "day": "2026-01-13",
+  "bought": "2026-01-12",
+  "way": "out",
+  "cents": 13234,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0007",
+  "day": "2026-01-14",
+  "bought": "2026-01-14",
+  "way": "out",
+  "cents": 22404,
+  "payee": "COMPANHIA DE ENERGIA DO VALE",
+  "group": "utilities",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0023",
+  "day": "2026-01-14",
+  "bought": "2026-01-13",
+  "way": "out",
+  "cents": 3990,
+  "payee": "STREAMING LUMEN",
+  "group": "subscriptions",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0008",
+  "day": "2026-01-16",
+  "bought": "2026-01-16",
+  "way": "out",
+  "cents": 10990,
+  "payee": "INTERNET RAPIDA FIBRA",
+  "group": "utilities",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0022",
+  "day": "2026-01-16",
+  "bought": "2026-01-15",
+  "way": "out",
+  "cents": 15995,
+  "payee": "PET SHOP FOCINHO",
+  "group": "dog",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0003",
+  "day": "2026-01-18",
+  "bought": "2026-01-18",
+  "way": "out",
+  "cents": 15960,
+  "payee": "PIX ENVIADO MARIA ELENA SOUSA",
+  "group": "person",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0011",
+  "day": "2026-01-18",
+  "bought": "2026-01-17",
+  "way": "out",
+  "cents": 26275,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0021",
+  "day": "2026-01-20",
+  "bought": "2026-01-19",
+  "way": "out",
+  "cents": 19152,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0019",
+  "day": "2026-01-21",
+  "bought": "2026-01-20",
+  "way": "out",
+  "cents": 4711,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0014",
+  "day": "2026-01-22",
+  "bought": "2026-01-21",
+  "way": "out",
+  "cents": 7988,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0024",
+  "day": "2026-01-23",
+  "bought": "2026-01-22",
+  "way": "out",
+  "cents": 9045,
+  "payee": "DROGARIA POPULAR",
+  "group": "health",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0012",
+  "day": "2026-01-25",
+  "bought": "2026-01-24",
+  "way": "out",
+  "cents": 27517,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|casa-card|c0017",
+  "day": "2026-01-26",
+  "bought": "2026-01-25",
+  "way": "out",
+  "cents": 12033,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|casa-account|a0009",
+  "day": "2026-02-02",
+  "bought": "2026-02-02",
+  "way": "in",
+  "cents": 920000,
+  "payee": "SALARIO EDITORA HORIZONTE",
+  "group": "salary",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0033",
+  "day": "2026-02-04",
+  "bought": "2026-02-03",
+  "way": "out",
+  "cents": 26037,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0010",
+  "day": "2026-02-05",
+  "bought": "2026-02-05",
+  "way": "out",
+  "cents": 195000,
+  "payee": "PIX ENVIADO MARIA HELENA SOUZA",
+  "group": "person",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0039",
+  "day": "2026-02-05",
+  "bought": "2026-02-04",
+  "way": "out",
+  "cents": 11750,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0271",
+  "day": "2026-02-06",
+  "bought": "2026-02-05",
+  "way": "out",
+  "cents": 45000,
+  "payee": "NOTEBOOK E CIA",
+  "group": "shopping",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0012",
+  "day": "2026-02-07",
+  "bought": "2026-02-07",
+  "way": "out",
+  "cents": 148000,
+  "payee": "COLEGIO JARDIM AZUL",
+  "group": "education",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0044",
+  "day": "2026-02-07",
+  "bought": "2026-02-06",
+  "way": "out",
+  "cents": 18131,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0073",
+  "day": "2026-02-08",
+  "bought": "2026-02-08",
+  "way": "out",
+  "cents": 241911,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0037",
+  "day": "2026-02-09",
+  "bought": "2026-02-08",
+  "way": "out",
+  "cents": 3819,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0013",
+  "day": "2026-02-10",
+  "bought": "2026-02-10",
+  "way": "out",
+  "cents": 62000,
+  "payee": "CONDOMINIO RESIDENCIAL PARQUE",
+  "group": "housing",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0042",
+  "day": "2026-02-10",
+  "bought": "2026-02-09",
+  "way": "out",
+  "cents": 3180,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0014",
+  "day": "2026-02-11",
+  "bought": "2026-02-11",
+  "way": "out",
+  "cents": 80000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0034",
+  "day": "2026-02-11",
+  "bought": "2026-02-10",
+  "way": "out",
+  "cents": 33060,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0066",
+  "day": "2026-02-12",
+  "bought": "2026-02-12",
+  "way": "out",
+  "cents": 264000,
+  "payee": "PREFEITURA MUNICIPAL IPTU COTA UNICA",
+  "group": "tax",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0040",
+  "day": "2026-02-13",
+  "bought": "2026-02-12",
+  "way": "out",
+  "cents": 8950,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0015",
+  "day": "2026-02-14",
+  "bought": "2026-02-14",
+  "way": "out",
+  "cents": 14205,
+  "payee": "COMPANHIA DE ENERGIA DO VALE",
+  "group": "utilities",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0047",
+  "day": "2026-02-14",
+  "bought": "2026-02-13",
+  "way": "out",
+  "cents": 3990,
+  "payee": "STREAMING LUMEN",
+  "group": "subscriptions",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0268",
+  "day": "2026-02-15",
+  "bought": "2026-02-14",
+  "way": "out",
+  "cents": 9890,
+  "payee": "LOJA TEAR",
+  "group": "shopping",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0016",
+  "day": "2026-02-16",
+  "bought": "2026-02-16",
+  "way": "out",
+  "cents": 10990,
+  "payee": "INTERNET RAPIDA FIBRA",
+  "group": "utilities",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0046",
+  "day": "2026-02-16",
+  "bought": "2026-02-15",
+  "way": "out",
+  "cents": 9105,
+  "payee": "PET SHOP FOCINHO",
+  "group": "dog",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0011",
+  "day": "2026-02-18",
+  "bought": "2026-02-18",
+  "way": "out",
+  "cents": 11882,
+  "payee": "PIX ENVIADO MARIA ELENA SOUSA",
+  "group": "person",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0035",
+  "day": "2026-02-18",
+  "bought": "2026-02-17",
+  "way": "out",
+  "cents": 26997,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0045",
+  "day": "2026-02-20",
+  "bought": "2026-02-19",
+  "way": "out",
+  "cents": 22499,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0043",
+  "day": "2026-02-21",
+  "bought": "2026-02-20",
+  "way": "out",
+  "cents": 4963,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0038",
+  "day": "2026-02-22",
+  "bought": "2026-02-21",
+  "way": "out",
+  "cents": 6115,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0048",
+  "day": "2026-02-23",
+  "bought": "2026-02-22",
+  "way": "out",
+  "cents": 7213,
+  "payee": "DROGARIA POPULAR",
+  "group": "health",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0036",
+  "day": "2026-02-25",
+  "bought": "2026-02-24",
+  "way": "out",
+  "cents": 26895,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|casa-card|c0041",
+  "day": "2026-02-26",
+  "bought": "2026-02-25",
+  "way": "out",
+  "cents": 9128,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|casa-account|a0017",
+  "day": "2026-03-02",
+  "bought": "2026-03-02",
+  "way": "in",
+  "cents": 920000,
+  "payee": "SALARIO EDITORA HORIZONTE",
+  "group": "salary",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0057",
+  "day": "2026-03-04",
+  "bought": "2026-03-03",
+  "way": "out",
+  "cents": 26907,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0018",
+  "day": "2026-03-05",
+  "bought": "2026-03-05",
+  "way": "out",
+  "cents": 195000,
+  "payee": "PIX ENVIADO MARIA HELENA SOUZA",
+  "group": "person",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0063",
+  "day": "2026-03-05",
+  "bought": "2026-03-04",
+  "way": "out",
+  "cents": 11396,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0272",
+  "day": "2026-03-06",
+  "bought": "2026-02-05",
+  "way": "out",
+  "cents": 45000,
+  "payee": "NOTEBOOK E CIA",
+  "group": "shopping",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0020",
+  "day": "2026-03-07",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 148000,
+  "payee": "COLEGIO JARDIM AZUL",
+  "group": "education",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0068",
+  "day": "2026-03-07",
+  "bought": "2026-03-06",
+  "way": "out",
+  "cents": 19419,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0074",
+  "day": "2026-03-08",
+  "bought": "2026-03-08",
+  "way": "out",
+  "cents": 276722,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0274",
+  "day": "2026-03-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0069",
+  "day": "2026-03-09",
+  "bought": "2026-03-09",
+  "way": "out",
+  "cents": 6000,
+  "payee": "PIX ENVIADO JOAO PEDRO LIMA",
+  "group": "person",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0061",
+  "day": "2026-03-09",
+  "bought": "2026-03-08",
+  "way": "out",
+  "cents": 8424,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0021",
+  "day": "2026-03-10",
+  "bought": "2026-03-10",
+  "way": "out",
+  "cents": 62000,
+  "payee": "CONDOMINIO RESIDENCIAL PARQUE",
+  "group": "housing",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0066",
+  "day": "2026-03-10",
+  "bought": "2026-03-09",
+  "way": "out",
+  "cents": 3385,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0022",
+  "day": "2026-03-11",
+  "bought": "2026-03-11",
+  "way": "out",
+  "cents": 80000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0058",
+  "day": "2026-03-11",
+  "bought": "2026-03-10",
+  "way": "out",
+  "cents": 28645,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0064",
+  "day": "2026-03-13",
+  "bought": "2026-03-12",
+  "way": "out",
+  "cents": 10537,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0023",
+  "day": "2026-03-14",
+  "bought": "2026-03-14",
+  "way": "out",
+  "cents": 21123,
+  "payee": "COMPANHIA DE ENERGIA DO VALE",
+  "group": "utilities",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0071",
+  "day": "2026-03-14",
+  "bought": "2026-03-13",
+  "way": "out",
+  "cents": 3990,
+  "payee": "STREAMING LUMEN",
+  "group": "subscriptions",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0024",
+  "day": "2026-03-16",
+  "bought": "2026-03-16",
+  "way": "out",
+  "cents": 10990,
+  "payee": "INTERNET RAPIDA FIBRA",
+  "group": "utilities",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0070",
+  "day": "2026-03-16",
+  "bought": "2026-03-15",
+  "way": "out",
+  "cents": 17393,
+  "payee": "PET SHOP FOCINHO",
+  "group": "dog",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0019",
+  "day": "2026-03-18",
+  "bought": "2026-03-18",
+  "way": "out",
+  "cents": 14005,
+  "payee": "PIX ENVIADO MARIA ELENA SOUSA",
+  "group": "person",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0059",
+  "day": "2026-03-18",
+  "bought": "2026-03-17",
+  "way": "out",
+  "cents": 30758,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0069",
+  "day": "2026-03-20",
+  "bought": "2026-03-19",
+  "way": "out",
+  "cents": 22946,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0067",
+  "day": "2026-03-21",
+  "bought": "2026-03-20",
+  "way": "out",
+  "cents": 3211,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0062",
+  "day": "2026-03-22",
+  "bought": "2026-03-21",
+  "way": "out",
+  "cents": 8936,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0072",
+  "day": "2026-03-23",
+  "bought": "2026-03-22",
+  "way": "out",
+  "cents": 3827,
+  "payee": "DROGARIA POPULAR",
+  "group": "health",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0073",
+  "day": "2026-03-24",
+  "bought": "2026-03-23",
+  "way": "out",
+  "cents": 27792,
+  "payee": "CLINICA VETERINARIA AMIGO BICHO",
+  "group": "dog",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0060",
+  "day": "2026-03-25",
+  "bought": "2026-03-24",
+  "way": "out",
+  "cents": 30386,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|casa-card|c0065",
+  "day": "2026-03-26",
+  "bought": "2026-03-25",
+  "way": "out",
+  "cents": 13905,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|casa-account|a0025",
+  "day": "2026-04-02",
+  "bought": "2026-04-02",
+  "way": "in",
+  "cents": 920000,
+  "payee": "SALARIO EDITORA HORIZONTE",
+  "group": "salary",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0082",
+  "day": "2026-04-04",
+  "bought": "2026-04-03",
+  "way": "out",
+  "cents": 31814,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0026",
+  "day": "2026-04-05",
+  "bought": "2026-04-05",
+  "way": "out",
+  "cents": 195000,
+  "payee": "PIX ENVIADO MARIA HELENA SOUZA",
+  "group": "person",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0088",
+  "day": "2026-04-05",
+  "bought": "2026-04-04",
+  "way": "out",
+  "cents": 13747,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0273",
+  "day": "2026-04-06",
+  "bought": "2026-02-05",
+  "way": "out",
+  "cents": 45000,
+  "payee": "NOTEBOOK E CIA",
+  "group": "shopping",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0028",
+  "day": "2026-04-07",
+  "bought": "2026-04-07",
+  "way": "out",
+  "cents": 148000,
+  "payee": "COLEGIO JARDIM AZUL",
+  "group": "education",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0093",
+  "day": "2026-04-07",
+  "bought": "2026-04-06",
+  "way": "out",
+  "cents": 17382,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0075",
+  "day": "2026-04-08",
+  "bought": "2026-04-08",
+  "way": "out",
+  "cents": 345847,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0275",
+  "day": "2026-04-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0086",
+  "day": "2026-04-09",
+  "bought": "2026-04-08",
+  "way": "out",
+  "cents": 3557,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0029",
+  "day": "2026-04-10",
+  "bought": "2026-04-10",
+  "way": "out",
+  "cents": 62000,
+  "payee": "CONDOMINIO RESIDENCIAL PARQUE",
+  "group": "housing",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0091",
+  "day": "2026-04-10",
+  "bought": "2026-04-09",
+  "way": "out",
+  "cents": 4003,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0030",
+  "day": "2026-04-11",
+  "bought": "2026-04-11",
+  "way": "out",
+  "cents": 80000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0083",
+  "day": "2026-04-11",
+  "bought": "2026-04-10",
+  "way": "out",
+  "cents": 30806,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0089",
+  "day": "2026-04-13",
+  "bought": "2026-04-12",
+  "way": "out",
+  "cents": 10426,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0031",
+  "day": "2026-04-14",
+  "bought": "2026-04-14",
+  "way": "out",
+  "cents": 14957,
+  "payee": "COMPANHIA DE ENERGIA DO VALE",
+  "group": "utilities",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0096",
+  "day": "2026-04-14",
+  "bought": "2026-04-13",
+  "way": "out",
+  "cents": 3990,
+  "payee": "STREAMING LUMEN",
+  "group": "subscriptions",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0269",
+  "day": "2026-04-15",
+  "bought": "2026-04-14",
+  "way": "out",
+  "cents": 28900,
+  "payee": "LOJA TEAR",
+  "group": "shopping",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0032",
+  "day": "2026-04-16",
+  "bought": "2026-04-16",
+  "way": "out",
+  "cents": 10990,
+  "payee": "INTERNET RAPIDA FIBRA",
+  "group": "utilities",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0067",
+  "day": "2026-04-16",
+  "bought": "2026-04-16",
+  "way": "out",
+  "cents": 187000,
+  "payee": "MUDANCAS RAPIDAS",
+  "group": "moving",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0095",
+  "day": "2026-04-16",
+  "bought": "2026-04-15",
+  "way": "out",
+  "cents": 16172,
+  "payee": "PET SHOP FOCINHO",
+  "group": "dog",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0027",
+  "day": "2026-04-18",
+  "bought": "2026-04-18",
+  "way": "out",
+  "cents": 13705,
+  "payee": "PIX ENVIADO MARIA ELENA SOUSA",
+  "group": "person",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0084",
+  "day": "2026-04-18",
+  "bought": "2026-04-17",
+  "way": "out",
+  "cents": 28865,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0094",
+  "day": "2026-04-20",
+  "bought": "2026-04-19",
+  "way": "out",
+  "cents": 21757,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0092",
+  "day": "2026-04-21",
+  "bought": "2026-04-20",
+  "way": "out",
+  "cents": 4508,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0087",
+  "day": "2026-04-22",
+  "bought": "2026-04-21",
+  "way": "out",
+  "cents": 3630,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0097",
+  "day": "2026-04-23",
+  "bought": "2026-04-22",
+  "way": "out",
+  "cents": 3493,
+  "payee": "DROGARIA POPULAR",
+  "group": "health",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0085",
+  "day": "2026-04-25",
+  "bought": "2026-04-24",
+  "way": "out",
+  "cents": 27167,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|casa-card|c0090",
+  "day": "2026-04-26",
+  "bought": "2026-04-25",
+  "way": "out",
+  "cents": 10183,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|casa-account|a0033",
+  "day": "2026-05-02",
+  "bought": "2026-05-02",
+  "way": "in",
+  "cents": 920000,
+  "payee": "SALARIO EDITORA HORIZONTE",
+  "group": "salary",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0197",
+  "day": "2026-05-03",
+  "bought": "2026-05-02",
+  "way": "out",
+  "cents": 38000,
+  "payee": "POUSADA SERRA VERDE",
+  "group": "travel",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0198",
+  "day": "2026-05-03",
+  "bought": "2026-05-02",
+  "way": "out",
+  "cents": 3450,
+  "payee": "CAFE DA ESTACAO",
+  "group": "restaurants",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0106",
+  "day": "2026-05-04",
+  "bought": "2026-05-03",
+  "way": "out",
+  "cents": 28539,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0199",
+  "day": "2026-05-04",
+  "bought": "2026-05-03",
+  "way": "out",
+  "cents": 4000,
+  "payee": "MUSEU DO VALE",
+  "group": "leisure",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0034",
+  "day": "2026-05-05",
+  "bought": "2026-05-05",
+  "way": "out",
+  "cents": 195000,
+  "payee": "PIX ENVIADO MARIA HELENA SOUZA",
+  "group": "person",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0112",
+  "day": "2026-05-05",
+  "bought": "2026-05-04",
+  "way": "out",
+  "cents": 8280,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0036",
+  "day": "2026-05-07",
+  "bought": "2026-05-07",
+  "way": "out",
+  "cents": 148000,
+  "payee": "COLEGIO JARDIM AZUL",
+  "group": "education",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0117",
+  "day": "2026-05-07",
+  "bought": "2026-05-06",
+  "way": "out",
+  "cents": 16976,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0076",
+  "day": "2026-05-08",
+  "bought": "2026-05-08",
+  "way": "out",
+  "cents": 334390,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0276",
+  "day": "2026-05-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0110",
+  "day": "2026-05-09",
+  "bought": "2026-05-08",
+  "way": "out",
+  "cents": 8232,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0037",
+  "day": "2026-05-10",
+  "bought": "2026-05-10",
+  "way": "out",
+  "cents": 62000,
+  "payee": "CONDOMINIO RESIDENCIAL PARQUE",
+  "group": "housing",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0115",
+  "day": "2026-05-10",
+  "bought": "2026-05-09",
+  "way": "out",
+  "cents": 3563,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0038",
+  "day": "2026-05-11",
+  "bought": "2026-05-11",
+  "way": "out",
+  "cents": 80000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0107",
+  "day": "2026-05-11",
+  "bought": "2026-05-10",
+  "way": "out",
+  "cents": 30042,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0270",
+  "day": "2026-05-12",
+  "bought": "2026-05-11",
+  "way": "in",
+  "cents": 28900,
+  "payee": "LOJA TEAR",
+  "group": "refund",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0113",
+  "day": "2026-05-13",
+  "bought": "2026-05-12",
+  "way": "out",
+  "cents": 8676,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0039",
+  "day": "2026-05-14",
+  "bought": "2026-05-14",
+  "way": "out",
+  "cents": 20897,
+  "payee": "COMPANHIA DE ENERGIA DO VALE",
+  "group": "utilities",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0120",
+  "day": "2026-05-14",
+  "bought": "2026-05-13",
+  "way": "out",
+  "cents": 3990,
+  "payee": "STREAMING LUMEN",
+  "group": "subscriptions",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0040",
+  "day": "2026-05-16",
+  "bought": "2026-05-16",
+  "way": "out",
+  "cents": 10990,
+  "payee": "INTERNET RAPIDA FIBRA",
+  "group": "utilities",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0119",
+  "day": "2026-05-16",
+  "bought": "2026-05-15",
+  "way": "out",
+  "cents": 15079,
+  "payee": "PET SHOP FOCINHO",
+  "group": "dog",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0200",
+  "day": "2026-05-17",
+  "bought": "2026-05-16",
+  "way": "out",
+  "cents": 8790,
+  "payee": "LIVRARIA PAGINA UM",
+  "group": "leisure",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0035",
+  "day": "2026-05-18",
+  "bought": "2026-05-18",
+  "way": "out",
+  "cents": 9280,
+  "payee": "PIX ENVIADO MARIA ELENA SOUSA",
+  "group": "person",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0108",
+  "day": "2026-05-18",
+  "bought": "2026-05-17",
+  "way": "out",
+  "cents": 27371,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0068",
+  "day": "2026-05-20",
+  "bought": "2026-05-20",
+  "way": "out",
+  "cents": 230000,
+  "payee": "",
+  "group": "nameless",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0118",
+  "day": "2026-05-20",
+  "bought": "2026-05-19",
+  "way": "out",
+  "cents": 18644,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0116",
+  "day": "2026-05-21",
+  "bought": "2026-05-20",
+  "way": "out",
+  "cents": 4897,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0111",
+  "day": "2026-05-22",
+  "bought": "2026-05-21",
+  "way": "out",
+  "cents": 5203,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0121",
+  "day": "2026-05-23",
+  "bought": "2026-05-22",
+  "way": "out",
+  "cents": 4777,
+  "payee": "DROGARIA POPULAR",
+  "group": "health",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0122",
+  "day": "2026-05-24",
+  "bought": "2026-05-23",
+  "way": "out",
+  "cents": 27835,
+  "payee": "CLINICA VETERINARIA AMIGO BICHO",
+  "group": "dog",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0109",
+  "day": "2026-05-25",
+  "bought": "2026-05-24",
+  "way": "out",
+  "cents": 30974,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0114",
+  "day": "2026-05-26",
+  "bought": "2026-05-25",
+  "way": "out",
+  "cents": 11982,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0201",
+  "day": "2026-05-29",
+  "bought": "2026-05-28",
+  "way": "out",
+  "cents": 24500,
+  "payee": "OTICA CLAREZA",
+  "group": "health",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|casa-card|c0202",
+  "day": "2026-05-30",
+  "bought": "2026-05-29",
+  "way": "out",
+  "cents": 7200,
+  "payee": "FLORICULTURA LIRIO",
+  "group": "shopping",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|casa-account|a0041",
+  "day": "2026-06-02",
+  "bought": "2026-06-02",
+  "way": "in",
+  "cents": 920000,
+  "payee": "SALARIO EDITORA HORIZONTE",
+  "group": "salary",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0131",
+  "day": "2026-06-04",
+  "bought": "2026-06-03",
+  "way": "out",
+  "cents": 30312,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0042",
+  "day": "2026-06-05",
+  "bought": "2026-06-05",
+  "way": "out",
+  "cents": 195000,
+  "payee": "PIX ENVIADO MARIA HELENA SOUZA",
+  "group": "person",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0137",
+  "day": "2026-06-05",
+  "bought": "2026-06-04",
+  "way": "out",
+  "cents": 10206,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0044",
+  "day": "2026-06-07",
+  "bought": "2026-06-07",
+  "way": "out",
+  "cents": 148000,
+  "payee": "COLEGIO JARDIM AZUL",
+  "group": "education",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0142",
+  "day": "2026-06-07",
+  "bought": "2026-06-06",
+  "way": "out",
+  "cents": 17237,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0077",
+  "day": "2026-06-08",
+  "bought": "2026-06-08",
+  "way": "out",
+  "cents": 341090,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0277",
+  "day": "2026-06-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0135",
+  "day": "2026-06-09",
+  "bought": "2026-06-08",
+  "way": "out",
+  "cents": 3042,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0045",
+  "day": "2026-06-10",
+  "bought": "2026-06-10",
+  "way": "out",
+  "cents": 62000,
+  "payee": "CONDOMINIO RESIDENCIAL PARQUE",
+  "group": "housing",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0070",
+  "day": "2026-06-10",
+  "bought": "2026-06-10",
+  "way": "out",
+  "cents": 70000,
+  "payee": "PIX ENVIADO JOAO PEDRO LIMA",
+  "group": "person",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0140",
+  "day": "2026-06-10",
+  "bought": "2026-06-09",
+  "way": "out",
+  "cents": 4029,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0046",
+  "day": "2026-06-11",
+  "bought": "2026-06-11",
+  "way": "out",
+  "cents": 80000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0132",
+  "day": "2026-06-11",
+  "bought": "2026-06-10",
+  "way": "out",
+  "cents": 29285,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0138",
+  "day": "2026-06-13",
+  "bought": "2026-06-12",
+  "way": "out",
+  "cents": 8157,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0047",
+  "day": "2026-06-14",
+  "bought": "2026-06-14",
+  "way": "out",
+  "cents": 21679,
+  "payee": "COMPANHIA DE ENERGIA DO VALE",
+  "group": "utilities",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0145",
+  "day": "2026-06-14",
+  "bought": "2026-06-13",
+  "way": "out",
+  "cents": 3990,
+  "payee": "STREAMING LUMEN",
+  "group": "subscriptions",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0048",
+  "day": "2026-06-16",
+  "bought": "2026-06-16",
+  "way": "out",
+  "cents": 10990,
+  "payee": "INTERNET RAPIDA FIBRA",
+  "group": "utilities",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0144",
+  "day": "2026-06-16",
+  "bought": "2026-06-15",
+  "way": "out",
+  "cents": 9583,
+  "payee": "PET SHOP FOCINHO",
+  "group": "dog",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0043",
+  "day": "2026-06-18",
+  "bought": "2026-06-18",
+  "way": "out",
+  "cents": 14768,
+  "payee": "PIX ENVIADO MARIA ELENA SOUSA",
+  "group": "person",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0133",
+  "day": "2026-06-18",
+  "bought": "2026-06-17",
+  "way": "out",
+  "cents": 27491,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0264",
+  "day": "2026-06-19",
+  "bought": "2026-06-18",
+  "way": "out",
+  "cents": 319900,
+  "payee": "ELETRO NORTE",
+  "group": "shopping",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0143",
+  "day": "2026-06-20",
+  "bought": "2026-06-19",
+  "way": "out",
+  "cents": 19997,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0141",
+  "day": "2026-06-21",
+  "bought": "2026-06-20",
+  "way": "out",
+  "cents": 3708,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0136",
+  "day": "2026-06-22",
+  "bought": "2026-06-21",
+  "way": "out",
+  "cents": 6025,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0146",
+  "day": "2026-06-23",
+  "bought": "2026-06-22",
+  "way": "out",
+  "cents": 6858,
+  "payee": "DROGARIA POPULAR",
+  "group": "health",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0071",
+  "day": "2026-06-24",
+  "bought": "2026-06-24",
+  "way": "in",
+  "cents": 70000,
+  "payee": "PIX RECEBIDO JOAO PEDRO LIMA",
+  "group": "person",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0134",
+  "day": "2026-06-25",
+  "bought": "2026-06-24",
+  "way": "out",
+  "cents": 30332,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|casa-card|c0139",
+  "day": "2026-06-26",
+  "bought": "2026-06-25",
+  "way": "out",
+  "cents": 11768,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|casa-account|a0049",
+  "day": "2026-07-02",
+  "bought": "2026-07-02",
+  "way": "in",
+  "cents": 920000,
+  "payee": "SALARIO EDITORA HORIZONTE",
+  "group": "salary",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0155",
+  "day": "2026-07-04",
+  "bought": "2026-07-03",
+  "way": "out",
+  "cents": 31292,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|casa-account|a0050",
+  "day": "2026-07-05",
+  "bought": "2026-07-05",
+  "way": "out",
+  "cents": 195000,
+  "payee": "PIX ENVIADO MARIA HELENA SOUZA",
+  "group": "person",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0161",
+  "day": "2026-07-05",
+  "bought": "2026-07-04",
+  "way": "out",
+  "cents": 7482,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|casa-account|a0052",
+  "day": "2026-07-07",
+  "bought": "2026-07-07",
+  "way": "out",
+  "cents": 148000,
+  "payee": "COLEGIO JARDIM AZUL",
+  "group": "education",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0166",
+  "day": "2026-07-07",
+  "bought": "2026-07-06",
+  "way": "out",
+  "cents": 17522,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|casa-account|a0078",
+  "day": "2026-07-08",
+  "bought": "2026-07-08",
+  "way": "out",
+  "cents": 570910,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0278",
+  "day": "2026-07-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0159",
+  "day": "2026-07-09",
+  "bought": "2026-07-08",
+  "way": "out",
+  "cents": 7993,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|casa-account|a0053",
+  "day": "2026-07-10",
+  "bought": "2026-07-10",
+  "way": "out",
+  "cents": 62000,
+  "payee": "CONDOMINIO RESIDENCIAL PARQUE",
+  "group": "housing",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0164",
+  "day": "2026-07-10",
+  "bought": "2026-07-09",
+  "way": "out",
+  "cents": 2019,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|casa-account|a0054",
+  "day": "2026-07-11",
+  "bought": "2026-07-11",
+  "way": "out",
+  "cents": 80000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0156",
+  "day": "2026-07-11",
+  "bought": "2026-07-10",
+  "way": "out",
+  "cents": 33480,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0162",
+  "day": "2026-07-13",
+  "bought": "2026-07-12",
+  "way": "out",
+  "cents": 10446,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|casa-account|a0055",
+  "day": "2026-07-14",
+  "bought": "2026-07-14",
+  "way": "out",
+  "cents": 16632,
+  "payee": "COMPANHIA DE ENERGIA DO VALE",
+  "group": "utilities",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0169",
+  "day": "2026-07-14",
+  "bought": "2026-07-13",
+  "way": "out",
+  "cents": 3990,
+  "payee": "STREAMING LUMEN",
+  "group": "subscriptions",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|casa-account|a0056",
+  "day": "2026-07-16",
+  "bought": "2026-07-16",
+  "way": "out",
+  "cents": 10990,
+  "payee": "INTERNET RAPIDA FIBRA",
+  "group": "utilities",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0168",
+  "day": "2026-07-16",
+  "bought": "2026-07-15",
+  "way": "out",
+  "cents": 16564,
+  "payee": "PET SHOP FOCINHO",
+  "group": "dog",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|casa-account|a0051",
+  "day": "2026-07-18",
+  "bought": "2026-07-18",
+  "way": "out",
+  "cents": 15171,
+  "payee": "PIX ENVIADO MARIA ELENA SOUSA",
+  "group": "person",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0157",
+  "day": "2026-07-18",
+  "bought": "2026-07-17",
+  "way": "out",
+  "cents": 30564,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0167",
+  "day": "2026-07-20",
+  "bought": "2026-07-19",
+  "way": "out",
+  "cents": 20857,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0165",
+  "day": "2026-07-21",
+  "bought": "2026-07-20",
+  "way": "out",
+  "cents": 4014,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0160",
+  "day": "2026-07-22",
+  "bought": "2026-07-21",
+  "way": "out",
+  "cents": 6449,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0170",
+  "day": "2026-07-23",
+  "bought": "2026-07-22",
+  "way": "out",
+  "cents": 6485,
+  "payee": "DROGARIA POPULAR",
+  "group": "health",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0158",
+  "day": "2026-07-25",
+  "bought": "2026-07-24",
+  "way": "out",
+  "cents": 29358,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0163",
+  "day": "2026-07-26",
+  "bought": "2026-07-25",
+  "way": "out",
+  "cents": 8839,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|casa-card|c0284",
+  "day": "2026-07-27",
+  "bought": "2026-07-26",
+  "way": "out",
+  "cents": 9640,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|casa-account|a0057",
+  "day": "2026-08-02",
+  "bought": "2026-08-02",
+  "way": "in",
+  "cents": 920000,
+  "payee": "SALARIO EDITORA HORIZONTE",
+  "group": "salary",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0203",
+  "day": "2026-08-02",
+  "bought": "2026-08-01",
+  "way": "out",
+  "cents": 3573,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0204",
+  "day": "2026-08-02",
+  "bought": "2026-08-01",
+  "way": "out",
+  "cents": 3458,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0205",
+  "day": "2026-08-03",
+  "bought": "2026-08-02",
+  "way": "out",
+  "cents": 3308,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0206",
+  "day": "2026-08-03",
+  "bought": "2026-08-02",
+  "way": "out",
+  "cents": 4069,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0179",
+  "day": "2026-08-04",
+  "bought": "2026-08-03",
+  "way": "out",
+  "cents": 26142,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0207",
+  "day": "2026-08-04",
+  "bought": "2026-08-03",
+  "way": "out",
+  "cents": 2473,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0208",
+  "day": "2026-08-04",
+  "bought": "2026-08-03",
+  "way": "out",
+  "cents": 4415,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|casa-account|a0058",
+  "day": "2026-08-05",
+  "bought": "2026-08-05",
+  "way": "out",
+  "cents": 195000,
+  "payee": "PIX ENVIADO MARIA HELENA SOUZA",
+  "group": "person",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0185",
+  "day": "2026-08-05",
+  "bought": "2026-08-04",
+  "way": "out",
+  "cents": 12774,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0209",
+  "day": "2026-08-05",
+  "bought": "2026-08-04",
+  "way": "out",
+  "cents": 3938,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0210",
+  "day": "2026-08-05",
+  "bought": "2026-08-04",
+  "way": "out",
+  "cents": 4306,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0211",
+  "day": "2026-08-06",
+  "bought": "2026-08-05",
+  "way": "out",
+  "cents": 3284,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0212",
+  "day": "2026-08-06",
+  "bought": "2026-08-05",
+  "way": "out",
+  "cents": 2429,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|casa-account|a0060",
+  "day": "2026-08-07",
+  "bought": "2026-08-07",
+  "way": "out",
+  "cents": 148000,
+  "payee": "COLEGIO JARDIM AZUL",
+  "group": "education",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0190",
+  "day": "2026-08-07",
+  "bought": "2026-08-06",
+  "way": "out",
+  "cents": 18240,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0213",
+  "day": "2026-08-07",
+  "bought": "2026-08-06",
+  "way": "out",
+  "cents": 3060,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0214",
+  "day": "2026-08-07",
+  "bought": "2026-08-06",
+  "way": "out",
+  "cents": 3437,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|casa-account|a0079",
+  "day": "2026-08-08",
+  "bought": "2026-08-08",
+  "way": "out",
+  "cents": 275984,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0215",
+  "day": "2026-08-08",
+  "bought": "2026-08-07",
+  "way": "out",
+  "cents": 2165,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0216",
+  "day": "2026-08-08",
+  "bought": "2026-08-07",
+  "way": "out",
+  "cents": 1103,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0279",
+  "day": "2026-08-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0183",
+  "day": "2026-08-09",
+  "bought": "2026-08-08",
+  "way": "out",
+  "cents": 4231,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0217",
+  "day": "2026-08-09",
+  "bought": "2026-08-08",
+  "way": "out",
+  "cents": 2740,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0218",
+  "day": "2026-08-09",
+  "bought": "2026-08-08",
+  "way": "out",
+  "cents": 3803,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|casa-account|a0061",
+  "day": "2026-08-10",
+  "bought": "2026-08-10",
+  "way": "out",
+  "cents": 62000,
+  "payee": "CONDOMINIO RESIDENCIAL PARQUE",
+  "group": "housing",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0188",
+  "day": "2026-08-10",
+  "bought": "2026-08-09",
+  "way": "out",
+  "cents": 4144,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0219",
+  "day": "2026-08-10",
+  "bought": "2026-08-09",
+  "way": "out",
+  "cents": 1960,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0220",
+  "day": "2026-08-10",
+  "bought": "2026-08-09",
+  "way": "out",
+  "cents": 4342,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|casa-account|a0062",
+  "day": "2026-08-11",
+  "bought": "2026-08-11",
+  "way": "out",
+  "cents": 80000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0180",
+  "day": "2026-08-11",
+  "bought": "2026-08-10",
+  "way": "out",
+  "cents": 26309,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0221",
+  "day": "2026-08-11",
+  "bought": "2026-08-10",
+  "way": "out",
+  "cents": 3443,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0222",
+  "day": "2026-08-11",
+  "bought": "2026-08-10",
+  "way": "out",
+  "cents": 4104,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0223",
+  "day": "2026-08-12",
+  "bought": "2026-08-11",
+  "way": "out",
+  "cents": 3208,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0224",
+  "day": "2026-08-12",
+  "bought": "2026-08-11",
+  "way": "out",
+  "cents": 2987,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0186",
+  "day": "2026-08-13",
+  "bought": "2026-08-12",
+  "way": "out",
+  "cents": 8338,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0225",
+  "day": "2026-08-13",
+  "bought": "2026-08-12",
+  "way": "out",
+  "cents": 2630,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0226",
+  "day": "2026-08-13",
+  "bought": "2026-08-12",
+  "way": "out",
+  "cents": 3703,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|casa-account|a0063",
+  "day": "2026-08-14",
+  "bought": "2026-08-14",
+  "way": "out",
+  "cents": 21097,
+  "payee": "COMPANHIA DE ENERGIA DO VALE",
+  "group": "utilities",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0193",
+  "day": "2026-08-14",
+  "bought": "2026-08-13",
+  "way": "out",
+  "cents": 3990,
+  "payee": "STREAMING LUMEN",
+  "group": "subscriptions",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0227",
+  "day": "2026-08-14",
+  "bought": "2026-08-13",
+  "way": "out",
+  "cents": 2723,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0228",
+  "day": "2026-08-14",
+  "bought": "2026-08-13",
+  "way": "out",
+  "cents": 4157,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0229",
+  "day": "2026-08-15",
+  "bought": "2026-08-14",
+  "way": "out",
+  "cents": 3756,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0230",
+  "day": "2026-08-15",
+  "bought": "2026-08-14",
+  "way": "out",
+  "cents": 2253,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|casa-account|a0064",
+  "day": "2026-08-16",
+  "bought": "2026-08-16",
+  "way": "out",
+  "cents": 10990,
+  "payee": "INTERNET RAPIDA FIBRA",
+  "group": "utilities",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0192",
+  "day": "2026-08-16",
+  "bought": "2026-08-15",
+  "way": "out",
+  "cents": 9958,
+  "payee": "PET SHOP FOCINHO",
+  "group": "dog",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0231",
+  "day": "2026-08-16",
+  "bought": "2026-08-15",
+  "way": "out",
+  "cents": 3567,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0232",
+  "day": "2026-08-16",
+  "bought": "2026-08-15",
+  "way": "out",
+  "cents": 1494,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0233",
+  "day": "2026-08-17",
+  "bought": "2026-08-16",
+  "way": "out",
+  "cents": 2677,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0234",
+  "day": "2026-08-17",
+  "bought": "2026-08-16",
+  "way": "out",
+  "cents": 3773,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|casa-account|a0059",
+  "day": "2026-08-18",
+  "bought": "2026-08-18",
+  "way": "out",
+  "cents": 15141,
+  "payee": "PIX ENVIADO MARIA ELENA SOUSA",
+  "group": "person",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0181",
+  "day": "2026-08-18",
+  "bought": "2026-08-17",
+  "way": "out",
+  "cents": 31216,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0235",
+  "day": "2026-08-18",
+  "bought": "2026-08-17",
+  "way": "out",
+  "cents": 3116,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0236",
+  "day": "2026-08-18",
+  "bought": "2026-08-17",
+  "way": "out",
+  "cents": 3402,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0237",
+  "day": "2026-08-19",
+  "bought": "2026-08-18",
+  "way": "out",
+  "cents": 2496,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0238",
+  "day": "2026-08-19",
+  "bought": "2026-08-18",
+  "way": "out",
+  "cents": 2387,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0191",
+  "day": "2026-08-20",
+  "bought": "2026-08-19",
+  "way": "out",
+  "cents": 22120,
+  "payee": "POSTO BANDEIRA",
+  "group": "transport",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0239",
+  "day": "2026-08-20",
+  "bought": "2026-08-19",
+  "way": "out",
+  "cents": 2199,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0240",
+  "day": "2026-08-20",
+  "bought": "2026-08-19",
+  "way": "out",
+  "cents": 2385,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0189",
+  "day": "2026-08-21",
+  "bought": "2026-08-20",
+  "way": "out",
+  "cents": 2975,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0241",
+  "day": "2026-08-21",
+  "bought": "2026-08-20",
+  "way": "out",
+  "cents": 1685,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0242",
+  "day": "2026-08-21",
+  "bought": "2026-08-20",
+  "way": "out",
+  "cents": 3667,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0184",
+  "day": "2026-08-22",
+  "bought": "2026-08-21",
+  "way": "out",
+  "cents": 4852,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0243",
+  "day": "2026-08-22",
+  "bought": "2026-08-21",
+  "way": "out",
+  "cents": 2150,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0244",
+  "day": "2026-08-22",
+  "bought": "2026-08-21",
+  "way": "out",
+  "cents": 1391,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0194",
+  "day": "2026-08-23",
+  "bought": "2026-08-22",
+  "way": "out",
+  "cents": 5857,
+  "payee": "DROGARIA POPULAR",
+  "group": "health",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0245",
+  "day": "2026-08-23",
+  "bought": "2026-08-22",
+  "way": "out",
+  "cents": 2574,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0246",
+  "day": "2026-08-23",
+  "bought": "2026-08-22",
+  "way": "out",
+  "cents": 3030,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0195",
+  "day": "2026-08-24",
+  "bought": "2026-08-23",
+  "way": "out",
+  "cents": 18176,
+  "payee": "CLINICA VETERINARIA AMIGO BICHO",
+  "group": "dog",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0247",
+  "day": "2026-08-24",
+  "bought": "2026-08-23",
+  "way": "out",
+  "cents": 1534,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0248",
+  "day": "2026-08-24",
+  "bought": "2026-08-23",
+  "way": "out",
+  "cents": 1195,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0182",
+  "day": "2026-08-25",
+  "bought": "2026-08-24",
+  "way": "out",
+  "cents": 30603,
+  "payee": "SUPERMERCADO NOVA ERA",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0249",
+  "day": "2026-08-25",
+  "bought": "2026-08-24",
+  "way": "out",
+  "cents": 1854,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0250",
+  "day": "2026-08-25",
+  "bought": "2026-08-24",
+  "way": "out",
+  "cents": 2603,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0187",
+  "day": "2026-08-26",
+  "bought": "2026-08-25",
+  "way": "out",
+  "cents": 8725,
+  "payee": "CANTINA BELLA",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0251",
+  "day": "2026-08-26",
+  "bought": "2026-08-25",
+  "way": "out",
+  "cents": 1774,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0252",
+  "day": "2026-08-26",
+  "bought": "2026-08-25",
+  "way": "out",
+  "cents": 1531,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0253",
+  "day": "2026-08-27",
+  "bought": "2026-08-26",
+  "way": "out",
+  "cents": 2718,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0254",
+  "day": "2026-08-27",
+  "bought": "2026-08-26",
+  "way": "out",
+  "cents": 3320,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0255",
+  "day": "2026-08-28",
+  "bought": "2026-08-27",
+  "way": "out",
+  "cents": 2048,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0256",
+  "day": "2026-08-28",
+  "bought": "2026-08-27",
+  "way": "out",
+  "cents": 2136,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0257",
+  "day": "2026-08-29",
+  "bought": "2026-08-28",
+  "way": "out",
+  "cents": 1982,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0258",
+  "day": "2026-08-29",
+  "bought": "2026-08-28",
+  "way": "out",
+  "cents": 4021,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0259",
+  "day": "2026-08-30",
+  "bought": "2026-08-29",
+  "way": "out",
+  "cents": 1888,
+  "payee": "LANCHONETE DO PARQUE",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0260",
+  "day": "2026-08-30",
+  "bought": "2026-08-29",
+  "way": "out",
+  "cents": 1806,
+  "payee": "MERCADINHO DO ZE",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|casa-card|c0280",
+  "day": "2026-09-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-09-30"
+ },
+ {
+  "id": "card|casa-card|c0281",
+  "day": "2026-10-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-10-31"
+ },
+ {
+  "id": "card|casa-card|c0282",
+  "day": "2026-11-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-11-30"
+ },
+ {
+  "id": "card|casa-card|c0283",
+  "day": "2026-12-08",
+  "bought": "2026-03-07",
+  "way": "out",
+  "cents": 28990,
+  "payee": "MOVEIS CASA CLARA",
+  "group": "shopping",
+  "seen": "2026-12-31"
+ }
+]

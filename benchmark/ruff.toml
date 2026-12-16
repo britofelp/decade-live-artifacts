@@ -8,6 +8,8 @@ extend-ignore = ["UP031", "E501"]
 [lint.per-file-ignores]
 "tests/*" = ["S101"]  # assert is how pytest tests
 "authoring/*" = ["S101", "E402", "S311"]  # run by hand: a failed assertion should stop them; seeded data
+"conversations/authoring/*" = ["S101", "E402", "S311"]  # as above
+"conversations/{cases,fakes}.py" = ["S101"]  # they state what the types cannot
 "{lock,run}.py" = ["E402"]  # they put the project on the path first
 "scoring.py" = ["ALL"]  # left as its author wrote it
 

@@ -35,6 +35,9 @@ runs/
 !benchmark/keys/*.json
 !benchmark/results/*/*.jsonl
 !benchmark/users/*/export/*.json
+!benchmark/conversations/answers.json
+!benchmark/conversations/users/casa/*.json
+!benchmark/conversations/users/casa/export/*.json
 .ruff_cache/
 # Test and lint caches
 .coverage
