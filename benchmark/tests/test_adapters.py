@@ -306,7 +306,7 @@ def test_a_call_cut_off_half_way_is_on_record(tmp_path: Any) -> None:
 
 
 def test_the_shared_budget_stops_the_run_without_a_trace(tmp_path: Any) -> None:
-    import llm
+    from cashflow import llm
 
     budget = tmp_path / "budget.json"
     budget.write_text(json.dumps({"calls": 7, "cost_usd": 0.0, "tokens_in": 0, "tokens_out": 0}))
@@ -353,7 +353,7 @@ def test_every_paid_result_names_the_commit_it_ran_on(
 
 
 def test_the_ai_engines_are_not_told_that_a_request_starts_on_the_day_it_was_given() -> None:
-    import engines
+    from cashflow.engines import engines
 
     asked = [{"id": "1", "given": "2026-02-28", "text": "Mude isto"}]
     assert engines.request_text(asked) == (

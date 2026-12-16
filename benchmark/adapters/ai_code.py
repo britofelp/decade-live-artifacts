@@ -1,5 +1,5 @@
 """Direction 3: the model writes one function at the first step. It runs unchanged on every later
-month, in the project's sandbox (prototype/sandbox.py), and is rewritten only when the person
+month, in the project's sandbox (cashflow/engines/sandbox.py), and is rewritten only when the person
 makes a request.
 """
 
@@ -7,8 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-import engines
-import sandbox
+from cashflow.engines import engines, sandbox
 
 from benchmark.adapters._ai import BY_ROW, FORMAT, AiEngine, Answer, months_of
 from benchmark.adapters._shared import Json, counted, recall, remember

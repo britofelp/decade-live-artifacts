@@ -1,0 +1,246 @@
+{
+    "loans": [
+        {
+            "id": "f33e4b71-37a3-8b7c-8eae-423dd701bb1c",
+            "identification": {
+                "data": {
+                    "CET": "1.737700",
+                    "amortizationScheduled": "SEM_SISTEMA_AMORTIZACAO",
+                    "contractAmount": "14186.8519",
+                    "contractDate": "2023-11-27",
+                    "contractNumber": "863044493742741",
+                    "contractedFees": [],
+                    "contractedFinanceCharges": [
+                        {
+                            "chargeRate": "0.010000",
+                            "chargeType": "JUROS_MORA_ATRASO"
+                        },
+                        {
+                            "chargeRate": "0.020000",
+                            "chargeType": "JUROS_REMUNERATORIOS_POR_ATRASO"
+                        }
+                    ],
+                    "currency": "BRL",
+                    "custodia": "SU",
+                    "dueDate": "2026-09-01",
+                    "hasInsuranceContracted": false,
+                    "instalmentPeriodicity": "SEM_PERIODICIDADE_REGULAR",
+                    "interestRates": [
+                        {
+                            "calculation": "21/252",
+                            "interestRateType": "COMPOSTO",
+                            "postFixedRate": "0.000000",
+                            "preFixedRate": "0.080000",
+                            "referentialRateIndexerSubType": "PRE_FIXADO",
+                            "referentialRateIndexerType": "PRE_FIXADO",
+                            "taxPeriodicity": "AM",
+                            "taxType": "NOMINAL"
+                        }
+                    ],
+                    "ipocCode": "1436536410321359178791547515673699392607111186777",
+                    "nextInstalmentAmount": "0.0000",
+                    "productName": "CEP PLUS DIAS SEM JUROS",
+                    "productSubType": "CHEQUE_ESPECIAL",
+                    "productSubTypeCategory": "OUTRO",
+                    "productType": "EMPRESTIMOS"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/f33e4b71-37a3-8b7c-8eae-423dd701bb1c"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T02:01:20Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            },
+            "warranties": null,
+            "scheduled_installments": {
+                "data": {
+                    "contractRemainingNumber": 0,
+                    "dueInstalments": 0,
+                    "paidInstalments": 0,
+                    "pastDueInstalments": 0,
+                    "totalNumberOfInstalments": 0,
+                    "typeContractRemaining": "SEM_PRAZO_REMANESCENTE",
+                    "typeNumberOfInstalments": "SEM_PRAZO_TOTAL"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/f33e4b71-37a3-8b7c-8eae-423dd701bb1c/scheduled-instalments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T02:01:20Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            },
+            "payments": {
+                "data": {
+                    "contractOutstandingBalance": "163.2593",
+                    "lastUpdatedContractOutstandingBalance": "2026-08-31T02:01:19.440Z",
+                    "paidInstalments": 0,
+                    "releases": [],
+                    "totalRemainingAmount": "0.0000"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/f33e4b71-37a3-8b7c-8eae-423dd701bb1c/payments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-31T02:01:19Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            }
+        },
+        {
+            "id": "d8c23729-0ad4-2db7-fe18-0069ec033f0c",
+            "identification": {
+                "data": {
+                    "CET": "1.709000",
+                    "amortizationScheduled": "SEM_SISTEMA_AMORTIZACAO",
+                    "contractAmount": "18888.10",
+                    "contractDate": "2018-05-10",
+                    "contractNumber": "0727344927905984038404680",
+                    "contractedFees": [],
+                    "contractedFinanceCharges": [
+                        {
+                            "chargeRate": "0.020000",
+                            "chargeType": "MULTA_ATRASO_PAGAMENTO"
+                        },
+                        {
+                            "chargeRate": "0.010000",
+                            "chargeType": "JUROS_MORA_ATRASO"
+                        },
+                        {
+                            "chargeRate": "0.000082",
+                            "chargeType": "IOF_CONTRATACAO"
+                        },
+                        {
+                            "chargeAdditionalInfo": "IOF_ADICIONAL",
+                            "chargeRate": "0.003800",
+                            "chargeType": "OUTROS"
+                        }
+                    ],
+                    "currency": "BRL",
+                    "dueDate": "2027-05-31",
+                    "hasInsuranceContracted": false,
+                    "instalmentPeriodicity": "SEM_PERIODICIDADE_REGULAR",
+                    "interestRates": [
+                        {
+                            "calculation": "30/360",
+                            "interestRateType": "SIMPLES",
+                            "postFixedRate": "0.000000",
+                            "preFixedRate": "0.079100",
+                            "referentialRateIndexerSubType": "PRE_FIXADO",
+                            "referentialRateIndexerType": "PRE_FIXADO",
+                            "taxPeriodicity": "AM",
+                            "taxType": "EFETIVA"
+                        }
+                    ],
+                    "ipocCode": "642505ECDA0DFA433F8E3FBAECC368F3800926E8B9BF47C39B05",
+                    "productName": "Nubank Limite Flex",
+                    "productSubType": "CHEQUE_ESPECIAL",
+                    "productSubTypeCategory": "OUTRO",
+                    "productType": "EMPRESTIMOS"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/d8c23729-0ad4-2db7-fe18-0069ec033f0c"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T14:14:41Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            },
+            "warranties": null,
+            "scheduled_installments": {
+                "data": {
+                    "dueInstalments": 0,
+                    "paidInstalments": 0,
+                    "pastDueInstalments": 0,
+                    "typeContractRemaining": "SEM_PRAZO_REMANESCENTE",
+                    "typeNumberOfInstalments": "SEM_PRAZO_TOTAL"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/d8c23729-0ad4-2db7-fe18-0069ec033f0c/scheduled-instalments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T14:14:41Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            },
+            "payments": {
+                "data": {
+                    "contractOutstandingBalance": "0.00",
+                    "paidInstalments": 0,
+                    "releases": [
+                        {
+                            "currency": "BRL",
+                            "isOverParcelPayment": true,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "0.78",
+                            "paidDate": "2025-12-01",
+                            "paymentId": "7E6FAE596BA7643D7335330908F7FE02DD2B6030A47B3A20FFCD6945478F74EE"
+                        },
+                        {
+                            "currency": "BRL",
+                            "isOverParcelPayment": true,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "7.22",
+                            "paidDate": "2026-01-02",
+                            "paymentId": "F36369A65CC33B6068B3D008B43FCB25F98E1162A11AAC922900EC7E2717ED17"
+                        },
+                        {
+                            "currency": "BRL",
+                            "isOverParcelPayment": true,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "0.81",
+                            "paidDate": "2026-01-02",
+                            "paymentId": "9F6015839AB74A60B536F847B3B7C621436C4481844658A98E5D5E90A89AE1F7"
+                        },
+                        {
+                            "currency": "BRL",
+                            "isOverParcelPayment": true,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "0.51",
+                            "paidDate": "2026-02-02",
+                            "paymentId": "066A54FC0DB5CF3A2ACEBFCE6573CC18A9BA61FC0F07AD33BA2690163914B5D1"
+                        },
+                        {
+                            "currency": "BRL",
+                            "isOverParcelPayment": true,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "0.80",
+                            "paidDate": "2026-03-02",
+                            "paymentId": "D66E595FE086E98D2536288281AC1B5C0511EA589B1726247E0A608DF2C2C6EB"
+                        }
+                    ],
+                    "totalRemainingAmount": "0.00"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/d8c23729-0ad4-2db7-fe18-0069ec033f0c/payments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-31T02:12:44Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            }
+        }
+    ]
+}

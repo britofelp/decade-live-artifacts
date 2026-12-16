@@ -1,0 +1,316 @@
+[
+    {
+        "id": "c6c8e04f-e64c-7de3-8c9a-d3592c817fcc",
+        "detail": {
+            "data": {
+                "authorizedInstitutionCnpjNumber": "33264668000103",
+                "authorizedInstitutionName": "XP Investimentos",
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2026-05-20",
+                "foreignOperationValue": {
+                    "amount": "890.86",
+                    "currency": "EUR"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.226414228699999",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "5226.41",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationDate": "2026-05-19T00:00:00Z",
+                "operationNumber": "363244388286",
+                "operationOutstandingBalance": {
+                    "amount": "890.86",
+                    "currency": "EUR"
+                },
+                "operationType": "VENDA",
+                "vetAmount": {
+                    "amount": "5.409334717830000",
+                    "currency": "BRL"
+                }
+            },
+            "links": {
+                "self": "https://mock.decade.com/exchanges/c6c8e04f-e64c-7de3-8c9a-d3592c817fcc"
+            },
+            "meta": {
+                "requestDateTime": "2026-08-12T17:59:44Z"
+            }
+        },
+        "metadata": {
+            "brandName": "XP Investimentos",
+            "companyCnpj": "33264668000103"
+        },
+        "events": [
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2026-05-20",
+                "eventDate": "2026-05-19T15:44:12Z",
+                "eventSequenceNumber": "116553465965",
+                "eventType": "1",
+                "foreignOperationValue": {
+                    "amount": "890.86",
+                    "currency": "EUR"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.226414228699999",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "5226.41",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "890.86",
+                    "currency": "EUR"
+                },
+                "vetAmount": {
+                    "amount": "5.409334717830000",
+                    "currency": "BRL"
+                }
+            },
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2026-05-20",
+                "eventDate": "2026-05-19T15:44:12Z",
+                "eventSequenceNumber": "836396712826",
+                "eventType": "4",
+                "foreignOperationValue": {
+                    "amount": "890.86",
+                    "currency": "EUR"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.226414228699999",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "5226.41",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "EUR"
+                },
+                "vetAmount": {
+                    "amount": "5.409334717830000",
+                    "currency": "BRL"
+                }
+            }
+        ]
+    },
+    {
+        "id": "d907ac82-16a8-ebb8-a671-b3caa5eaec50",
+        "detail": {
+            "data": {
+                "authorizedInstitutionCnpjNumber": "33264668000103",
+                "authorizedInstitutionName": "XP Investimentos",
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2026-05-27",
+                "foreignOperationValue": {
+                    "amount": "445.43",
+                    "currency": "EUR"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.219643685099999",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "2609.82",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationDate": "2026-05-26T00:00:00Z",
+                "operationNumber": "398917194229",
+                "operationOutstandingBalance": {
+                    "amount": "445.43",
+                    "currency": "EUR"
+                },
+                "operationType": "VENDA",
+                "vetAmount": {
+                    "amount": "5.402323641760001",
+                    "currency": "BRL"
+                }
+            },
+            "links": {
+                "self": "https://mock.decade.com/exchanges/d907ac82-16a8-ebb8-a671-b3caa5eaec50"
+            },
+            "meta": {
+                "requestDateTime": "2026-08-12T17:59:44Z"
+            }
+        },
+        "metadata": {
+            "brandName": "XP Investimentos",
+            "companyCnpj": "33264668000103"
+        },
+        "events": [
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2026-05-27",
+                "eventDate": "2026-05-26T15:15:59Z",
+                "eventSequenceNumber": "592636437656",
+                "eventType": "1",
+                "foreignOperationValue": {
+                    "amount": "445.43",
+                    "currency": "EUR"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.219643685099999",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "2609.82",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "445.43",
+                    "currency": "EUR"
+                },
+                "vetAmount": {
+                    "amount": "5.402323641760001",
+                    "currency": "BRL"
+                }
+            },
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2026-05-27",
+                "eventDate": "2026-05-26T15:15:59Z",
+                "eventSequenceNumber": "057830931023",
+                "eventType": "4",
+                "foreignOperationValue": {
+                    "amount": "445.43",
+                    "currency": "EUR"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.219643685099999",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "2609.82",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "EUR"
+                },
+                "vetAmount": {
+                    "amount": "5.402323641760001",
+                    "currency": "BRL"
+                }
+            }
+        ]
+    },
+    {
+        "id": "f29f89a3-10d4-f1bb-e226-dcbfff3c72b9",
+        "detail": {
+            "data": {
+                "authorizedInstitutionCnpjNumber": "33264668000103",
+                "authorizedInstitutionName": "XP Investimentos",
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-10-15",
+                "foreignOperationValue": {
+                    "amount": "3563.44",
+                    "currency": "GBP"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "6.530723818800000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "26122.90",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationDate": "2025-10-15T00:00:00Z",
+                "operationNumber": "745138044068",
+                "operationOutstandingBalance": {
+                    "amount": "3563.44",
+                    "currency": "GBP"
+                },
+                "operationType": "VENDA",
+                "vetAmount": {
+                    "amount": "6.759298707027500",
+                    "currency": "BRL"
+                }
+            },
+            "links": {
+                "self": "https://mock.decade.com/exchanges/f29f89a3-10d4-f1bb-e226-dcbfff3c72b9"
+            },
+            "meta": {
+                "requestDateTime": "2026-08-12T17:59:46Z"
+            }
+        },
+        "metadata": {
+            "brandName": "XP Investimentos",
+            "companyCnpj": "33264668000103"
+        },
+        "events": [
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-10-15",
+                "eventDate": "2025-10-15T10:18:10Z",
+                "eventSequenceNumber": "270305942667",
+                "eventType": "1",
+                "foreignOperationValue": {
+                    "amount": "3563.44",
+                    "currency": "GBP"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "6.530723818800000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "26122.90",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "3563.44",
+                    "currency": "GBP"
+                },
+                "vetAmount": {
+                    "amount": "6.759298707027500",
+                    "currency": "BRL"
+                }
+            },
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-10-15",
+                "eventDate": "2025-10-15T10:28:22Z",
+                "eventSequenceNumber": "692105224356",
+                "eventType": "4",
+                "foreignOperationValue": {
+                    "amount": "3563.44",
+                    "currency": "GBP"
+                },
+                "foreignPartie": {
+                    "foreignPartieCountryCode": "GB",
+                    "foreignPartieName": "PARTE ESTRANGEIRA 6670",
+                    "relationshipCode": "67"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "6.530723818800000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "26122.90",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "GBP"
+                },
+                "vetAmount": {
+                    "amount": "6.759298707027500",
+                    "currency": "BRL"
+                }
+            }
+        ]
+    }
+]

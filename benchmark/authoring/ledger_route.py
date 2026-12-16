@@ -2,23 +2,16 @@
 
 from __future__ import annotations
 
-import os
 import sqlite3
-import sys
 from typing import Any
-
-PROTOTYPE = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "prototype"
-)
 
 
 def ledgers(export: str, cuts: list[str]) -> dict[str, tuple[dict[str, Any], dict[str, Any]]]:
     """cut -> (monthly totals in cents, rows by key) after syncing every cut in order."""
-    sys.path.insert(0, PROTOTYPE)
-    import ledger
-    from ofb_mock.server import Transmitter, start
-    from sync import http_get, open_store, sync_cut
-    from util import cents, parse_day
+    from cashflow.ingest import ledger
+    from cashflow.ingest.ofb_mock.server import Transmitter, start
+    from cashflow.ingest.sync import http_get, open_store, sync_cut
+    from cashflow.util import cents, parse_day
 
     server_side = Transmitter(export)
     server, base = start(server_side)

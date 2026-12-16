@@ -22,7 +22,7 @@ flowchart TD
     DEC <--> LOG
     DEC --> ANA["Analysis<br/>analysis.py<br/>every total"]
     ANA --> REP["Report<br/>report.py"]
-    ANA --> PAGE["Page and chat<br/>ui.py"]
+    ANA --> PAGE["Page and chat<br/>server.py"]
     REP -->|"totals"| AI2["CLAUDE 2: write paragraphs<br/>Haiku or Sonnet"]
     AI2 -->|"numbers checked by code"| REP
     PAGE -->|"typed request, names masked"| AI3["CLAUDE 3: turn it into one operation<br/>corrections.py, Haiku"]
@@ -33,10 +33,10 @@ flowchart TD
     class AI1,AI2,AI3,AI4 ai
 ```
 
-File names are under `prototype/`. Two details the diagram leaves out:
+File names are under `cashflow/`, one folder per step: `ingest`, `decide`, `analyse`, `chat`, `web`, and `engines` for the comparison. Two details the diagram leaves out:
 
-- The page works on its own copy of each person's store, in `runs/ui/`. The main store does not change.
-- `engines.py` compares this design with others. Its prompts are an experiment, not part of the product ([increment 5](build/2026-12-15-increment-5-engines.md)).
+- The page works on its own copy of each person's store, in `storage/page/`. A normal run works on `storage/work/`, copied from the committed store in `storage/main/`. Only `rebuild.py` changes the committed ones.
+- `engines.py` compares this design with others. Its prompts are an experiment, not part of the product ([increment 5](worklog/build/2026-12-15-increment-5-engines.md)).
 
 ## 3. What happens on each kind of run
 
@@ -61,25 +61,25 @@ What differs is how much is left for step 5. These are logged runs for U1:
 
 A key is a payee or a kind of transaction. Calls to the bank leave out extra pages. Costs are the list price that Claude Code reports.
 
-Where each row comes from. `runs/` is not in git, so these files exist only on the author's machine:
+Where each row comes from. `outputs/` is not in git, so these files exist only on the author's machine:
 
 | Row | File and lines | Command |
 |---|---|---|
-| First run | `runs/u1/ledger.jsonl`, 1–13 | `python3 prototype/run.py --user 1 --cut <month end> --model claude`, month by month |
-| Same again | same file, 14–26 | `python3 prototype/run.py --user 1 --all-cuts` |
+| First run | `outputs/u1/ledger.jsonl`, 1–13 | `python3 -m cashflow --user 1 --cut <month end> --model claude`, month by month |
+| Same again | same file, 14–26 | `python3 -m cashflow --user 1 --all-cuts` |
 | New months | same file, 12 and 13 | as the first run, with `2026-07-31` and `2026-08-31` |
-| Corrections | `runs/corrections-check/u1/ledger.jsonl`, 10 | `python3 prototype/run.py --user 1 --runs-root runs/corrections-check --cut 2026-04-30` |
+| Corrections | `outputs/corrections-check/u1/ledger.jsonl`, 10 | `python3 -m cashflow --user 1 --runs-root <its own folder> --cut 2026-04-30` |
 
-The log records the kind of run but not the `--model` setting. The proof with Claude switched on is `runs/u1/warm-check/cut-2026-08-31/result-claude.json`, from `run.py --user 1 --warm-check --cut 2026-08-31 --model claude`: two runs, 0 calls in each, identical output.
+The log records the kind of run but not the `--model` setting. The proof with Claude switched on is `outputs/u1/warm-check/cut-2026-08-31/result-claude.json`, from `python3 -m cashflow --user 1 --warm-check --cut 2026-08-31 --model claude`: two runs, 0 calls in each, identical output.
 
 **After a correction**, only the person's new records are added. One of the four moved a payee to a new label: it wrote 7 decisions in April, then 1 in May and 1 in June as new rows arrived. Nobody had to repeat it.
 
 - A typed command (`--correct`) never calls Claude.
 - A request in plain language takes one Haiku call to become a proposal. Nothing changes until the person confirms.
 
-**Report paragraphs** are stored too, under a key made of the prompt, its version, the model and the numbers. A paragraph is written again only when one of those changes. U1's report took 7 calls (US$0.011), and the next run took 0 (`runs/u1/report/runs.jsonl`, lines 8 and 9; `run.py --user 1 --report --cut 2026-08-31 --model claude`).
+**Report paragraphs** are stored too, under a key made of the prompt, its version, the model and the numbers. A paragraph is written again only when one of those changes. U1's report took 7 calls (US$0.011), and the next run took 0 (`outputs/u1/report/runs.jsonl`, lines 8 and 9; `python3 -m cashflow --user 1 --report --cut 2026-08-31 --model claude`).
 
-**If the counting code changes**, rows can move and new keys can appear. This happened on 2026-12-16: after a fix to the ledger, the rebuild needed 4 calls (US$0.01) for U1, because four of its paragraphs had new numbers, and none for U2 and U3. No label was asked again. `uv run prototype/rebuild.py --limit 4` counts the calls without making any.
+**If the counting code changes**, rows can move and new keys can appear. This happened on 2026-12-16: after a fix to the ledger, the rebuild needed 4 calls (US$0.01) for U1, because four of its paragraphs had new numbers, and none for U2 and U3. No label was asked again. `python3 -m cashflow.rebuild --limit 4` counts the calls without making any.
 
 ## 4. Who decides a label
 
@@ -104,7 +104,7 @@ Three consequences:
 
 ## 5. The database
 
-One SQLite file per person: `runs/u<N>/store.sqlite`. "Locked" means that database triggers reject every UPDATE and DELETE.
+One SQLite file per person: `storage/main/u<N>.sqlite`, as committed. "Locked" means that database triggers reject every UPDATE and DELETE.
 
 | Table | What it holds | Changes allowed |
 |---|---|---|
@@ -125,7 +125,7 @@ Two more triggers guard `decisions`:
 - `decisions_chain`: a key that has a decision changes only through a new record that points to the latest one.
 - `decisions_user_wins`: only the person can replace a decision made by the person.
 
-The tables are created in `sync.py`, `ledger.py`, `decisions.py`, `report.py` (`prose_cache`), `corrections.py` (`correction_proposals`) and `chat.py`.
+Every table is in `cashflow/schema.sql`, one section for each module that creates it. Six later columns of `llm_calls` (timing and tokens) are added in `decide/decisions.py`, the same way for old and new stores.
 
 **What the lock does not cover.** It stops mistakes in the code, not someone with access to the file, who could drop a trigger. The code does that itself in three places, always on a copy: to show a past month on the page, to leave the example corrections out of a report, and in the engine comparison.
 
@@ -134,11 +134,11 @@ The tables are created in `sync.py`, `ledger.py`, `decisions.py`, `report.py` (`
 Every total leads to its rows, every row to its decision and to the reply it came from. You can try this without the exports, on the invented user the tests use:
 
 ```sh
-X="--user 1 --export-dir prototype/tests/fixtures --runs-root runs/example"
-python3 prototype/run.py $X --all-cuts
-python3 prototype/run.py $X --cut 2026-03-31 --correct reclassify --key 'desc:e844a090baea|PIX|out' --label rent
-python3 prototype/run.py $X --cut 2026-03-31
-python3 prototype/run.py $X --cut 2026-03-31 --trace --label rent
+X="--user 1 --export-dir tests/fixtures --runs-root outputs/example"
+python3 -m cashflow $X --all-cuts
+python3 -m cashflow $X --cut 2026-03-31 --correct reclassify --key 'desc:e844a090baea|PIX|out' --label rent
+python3 -m cashflow $X --cut 2026-03-31
+python3 -m cashflow $X --cut 2026-03-31 --trace --label rent
 ```
 
 (In zsh, write `${=X}` instead of `$X`.) The last command prints:
@@ -163,7 +163,7 @@ Read from the top:
 To see the bank's own words:
 
 ```sh
-sqlite3 runs/example/u1/store.sqlite "SELECT body FROM raw_responses WHERE id=15" | python3 -m json.tool
+sqlite3 outputs/example/storage/work/u1.sqlite "SELECT body FROM raw_responses WHERE id=15" | python3 -m json.tool
 ```
 
 Transaction `a-06` in that reply is a PIX of `45.00` on 2026-02-03. The SHA-256 of the reply matches the one in the trace. Reports print trace references beside their tables, and the page opens the same trail with a click.

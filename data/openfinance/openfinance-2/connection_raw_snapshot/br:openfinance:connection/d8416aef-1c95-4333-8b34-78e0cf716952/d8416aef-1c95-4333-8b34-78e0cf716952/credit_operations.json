@@ -1,0 +1,101 @@
+{
+    "loans": [
+        {
+            "id": "b1bf6cfd-098a-19f2-1386-55971173eaac",
+            "identification": {
+                "data": {
+                    "CET": "1.659100",
+                    "amortizationScheduled": "SEM_SISTEMA_AMORTIZACAO",
+                    "contractAmount": "22496.16",
+                    "contractDate": "2026-08-21",
+                    "contractNumber": "422351305809196296588",
+                    "contractedFees": [],
+                    "contractedFinanceCharges": [
+                        {
+                            "chargeAdditionalInfo": "EXCESSO DE LIMITES",
+                            "chargeRate": "0.079900",
+                            "chargeType": "OUTROS"
+                        }
+                    ],
+                    "currency": "BRL",
+                    "disbursementDates": [
+                        "2026-08-21"
+                    ],
+                    "dueDate": "2026-09-21",
+                    "firstInstalmentDueDate": "2026-08-21",
+                    "instalmentPeriodicity": "SEM_PERIODICIDADE_REGULAR",
+                    "interestRates": [
+                        {
+                            "additionalInfo": "Juros calculados sobre saldo devedor de acordo com a taxa e fórmula de cálculo. IOF sobre saldo devedor diário, de acordo com legislação vigente. IOF Adicional sobre novos saques de acordo com legislação vigente.",
+                            "calculation": "30/360",
+                            "interestRateType": "COMPOSTO",
+                            "postFixedRate": "0.000000",
+                            "preFixedRate": "10.000000",
+                            "referentialRateIndexerSubType": "IGPM",
+                            "referentialRateIndexerType": "PRE_FIXADO",
+                            "taxPeriodicity": "AM",
+                            "taxType": "NOMINAL"
+                        }
+                    ],
+                    "ipocCode": "199225264040324734471347895563702862989310148997212",
+                    "productName": "SAQUE ESPECIAL DIRETO",
+                    "productSubType": "CHEQUE_ESPECIAL",
+                    "productSubTypeCategory": "OUTRO",
+                    "productType": "EMPRESTIMOS"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/b1bf6cfd-098a-19f2-1386-55971173eaac"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-29T19:19:36Z"
+                }
+            },
+            "warranties": [
+                {
+                    "currency": "BRL",
+                    "warrantyAmount": "0.0000",
+                    "warrantySubType": "OUTROS",
+                    "warrantyType": "OUTRAS_GARANTIAS_NAO_FIDEJUSSORIAS"
+                }
+            ],
+            "scheduled_installments": {
+                "data": {
+                    "balloonPayments": [
+                        {
+                            "amount": {
+                                "amount": "0.00",
+                                "currency": "BRL"
+                            },
+                            "dueDate": "2026-09-05"
+                        }
+                    ],
+                    "contractRemainingNumber": 0,
+                    "dueInstalments": 0,
+                    "paidInstalments": 0,
+                    "pastDueInstalments": 1,
+                    "totalNumberOfInstalments": 0,
+                    "typeContractRemaining": "SEM_PRAZO_REMANESCENTE",
+                    "typeNumberOfInstalments": "SEM_PRAZO_TOTAL"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/b1bf6cfd-098a-19f2-1386-55971173eaac/scheduled-instalments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-29T19:19:36Z"
+                }
+            },
+            "payments": {
+                "data": {
+                    "contractOutstandingBalance": "0.00",
+                    "releases": []
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/b1bf6cfd-098a-19f2-1386-55971173eaac/payments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T19:19:33Z"
+                }
+            }
+        }
+    ]
+}

@@ -14,7 +14,7 @@ python3 benchmark/lock.py                    # has any answer changed?
 python3 benchmark/estimate.py                # calls and tokens for a full run, guessed before the engines existed
 python3 benchmark/forecast.py                # the same from the engines' real prompts and recorded costs
 ```
-Results go to `runs/benchmark/` (git-ignored). The same command continues where it stopped; `--redo`
+Results go to `outputs/benchmark/` (git-ignored). The same command continues where it stopped; `--redo`
 works every step out again, which you must do after changing an engine: a question that did not change gets its paid
 reply again, and only new questions are asked. Without the provided exports, cases on U1 to U3 are
 reported as "not run" and their tests say so.
@@ -69,7 +69,7 @@ deliberate change, run `check_key.py`, then `lock.py --write`, and say why in th
 | `rules_only` | rules and code, no model | reading a request |
 | `ours` | each payee decided once, typed corrections replayed by code | |
 
-All read the same rows, from `prototype/ledger.py`. Names are masked before any engine sends or stores a request; a name
+All read the same rows, from `cashflow/ingest/ledger.py`. Names are masked before any engine sends or stores a request; a name
 that fits several payees is sent as all of them. Every step says which ledger and which models it used. Choices that could move a result:
 - Both AI engines use the same model: Haiku, or the one in `--model claude:sonnet`.
 - Both AI prompts end with the counting rules and the same output format. The format adds what the contract asks for and
@@ -83,7 +83,7 @@ that fits several payees is sent as all of them. Every step says which ledger an
 
 ### Real runs
 `--model claude` spends. Calls and dollars also count in the project's shared limit (`llm.py`), in the file
-`runs/model_budget.json` or the one named by `BENCHMARK_BUDGET`; only the owner raises it. `--max-calls` and `--max-cost`
+`storage/model_budget.json` or the one named by `BENCHMARK_BUDGET`; only the owner raises it. `--max-calls` and `--max-cost`
 hold for one command. A call starts only if its likely cost still fits.
 
 Every reply is written to `steps/<step>/calls/` as it arrives, also when the step then stops or fails, and is never paid
@@ -94,7 +94,7 @@ To repeat only some cases: run them with `--runs 3`, then `--case all --runs 1`,
 `--case all --runs 3 --max-calls 0`, which asks nothing and reports the rest of runs 2 and 3 as not run.
 
 `campaign.py` runs the approved design in rounds: one case for every engine at once, so a limit would stop them all at
-the same place. The rules it follows are in `docs/build/2026-12-15-increment-6-benchmark.md`.
+the same place. The rules it follows are in `docs/worklog/build/2026-12-15-increment-6-benchmark.md`.
 
 ### Add an engine
 Add `adapters/<name>.py` with a class `ENGINE` that follows `contract.py`. It gets the export's folder, today's date, the

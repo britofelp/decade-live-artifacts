@@ -1,6 +1,6 @@
 """The second route to every expected number: reads an export directly, with no prototype code.
 
-Written from the counting rules in benchmark/README.md, not from prototype/ledger.py. `Book(export, cut)` holds what
+Written from the counting rules in benchmark/README.md, not from cashflow/ingest/ledger.py. `Book(export, cut)` holds what
 a bank would have shown by `cut` and which of those rows count. Differences from the ledger on purpose: matching
 is a maximum matching (augmenting paths), not greedy, so an agreement between the two is not the same code twice.
 """

@@ -1,12 +1,12 @@
 """Direction 2: each payee resolved once into the fixed categories, then code.
 
 Same labelling as ours, with its own model calls. A request has a place to go only if it gives
-one payee one of the existing categories, as in prototype/engines.py.
+one payee one of the existing categories, as in cashflow/engines/engines.py.
 """
 
 from __future__ import annotations
 
-import judgment
+from cashflow.decide import judgment
 
 from benchmark.adapters._pipeline import Pipeline
 from benchmark.adapters._shared import Json

@@ -1,6 +1,6 @@
 # Decisions
 
-One home for every decision. Agents may add `proposed`; only Felipe moves one to `accepted` or `rejected`. Downstream docs cite the ID.
+One home for every decision. Agents may add `proposed`; only Felipe moves one to `accepted` or `rejected`. Downstream docs cite the ID. The rows cite files as they were named then: `research/`, `build/`, `verification/` and `process/` are now in `worklog/`.
 
 | ID | Decision | Status | Date | Evidence / doc | Alternatives rejected (why) |
 |---|---|---|---|---|---|
@@ -17,11 +17,12 @@ One home for every decision. Agents may add `proposed`; only Felipe moves one to
 | D-011 | **Views:** a simple static HTML page, generated from our store (SQLite, stdlib), shows the data and results per user and cut: the cashflow views, the decision log with evidence, and the sync log (calls used vs caps). Read-only, no framework. | accepted | 2026-12-11 | Felipe in chat, 2026-12-11 | A web app / framework UI (time); text-only outputs (harder to review in the video) |
 | D-012 | **Pending rows:** the mock transmitter serves pending and future-dated rows in the cut where they first appear; the ledger flags them `pending`, excludes them from totals (D-003's rule), and replaces them when the posted version arrives. This is the real-data update path for D-010. | accepted | 2026-12-11 | Felipe via AskUserQuestion (Q-018) | Hide until posted (pending rows become plain appends; little update path left to test) |
 | D-013 | **Model transport, for now:** the prototype calls Claude through headless Claude Code (`claude -p`, Felipe's existing login) instead of an Anthropic API key. Amends the key part of D-004; the cascade is unchanged. Cost is the list-price figure Claude Code reports per call, which includes its own small prompt overhead. The client stays swappable for the API. | accepted | 2026-12-14 | Felipe in chat, 2026-12-14; tested on invented transactions with Haiku and Sonnet (JSON, tokens and cost returned) | Waiting for an API key (blocks the core step two days before the deadline) |
+| D-014 | **The data is committed, to a private repository only:** the three exports in `data/openfinance/` and one finished store per person in `storage/main/`. The data is mocked. This does not cover a public repository, or sending data to a model that is not Anthropic's. Replaces "generated ledgers stay git-ignored" in D-008 for those three stores; the other outputs stay ignored. D-006 stands: only its practice of never committing `data/` ends. | accepted | 2026-12-16 | Felipe, 2026-12-15: the data is mocked and may go into the private repository; 2026-12-16: "yes, can commit". `worklog/build/package-move-plan.md` | Keep both out of git (a fresh clone could show nothing without a file sent apart) |
 
 ## Notes on accepted decisions
 
-Added on 2026-12-15 by an agent. They record what changed since. The accepted text above is unchanged, and nothing here is a new decision.
+Added on 2026-12-15 and 2026-12-16 by an agent. They record what changed since. The accepted text above is unchanged, and nothing here is a new decision.
 
 - **D-004:** the model order in use is Haiku, then Sonnet. The product never calls Opus. D-013 replaced the Anthropic key with the signed-in Claude Code command line.
-- **D-006:** Felipe has since confirmed that the exports are mocked, not real people's data. Name masking stays as a feature of the product. "Minimised" differs by call: labels get an amount range, while report paragraphs and chat answers get exact computed amounts, and a chat answer can include single transactions. See "Where the data goes" in `../README.md`.
-- **D-008:** the reason for masking was privacy; the data is now known to be mocked, and masking stays as a feature. `build/package-move-plan.md` proposes committing the exports and one database per person. Until Felipe records that decision, `runs/` and `data/` stay git-ignored.
+- **D-006:** Felipe has since confirmed that the exports are mocked, not real people's data. Name masking stays as a feature of the product. "Minimised" differs by call: labels get an amount range, while report paragraphs and chat answers get exact computed amounts, and a chat answer can include single transactions. See "Where the data goes" in `../README.md`. The exports are now committed, to a private repository only (D-014). What may be sent to a model has not changed.
+- **D-008:** the reason for masking was privacy; the data is now known to be mocked, and masking stays as a feature. D-014 replaces the part that keeps the ledgers out of git, for the three stores in `storage/main/`. Other outputs stay git-ignored, now in `outputs/` instead of `runs/`.

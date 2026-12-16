@@ -1,4 +1,4 @@
-"""The two AI directions of the brief (prototype/engines.py), translated to the contract.
+"""The two AI directions of the brief (cashflow/engines/engines.py), translated to the contract.
 
 Added to both prompts, word for word the same: the contract's counting rules, and an output
 format that lets the engine say what the contract asks for (an outcome per request, rows that
@@ -15,8 +15,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-import engines
-import sandbox
+from cashflow.engines import engines, sandbox
 
 from benchmark import costs
 from benchmark.adapters._shared import Adapter, Json, category, line, recall, remember, view, wanted
