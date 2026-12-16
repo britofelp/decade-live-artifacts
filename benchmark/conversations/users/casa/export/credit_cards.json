@@ -1,0 +1,5624 @@
+[
+ {
+  "id": "casa-card",
+  "list_metadata": {
+   "creditCardNetwork": "VISA",
+   "productType": "GOLD",
+   "name": "CARTAO"
+  },
+  "transactions": [
+   {
+    "transactionId": "c0009",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "335.28",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "335.28",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-03T15:00:00.000Z",
+    "billPostDate": "2026-01-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0015",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "114.29",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "114.29",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-04T15:00:00.000Z",
+    "billPostDate": "2026-01-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0020",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "156.94",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "156.94",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-06T15:00:00.000Z",
+    "billPostDate": "2026-01-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0013",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "52.47",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "52.47",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T15:00:00.000Z",
+    "billPostDate": "2026-01-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0018",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "28.69",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "28.69",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-09T15:00:00.000Z",
+    "billPostDate": "2026-01-10",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0010",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "332.04",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "332.04",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-10T15:00:00.000Z",
+    "billPostDate": "2026-01-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0016",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "132.34",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "132.34",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-12T15:00:00.000Z",
+    "billPostDate": "2026-01-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0023",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING LUMEN",
+    "payeeMCC": 4899,
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-13T15:00:00.000Z",
+    "billPostDate": "2026-01-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0022",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP FOCINHO",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "159.95",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "159.95",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-15T15:00:00.000Z",
+    "billPostDate": "2026-01-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0011",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "262.75",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "262.75",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-17T15:00:00.000Z",
+    "billPostDate": "2026-01-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0021",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "191.52",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "191.52",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-19T15:00:00.000Z",
+    "billPostDate": "2026-01-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0019",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "47.11",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "47.11",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-20T15:00:00.000Z",
+    "billPostDate": "2026-01-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0014",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "79.88",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "79.88",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-21T15:00:00.000Z",
+    "billPostDate": "2026-01-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0024",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA POPULAR",
+    "payeeMCC": 5912,
+    "amount": {
+     "amount": "90.45",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "90.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-22T15:00:00.000Z",
+    "billPostDate": "2026-01-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0012",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "275.17",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "275.17",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-24T15:00:00.000Z",
+    "billPostDate": "2026-01-25",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0017",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "120.33",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "120.33",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-25T15:00:00.000Z",
+    "billPostDate": "2026-01-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0033",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "260.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "260.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-03T15:00:00.000Z",
+    "billPostDate": "2026-02-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0039",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "117.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "117.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-04T15:00:00.000Z",
+    "billPostDate": "2026-02-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0206",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "NOTEBOOK E CIA",
+    "payeeMCC": 5732,
+    "amount": {
+     "amount": "450.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "450.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-05T15:00:00.000Z",
+    "billPostDate": "2026-02-06",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 1,
+    "chargeNumber": 3
+   },
+   {
+    "transactionId": "c0207",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "NOTEBOOK E CIA",
+    "payeeMCC": 5732,
+    "amount": {
+     "amount": "450.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "450.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-05T15:00:00.000Z",
+    "billPostDate": "2026-03-06",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 2,
+    "chargeNumber": 3
+   },
+   {
+    "transactionId": "c0208",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "NOTEBOOK E CIA",
+    "payeeMCC": 5732,
+    "amount": {
+     "amount": "450.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "450.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-05T15:00:00.000Z",
+    "billPostDate": "2026-04-06",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 3,
+    "chargeNumber": 3
+   },
+   {
+    "transactionId": "c0044",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "181.31",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "181.31",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-06T15:00:00.000Z",
+    "billPostDate": "2026-02-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0037",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "38.19",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "38.19",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T15:00:00.000Z",
+    "billPostDate": "2026-02-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0042",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "31.80",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "31.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-09T15:00:00.000Z",
+    "billPostDate": "2026-02-10",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0034",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "330.60",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "330.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:00:00.000Z",
+    "billPostDate": "2026-02-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0040",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "89.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "89.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-12T15:00:00.000Z",
+    "billPostDate": "2026-02-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0047",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING LUMEN",
+    "payeeMCC": 4899,
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-13T15:00:00.000Z",
+    "billPostDate": "2026-02-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0203",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LOJA TEAR",
+    "payeeMCC": 5651,
+    "amount": {
+     "amount": "98.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "98.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-14T15:00:00.000Z",
+    "billPostDate": "2026-02-15",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0046",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP FOCINHO",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "91.05",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "91.05",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-15T15:00:00.000Z",
+    "billPostDate": "2026-02-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0035",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "269.97",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "269.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:00:00.000Z",
+    "billPostDate": "2026-02-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0045",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "224.99",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "224.99",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-19T15:00:00.000Z",
+    "billPostDate": "2026-02-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0043",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "49.63",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "49.63",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-20T15:00:00.000Z",
+    "billPostDate": "2026-02-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0038",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "61.15",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "61.15",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-21T15:00:00.000Z",
+    "billPostDate": "2026-02-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0048",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA POPULAR",
+    "payeeMCC": 5912,
+    "amount": {
+     "amount": "72.13",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "72.13",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-22T15:00:00.000Z",
+    "billPostDate": "2026-02-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0036",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "268.95",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "268.95",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-24T15:00:00.000Z",
+    "billPostDate": "2026-02-25",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0041",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "91.28",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "91.28",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-25T15:00:00.000Z",
+    "billPostDate": "2026-02-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0057",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "269.07",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "269.07",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-03T15:00:00.000Z",
+    "billPostDate": "2026-03-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0063",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "113.96",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "113.96",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-04T15:00:00.000Z",
+    "billPostDate": "2026-03-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0068",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "194.19",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "194.19",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-06T15:00:00.000Z",
+    "billPostDate": "2026-03-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0209",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-03-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 1,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0210",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-04-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 2,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0211",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-05-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 3,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0212",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-06-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 4,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0213",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-07-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 5,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0214",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-08-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 6,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0215",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-09-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 7,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0216",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-10-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 8,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0217",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-11-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 9,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0218",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "MOVEIS CASA CLARA",
+    "payeeMCC": 5712,
+    "amount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:00:00.000Z",
+    "billPostDate": "2026-12-08",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 10,
+    "chargeNumber": 10
+   },
+   {
+    "transactionId": "c0061",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "84.24",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "84.24",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T15:00:00.000Z",
+    "billPostDate": "2026-03-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0066",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "33.85",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "33.85",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-09T15:00:00.000Z",
+    "billPostDate": "2026-03-10",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0058",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "286.45",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "286.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-10T15:00:00.000Z",
+    "billPostDate": "2026-03-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0064",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "105.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "105.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-12T15:00:00.000Z",
+    "billPostDate": "2026-03-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0071",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING LUMEN",
+    "payeeMCC": 4899,
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-13T15:00:00.000Z",
+    "billPostDate": "2026-03-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0070",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP FOCINHO",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "173.93",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "173.93",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-15T15:00:00.000Z",
+    "billPostDate": "2026-03-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0059",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "307.58",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "307.58",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-17T15:00:00.000Z",
+    "billPostDate": "2026-03-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0069",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "229.46",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "229.46",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-19T15:00:00.000Z",
+    "billPostDate": "2026-03-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0067",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "32.11",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "32.11",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-20T15:00:00.000Z",
+    "billPostDate": "2026-03-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0062",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "89.36",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "89.36",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-21T15:00:00.000Z",
+    "billPostDate": "2026-03-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0072",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA POPULAR",
+    "payeeMCC": 5912,
+    "amount": {
+     "amount": "38.27",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "38.27",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-22T15:00:00.000Z",
+    "billPostDate": "2026-03-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0073",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CLINICA VETERINARIA AMIGO BICHO",
+    "payeeMCC": 742,
+    "amount": {
+     "amount": "277.92",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "277.92",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-23T15:00:00.000Z",
+    "billPostDate": "2026-03-24",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0060",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "303.86",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "303.86",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-24T15:00:00.000Z",
+    "billPostDate": "2026-03-25",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0065",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "139.05",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "139.05",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-25T15:00:00.000Z",
+    "billPostDate": "2026-03-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0082",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "318.14",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "318.14",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-03T15:00:00.000Z",
+    "billPostDate": "2026-04-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0088",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "137.47",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "137.47",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-04T15:00:00.000Z",
+    "billPostDate": "2026-04-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0093",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "173.82",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "173.82",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-06T15:00:00.000Z",
+    "billPostDate": "2026-04-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0086",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "35.57",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "35.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T15:00:00.000Z",
+    "billPostDate": "2026-04-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0091",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "40.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "40.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-09T15:00:00.000Z",
+    "billPostDate": "2026-04-10",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0083",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "308.06",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "308.06",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-10T15:00:00.000Z",
+    "billPostDate": "2026-04-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0089",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "104.26",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "104.26",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-12T15:00:00.000Z",
+    "billPostDate": "2026-04-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0096",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING LUMEN",
+    "payeeMCC": 4899,
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-13T15:00:00.000Z",
+    "billPostDate": "2026-04-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0204",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LOJA TEAR",
+    "payeeMCC": 5651,
+    "amount": {
+     "amount": "289.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-14T15:00:00.000Z",
+    "billPostDate": "2026-04-15",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0095",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP FOCINHO",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "161.72",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "161.72",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-15T15:00:00.000Z",
+    "billPostDate": "2026-04-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0084",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "288.65",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "288.65",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-17T15:00:00.000Z",
+    "billPostDate": "2026-04-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0094",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "217.57",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "217.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-19T15:00:00.000Z",
+    "billPostDate": "2026-04-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0092",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "45.08",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "45.08",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-20T15:00:00.000Z",
+    "billPostDate": "2026-04-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0087",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "36.30",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "36.30",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-21T15:00:00.000Z",
+    "billPostDate": "2026-04-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0097",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA POPULAR",
+    "payeeMCC": 5912,
+    "amount": {
+     "amount": "34.93",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "34.93",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-22T15:00:00.000Z",
+    "billPostDate": "2026-04-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0085",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "271.67",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "271.67",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-24T15:00:00.000Z",
+    "billPostDate": "2026-04-25",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0090",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "101.83",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "101.83",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-25T15:00:00.000Z",
+    "billPostDate": "2026-04-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0106",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "285.39",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "285.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-03T15:00:00.000Z",
+    "billPostDate": "2026-05-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0112",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "82.80",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "82.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-04T15:00:00.000Z",
+    "billPostDate": "2026-05-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0117",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "169.76",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "169.76",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-06T15:00:00.000Z",
+    "billPostDate": "2026-05-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0110",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "82.32",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "82.32",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-08T15:00:00.000Z",
+    "billPostDate": "2026-05-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0115",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "35.63",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "35.63",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-09T15:00:00.000Z",
+    "billPostDate": "2026-05-10",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0107",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "300.42",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "300.42",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-10T15:00:00.000Z",
+    "billPostDate": "2026-05-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0205",
+    "creditDebitType": "CREDITO",
+    "transactionType": "ESTORNO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LOJA TEAR",
+    "payeeMCC": 5651,
+    "amount": {
+     "amount": "289.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "289.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-11T15:00:00.000Z",
+    "billPostDate": "2026-05-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0113",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "86.76",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "86.76",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-12T15:00:00.000Z",
+    "billPostDate": "2026-05-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0120",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING LUMEN",
+    "payeeMCC": 4899,
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-13T15:00:00.000Z",
+    "billPostDate": "2026-05-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0119",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP FOCINHO",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "150.79",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "150.79",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-15T15:00:00.000Z",
+    "billPostDate": "2026-05-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0108",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "273.71",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "273.71",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-17T15:00:00.000Z",
+    "billPostDate": "2026-05-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0118",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "186.44",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "186.44",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-19T15:00:00.000Z",
+    "billPostDate": "2026-05-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0116",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "48.97",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "48.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-20T15:00:00.000Z",
+    "billPostDate": "2026-05-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0111",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "52.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "52.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-21T15:00:00.000Z",
+    "billPostDate": "2026-05-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0121",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA POPULAR",
+    "payeeMCC": 5912,
+    "amount": {
+     "amount": "47.77",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "47.77",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-22T15:00:00.000Z",
+    "billPostDate": "2026-05-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0122",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CLINICA VETERINARIA AMIGO BICHO",
+    "payeeMCC": 742,
+    "amount": {
+     "amount": "278.35",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "278.35",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-23T15:00:00.000Z",
+    "billPostDate": "2026-05-24",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0109",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "309.74",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "309.74",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-24T15:00:00.000Z",
+    "billPostDate": "2026-05-25",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0114",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "119.82",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "119.82",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-25T15:00:00.000Z",
+    "billPostDate": "2026-05-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0131",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "303.12",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "303.12",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-03T15:00:00.000Z",
+    "billPostDate": "2026-06-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0137",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "102.06",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "102.06",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-04T15:00:00.000Z",
+    "billPostDate": "2026-06-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0142",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "172.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "172.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-06T15:00:00.000Z",
+    "billPostDate": "2026-06-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0135",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "30.42",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "30.42",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-08T15:00:00.000Z",
+    "billPostDate": "2026-06-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0140",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "40.29",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "40.29",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-09T15:00:00.000Z",
+    "billPostDate": "2026-06-10",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0132",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "292.85",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "292.85",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-10T15:00:00.000Z",
+    "billPostDate": "2026-06-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0138",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "81.57",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "81.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-12T15:00:00.000Z",
+    "billPostDate": "2026-06-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0145",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING LUMEN",
+    "payeeMCC": 4899,
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-13T15:00:00.000Z",
+    "billPostDate": "2026-06-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0144",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP FOCINHO",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "95.83",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "95.83",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-15T15:00:00.000Z",
+    "billPostDate": "2026-06-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0133",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "274.91",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "274.91",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-17T15:00:00.000Z",
+    "billPostDate": "2026-06-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0199",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "ELETRO NORTE",
+    "payeeMCC": 5722,
+    "amount": {
+     "amount": "3199.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "3199.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-18T15:00:00.000Z",
+    "billPostDate": "2026-06-19",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0143",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "199.97",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "199.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-19T15:00:00.000Z",
+    "billPostDate": "2026-06-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0141",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "37.08",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "37.08",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-20T15:00:00.000Z",
+    "billPostDate": "2026-06-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0136",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "60.25",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "60.25",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-21T15:00:00.000Z",
+    "billPostDate": "2026-06-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0146",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA POPULAR",
+    "payeeMCC": 5912,
+    "amount": {
+     "amount": "68.58",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "68.58",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-22T15:00:00.000Z",
+    "billPostDate": "2026-06-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0134",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "303.32",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "303.32",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-24T15:00:00.000Z",
+    "billPostDate": "2026-06-25",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0139",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "117.68",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "117.68",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-25T15:00:00.000Z",
+    "billPostDate": "2026-06-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0155",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "312.92",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "312.92",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-03T15:00:00.000Z",
+    "billPostDate": "2026-07-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0161",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "74.82",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "74.82",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-04T15:00:00.000Z",
+    "billPostDate": "2026-07-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0166",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "175.22",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "175.22",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-06T15:00:00.000Z",
+    "billPostDate": "2026-07-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0159",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "79.93",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "79.93",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-08T15:00:00.000Z",
+    "billPostDate": "2026-07-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0164",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "20.19",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "20.19",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-09T15:00:00.000Z",
+    "billPostDate": "2026-07-10",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0156",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "334.80",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "334.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-10T15:00:00.000Z",
+    "billPostDate": "2026-07-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0162",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "104.46",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "104.46",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-12T15:00:00.000Z",
+    "billPostDate": "2026-07-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0169",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING LUMEN",
+    "payeeMCC": 4899,
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-13T15:00:00.000Z",
+    "billPostDate": "2026-07-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0168",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP FOCINHO",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "165.64",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "165.64",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-15T15:00:00.000Z",
+    "billPostDate": "2026-07-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0157",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "305.64",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "305.64",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-17T15:00:00.000Z",
+    "billPostDate": "2026-07-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0167",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "208.57",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "208.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-19T15:00:00.000Z",
+    "billPostDate": "2026-07-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0165",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "40.14",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "40.14",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-20T15:00:00.000Z",
+    "billPostDate": "2026-07-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0160",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "64.49",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "64.49",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-21T15:00:00.000Z",
+    "billPostDate": "2026-07-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0170",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA POPULAR",
+    "payeeMCC": 5912,
+    "amount": {
+     "amount": "64.85",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "64.85",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-22T15:00:00.000Z",
+    "billPostDate": "2026-07-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0158",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "293.58",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "293.58",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-24T15:00:00.000Z",
+    "billPostDate": "2026-07-25",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0163",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "88.39",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "88.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-25T15:00:00.000Z",
+    "billPostDate": "2026-07-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0179",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "261.42",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "261.42",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-03T15:00:00.000Z",
+    "billPostDate": "2026-08-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0185",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "127.74",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "127.74",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-04T15:00:00.000Z",
+    "billPostDate": "2026-08-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0190",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "182.40",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "182.40",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-06T15:00:00.000Z",
+    "billPostDate": "2026-08-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0183",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "42.31",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "42.31",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-08T15:00:00.000Z",
+    "billPostDate": "2026-08-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0188",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "41.44",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "41.44",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-09T15:00:00.000Z",
+    "billPostDate": "2026-08-10",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0180",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "263.09",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "263.09",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-10T15:00:00.000Z",
+    "billPostDate": "2026-08-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0186",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "83.38",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "83.38",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-12T15:00:00.000Z",
+    "billPostDate": "2026-08-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0193",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING LUMEN",
+    "payeeMCC": 4899,
+    "amount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-13T15:00:00.000Z",
+    "billPostDate": "2026-08-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0192",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP FOCINHO",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "99.58",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "99.58",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-15T15:00:00.000Z",
+    "billPostDate": "2026-08-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0181",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "312.16",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "312.16",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-17T15:00:00.000Z",
+    "billPostDate": "2026-08-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0191",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO BANDEIRA",
+    "payeeMCC": 5541,
+    "amount": {
+     "amount": "221.20",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "221.20",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-19T15:00:00.000Z",
+    "billPostDate": "2026-08-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0189",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "29.75",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "29.75",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-20T15:00:00.000Z",
+    "billPostDate": "2026-08-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0184",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "48.52",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "48.52",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-21T15:00:00.000Z",
+    "billPostDate": "2026-08-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0194",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA POPULAR",
+    "payeeMCC": 5912,
+    "amount": {
+     "amount": "58.57",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "58.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-22T15:00:00.000Z",
+    "billPostDate": "2026-08-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0195",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CLINICA VETERINARIA AMIGO BICHO",
+    "payeeMCC": 742,
+    "amount": {
+     "amount": "181.76",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "181.76",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-23T15:00:00.000Z",
+    "billPostDate": "2026-08-24",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0182",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO NOVA ERA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "306.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "306.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-24T15:00:00.000Z",
+    "billPostDate": "2026-08-25",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0187",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINA BELLA",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "87.25",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "87.25",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-25T15:00:00.000Z",
+    "billPostDate": "2026-08-26",
+    "identificationNumber": "0000"
+   }
+  ],
+  "transactions_current": [],
+  "bills": [
+   {
+    "bill": {
+     "billId": "casa-bill-2025-12",
+     "dueDate": "2026-01-08",
+     "billClosingDate": "2025-12-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "1873.50",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "187.35",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-01-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "1873.50",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": []
+   },
+   {
+    "bill": {
+     "billId": "casa-bill-2026-01",
+     "dueDate": "2026-02-08",
+     "billClosingDate": "2026-01-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "2419.11",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "241.91",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-02-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "2419.11",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0009",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "335.28",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "335.28",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-03T15:00:00.000Z",
+      "billPostDate": "2026-01-04",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0010",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "332.04",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "332.04",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-10T15:00:00.000Z",
+      "billPostDate": "2026-01-11",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0011",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "262.75",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "262.75",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-17T15:00:00.000Z",
+      "billPostDate": "2026-01-18",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0012",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "275.17",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "275.17",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-24T15:00:00.000Z",
+      "billPostDate": "2026-01-25",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0013",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "52.47",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "52.47",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-08T15:00:00.000Z",
+      "billPostDate": "2026-01-09",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0014",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "79.88",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "79.88",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-21T15:00:00.000Z",
+      "billPostDate": "2026-01-22",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0015",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "114.29",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "114.29",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-04T15:00:00.000Z",
+      "billPostDate": "2026-01-05",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0016",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "132.34",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "132.34",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-12T15:00:00.000Z",
+      "billPostDate": "2026-01-13",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0017",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "120.33",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "120.33",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-25T15:00:00.000Z",
+      "billPostDate": "2026-01-26",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0018",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "28.69",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "28.69",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-09T15:00:00.000Z",
+      "billPostDate": "2026-01-10",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0019",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "47.11",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "47.11",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-20T15:00:00.000Z",
+      "billPostDate": "2026-01-21",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0020",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "156.94",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "156.94",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-06T15:00:00.000Z",
+      "billPostDate": "2026-01-07",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0021",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "191.52",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "191.52",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-19T15:00:00.000Z",
+      "billPostDate": "2026-01-20",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0022",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP FOCINHO",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "159.95",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "159.95",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-15T15:00:00.000Z",
+      "billPostDate": "2026-01-16",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0023",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING LUMEN",
+      "payeeMCC": 4899,
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-13T15:00:00.000Z",
+      "billPostDate": "2026-01-14",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     },
+     {
+      "transactionId": "c0024",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA POPULAR",
+      "payeeMCC": 5912,
+      "amount": {
+       "amount": "90.45",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "90.45",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-22T15:00:00.000Z",
+      "billPostDate": "2026-01-23",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-01"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "casa-bill-2026-02",
+     "dueDate": "2026-03-08",
+     "billClosingDate": "2026-02-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "2767.22",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "276.72",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-03-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "2767.22",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0033",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "260.37",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "260.37",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-03T15:00:00.000Z",
+      "billPostDate": "2026-02-04",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0034",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "330.60",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "330.60",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-10T15:00:00.000Z",
+      "billPostDate": "2026-02-11",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0035",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "269.97",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "269.97",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-17T15:00:00.000Z",
+      "billPostDate": "2026-02-18",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0036",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "268.95",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "268.95",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-24T15:00:00.000Z",
+      "billPostDate": "2026-02-25",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0037",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "38.19",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "38.19",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-08T15:00:00.000Z",
+      "billPostDate": "2026-02-09",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0038",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "61.15",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "61.15",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-21T15:00:00.000Z",
+      "billPostDate": "2026-02-22",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0039",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "117.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "117.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-04T15:00:00.000Z",
+      "billPostDate": "2026-02-05",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0040",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "89.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "89.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-12T15:00:00.000Z",
+      "billPostDate": "2026-02-13",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0041",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "91.28",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "91.28",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-25T15:00:00.000Z",
+      "billPostDate": "2026-02-26",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0042",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "31.80",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "31.80",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-09T15:00:00.000Z",
+      "billPostDate": "2026-02-10",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0043",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "49.63",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "49.63",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-20T15:00:00.000Z",
+      "billPostDate": "2026-02-21",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0044",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "181.31",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "181.31",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-06T15:00:00.000Z",
+      "billPostDate": "2026-02-07",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0045",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "224.99",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "224.99",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-19T15:00:00.000Z",
+      "billPostDate": "2026-02-20",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0046",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP FOCINHO",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "91.05",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "91.05",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-15T15:00:00.000Z",
+      "billPostDate": "2026-02-16",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0047",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING LUMEN",
+      "payeeMCC": 4899,
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-13T15:00:00.000Z",
+      "billPostDate": "2026-02-14",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0048",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA POPULAR",
+      "payeeMCC": 5912,
+      "amount": {
+       "amount": "72.13",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "72.13",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-22T15:00:00.000Z",
+      "billPostDate": "2026-02-23",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0203",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LOJA TEAR",
+      "payeeMCC": 5651,
+      "amount": {
+       "amount": "98.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "98.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-14T15:00:00.000Z",
+      "billPostDate": "2026-02-15",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-02"
+     },
+     {
+      "transactionId": "c0206",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "NOTEBOOK E CIA",
+      "payeeMCC": 5732,
+      "amount": {
+       "amount": "450.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "450.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-05T15:00:00.000Z",
+      "billPostDate": "2026-02-06",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 1,
+      "chargeNumber": 3,
+      "billId": "casa-bill-2026-02"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "casa-bill-2026-03",
+     "dueDate": "2026-04-08",
+     "billClosingDate": "2026-03-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "3458.47",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "345.84",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-04-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "3458.47",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0057",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "269.07",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "269.07",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-03T15:00:00.000Z",
+      "billPostDate": "2026-03-04",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0058",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "286.45",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "286.45",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-10T15:00:00.000Z",
+      "billPostDate": "2026-03-11",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0059",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "307.58",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "307.58",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-17T15:00:00.000Z",
+      "billPostDate": "2026-03-18",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0060",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "303.86",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "303.86",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-24T15:00:00.000Z",
+      "billPostDate": "2026-03-25",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0061",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "84.24",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "84.24",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-08T15:00:00.000Z",
+      "billPostDate": "2026-03-09",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0062",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "89.36",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "89.36",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-21T15:00:00.000Z",
+      "billPostDate": "2026-03-22",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0063",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "113.96",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "113.96",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-04T15:00:00.000Z",
+      "billPostDate": "2026-03-05",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0064",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "105.37",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "105.37",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-12T15:00:00.000Z",
+      "billPostDate": "2026-03-13",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0065",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "139.05",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "139.05",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-25T15:00:00.000Z",
+      "billPostDate": "2026-03-26",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0066",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "33.85",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "33.85",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-09T15:00:00.000Z",
+      "billPostDate": "2026-03-10",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0067",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "32.11",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "32.11",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-20T15:00:00.000Z",
+      "billPostDate": "2026-03-21",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0068",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "194.19",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "194.19",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-06T15:00:00.000Z",
+      "billPostDate": "2026-03-07",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0069",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "229.46",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "229.46",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-19T15:00:00.000Z",
+      "billPostDate": "2026-03-20",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0070",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP FOCINHO",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "173.93",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "173.93",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-15T15:00:00.000Z",
+      "billPostDate": "2026-03-16",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0071",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING LUMEN",
+      "payeeMCC": 4899,
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-13T15:00:00.000Z",
+      "billPostDate": "2026-03-14",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0072",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA POPULAR",
+      "payeeMCC": 5912,
+      "amount": {
+       "amount": "38.27",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "38.27",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-22T15:00:00.000Z",
+      "billPostDate": "2026-03-23",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0073",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CLINICA VETERINARIA AMIGO BICHO",
+      "payeeMCC": 742,
+      "amount": {
+       "amount": "277.92",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "277.92",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-23T15:00:00.000Z",
+      "billPostDate": "2026-03-24",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0207",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "NOTEBOOK E CIA",
+      "payeeMCC": 5732,
+      "amount": {
+       "amount": "450.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "450.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-05T15:00:00.000Z",
+      "billPostDate": "2026-03-06",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 2,
+      "chargeNumber": 3,
+      "billId": "casa-bill-2026-03"
+     },
+     {
+      "transactionId": "c0209",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "MOVEIS CASA CLARA",
+      "payeeMCC": 5712,
+      "amount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-07T15:00:00.000Z",
+      "billPostDate": "2026-03-08",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 1,
+      "chargeNumber": 10,
+      "billId": "casa-bill-2026-03"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "casa-bill-2026-04",
+     "dueDate": "2026-05-08",
+     "billClosingDate": "2026-04-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "3343.90",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "334.39",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-05-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "3343.90",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0082",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "318.14",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "318.14",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-03T15:00:00.000Z",
+      "billPostDate": "2026-04-04",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0083",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "308.06",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "308.06",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-10T15:00:00.000Z",
+      "billPostDate": "2026-04-11",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0084",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "288.65",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "288.65",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-17T15:00:00.000Z",
+      "billPostDate": "2026-04-18",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0085",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "271.67",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "271.67",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-24T15:00:00.000Z",
+      "billPostDate": "2026-04-25",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0086",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "35.57",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "35.57",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-08T15:00:00.000Z",
+      "billPostDate": "2026-04-09",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0087",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "36.30",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "36.30",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-21T15:00:00.000Z",
+      "billPostDate": "2026-04-22",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0088",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "137.47",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "137.47",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-04T15:00:00.000Z",
+      "billPostDate": "2026-04-05",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0089",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "104.26",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "104.26",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-12T15:00:00.000Z",
+      "billPostDate": "2026-04-13",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0090",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "101.83",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "101.83",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-25T15:00:00.000Z",
+      "billPostDate": "2026-04-26",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0091",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "40.03",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "40.03",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-09T15:00:00.000Z",
+      "billPostDate": "2026-04-10",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0092",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "45.08",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "45.08",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-20T15:00:00.000Z",
+      "billPostDate": "2026-04-21",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0093",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "173.82",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "173.82",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-06T15:00:00.000Z",
+      "billPostDate": "2026-04-07",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0094",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "217.57",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "217.57",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-19T15:00:00.000Z",
+      "billPostDate": "2026-04-20",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0095",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP FOCINHO",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "161.72",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "161.72",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-15T15:00:00.000Z",
+      "billPostDate": "2026-04-16",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0096",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING LUMEN",
+      "payeeMCC": 4899,
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-13T15:00:00.000Z",
+      "billPostDate": "2026-04-14",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0097",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA POPULAR",
+      "payeeMCC": 5912,
+      "amount": {
+       "amount": "34.93",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "34.93",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-22T15:00:00.000Z",
+      "billPostDate": "2026-04-23",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0204",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LOJA TEAR",
+      "payeeMCC": 5651,
+      "amount": {
+       "amount": "289.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "289.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-14T15:00:00.000Z",
+      "billPostDate": "2026-04-15",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0208",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "NOTEBOOK E CIA",
+      "payeeMCC": 5732,
+      "amount": {
+       "amount": "450.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "450.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-05T15:00:00.000Z",
+      "billPostDate": "2026-04-06",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 3,
+      "chargeNumber": 3,
+      "billId": "casa-bill-2026-04"
+     },
+     {
+      "transactionId": "c0210",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "MOVEIS CASA CLARA",
+      "payeeMCC": 5712,
+      "amount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-07T15:00:00.000Z",
+      "billPostDate": "2026-04-08",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 2,
+      "chargeNumber": 10,
+      "billId": "casa-bill-2026-04"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "casa-bill-2026-05",
+     "dueDate": "2026-06-08",
+     "billClosingDate": "2026-05-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "2551.50",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "255.15",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-06-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "2551.50",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0106",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "285.39",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "285.39",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-03T15:00:00.000Z",
+      "billPostDate": "2026-05-04",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0107",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "300.42",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "300.42",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-10T15:00:00.000Z",
+      "billPostDate": "2026-05-11",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0108",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "273.71",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "273.71",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-17T15:00:00.000Z",
+      "billPostDate": "2026-05-18",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0109",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "309.74",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "309.74",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-24T15:00:00.000Z",
+      "billPostDate": "2026-05-25",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0110",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "82.32",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "82.32",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-08T15:00:00.000Z",
+      "billPostDate": "2026-05-09",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0111",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "52.03",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "52.03",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-21T15:00:00.000Z",
+      "billPostDate": "2026-05-22",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0112",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "82.80",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "82.80",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-04T15:00:00.000Z",
+      "billPostDate": "2026-05-05",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0113",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "86.76",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "86.76",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-12T15:00:00.000Z",
+      "billPostDate": "2026-05-13",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0114",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "119.82",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "119.82",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-25T15:00:00.000Z",
+      "billPostDate": "2026-05-26",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0115",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "35.63",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "35.63",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-09T15:00:00.000Z",
+      "billPostDate": "2026-05-10",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0116",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "48.97",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "48.97",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-20T15:00:00.000Z",
+      "billPostDate": "2026-05-21",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0117",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "169.76",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "169.76",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-06T15:00:00.000Z",
+      "billPostDate": "2026-05-07",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0118",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "186.44",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "186.44",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-19T15:00:00.000Z",
+      "billPostDate": "2026-05-20",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0119",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP FOCINHO",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "150.79",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "150.79",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-15T15:00:00.000Z",
+      "billPostDate": "2026-05-16",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0120",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING LUMEN",
+      "payeeMCC": 4899,
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-13T15:00:00.000Z",
+      "billPostDate": "2026-05-14",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0121",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA POPULAR",
+      "payeeMCC": 5912,
+      "amount": {
+       "amount": "47.77",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "47.77",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-22T15:00:00.000Z",
+      "billPostDate": "2026-05-23",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0122",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CLINICA VETERINARIA AMIGO BICHO",
+      "payeeMCC": 742,
+      "amount": {
+       "amount": "278.35",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "278.35",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-23T15:00:00.000Z",
+      "billPostDate": "2026-05-24",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0205",
+      "creditDebitType": "CREDITO",
+      "transactionType": "ESTORNO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LOJA TEAR",
+      "payeeMCC": 5651,
+      "amount": {
+       "amount": "289.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "289.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-11T15:00:00.000Z",
+      "billPostDate": "2026-05-12",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0211",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "MOVEIS CASA CLARA",
+      "payeeMCC": 5712,
+      "amount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-07T15:00:00.000Z",
+      "billPostDate": "2026-05-08",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 3,
+      "chargeNumber": 10,
+      "billId": "casa-bill-2026-05"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "casa-bill-2026-06",
+     "dueDate": "2026-07-08",
+     "billClosingDate": "2026-06-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "5709.10",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "570.91",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-07-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "5709.10",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0131",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "303.12",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "303.12",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-03T15:00:00.000Z",
+      "billPostDate": "2026-06-04",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0132",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "292.85",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "292.85",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-10T15:00:00.000Z",
+      "billPostDate": "2026-06-11",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0133",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "274.91",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "274.91",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-17T15:00:00.000Z",
+      "billPostDate": "2026-06-18",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0134",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "303.32",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "303.32",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-24T15:00:00.000Z",
+      "billPostDate": "2026-06-25",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0135",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "30.42",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "30.42",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-08T15:00:00.000Z",
+      "billPostDate": "2026-06-09",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0136",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "60.25",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "60.25",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-21T15:00:00.000Z",
+      "billPostDate": "2026-06-22",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0137",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "102.06",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "102.06",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-04T15:00:00.000Z",
+      "billPostDate": "2026-06-05",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0138",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "81.57",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "81.57",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-12T15:00:00.000Z",
+      "billPostDate": "2026-06-13",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0139",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "117.68",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "117.68",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-25T15:00:00.000Z",
+      "billPostDate": "2026-06-26",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0140",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "40.29",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "40.29",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-09T15:00:00.000Z",
+      "billPostDate": "2026-06-10",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0141",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "37.08",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "37.08",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-20T15:00:00.000Z",
+      "billPostDate": "2026-06-21",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0142",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "172.37",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "172.37",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-06T15:00:00.000Z",
+      "billPostDate": "2026-06-07",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0143",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "199.97",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "199.97",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-19T15:00:00.000Z",
+      "billPostDate": "2026-06-20",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0144",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP FOCINHO",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "95.83",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "95.83",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-15T15:00:00.000Z",
+      "billPostDate": "2026-06-16",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0145",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING LUMEN",
+      "payeeMCC": 4899,
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-13T15:00:00.000Z",
+      "billPostDate": "2026-06-14",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0146",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA POPULAR",
+      "payeeMCC": 5912,
+      "amount": {
+       "amount": "68.58",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "68.58",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-22T15:00:00.000Z",
+      "billPostDate": "2026-06-23",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0199",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "ELETRO NORTE",
+      "payeeMCC": 5722,
+      "amount": {
+       "amount": "3199.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "3199.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-18T15:00:00.000Z",
+      "billPostDate": "2026-06-19",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-06"
+     },
+     {
+      "transactionId": "c0212",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "MOVEIS CASA CLARA",
+      "payeeMCC": 5712,
+      "amount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-07T15:00:00.000Z",
+      "billPostDate": "2026-06-08",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 4,
+      "chargeNumber": 10,
+      "billId": "casa-bill-2026-06"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "casa-bill-2026-07",
+     "dueDate": "2026-08-08",
+     "billClosingDate": "2026-07-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "2759.84",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "275.98",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-08-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "2759.84",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0155",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "312.92",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "312.92",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-03T15:00:00.000Z",
+      "billPostDate": "2026-07-04",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0156",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "334.80",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "334.80",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-10T15:00:00.000Z",
+      "billPostDate": "2026-07-11",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0157",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "305.64",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "305.64",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-17T15:00:00.000Z",
+      "billPostDate": "2026-07-18",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0158",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "293.58",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "293.58",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-24T15:00:00.000Z",
+      "billPostDate": "2026-07-25",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0159",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "79.93",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "79.93",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-08T15:00:00.000Z",
+      "billPostDate": "2026-07-09",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0160",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADINHO DO ZE",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "64.49",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "64.49",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-21T15:00:00.000Z",
+      "billPostDate": "2026-07-22",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0161",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "74.82",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "74.82",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-04T15:00:00.000Z",
+      "billPostDate": "2026-07-05",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0162",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "104.46",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "104.46",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-12T15:00:00.000Z",
+      "billPostDate": "2026-07-13",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0163",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINA BELLA",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "88.39",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "88.39",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-25T15:00:00.000Z",
+      "billPostDate": "2026-07-26",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0164",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "20.19",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "20.19",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-09T15:00:00.000Z",
+      "billPostDate": "2026-07-10",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0165",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LANCHONETE DO PARQUE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "40.14",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "40.14",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-20T15:00:00.000Z",
+      "billPostDate": "2026-07-21",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0166",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "175.22",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "175.22",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-06T15:00:00.000Z",
+      "billPostDate": "2026-07-07",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0167",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO BANDEIRA",
+      "payeeMCC": 5541,
+      "amount": {
+       "amount": "208.57",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "208.57",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-19T15:00:00.000Z",
+      "billPostDate": "2026-07-20",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0168",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP FOCINHO",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "165.64",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "165.64",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-15T15:00:00.000Z",
+      "billPostDate": "2026-07-16",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0169",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING LUMEN",
+      "payeeMCC": 4899,
+      "amount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-13T15:00:00.000Z",
+      "billPostDate": "2026-07-14",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0170",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA POPULAR",
+      "payeeMCC": 5912,
+      "amount": {
+       "amount": "64.85",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "64.85",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-22T15:00:00.000Z",
+      "billPostDate": "2026-07-23",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0213",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "MOVEIS CASA CLARA",
+      "payeeMCC": 5712,
+      "amount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "289.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-07T15:00:00.000Z",
+      "billPostDate": "2026-07-08",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 5,
+      "chargeNumber": 10,
+      "billId": "casa-bill-2026-07"
+     },
+     {
+      "transactionId": "c0219",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO NOVA ERA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "96.40",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "96.40",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-26T15:00:00.000Z",
+      "billPostDate": "2026-07-27",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-07"
+     }
+    ]
+   }
+  ]
+ }
+]
