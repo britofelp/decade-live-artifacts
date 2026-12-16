@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, overload
 
@@ -33,6 +34,20 @@ def money(obj: Json | None) -> tuple[int | None, str | None]:
 def amount(c: int) -> str:
     """int cents -> '1,234.56', for a person to read."""
     return "%s%s.%02d" % ("-" if c < 0 else "", format(abs(c) // 100, ","), abs(c) % 100)
+
+
+ECHO = re.compile(
+    r"\((?:also |exactly |or )?(?:written|copied|shown|given|stated|expressed)\b[^)]*\)"
+    r"|\b(?:as|exactly as) (?:written|instructed|requested|it appears)\b"
+    r"|\b(?:the|your) (?:json|prompt|instructions?|field names?)\b"
+    r"|(?<![\d.,])(\d[\d.,]*\d)\s*\([^()\d]*-?(?:R\$\s?)?-?\1\)",
+    re.I,
+)
+
+
+def echoes(text: str) -> bool:
+    """The text repeats part of what the model was told, as in "-5.00 (written as -5.00)"."""
+    return bool(ECHO.search(text))
 
 
 def brl(c: int) -> str:

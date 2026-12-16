@@ -35,6 +35,7 @@ from html import escape
 from typing import Any, Optional, TypedDict, Union, cast
 
 import decisions as dec
+import highlights
 import judgment as jd
 import metrics
 import privacy as pv
@@ -43,7 +44,7 @@ from analysis import Analysis, AnalysisRow, Category, CorrectionRef, _add_months
 from judgment import Row
 from ledger import Ledger, build
 from llm import Client
-from util import brl, canonical
+from util import amount, brl, canonical, echoes
 
 Fact = Union[str, int, float, None, list[str], list[dict[str, str]]]
 Facts = dict[str, Fact]  # what a prompt may carry; _facts_ok checks each value
@@ -69,7 +70,13 @@ class ColdCheck(TypedDict):
 PROMPT_VERSION = "prose-v2"
 MODEL_IDS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
 SYSTEM = """You write one short paragraph (two to four sentences, plain English) for one section of a person's cashflow report. You get that section's computed numbers as JSON and a one-line definition of every field; a table after your paragraph shows them in full.
-Rules: say what each number means exactly as its definition says, and nothing more. Never write a field name. Use only numbers that appear in the JSON, copied exactly as written, including a minus sign (you may put "R$" before an amount and "%" after a value whose field name ends in _pct). Never compute, round, convert, spell out or invent a number, and write no other digits. Amounts are in BRL; months are YYYY-MM. Labels are category names. Money sent to or received from people has no stated purpose: never call it spending or income, and do not guess what it was for. Give no advice. Reply with the paragraph only: no heading, no list, no markdown."""  # noqa: E501 - prompt text as sent
+Rules: say what each number means exactly as its definition says, and nothing more. Never write a field name. Use only numbers that appear in the JSON, each with its minus sign if it has one (you may put "R$" before an amount and "%" after a value whose field name ends in _pct). Never compute, round, convert, spell out or invent a number, and write no other digits. Amounts are in BRL; months are YYYY-MM. Labels are category names. Money sent to or received from people has no stated purpose: never call it spending or income, and do not guess what it was for. Give no advice. Reply with the paragraph only: no heading, no list, no markdown."""  # noqa: E501 - prompt text as sent
+# The rule on the minus sign until 2026-12-16: one paragraph repeated it to the reader. A paragraph
+# paid for before is still used, if it passes the checks of today.
+SYSTEM_BEFORE = SYSTEM.replace(
+    "each with its minus sign if it has one",
+    "copied exactly as written, including a minus sign",
+)
 FACT_STR = re.compile(r"^[a-z][a-z0-9_]*$|^\d{4}-\d{2}(-\d{2})?$|^-?\d+(\.\d+)?$")
 DATE = re.compile(r"\d{4}-\d{2}(?:-\d{2})?")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -335,12 +342,13 @@ def prose(
     for sql in (SCHEMA, *LOCKS):
         conn.execute(sql)
     prompt = prompt_for(section, send)
-    key = hashlib.sha256(
-        ("%s|%s|%s|%s" % (PROMPT_VERSION, SYSTEM, model_id, prompt)).encode("utf-8")
-    ).hexdigest()
-    hit = conn.execute("SELECT text, source FROM prose_cache WHERE key=?", (key,)).fetchone()
-    if hit:
-        return hit[0], hit[1], key
+    for system in (SYSTEM_BEFORE, SYSTEM):  # the last one is the key of a new paragraph
+        key = hashlib.sha256(
+            ("%s|%s|%s|%s" % (PROMPT_VERSION, system, model_id, prompt)).encode("utf-8")
+        ).hexdigest()
+        hit = conn.execute("SELECT text, source FROM prose_cache WHERE key=?", (key,)).fetchone()
+        if hit and not echoes(hit[0]):
+            return hit[0], hit[1], key
     if client is None:
         return fallback, "template (model off)", key
     text, source, replied = fallback, "template (check failed twice)", False
@@ -352,7 +360,8 @@ def prose(
             spent[k] += r[k]
         t = " ".join(r["text"].split())
         replied = replied or (r["ok"] and bool(t))
-        if r["ok"] and t and numbers_ok(t, send) and keys_absent(t, facts):
+        good = r["ok"] and t and numbers_ok(t, send) and keys_absent(t, facts)
+        if good and not echoes(t):
             text, source = (t + " " + tail).strip(), "model (%s)" % r["model_id"]
             break
     if not replied:
@@ -613,6 +622,8 @@ class Report:
         self.n, self.cut, self.traces, self.flag = n, cut, 0, flag
         self.blocks: list[tuple[str, list[Block], Notes]] = []
         self.uncertain: str  # compute() sets it
+        self.found: Notes = []  # what stands out: a sentence and its trace
+        self.asked: Notes = []  # the open questions: each one and how to answer it
 
     def cmd(self, *a: str, flag: bool = True) -> str:
         return "`python3 prototype/run.py --user %d %s%s`" % (
@@ -1737,6 +1748,7 @@ def compute(
         "sonnet",
     )
     R.uncertain = uncertain
+    R.found, R.asked = highlights.lines(base, rows, R)
 
     # appendix: each demonstration correction alone, against the numbers above
     notes, trows, holds = [], [], []
@@ -1876,21 +1888,27 @@ def _md_cell(x: object) -> str:
     return str(x).replace("|", "\\|")
 
 
+def readable(x: object) -> str:
+    """The same text with its amounts in groups of three and the minus before the currency."""
+    return re.sub(
+        r"(?<![\w.,$-])(R\$)?(-?)(\d+)\.(\d\d)(?![\d%]|\.\d)",
+        lambda m: "%s%s%s" % (m[2], m[1] or "", amount(int(m[3] + m[4]))),
+        str(x),
+    )
+
+
 def render(
     R: Report, S: Mapping[str, Section], paras: Mapping[str, Paragraph], user: str, cut: str
 ) -> tuple[str, str]:
-    md = [
-        "# Cashflow analysis: %s, cut %s" % (user, cut),
-        "",
-        "Generated by `prototype/report.py`. Every number is computed by plain code from the "
-        "ledger and the decision log; each table row has a trace id (T1, T2..) listed under its "
-        "section. Paragraphs are written by a model from that section's numbers only and checked: "
-        "every number in a paragraph, with its sign, is one of the section's numbers. The check "
-        "validates digits, not meaning. Zero values, the uncertainty sentence and some sections "
-        "are written by code. People appear as Person A, B..; the account holder as Holder; "
-        "merchants keep their names.",
-        "",
-    ]
+    """The analysis for a person: what stands out, the open questions, the sections with their
+    tables. How to trace each figure, and how each paragraph was written, is the appendix."""
+    intro = (
+        "Every number is computed by code from the ledger and the decision log. Amounts are in "
+        "BRL. The marks in brackets and the trace column (N1, Q1, T1) point to the appendix, which "
+        "says how to check each figure. People appear as Person A, B..; the account holder as "
+        "Holder."
+    )
+    md = ["# Cashflow analysis: %s, cut %s" % (user, cut), "", intro, ""]
     html = [
         "<!DOCTYPE html>",
         '<html lang="en"><head><meta charset="utf-8"><title>Cashflow analysis %s, cut %s</title>'
@@ -1902,14 +1920,33 @@ def render(
         ".prose{background:#f8f8f4;padding:0.5rem 0.8rem}"
         "</style></head><body>" % (escape(user), escape(cut)),
         "<h1>Cashflow analysis: %s, cut %s</h1>" % (escape(user), escape(cut)),
-        "<p>%s</p>" % escape(md[2]),
+        "<p>%s</p>" % escape(intro),
     ]
+    end: list[tuple[str, str, Notes]] = []  # title, how the paragraph was written, traces
+
+    def top(title: str, letter: str, said: Notes) -> None:
+        if not said:
+            return
+        ids = ["%s%d" % (letter, i + 1) for i in range(len(said))]
+        md.extend(["## " + title, ""])
+        html.append("<h2>%s</h2><ul>" % escape(title))
+        for i, (text, _) in zip(ids, said):
+            md.append("- %s [%s]" % (text, i))
+            line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escape(text))
+            html.append('<li>%s <a href="#%s">[%s]</a></li>' % (line, i, i))
+        md.append("")
+        html.append("</ul>")
+        end.append((title, "Written by code.", [(i, how) for i, (_, how) in zip(ids, said)]))
+
+    top("What stands out", "N", R.found)
+    top("Open questions", "Q", R.asked)
     blocks = dict((k, (b, n)) for k, b, n in R.blocks)
     for sec in [s for s in ORDER if s in S]:
         title = S[sec][0]
         text, source, key = paras[sec]
         if sec == "summary":
             text = text + " " + R.uncertain
+        text = readable(text)
         # the key prefix in groups of 4 (a run of 11 hex digits would look like a CPF to a scanner)
         how = "Paragraph: %s%s." % (
             source,
@@ -1917,23 +1954,21 @@ def render(
         )
         if sec == "summary":
             how += ' The part from "How sure" on is written by code.'
-        md += ["## " + title, "", text, "", "_%s_" % how, ""]
-        html += [
-            "<h2>%s</h2>" % escape(title),
-            '<p class="prose">%s</p>' % escape(text),
-            '<p class="muted">%s</p>' % escape(how),
-        ]
+        md += ["## " + title, "", text, ""]
+        html += ["<h2>%s</h2>" % escape(title), '<p class="prose">%s</p>' % escape(text)]
         b, notes = blocks.get(sec, ([], []))
+        end.append((title, how, notes))
         for blk in b:
             if blk[0] == "p":
-                md += [blk[1], ""]
-                html.append("<p>%s</p>" % escape(blk[1]))
+                md += [readable(blk[1]), ""]
+                html.append("<p>%s</p>" % escape(readable(blk[1])))
             elif blk[2]:
                 md += [
                     "| " + " | ".join(_md_cell(h) for h in blk[1]) + " |",
                     "|" + "---|" * len(blk[1]),
                 ]
-                md += ["| " + " | ".join(_md_cell(x) for x in r) + " |" for r in blk[2]] + [""]
+                cells = [[readable(x) for x in r] for r in blk[2]]
+                md += ["| " + " | ".join(_md_cell(x) for x in r) + " |" for r in cells] + [""]
                 html.append(
                     "<table><tr>%s</tr>" % "".join("<th>%s</th>" % escape(str(h)) for h in blk[1])
                 )
@@ -1941,24 +1976,31 @@ def render(
                     "<tr>%s</tr>"
                     % "".join(
                         "<td>%s</td>"
-                        % (
-                            '<a href="#%s">%s</a>' % (x, x)
-                            if re.match(r"^T\d+$", str(x))
-                            else escape(str(x))
-                        )
+                        % ('<a href="#%s">%s</a>' % (x, x) if re.match(r"^T\d+$", x) else escape(x))
                         for x in r
                     )
-                    for r in blk[2]
+                    for r in cells
                 ]
                 html.append("</table>")
+    about = (
+        "Generated by `prototype/report.py`. Paragraphs are written by a model from that section's "
+        "numbers only, and checked: every number, with its sign, is one of the section's numbers. "
+        "The check validates digits, not meaning. The first two sections, zero values, the "
+        "uncertainty sentence and some other sections are written by code."
+    )
+    md += ["## Appendix: how to check each figure", "", about, ""]
+    html += ["<h2>Appendix: how to check each figure</h2>", "<p>%s</p>" % escape(about)]
+    for title, how, notes in end:
+        md += ["### " + title, "", "_%s_" % how, ""]
+        html += [
+            "<h3>%s</h3>" % escape(title),
+            '<p class="muted">%s</p>' % escape(how),
+        ]
         if notes:
-            md += ["Traces:", ""] + ["- %s: %s" % (i, t) for i, t in notes] + [""]
+            md += ["- %s: %s" % (i, t) for i, t in notes] + [""]
             html.append(
-                '<ol class="muted">%s</ol>'
-                % "".join(
-                    '<li id="%s" value="%s">%s: %s</li>' % (i, i[1:], i, escape(t))
-                    for i, t in notes
-                )
+                '<ul class="muted">%s</ul>'
+                % "".join('<li id="%s">%s: %s</li>' % (i, i, escape(t)) for i, t in notes)
             )
     html += ["</body></html>", ""]
     return "\n".join(md), "\n".join(html)

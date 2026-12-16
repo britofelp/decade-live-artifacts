@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any
 import decisions as dec
 import judgment as jd
 import oneoff
+import privacy as pv
 from util import amount
 
 if TYPE_CHECKING:
@@ -131,6 +132,36 @@ def money_by_label(rows: Sequence[Row]) -> Mapping[str, int]:
     return out
 
 
+def how_to_answer(g: Sequence[Row], label: str, R: Report, cut: str) -> str:
+    """The command that answers for these rows of one decision key. The key can hold a name, so a
+    masked payee gets the way to find it on the person's machine instead."""
+    key = g[0]["dkey"]
+    hidden = any(
+        "withheld" in e["name"]
+        or "Holder" in e["name"]
+        or e["name"].startswith("Person ")
+        or not pv.unknown_words(pv.tokens(e["name"]))
+        for e in g
+    )
+    shown = "DECISION KEY" if hidden or key.startswith(("label:", "row:")) else key
+    how = R.cmd(
+        "--cut", cut, "--correct reclassify --key '%s' --label %s" % (shown, label), flag=False
+    )
+    if shown == key:
+        return how
+    e = min(g, key=lambda e: (e["month"], e["key"]))
+    return (
+        "the name is not shown here. Find the rows of decision %s in %s, which runs on your "
+        "machine. Then pass their decision key, or --tx and the ledger key if the trace says "
+        "so: %s"
+        % (
+            "#%s" % e["decision"] if e["decision"] else "(none)",
+            R.cmd("--cut", cut, "--trace --label", e["label"], "--month", e["month"]),
+            how,
+        )
+    )
+
+
 WORDS = {
     "grew": "its payee held much less money when the label was given",
     "amount": "the amounts since then are of a very different size",
@@ -145,11 +176,10 @@ def review_blocks(
     table = []
     for key, why in outgrown(conn, rows, cut).items():
         g = [e for e in rows if e["dkey"] == key]
-        fix = ("--correct", "reclassify", "--key '%s'" % key, "--label", g[0]["label"])
         table.append(
             [g[0]["name"], g[0]["label"], len(g), amount(sum(e["cents"] for e in g))]
             + ["; ".join(WORDS[x] for x in why)]
-            + [R.t(notes, "to keep it: " + R.cmd("--cut", cut, *fix, flag=False))]
+            + [R.t(notes, "to keep it: " + how_to_answer(g, g[0]["label"], R, cut))]
         )
     if not table:
         return []
@@ -184,12 +214,9 @@ def section(
                 amount(sum(by.values())),
                 ", ".join(sorted(by, key=lambda k: (-by[k], k))[:3]),
             )
-        target = " ".join("'%s'" % e["key"] for e in g)
-        what = "--tx " + target if key.startswith(("label:", "row:")) else "--key '%s'" % key
-        fix = ("--correct", "reclassify", what, "--label", g[0]["likely"])
         note = "decision #%s; to confirm: %s" % (
             g[0]["decision"],
-            R.cmd("--cut", cut, *fix, flag=False),
+            how_to_answer(g, g[0]["likely"], R, cut),
         )
         table.append(
             [g[0]["name"], g[0]["likely"], g[0]["direction"], len(g), amount(cents), also]

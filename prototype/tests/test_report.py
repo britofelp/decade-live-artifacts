@@ -279,6 +279,7 @@ def test_summary_ends_with_code_uncertainty_and_people_are_not_spending(world):
     people = section(md, "Transfers to people (purpose not stated)")
     rows = [r.split(" | ") for r in people.splitlines() if re.match(r"^\| Person [A-Z]+ \|", r)]
     last = [r.split(" | ") for r in people.splitlines() if r.startswith("| All ")][0]
+    rows, last = [[x.replace(",", "") for x in r] for r in rows], [x.replace(",", "") for x in last]
     assert rows
     for i in (1, 2, 3):
         assert sum(float(r[i]) for r in rows) == float(last[i])  # every person shown: rows add up
@@ -313,9 +314,9 @@ def test_demo_corrections_stay_out_of_the_numbers_and_the_log(world):
     assert "| rent |" not in section(after, "Outflow by category")
     demo = section(after, "Example corrections (demonstration, chosen by a script, not by the person)")
     assert "relabel as rent" in demo
-    assert "out rent | 0.00 | 7500.00" in demo
+    assert "out rent | 0.00 | 7,500.00" in demo
     assert "not checked 3 cuts later" in demo
-    assert "--no-demo" in section(after, "Outflow by category")
+    assert "--no-demo" in after.split("### Outflow by category")[1].split("\n### ")[0]
 
 
 @pytest.fixture
