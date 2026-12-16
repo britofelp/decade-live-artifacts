@@ -20,12 +20,13 @@ def quick_server_stop():
 
 
 # One page shared by many tests, where the fake model says something else each time to the same question.
-ASK_EVERY_TIME = {"test_chat", "test_chat_languages", "test_chat_questions", "test_followup"}
+ASK_EVERY_TIME = {
+    "test_conversation", "test_conversation_languages", "test_question_set", "test_views_from_answers"}
 
 
 @pytest.fixture(scope="module", autouse=True)
 def nothing_reused(request):
-    """Those files look at what each call was sent, so nothing is taken from an earlier call. test_reuse.py is about that."""
+    """Those files look at what each call was sent, so nothing is taken from an earlier call. test_reused_answers.py is about that."""
     from cashflow.chat import reuse
     with pytest.MonkeyPatch.context() as m:
         if request.module.__name__.split(".")[-1] in ASK_EVERY_TIME:
