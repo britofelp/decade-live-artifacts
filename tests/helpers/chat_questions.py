@@ -239,7 +239,9 @@ DAYS = {"op": "ask", "filter": {"direction": "out"}, "facts": ["total", "categor
 # `after`: the question of the set asked before. `reply`: what a good model returns, if it is called.
 TALK = [
     # a range of days
-    talk("soma minha viagem, de 10 a 20 de abril", "add up my trip, April 10 to 20", "answer", **DAYS),
+    talk(
+        "soma minha viagem, de 10 a 20 de abril", "add up my trip, April 10 to 20", "answer", **DAYS
+    ),
     talk(
         "quanto gastei de 28/12 a 05/01?",
         "how much did I spend from December 28 to January 5?",
@@ -256,7 +258,9 @@ TALK = [
         group_by="category",
         measure="sum",
     ),
-    talk("quanto gastei de 25 a 31 de abril?", "how much did I spend from April 25 to 31?", "refused"),
+    talk(
+        "quanto gastei de 25 a 31 de abril?", "how much did I spend from April 25 to 31?", "refused"
+    ),
     # asking back
     talk(
         "quanto foi aquele negocio la?",

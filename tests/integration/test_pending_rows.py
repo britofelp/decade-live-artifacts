@@ -3,12 +3,11 @@
 import contextlib
 import os
 
-from tests.helpers.world import CUTS, card, export
-
 from cashflow.analyse import leftout, report
 from cashflow.paths import under
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers.world import CUTS, card, export
 
 
 def waiting(tid, day, amount):
@@ -52,5 +51,10 @@ def test_it_is_in_the_analysis_and_in_no_total(env):
     build(env, 5)
     with contextlib.closing(env.db()) as c:
         r, s = report.compute(c, "U7", 7, CUTS[4], os.path.join(under(env.root).output(7)))
-        assert c.execute("SELECT COUNT(*) FROM ledger_entries WHERE counted=1 AND status='pending'").fetchone()[0] == 0
+        assert (
+            c.execute(
+                "SELECT COUNT(*) FROM ledger_entries WHERE counted=1 AND status='pending'"
+            ).fetchone()[0]
+            == 0
+        )
     assert "1,234.50" in s["pending"][2]

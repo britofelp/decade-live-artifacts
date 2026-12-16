@@ -3,18 +3,15 @@
 from __future__ import annotations
 
 import hashlib
-import http.client
 import json
 import sqlite3
 import threading
 from contextlib import closing
 
-import pytest
-from tests.helpers.world import CUTS, Env
-
 from cashflow.decide import privacy as pv
 from cashflow.paths import under
 from cashflow.web import server as ui
+from tests.helpers.world import CUTS, Env
 
 
 class Ui(Env):
@@ -62,33 +59,3 @@ class Asker:
             "tokens_out": 5,
             "cost_usd": 0.01,
         }
-
-
-@pytest.fixture
-def ask(tmp_path):
-    """ask(method, path, body, **headers) -> (status, text, headers); the server has no data."""
-    app = ui.App(under(str(tmp_path / "runs")), str(tmp_path / "data"))
-    srv = ui.serve(app, 0)
-    port = srv.server_address[1]
-    thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.005})
-    thread.start()
-
-    def call(method, path, body=None, **headers):
-        c = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
-        sent = {"Host": "127.0.0.1:%d" % port}
-        if method == "POST":
-            sent.update(
-                {"Origin": "http://127.0.0.1:%d" % port, "Content-Type": "application/json"}
-            )
-        sent.update({k.replace("_", "-"): v for k, v in headers.items()})
-        c.request(method, path, json.dumps(body) if body is not None else None, sent)
-        r = c.getresponse()
-        out = r.status, r.read().decode("utf-8"), dict(r.getheaders())
-        c.close()
-        return out
-
-    call.app, call.root = app, tmp_path
-    yield call
-    srv.shutdown()
-    thread.join()
-    srv.server_close()

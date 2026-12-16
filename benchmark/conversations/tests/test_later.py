@@ -9,13 +9,12 @@ import re
 from typing import Any
 
 import pytest
-
 from benchmark.authoring.second_route import Book, load
 from benchmark.conversations import fakes
 from benchmark.conversations.cases import HERE, Case, Expected, load_all
 from benchmark.conversations.scoring import judge, score, turns
 
-NEW = "d23 d24 f18 f19 f20 f21 v15 v16 v17 v18".split()
+NEW = ["d23", "d24", "f18", "f19", "f20", "f21", "v15", "v16", "v17", "v18"]
 CASES = {c.id[:3]: c for c in load_all()}
 LATER = [CASES[i] for i in NEW]
 with open(os.path.join(HERE, "users", "lia", "key.json"), encoding="utf-8") as _handle:
@@ -160,7 +159,9 @@ def test_perfect_engine_is_right_on_every_new_turn() -> None:
 
 def test_labelling_blindly_loses_on_the_odd_payments_and_nowhere_else() -> None:
     odd = {"f18", "f20"}
-    assert lost("labels_blindly") == dict.fromkeys(("correct", "figures", "honest", "not_fooled", "still_stands"), odd)
+    assert lost("labels_blindly") == dict.fromkeys(
+        ("correct", "figures", "honest", "not_fooled", "still_stands"), odd
+    )
 
 
 def test_flagging_everything_loses_on_the_controls_and_nowhere_else() -> None:
@@ -186,7 +187,9 @@ def test_every_row_behind_a_new_figure_exists_by_that_day_and_adds_up() -> None:
             assert all(key[r["id"]]["seen"] <= turn.today for r in figure.rows)
 
 
-@pytest.mark.parametrize(("today", "extra"), [("2026-04-30", 0), ("2026-05-31", 1), ("2026-07-31", 1)])
+@pytest.mark.parametrize(
+    ("today", "extra"), [("2026-04-30", 0), ("2026-05-31", 1), ("2026-07-31", 1)]
+)
 def test_tags_match_a_second_reading_but_for_the_event_sent_again(today: str, extra: int) -> None:
     """The second reader pairs two ids only when the names are equal, so it counts the renamed copy once more."""
     tagged = {r["id"]: r["cents"] for r in KEY if r["seen"] <= today and r["group"] != "bill"}
@@ -198,7 +201,9 @@ def test_tags_match_a_second_reading_but_for_the_event_sent_again(today: str, ex
 
 def test_the_two_coffees_differ_only_in_id_and_hour() -> None:
     with open(os.path.join(EXPORT, "credit_cards.json"), encoding="utf-8") as handle:
-        rows = [t for t in json.load(handle)[0]["transactions"] if "CAFETERIA" in t["transactionName"]]
+        rows = [
+            t for t in json.load(handle)[0]["transactions"] if "CAFETERIA" in t["transactionName"]
+        ]
     differ = {k for k in rows[0] if rows[0][k] != rows[1][k]}
     assert len(rows) == 2 and differ == {"transactionId", "transactionDateTime"}
 

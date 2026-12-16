@@ -1,16 +1,20 @@
 """A payment far from what a taught rule has covered is asked about, not settled. Invented people and amounts."""
+
 import json
 import sqlite3
 from contextlib import closing
 
 import pytest
-from tests.helpers.person import Person, ref
 
 from cashflow.decide import stretched
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers.person import Person, ref
 
-CUTS = ["2025-%02d-%02d" % (m, d) for m, d in ((1, 31), (2, 28), (3, 31), (4, 30), (5, 31), (6, 30), (7, 31), (8, 31))]
+CUTS = [
+    "2025-%02d-%02d" % (m, d)
+    for m, d in ((1, 31), (2, 28), (3, 31), (4, 30), (5, 31), (6, 30), (7, 31), (8, 31))
+]
 MARCH, APRIL, MAY, JUNE, JULY = CUTS[2:7]
 DOC = "11122233344"
 
@@ -56,7 +60,11 @@ def month(p, cut, *payments, rent="1430.00"):
 
 def asked(p, cut, theme=False):
     with texts.use("en"):
-        return [q for q in p.app.page(7, cut)["questions"]["open"] if q.get("beyond") and bool(q.get("same")) == theme]
+        return [
+            q
+            for q in p.app.page(7, cut)["questions"]["open"]
+            if q.get("beyond") and bool(q.get("same")) == theme
+        ]
 
 
 def housing(p, cut, m=None):
@@ -102,7 +110,9 @@ def test_earlier_rows_do_not_move(person):
 
 def test_what_was_there_when_the_rule_was_given_is_settled(person):
     month(person, APRIL, "5210.00")
-    person.correct(APRIL, "the pix to Zeferino Quimby are rent", lambda r: dict(RENT, ref=ref(r, "Person")))
+    person.correct(
+        APRIL, "the pix to Zeferino Quimby are rent", lambda r: dict(RENT, ref=ref(r, "Person"))
+    )
     month(person, MAY, "5300.00")
     assert asked(person, MAY) == [] and housing(person, MAY, "2025-04") == 143000 + 521000
 
@@ -174,7 +184,10 @@ def test_payments_of_one_size_are_one_question_and_others_another(person):
     teach(person)
     month(person, APRIL, "5210.00", "40000.00")
     month(person, MAY, "5400.00")
-    assert sorted((q["cents"], q["rows"]) for q in asked(person, MAY)) == [(521000 + 540000, 2), (4000000, 1)]
+    assert sorted((q["cents"], q["rows"]) for q in asked(person, MAY)) == [
+        (521000 + 540000, 2),
+        (4000000, 1),
+    ]
 
 
 def test_it_stays_asked_and_the_same_at_every_later_month(person):
@@ -199,7 +212,12 @@ def test_a_limit_the_model_chose_is_not_one_the_person_stated(person):
 
 
 def test_a_range_is_exactly_the_range(person):
-    teach(person, "pix from 1000 to 6000 to Zeferino Quimby are rent", min_amount="1000", max_amount="6000")
+    teach(
+        person,
+        "pix from 1000 to 6000 to Zeferino Quimby are rent",
+        min_amount="1000",
+        max_amount="6000",
+    )
     month(person, APRIL, "5210.00", "6100.00")
     assert asked(person, APRIL) == [] and housing(person, APRIL) == 143000 + 521000
 
@@ -209,11 +227,20 @@ def test_one_already_cancelled_out_is_no_question(person):
     person.claude.labels["recebido"] = "refund_cashback"
     usual(person, APRIL)
     landlord(person, "2025-04-20", "5210.00")
-    person.pix("2025-04-21", "Pix recebido ZORBLAT LTDA", "5210.00", direction="CREDITO", doc="11222333000144")
+    person.pix(
+        "2025-04-21",
+        "Pix recebido ZORBLAT LTDA",
+        "5210.00",
+        direction="CREDITO",
+        doc="11222333000144",
+    )
     person.run(APRIL)
     keys = [e["key"] for e in view(person, APRIL).rows if e["cents"] == 521000]
     with closing(sqlite3.connect(person.app._path(7))) as c:
-        c.execute("INSERT INTO corrections (cut, kind, params) VALUES (?,'cancel',?)", (APRIL, json.dumps({"tx": sorted(keys)})))
+        c.execute(
+            "INSERT INTO corrections (cut, kind, params) VALUES (?,'cancel',?)",
+            (APRIL, json.dumps({"tx": sorted(keys)})),
+        )
         c.commit()
     person.app._drop(7)
     assert asked(person, APRIL) == []
@@ -229,7 +256,16 @@ def test_the_answer_about_the_category_says_what_is_left_out(person):
     teach(person)
     month(person, APRIL, "5210.00")
     with texts.use("en"):
-        person.claude.plan = {"op": "ask", "filter": {"direction": "out", "labels": ["housing"], "from": "2025-04", "to": "2025-04"}, "facts": ["total"]}
+        person.claude.plan = {
+            "op": "ask",
+            "filter": {
+                "direction": "out",
+                "labels": ["housing"],
+                "from": "2025-04",
+                "to": "2025-04",
+            },
+            "facts": ["total"],
+        }
         m = person.app.chat(7, APRIL, "how much was my rent in April 2025?")["chat"][-1]
     said = json.dumps(m, ensure_ascii=False)
     assert "1,430.00" in m["text"] and "5,210.00" in said and "not confirmed" in said
@@ -243,7 +279,11 @@ def test_the_report_names_it_with_the_command(person):
 
     R = report.Report(1, APRIL)
     text = json.dumps(unsure.section(v.rows, R, APRIL))
-    assert "5,210.00" in text.replace("5210.00", "5,210.00") and "housing" in text and "reclassify --tx" in text
+    assert (
+        "5,210.00" in text.replace("5210.00", "5,210.00")
+        and "housing" in text
+        and "reclassify --tx" in text
+    )
     assert "only fairly sure" not in text  # that is said of the model's guesses
 
 
@@ -251,7 +291,11 @@ def test_the_report_names_it_with_the_command(person):
 
 
 def follow(p):
-    p.correct(MARCH, "start tracking what I spend on the dog", {"op": "track", "theme": "dog", "words": ["petz"]})
+    p.correct(
+        MARCH,
+        "start tracking what I spend on the dog",
+        {"op": "track", "theme": "dog", "words": ["petz"]},
+    )
 
 
 def theme(p, cut):
@@ -335,12 +379,19 @@ def test_an_answer_in_other_words_is_about_that_payment_only(person):
     teach(person)
     month(person, APRIL, "5210.00")
     (q,) = asked(person, APRIL)
-    person.claude.plan = lambda r: {"op": "reclassify", "ref": r["refs"][0]["ref"], "label": "education"}
+    person.claude.plan = lambda r: {
+        "op": "reclassify",
+        "ref": r["refs"][0]["ref"],
+        "label": "education",
+    }
     r = person.app.answer(7, APRIL, q["ref"], "that one was for education")
     assert r["status"] == "proposed", r
     assert person.app.decide(7, r["id"], r["token"], True)["status"] == "confirmed"
     month(person, MAY, "5300.00")
-    assert asked(person, MAY) == [] and housing(person, MAY) == housing(person, MAY, "2025-04") == 143000
+    assert (
+        asked(person, MAY) == []
+        and housing(person, MAY) == housing(person, MAY, "2025-04") == 143000
+    )
     assert person.figure(MAY, "label:out:education", "2025-05") == 530000
 
 

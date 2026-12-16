@@ -1,14 +1,15 @@
 """A real browser in front of the real server. Without Chrome these tests are skipped here, and fail in CI."""
+
 import os
 import shutil
 import threading
 
 import browser
 import pytest
-from tests.helpers.person import Claude, Person
 
 from cashflow import paths
 from cashflow.web import server
+from tests.helpers.person import Claude, Person
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CUTS = ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30"]
@@ -48,7 +49,14 @@ def person(tmp_path):
     p = Person(tmp_path / "person", Claude({"zorblat": "shopping"}))
     for n, c in enumerate(CUTS):
         m = c[:7]
-        p.pix(m + "-01", "Salario ACME LTDA", "5000.00", "CREDITO", "66777888000199", "FOLHA_PAGAMENTO")
+        p.pix(
+            m + "-01",
+            "Salario ACME LTDA",
+            "5000.00",
+            "CREDITO",
+            "66777888000199",
+            "FOLHA_PAGAMENTO",
+        )
         p.pix(m + "-05", "Pix enviado Zeferino Quimby", "1500.00", doc="11122233344")
         p.pix(m + "-06", "Pix enviado ZORBLAT LTDA", "%d.00" % (200 + n), doc="11222333000144")
         p.buy(c, "Restaurante", "60.00", "5812")
@@ -67,4 +75,6 @@ def site(person):
 def real_site(tmp_path):
     """The address of a server over a copy of the three committed stores, with the model off: what a fresh clone shows."""
     shutil.copytree(os.path.join(ROOT, "storage", "main"), str(tmp_path / "storage" / "main"))
-    yield from serving(server.App(paths.under(str(tmp_path)), os.path.join(ROOT, "data", "openfinance")))
+    yield from serving(
+        server.App(paths.under(str(tmp_path)), os.path.join(ROOT, "data", "openfinance"))
+    )

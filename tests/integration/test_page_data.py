@@ -1,5 +1,6 @@
 """Web UI: page data equals analyse(), names stay masked, an answer holds in later months and is absent in earlier ones,
 the main store is never written, and the server refuses a foreign Host or Origin. Synthetic export and fake model only."""
+
 import http.client
 import json
 import sqlite3
@@ -10,13 +11,13 @@ from decimal import Decimal
 from unittest import mock
 
 import pytest
-from tests.helpers.page_world import Asker, Ui
-from tests.helpers.world import CNPJ, CPF, CUTS, MEI, PERSON
 
 from cashflow.decide import judgment as jd
 from cashflow.paths import under
 from cashflow.web import server as ui
 from cashflow.web import ui_data as ud
+from tests.helpers.page_world import Asker, Ui
+from tests.helpers.world import CNPJ, CPF, CUTS, MEI, PERSON
 
 
 class TestData(Ui):
@@ -37,7 +38,9 @@ class TestData(Ui):
         c = CUTS[-1]
         p = self.app.page(7, c)
         scopes = ["in", "out", "net", "fix", "var", "one", "open"] + [
-            i["scope"] for i in p["recurring"]["items"] + p["subscriptions"]["items"] + p["questions"]["open"]]
+            i["scope"]
+            for i in p["recurring"]["items"] + p["subscriptions"]["items"] + p["questions"]["open"]
+        ]
         for s in scopes:
             for m in p["months"]:
                 d = self.app.detail(7, c, s, m)
@@ -87,13 +90,23 @@ class TestAnswers(Ui):
         assert r["after"] < r["before"]
         assert len(r["page"]["questions"]["answered"]) == 1
         self.app.page(7, CUTS[-1])
-        key = [e["dkey"] for e in self.app.views[(7, CUTS[-1])].rows if ud.ref(jd.party_key(e["dkey"])) == q["ref"]][0]
+        key = [
+            e["dkey"]
+            for e in self.app.views[(7, CUTS[-1])].rows
+            if ud.ref(jd.party_key(e["dkey"])) == q["ref"]
+        ][0]
         for c in CUTS[2:]:
             p = self.app.page(7, c)
             rows = [e for e in self.app.views[(7, c)].rows if e["dkey"] == key]
-            assert rows and all(e["label"] == "aluguel_da_casa" and e["source"] == "user" for e in rows)
+            assert rows and all(
+                e["label"] == "aluguel_da_casa" and e["source"] == "user" for e in rows
+            )
             a = p["questions"]["answered"][0]
-            assert (a["label"], a["text"], a["cut"]) == ("Aluguel da casa", "Aluguel da casa", CUTS[2])
+            assert (a["label"], a["text"], a["cut"]) == (
+                "Aluguel da casa",
+                "Aluguel da casa",
+                CUTS[2],
+            )
         assert len(rows) > q["rows"]  # rows that arrived after the answer
         early = self.app.page(7, CUTS[1])["questions"]
         assert (early["answered"], early["later"]) == ([], 1)
@@ -105,9 +118,14 @@ class TestAnswers(Ui):
         self.app.answer(7, CUTS[3], ref, "Aluguel", create=True)
         self.app.answer(7, CUTS[2], ref, "Moradia")
         a = self.app.page(7, CUTS[-1])["questions"]["answered"]
-        assert {x["label"]: x["rows"] for x in a} == {"Moradia": 6, "Aluguel": 4}  # the later rows were never listed
+        assert {x["label"]: x["rows"] for x in a} == {
+            "Moradia": 6,
+            "Aluguel": 4,
+        }  # the later rows were never listed
         rent = [x for x in a if x["label"] == "Moradia"][0]
-        trace = self.app.trace(7, CUTS[-1], self.app.detail(7, CUTS[-1], rent["scope"], CUTS[2][:7])["rows"][0]["ref"])
+        trace = self.app.trace(
+            7, CUTS[-1], self.app.detail(7, CUTS[-1], rent["scope"], CUTS[2][:7])["rows"][0]["ref"]
+        )
         assert (trace["decisions"][-1]["by"], trace["decisions"][-1]["text"]) == ("you", "Moradia")
 
     def test_rows_without_a_payee_are_answered_one_by_one(self):
@@ -116,9 +134,16 @@ class TestAnswers(Ui):
         assert r["page"]["questions"]["answered"][0]["only_rows"]
 
     def test_refusals_say_why_and_store_nothing(self):
-        ref = [q for q in self.app.page(7, CUTS[-1])["questions"]["open"] if q["dir"] == "out"][0]["ref"]
-        for text, why in (("", "Escreva"), ("Salário", "não combina"), ("unknown", "não diz"), ("x" * 1001, "longa"),
-                          ("pago a " + CPF, "documento")):
+        ref = [q for q in self.app.page(7, CUTS[-1])["questions"]["open"] if q["dir"] == "out"][0][
+            "ref"
+        ]
+        for text, why in (
+            ("", "Escreva"),
+            ("Salário", "não combina"),
+            ("unknown", "não diz"),
+            ("x" * 1001, "longa"),
+            ("pago a " + CPF, "documento"),
+        ):
             with pytest.raises(ud.Refused) as e:
                 self.app.answer(7, CUTS[-1], ref, text)
             assert why in str(e.value)
@@ -182,16 +207,28 @@ class TestRequests(Ui):
         return self.app.decide(7, p["id"], p["token"], True)
 
     def label(self, name, **more):
-        self.claude.reply = lambda b: dict({"op": "reclassify", "ref": b["refs"][0]["ref"], "label": name}, **more)
+        self.claude.reply = lambda b: dict(
+            {"op": "reclassify", "ref": b["refs"][0]["ref"], "label": name}, **more
+        )
 
     def named(self, name="housing"):
         """A reply about the person the request names, found in the list by pseudonym."""
+
         def reply(b):
-            who = [i for i in b["refs"] if i["name"].startswith("Person") and i["name"] in b["request"]]
+            who = [
+                i for i in b["refs"] if i["name"].startswith("Person") and i["name"] in b["request"]
+            ]
             return {"op": "reclassify", "ref": who[0]["ref"], "label": name}
+
         self.claude.reply = reply
 
-    VIEW = {"op": "view", "title": "Gastos por mês", "filter": {"direction": "out"}, "group_by": "month", "measure": "sum"}
+    VIEW = {
+        "op": "view",
+        "title": "Gastos por mês",
+        "filter": {"direction": "out"},
+        "group_by": "month",
+        "measure": "sum",
+    }
 
     def test_a_sentence_is_a_proposal_about_that_payee_only(self):
         q = self.question(CUTS[2], person=True)
@@ -204,40 +241,76 @@ class TestRequests(Ui):
         for c in CUTS[2:]:
             mine = self.rows(c, q["ref"])
             assert mine and all(e["label"] == "housing" for e in mine)
-            assert {ud.ref(jd.party_key(e["dkey"])) for e in self.app.views[(7, c)].rows if e["source"] == "user"} == {q["ref"]}
+            assert {
+                ud.ref(jd.party_key(e["dkey"]))
+                for e in self.app.views[(7, c)].rows
+                if e["source"] == "user"
+            } == {q["ref"]}
             assert self.app.page(7, c)["questions"]["answered"][0]["text"] == "é meu aluguel"
         assert all(e["source"] != "user" for e in self.rows(CUTS[1], q["ref"]))
         assert len(self.claude.bodies) == 1
         assert self.sha() == self.before
 
     def test_an_answer_that_names_someone_else_still_lands_on_the_question(self):
-        q = [q for q in self.app.page(7, CUTS[2])["questions"]["open"] if not q["person"] and not q["generic"]][0]
-        ref, of = q["ref"], lambda e: "review:" + e["dkey"] if q.get("review") else jd.party_key(e["dkey"])
+        q = [
+            q
+            for q in self.app.page(7, CUTS[2])["questions"]["open"]
+            if not q["person"] and not q["generic"]
+        ][0]
+        ref, of = (
+            q["ref"],
+            lambda e: "review:" + e["dkey"] if q.get("review") else jd.party_key(e["dkey"]),
+        )
         self.label("obra_da_casa")
         p = self.app.answer(7, CUTS[2], ref, "paguei para " + PERSON + ", é aluguel")
         if p["status"] == "which_one":
-            p = self.app.answer(7, CUTS[2], ref, "paguei para " + PERSON + ", é aluguel", choices=[p["candidates"][0]["choice"]])
+            p = self.app.answer(
+                7,
+                CUTS[2],
+                ref,
+                "paguei para " + PERSON + ", é aluguel",
+                choices=[p["candidates"][0]["choice"]],
+            )
         assert p["status"] == "proposed", p
         for w in PERSON.split():
             assert w.lower() not in self.claude.bodies[0].lower()
         self.yes(p)
         self.app.page(7, CUTS[2])
-        assert {ud.ref(of(e)) for e in self.app.views[(7, CUTS[2])].rows if e["source"] == "user"} == {ref}
+        assert {
+            ud.ref(of(e)) for e in self.app.views[(7, CUTS[2])].rows if e["source"] == "user"
+        } == {ref}
 
     def test_replies_that_do_not_answer_the_question_are_refused_and_kept_on_record(self):
         ref = self.question(CUTS[2], person=True)["ref"]
-        for reply in (self.VIEW, {"op": "reclassify", "ref": "K9", "label": "housing"}, {"op": "refuse", "reason": "não entendi"},
-                      {"op": "reclassify", "ref": "K1", "label": "transfer_person"}):
+        for reply in (
+            self.VIEW,
+            {"op": "reclassify", "ref": "K9", "label": "housing"},
+            {"op": "refuse", "reason": "não entendi"},
+            {"op": "reclassify", "ref": "K1", "label": "transfer_person"},
+        ):
             self.claude.reply = reply
             r = self.app.answer(7, CUTS[2], ref, "sei lá o que é")
             assert r["status"] == "refused", reply
-        assert self.stored("SELECT status, cut FROM correction_proposals") == [("refused", CUTS[2])] * 4
-        assert self.stored("SELECT COUNT(*), SUM(cost_usd) FROM llm_calls WHERE model_id='fake' AND fields_sent LIKE '%request%'")[0][0] == 4
+        assert (
+            self.stored("SELECT status, cut FROM correction_proposals")
+            == [("refused", CUTS[2])] * 4
+        )
+        assert (
+            self.stored(
+                "SELECT COUNT(*), SUM(cost_usd) FROM llm_calls WHERE model_id='fake' AND fields_sent LIKE '%request%'"
+            )[0][0]
+            == 4
+        )
         assert self.stored("SELECT COUNT(*) FROM corrections")[0][0] == 0
 
     def test_category_names_apply_at_once_without_a_call(self):
-        a, b = [q["ref"] for q in self.app.page(7, CUTS[2])["questions"]["open"] if q["dir"] == "out"][:2]
-        assert self.app.answer(7, CUTS[2], a, "Aulas de violão", create=True)["label"] == "Aulas de violão"
+        a, b = [
+            q["ref"] for q in self.app.page(7, CUTS[2])["questions"]["open"] if q["dir"] == "out"
+        ][:2]
+        assert (
+            self.app.answer(7, CUTS[2], a, "Aulas de violão", create=True)["label"]
+            == "Aulas de violão"
+        )
         r = self.app.answer(7, CUTS[2], b, "aulas de violao")  # a name the person created before
         assert (r["status"], r["label"], r["new"]) == ("applied", "Aulas de violão", False)
         assert self.app.answer(7, CUTS[2], b, "moradia")["status"] == "applied"
@@ -251,9 +324,13 @@ class TestRequests(Ui):
         assert "--model claude" in r["reason"]
         assert self.app.answer(7, CUTS[2], ref, "pago todo dia 5 desde 2024")["create"] is None
         assert self.stored("SELECT COUNT(*) FROM corrections")[0][0] == 0
-        assert self.app.answer(7, CUTS[2], ref, r["create"], create=True)["label"] == "É meu aluguel"
+        assert (
+            self.app.answer(7, CUTS[2], ref, r["create"], create=True)["label"] == "É meu aluguel"
+        )
         with pytest.raises(ud.Refused):
-            self.app.answer(7, CUTS[2], ref, PERSON.split()[0], create=True)  # a person's name is not a category
+            self.app.answer(
+                7, CUTS[2], ref, PERSON.split()[0], create=True
+            )  # a person's name is not a category
         assert self.app.ask(7, CUTS[2], "gasto por mês")["code"] == "no_model"
 
     def test_a_named_correction_never_stores_or_shows_the_name_it_was_sent_without(self):
@@ -277,16 +354,44 @@ class TestRequests(Ui):
         assert self.app.page(7, None)["changes"] == 0
 
     def test_every_which_one_question_is_asked_then_proposed(self):
-        one = lambda n: {"choice": "Person " + n, "name": "Person " + n, "rows": 2, "total_in": "0.00", "total_out": "5.00",  # noqa: E731
-                         "last_date": "2026-03-02", "direction": "out", "total": "5.00"}
+        def one(n):
+            return {
+                "choice": "Person " + n,
+                "name": "Person " + n,
+                "rows": 2,
+                "total_in": "0.00",
+                "total_out": "5.00",
+                "last_date": "2026-03-02",
+                "direction": "out",
+                "total": "5.00",
+            }
+
         real, seen = ud.corrections.propose, []
 
-        def propose(conn, cut, text, client, choices=(), about=None, labels=(), questions=False, turns=(), **kw):
+        def propose(
+            conn,
+            cut,
+            text,
+            client,
+            choices=(),
+            about=None,
+            labels=(),
+            questions=False,
+            turns=(),
+            **kw,
+        ):
             seen.append(list(choices))
             if len(choices) < 2:
-                return {"status": "which_one", "question": "", "mention": "ana", "nth": len(choices) + 1,
-                        "candidates": [one("A"), one("B")], "calls": 0}
+                return {
+                    "status": "which_one",
+                    "question": "",
+                    "mention": "ana",
+                    "nth": len(choices) + 1,
+                    "candidates": [one("A"), one("B")],
+                    "calls": 0,
+                }
             return real(conn, cut, "gastos por mês", client)
+
         self.claude.reply = self.VIEW
         with mock.patch.object(ud.corrections, "propose", propose):
             picked, r = [], self.app.ask(7, CUTS[2], "ana e ana")
@@ -308,7 +413,11 @@ class TestRequests(Ui):
         for c in CUTS[2:]:
             page = again.page(7, c)
             v = page["requests"]["views"][0]
-            assert (v["title"], v["text"], v["total"]) == ("Gastos por mês", "quanto gastei por mês", page["totals"]["out"])
+            assert (v["title"], v["text"], v["total"]) == (
+                "Gastos por mês",
+                "quanto gastei por mês",
+                page["totals"]["out"],
+            )
             assert len(v["groups"]) == len(page["months"])
             for m in page["months"]:
                 d = again.detail(7, c, v["scope"], m)
@@ -341,12 +450,17 @@ class TestRequests(Ui):
         self.app.decide(7, q["id"], q["token"], False)
         with pytest.raises(ud.Refused):
             self.yes(q)
-        assert self.stored("SELECT status FROM correction_proposals") == [("confirmed",), ("discarded",)]
+        assert self.stored("SELECT status FROM correction_proposals") == [
+            ("confirmed",),
+            ("discarded",),
+        ]
         assert self.stored("SELECT COUNT(*) FROM corrections")[0][0] == 1
 
     def test_a_second_submit_waits_for_the_first_and_the_page_still_answers(self):
         self.claude.reply, self.claude.hold, got = self.VIEW, threading.Event(), []
-        t = threading.Thread(target=lambda: got.append(self.app.ask(7, CUTS[2], "quanto gastei por mês")))
+        t = threading.Thread(
+            target=lambda: got.append(self.app.ask(7, CUTS[2], "quanto gastei por mês"))
+        )
         t.start()
         assert self.claude.asked.wait(20)
         assert self.app.ask(7, CUTS[2], "quanto gastei por mês")["code"] == "busy"
@@ -396,13 +510,33 @@ class TestServer(Ui):
 
     def test_post_needs_same_origin_json(self):
         mine = "http://127.0.0.1:%d" % self.port
-        body = {"u": 7, "m": CUTS[-1][:7], "ref": self.question(CUTS[-1], person=True)["ref"], "text": "Moradia"}
+        body = {
+            "u": 7,
+            "m": CUTS[-1][:7],
+            "ref": self.question(CUTS[-1], person=True)["ref"],
+            "text": "Moradia",
+        }
         js = "application/json"
         assert self.req("POST", "/api/answer", body, Content_Type=js)[0] == 403
-        assert self.req("POST", "/api/answer", body, Content_Type=js, Origin="http://evil.example")[0] == 403
-        assert self.req("POST", "/api/answer", body, Content_Type=js, Origin=mine, Host="evil.example")[0] == 403
-        assert self.req("POST", "/api/answer", body, Content_Type="text/plain", Origin=mine)[0] == 415
-        assert self.req("POST", "/api/answer", dict(body, text="y" * 9000), Content_Type=js, Origin=mine)[0] == 413
+        assert (
+            self.req("POST", "/api/answer", body, Content_Type=js, Origin="http://evil.example")[0]
+            == 403
+        )
+        assert (
+            self.req(
+                "POST", "/api/answer", body, Content_Type=js, Origin=mine, Host="evil.example"
+            )[0]
+            == 403
+        )
+        assert (
+            self.req("POST", "/api/answer", body, Content_Type="text/plain", Origin=mine)[0] == 415
+        )
+        assert (
+            self.req(
+                "POST", "/api/answer", dict(body, text="y" * 9000), Content_Type=js, Origin=mine
+            )[0]
+            == 413
+        )
         assert self.req("POST", "/api/answer", [1], Content_Type=js, Origin=mine)[0] == 400
         assert self.app.page(7, None)["questions"]["answered"] == []
         st, out, _ = self.req("POST", "/api/answer", body, Content_Type=js, Origin=mine)
@@ -415,18 +549,49 @@ class TestServer(Ui):
             self.req("GET", path)
         assert claude.bodies == []
         body = {"u": 7, "m": CUTS[2][:7], "text": "quanto gastei por mês"}
-        for path, b in (("/api/chat", body), ("/api/pick", {"u": 7, "m": "", "after": 1, "choice": "x"}), ("/api/clear-chat", {"u": 7}), ("/api/confirm", {"u": 7, "id": 1, "token": "a"}), ("/api/discard", {"u": 7, "id": 1, "token": "a"})):
+        for path, b in (
+            ("/api/chat", body),
+            ("/api/pick", {"u": 7, "m": "", "after": 1, "choice": "x"}),
+            ("/api/clear-chat", {"u": 7}),
+            ("/api/confirm", {"u": 7, "id": 1, "token": "a"}),
+            ("/api/discard", {"u": 7, "id": 1, "token": "a"}),
+        ):
             assert self.req("POST", path, b, Content_Type=js)[0] == 403
-            assert self.req("POST", path, b, Content_Type=js, Origin="http://evil.example")[0] == 403
-            assert self.req("POST", path, b, Content_Type=js, Origin=mine, Host="evil.example")[0] == 403
+            assert (
+                self.req("POST", path, b, Content_Type=js, Origin="http://evil.example")[0] == 403
+            )
+            assert (
+                self.req("POST", path, b, Content_Type=js, Origin=mine, Host="evil.example")[0]
+                == 403
+            )
             assert self.req("POST", path, b, Content_Type="text/plain", Origin=mine)[0] == 415
-        assert self.req("POST", "/api/chat", dict(body, text=["x"]), Content_Type=js, Origin=mine)[0] == 400
+        assert (
+            self.req("POST", "/api/chat", dict(body, text=["x"]), Content_Type=js, Origin=mine)[0]
+            == 400
+        )
         assert self.req("GET", "/api/chat")[0] == 404
         assert claude.bodies == []
-        p = json.loads(self.req("POST", "/api/chat", body, Content_Type=js, Origin=mine)[1])["chat"][-1]
-        st, out, _ = self.req("POST", "/api/confirm", {"u": 7, "id": p["id"], "token": p["token"]}, Content_Type=js, Origin=mine)
+        p = json.loads(self.req("POST", "/api/chat", body, Content_Type=js, Origin=mine)[1])[
+            "chat"
+        ][-1]
+        st, out, _ = self.req(
+            "POST",
+            "/api/confirm",
+            {"u": 7, "id": p["id"], "token": p["token"]},
+            Content_Type=js,
+            Origin=mine,
+        )
         assert (st, json.loads(out)["cut"]) == (200, CUTS[2])
-        assert self.req("POST", "/api/confirm", {"u": 7, "id": p["id"], "token": p["token"]}, Content_Type=js, Origin=mine)[0] == 422
+        assert (
+            self.req(
+                "POST",
+                "/api/confirm",
+                {"u": 7, "id": p["id"], "token": p["token"]},
+                Content_Type=js,
+                Origin=mine,
+            )[0]
+            == 422
+        )
         assert self.sha() == self.before
 
     def test_reset_needs_the_same_checks(self):
@@ -434,7 +599,10 @@ class TestServer(Ui):
         self.app.answer(7, CUTS[-1], self.question(CUTS[-1], person=True)["ref"], "Moradia")
         for path in ("/api/reset", "/api/undo-reset"):
             assert self.req("POST", path, {"u": 7}, Content_Type=js)[0] == 403
-            assert self.req("POST", path, {"u": 7}, Content_Type=js, Origin="http://evil.example")[0] == 403
+            assert (
+                self.req("POST", path, {"u": 7}, Content_Type=js, Origin="http://evil.example")[0]
+                == 403
+            )
             assert self.req("GET", path + "?u=7")[0] == 404
         assert self.app.page(7, None)["changes"] == 1
         assert self.req("POST", "/api/reset", {"u": 7}, Content_Type=js, Origin=mine)[0] == 200

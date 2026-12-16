@@ -7,7 +7,6 @@ import json
 import re
 
 import pytest
-from tests.helpers.page_world import ask  # noqa: F401 - fixtures
 
 
 @pytest.mark.parametrize("path", ["/", "/app", "/explore"])

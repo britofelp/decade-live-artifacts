@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-from tests.helpers.conversation import chat  # noqa: F401 - fixtures
 
 from cashflow.chat import followup, intent, picture, pointing, wording
 from cashflow.decide import corrections, names

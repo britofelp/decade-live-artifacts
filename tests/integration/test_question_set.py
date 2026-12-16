@@ -5,15 +5,15 @@ from __future__ import annotations
 
 import json
 
-from tests.helpers import chat_questions as cq
 import pytest
-from tests.helpers.question_page import cents, chat, known, talk, the_plan  # noqa: F401 - fixtures
-from tests.helpers.world import CPF, CUTS, PERSON
 
 from cashflow.chat import picture, wording
 from cashflow.decide import corrections
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers import chat_questions as cq
+from tests.helpers.question_page import cents, known, the_plan
+from tests.helpers.world import CPF, CUTS, PERSON
 
 # What a fact is called among the facts the model gets.
 KEY = {
@@ -189,7 +189,10 @@ def test_the_other_blocks_are_the_pages(both):
         len(s["items"]),
     )
     r = page["recurring"]
-    assert (cents(k["all_spending"]["average_of_all_spending_one_offs_included_per_month"]), k["all_spending"]["months"]) == (
+    assert (
+        cents(k["all_spending"]["average_of_all_spending_one_offs_included_per_month"]),
+        k["all_spending"]["months"],
+    ) == (
         r["total"],
         r["n"],
     )
@@ -224,7 +227,9 @@ def test_one_month_is_used_only_if_it_was_named(chat, item):
         assert ("março" in m["filter"]) or ("abril" in m["filter"])
     elif "ultimo mes" not in item["text"]:
         assert texts.t(m["lang"], "filter.all_months") in m["filter"]
-        assert "só de" not in m["filter"] and " only" not in m["filter"].replace("payments only", "")
+        assert "só de" not in m["filter"] and " only" not in m["filter"].replace(
+            "payments only", ""
+        )
         assert "asked_month" not in known(chat)
 
 
@@ -260,7 +265,11 @@ def test_the_text_carries_the_main_figure_of_every_part(chat):
     chat.claude.words = ["As pessoas estão na lista."]
     m = chat.say("ok, sobre corte de custos, da pra cortar alguma coisa?")
     for k in picture.COSTS:
-        assert wording.carries(m["text"], known(chat)["costs"][picture.SENT_AS.get(k, k)].get("sum_of_period") or [], [])
+        assert wording.carries(
+            m["text"],
+            known(chat)["costs"][picture.SENT_AS.get(k, k)].get("sum_of_period") or [],
+            [],
+        )
     v = chat.app.views[(7, CUTS[4])]
     for k in picture.COSTS:
         block = picture.BLOCKS[k](v, v.label)
@@ -346,7 +355,9 @@ def test_typed_originals_never_reach_a_prompt(chat, text, style):
 
 
 @pytest.mark.parametrize("lang", texts.LANGS)
-@pytest.mark.parametrize("item", cq.TALK, ids=lambda x: (x["after"] or x["en"])[:40].encode("ascii", "ignore").decode())
+@pytest.mark.parametrize(
+    "item", cq.TALK, ids=lambda x: (x["after"] or x["en"])[:40].encode("ascii", "ignore").decode()
+)
 def test_turns_that_end_in_something_else_than_an_answer(chat, item, lang):
     if item["after"]:
         before = next(x for x in cq.QUESTIONS if x["text"] == item["after"])

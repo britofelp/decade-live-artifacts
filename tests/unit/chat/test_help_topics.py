@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import pytest
-from tests.helpers import question_page as tq
 
 from cashflow.chat import helping
 from cashflow.decide import corrections
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers import question_page as tq
 
 
 def keys(prefix):

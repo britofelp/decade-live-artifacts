@@ -39,7 +39,9 @@ def test_the_preview_of_a_spread_names_the_month_it_starts(months, start, want):
             page = ud.what(V, "spread", p, hit)[1]
             assert all(ud.month_pt(m) in page for m in want)
             # the month asked for is named only as what was asked, with the reason it is not used
-            assert (ud.month_pt(start) in page) is (True if start in want else "pag" in page or "paid" in page)
+            assert (ud.month_pt(start) in page) is (
+                True if start in want else "pag" in page or "paid" in page
+            )
     assert all(m in said for m in want) and (start in want or "pagamento" in said)
 
 
@@ -53,7 +55,9 @@ def test_the_preview_of_a_view_shows_the_whole_period():
             ends = ud.what(V, "view", dict(p, to="2026-04"), [])[1]
             assert ud.month_pt("2026-01") in ends and ud.month_pt("2026-04") in ends
             goes_on = ud.what(V, "view", dict(p, **{"from": "2026-02"}), [])[1]
-            assert ud.month_pt("2026-02") in goes_on and ends.split(".")[-2] == goes_on.split(".")[-2]
+            assert (
+                ud.month_pt("2026-02") in goes_on and ends.split(".")[-2] == goes_on.split(".")[-2]
+            )
     said = corrections._summary("view", dict(p, to="2026-04"), [], None, V.cut, "2026-01")
     assert "2026-04" in said and "2026-01" in said and "Recalculada a cada mês" not in said
     assert "Recalculada a cada mês" in corrections._summary("view", p, [], None, V.cut, "2026-01")

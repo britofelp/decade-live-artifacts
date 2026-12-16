@@ -5,16 +5,41 @@ import json
 import re
 
 import pytest
-from tests.helpers.page_world import ask  # noqa: E402, F401 - the server fixture
-from tests.helpers.sentences import CASES, EN, PT, read
 
 from cashflow.engines import compare
 from cashflow.web import explore, texts
 from cashflow.web import server as ui
 from cashflow.web import ui_data as ud
+from tests.helpers.sentences import CASES, EN, PT, read
 
 PAGES = {name: read(name) for name in ("home.html", "ui.html", "explore.html")}
-SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "server.py", "ui_data.py", "corrections.py", "unsure.py", "leftout.py", "far.py", "reuse.py", "conversation.py", "questions.py", "picture.py", "dates.py", "oneoff.py", "asking.py", "helping.py", "followup.py", "pointing.py")}}
+SOURCES = {
+    **PAGES,
+    **{
+        n: read(n)
+        for n in (
+            "page.js",
+            "texts.py",
+            "explore.py",
+            "server.py",
+            "ui_data.py",
+            "corrections.py",
+            "unsure.py",
+            "leftout.py",
+            "far.py",
+            "reuse.py",
+            "conversation.py",
+            "questions.py",
+            "picture.py",
+            "dates.py",
+            "oneoff.py",
+            "asking.py",
+            "helping.py",
+            "followup.py",
+            "pointing.py",
+        )
+    },
+}
 
 
 # ---------------------------------------------------------------- the two files
@@ -59,10 +84,14 @@ def uses():
     found = set()
     for name, source in SOURCES.items():
         found |= set(re.findall(r'data-t(?:-[a-z-]+)?="([^"]+)"', source))
-        found |= set(re.findall(r'"([a-z]+(?:\.[\w-]+)+)"', source)) if name != "server.py" else set()
+        found |= (
+            set(re.findall(r'"([a-z]+(?:\.[\w-]+)+)"', source)) if name != "server.py" else set()
+        )
         found |= set(re.findall(r'(?:say|many|\w\[n\] =) ?\("([a-z_.]+)"[,)]', source))
         # "cat." + code, "lead.%s%s" % ... and t("app.by." + code)
-        for start in re.findall(r'"([a-z]+\.(?:[a-z_.]*))"\s*\+|"([a-z]+\.[a-z_.]*%s[a-z_.%]*)"\s*%', source):
+        for start in re.findall(
+            r'"([a-z]+\.(?:[a-z_.]*))"\s*\+|"([a-z]+\.[a-z_.]*%s[a-z_.%]*)"\s*%', source
+        ):
             found.add(start[1].replace("%s", "*") if start[1] else start[0] + "*")
         found |= {k + "*" for k in re.findall(r'startsWith\("([a-z]+\.)"\)', source)}
         found |= set(re.findall(r"`([a-z]+\.[^`\s]*\$\{[^`]*)`", source))
@@ -77,7 +106,9 @@ def matching(use):
 
 def test_every_key_in_the_code_exists():
     files = re.compile(r"\.(js|css|html|json|jsonl|py|md|example)$|^www\.")
-    assert not [u for u in uses() if not u.endswith("_") and not files.search(u) and not matching(u)]
+    assert not [
+        u for u in uses() if not u.endswith("_") and not files.search(u) and not matching(u)
+    ]
 
 
 def test_every_key_in_the_files_is_used():
@@ -104,7 +135,9 @@ def test_every_case_has_its_texts_in_both_languages():
     """The cases are locked, so their Portuguese is here. The English must stay the case's own."""
     cases, want, events = explore.benchmark()["cases"], {}, set()
     for c in cases:
-        want.update({"cases.%s.%s" % (c["id"], k): c[k] for k in ("title", "why", "unsure") if k in c})
+        want.update(
+            {"cases.%s.%s" % (c["id"], k): c[k] for k in ("title", "why", "unsure") if k in c}
+        )
         events |= {w for e in c["expect"] for w in e.get("what", [])}
         if c["part"] != "provided":
             want["case.user." + c["user"]] = c["user"]
@@ -229,6 +262,7 @@ def test_a_sentence_put_in_a_page_would_be_found():
 
 
 # ---------------------------------------------------------------- formats, in Python and the page
+
 
 @pytest.mark.parametrize(
     "lang, name, value, expected",

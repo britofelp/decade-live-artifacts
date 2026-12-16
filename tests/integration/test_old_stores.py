@@ -10,14 +10,14 @@ from contextlib import closing
 from unittest import mock
 
 import pytest
-from tests.helpers import second_person
-from tests.helpers.builders import FIX, quiet_main
-from tests.helpers.world import CUTS
 
 from cashflow.decide import decisions as dec
 from cashflow.ingest.sync import open_store
 from cashflow.paths import under
 from cashflow.web import ui_data as ud
+from tests.helpers import second_person
+from tests.helpers.builders import FIX, quiet_main
+from tests.helpers.world import CUTS
 
 NEW = [name for name, _ in dec.CALL_COLUMNS]
 MODEL = "fake:" + os.path.join(FIX, "model_replies.json")

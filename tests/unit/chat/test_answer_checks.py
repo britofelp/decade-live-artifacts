@@ -184,8 +184,14 @@ def test_a_total_is_not_all_the_money(lang, text):
         ("pt", "Ficam de fora movimentos entre contas próprias, investimentos e câmbio."),
         ("pt", "O valor não inclui movimentos entre contas próprias, aplicações e câmbio."),
         ("en", "Not all the money that left your account is counted."),
-        ("en", "This does not include moves between own accounts, investments and currency exchange."),
-        ("en", "Moves between your own accounts, investments and currency exchange are not included."),
+        (
+            "en",
+            "This does not include moves between own accounts, investments and currency exchange.",
+        ),
+        (
+            "en",
+            "Moves between your own accounts, investments and currency exchange are not included.",
+        ),
     ],
 )
 def test_what_it_leaves_out_can_be_said(lang, text):

@@ -1,4 +1,5 @@
 """Shared by the test files: where the synthetic export lives, and how to run the command line quietly."""
+
 import contextlib
 import hashlib
 import io

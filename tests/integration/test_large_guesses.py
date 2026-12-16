@@ -6,8 +6,6 @@ import os
 import re
 
 import pytest
-from tests.helpers.guesses import LAST, Guessed, row
-from tests.helpers.world import CUTS
 
 from cashflow.analyse import metrics, report
 from cashflow.decide import decisions as dec
@@ -16,6 +14,8 @@ from cashflow.ingest.ledger import build
 from cashflow.paths import under
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers.guesses import LAST, Guessed, row
+from tests.helpers.world import CUTS
 
 
 @pytest.fixture(scope="module")
@@ -115,8 +115,13 @@ def test_another_answer_wins_too(mine):
 
 def test_a_guess_is_no_flip_when_it_becomes_large(made):
     with open(os.path.join(under(made.root).output(7), "metrics.json"), encoding="utf-8") as f:
-        assert not [x for m in json.load(f)["flips"] for x in m["flips"] + m["changed_with_new_rows_on_key"]]
-    a = {"cut": "1", "rows": [{"row": "r", "key": "k", "label": "transport", "source": "m", "decision": 1}]}
+        assert not [
+            x for m in json.load(f)["flips"] for x in m["flips"] + m["changed_with_new_rows_on_key"]
+        ]
+    a = {
+        "cut": "1",
+        "rows": [{"row": "r", "key": "k", "label": "transport", "source": "m", "decision": 1}],
+    }
     b = {"cut": "2", "rows": [dict(a["rows"][0], label="not_confirmed", likely="transport")]}
     assert metrics.flips(a, b)["flips"] == []
 
@@ -135,7 +140,13 @@ def test_the_chat_says_what_is_likely_but_not_confirmed(made):
     from cashflow.chat import picture, questions
 
     v = made.view()
-    view = {"title": "x", "direction": "out", "group_by": "month", "measure": "sum", "labels": ["transport"]}
+    view = {
+        "title": "x",
+        "direction": "out",
+        "group_by": "month",
+        "measure": "sum",
+        "labels": ["transport"],
+    }
     plan = {"view": view, "facts": ["total"], "month": None, "ahead": 12}
     with texts.use("en"):
         known, _, lim, _, _, _ = questions.facts(v, plan, {})
@@ -161,5 +172,8 @@ def test_an_answer_about_open_rows_covers_the_guess_on_the_command_line(mine):
     c = mine.db()
     build(c, LAST)
     key = row(mine.view(), "car-0")["dkey"]
-    assert mine.main("--cut", LAST, "--correct", "reclassify", "--key", key, "--label", "transport")[0] == 0
+    assert (
+        mine.main("--cut", LAST, "--correct", "reclassify", "--key", key, "--label", "transport")[0]
+        == 0
+    )
     assert row(mine.view(), "car-1")["label"] == "transport"

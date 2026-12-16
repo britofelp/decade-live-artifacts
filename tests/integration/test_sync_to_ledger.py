@@ -1,11 +1,11 @@
 """Raw store, sync and ledger rules end to end over localhost HTTP. Synthetic fixtures only."""
+
 import hashlib
 import json
 import sqlite3
 from urllib.parse import urlencode
 
 import pytest
-from tests.helpers.builders import FIX
 
 from cashflow import cli as run
 from cashflow.analyse import analysis
@@ -13,6 +13,7 @@ from cashflow.decide import judgment as jd
 from cashflow.ingest.ledger import build
 from cashflow.ingest.ofb_mock.server import Transmitter, start
 from cashflow.ingest.sync import http_get, open_store, sync_cut
+from tests.helpers.builders import FIX
 
 C1, C2, C3 = "2026-01-31", "2026-02-28", "2026-03-31"
 
@@ -29,7 +30,9 @@ class Bank:
         return build(self.conn, c)
 
     def entry(self, key_suffix):
-        rows = self.conn.execute("SELECT key, status, role, counted, cents, month FROM ledger_entries").fetchall()
+        rows = self.conn.execute(
+            "SELECT key, status, role, counted, cents, month FROM ledger_entries"
+        ).fetchall()
         hit = [r for r in rows if r[0].endswith(key_suffix)]
         assert len(hit) == 1, key_suffix
         return dict(zip(("key", "status", "role", "counted", "cents", "month"), hit[0]))
@@ -57,10 +60,13 @@ def test_loan_and_exchange_rows_trace_to_the_response_that_lists_them(bank):
     fx = [r for r in rows.values() if r["kind"] == "fx_op"]
     assert loans and fx
     for r, endpoint, needle in [(x, "loans.payments", x["key"].split("|")[3]) for x in loans] + [
-            (x, "exchanges.detail", "operationDate") for x in fx]:
+        (x, "exchanges.detail", "operationDate") for x in fx
+    ]:
         assert r["raw_id"] is None
-        ep, cut, body = bank.conn.execute("SELECT endpoint, cut, body FROM raw_responses WHERE id=?",
-                                          (analysis.raw_id(bank.conn, r, C3),)).fetchone()
+        ep, cut, body = bank.conn.execute(
+            "SELECT endpoint, cut, body FROM raw_responses WHERE id=?",
+            (analysis.raw_id(bank.conn, r, C3),),
+        ).fetchone()
         assert ep == endpoint
         assert needle in bytes(body).decode()
         assert cut >= r["date"]
@@ -82,9 +88,12 @@ def test_append_only(bank):
 def test_body_byte_identical_to_served(bank):
     bank.cut(C2)
     for params, body, sha in bank.conn.execute(
-            "SELECT params, body, sha256 FROM raw_responses WHERE endpoint='accounts.transactions'"):
+        "SELECT params, body, sha256 FROM raw_responses WHERE endpoint='accounts.transactions'"
+    ):
         p = json.loads(params)
-        st, served, _ = http_get(bank.base + p["path"] + "?" + urlencode(sorted(p["query"].items())))
+        st, served, _ = http_get(
+            bank.base + p["path"] + "?" + urlencode(sorted(p["query"].items()))
+        )
         assert st == 200
         assert bytes(body) == served
         assert hashlib.sha256(served).hexdigest() == sha
@@ -93,8 +102,10 @@ def test_body_byte_identical_to_served(bank):
 def test_incremental_window_with_overlap(bank):
     bank.cut(C1)
     bank.cut(C2)
-    w = bank.conn.execute("SELECT cut, window_from, window_to FROM sync_log WHERE endpoint='accounts.transactions'"
-                          " ORDER BY id").fetchall()
+    w = bank.conn.execute(
+        "SELECT cut, window_from, window_to FROM sync_log WHERE endpoint='accounts.transactions'"
+        " ORDER BY id"
+    ).fetchall()
     assert w[0] == (C1, "2025-01-31", C1)  # first sync: 12 months back
     assert w[1] == (C2, "2026-01-27", C2)  # then from the cursor minus 4 days
 
@@ -106,9 +117,14 @@ def test_423_logged_and_stored(bank):
     for _ in range(8):
         http_get(bank.base + "/open-banking/accounts/v2/accounts/acc-synth-A/transactions")
     sync_cut(bank.conn, bank.base, C1)
-    st = bank.conn.execute("SELECT status FROM sync_log WHERE endpoint='accounts.transactions'").fetchone()[0]
+    st = bank.conn.execute(
+        "SELECT status FROM sync_log WHERE endpoint='accounts.transactions'"
+    ).fetchone()[0]
     assert st == "HTTP 423"
-    assert bank.conn.execute("SELECT COUNT(*) FROM raw_responses WHERE http_status=423").fetchone()[0] == 1
+    assert (
+        bank.conn.execute("SELECT COUNT(*) FROM raw_responses WHERE http_status=423").fetchone()[0]
+        == 1
+    )
 
 
 def test_card_union_cc_wins(bank):

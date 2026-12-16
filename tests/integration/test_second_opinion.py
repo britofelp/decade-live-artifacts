@@ -1,4 +1,5 @@
 """The product's figures against a second opinion: bank.py, which reads the exports by itself and shares no code with it."""
+
 import re
 import unicodedata
 
@@ -36,13 +37,17 @@ def test_a_purchase_sent_twice_counts_once(ledger, bank):
 
 def test_open_instalment_plans(app, user, bank):
     purchases, monthly, left = bank.open_plans()
-    said = next(x["title"] + " " + x["text"] for x in app.page(user, None)["insights"] if x["scope"] == "plans")
+    said = next(
+        x["title"] + " " + x["text"]
+        for x in app.page(user, None)["insights"]
+        if x["scope"] == "plans"
+    )
     assert re.search(r"\b%d compras? parceladas?" % purchases, said)
     assert {brl(monthly), brl(left)} <= set(re.findall(r"[\d.]+,\d\d", said))
 
 
 def brl(n):
-    return "{:,.2f}".format(n / 100).translate(str.maketrans(",.", ".,"))
+    return f"{n / 100:,.2f}".translate(str.maketrans(",.", ".,"))
 
 
 def payee(e):
@@ -59,8 +64,14 @@ def payee(e):
 def spending(app, user, bank):
     """(one-off rows, fixed rows, all spending rows) of the page as (day, cents), and the bank's rows by the same pair."""
     page = app.page(user, None)
-    shown = {s: [(r["date"], r["row_cents"]) for m in page["monthly"]["months"] for r in app.detail(user, None, s, m["m"])["rows"]]
-             for s in ("one", "fix", "out")}
+    shown = {
+        s: [
+            (r["date"], r["row_cents"])
+            for m in page["monthly"]["months"]
+            for r in app.detail(user, None, s, m["m"])["rows"]
+        ]
+        for s in ("one", "fix", "out")
+    }
     rows = {}
     for e in bank.entries:
         if e.way == "DEBITO":

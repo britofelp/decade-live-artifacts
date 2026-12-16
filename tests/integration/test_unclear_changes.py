@@ -1,16 +1,14 @@
 """A change that does not say which payment or what it should be. Invented rows, a scripted model."""
 
-from tests.helpers import conversation as tc
 import pytest
-from tests.helpers import question_page as tq
-from tests.helpers.world import CUTS
 
 from cashflow.chat import asking
 from cashflow.decide import judgment as jd
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers import conversation as tc
+from tests.helpers.world import CUTS
 
-talk, chat = tq.talk, tq.chat
 OUT = {"direction": "out"}
 REFUSE = {"op": "refuse", "reason": "x"}
 VAGUE = [
@@ -96,11 +94,17 @@ def test_the_choices_are_the_largest_payments_nobody_explained_one_of_each_payee
 
 
 def test_the_rows_of_the_answer_before_come_first(chat):
-    chat.claude.plan = {"op": "ask", "filter": dict(OUT, labels=["restaurants"]), "facts": ["total"]}
+    chat.claude.plan = {
+        "op": "ask",
+        "filter": dict(OUT, labels=["restaurants"]),
+        "facts": ["total"],
+    }
     assert chat.say("quanto gastei em restaurantes?")["status"] == "answer"
     m = chat.say("corrige esse pagamento")
     assert m["status"] == "which_one"
-    labels = {e["label"] for e in rows(chat).live if e["key"] in {x["tx"] for x in options(chat, m)}}
+    labels = {
+        e["label"] for e in rows(chat).live if e["key"] in {x["tx"] for x in options(chat, m)}
+    }
     assert labels == {"restaurants"}
 
 
@@ -210,7 +214,9 @@ def test_what_is_not_done_is_still_said_to_be_so(chat, text, why):
     assert m["status"] == "refused" and texts.TEXTS["pt"]["refuse." + why] in m["reason"].lower()
 
 
-@pytest.mark.parametrize("text", ["aquela transferencia é educação", "that transfer was for education"])
+@pytest.mark.parametrize(
+    "text", ["aquela transferencia é educação", "that transfer was for education"]
+)
 def test_saying_what_it_is_also_asks_which_one(chat, text):
     m = chat.say(text)
     assert m["status"] == "which_one" and m["about"] == "row"

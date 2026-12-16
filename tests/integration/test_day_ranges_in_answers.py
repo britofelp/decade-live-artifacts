@@ -2,12 +2,12 @@
 
 import json
 
-from tests.helpers import conversation as tc
 import pytest
-from tests.helpers.world import CUTS, acc, card
 
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers import conversation as tc
+from tests.helpers.world import CUTS, acc, card
 
 PT, EN = "soma a minha viagem, de 10 a 20 de abril", "add up my trip, April 10 to 20"
 ASK = {"op": "ask", "filter": {"direction": "out"}, "facts": ["total", "categories"]}
@@ -75,7 +75,10 @@ def test_a_question_adds_the_days_the_person_wrote(chat, text, reply):
         assert ud.brl_pt(cents) in m["text"]
         assert ud.day_long("2026-04-10") in m["text"] and ud.day_long("2026-04-20") in m["filter"]
         notes = " ".join(m["limits"])
-        assert ud.say("days.guessed", a=ud.day_long("2026-04-10"), b=ud.day_long("2026-04-20")) in m["limits"]
+        assert (
+            ud.say("days.guessed", a=ud.day_long("2026-04-10"), b=ud.day_long("2026-04-20"))
+            in m["limits"]
+        )
         assert ud.say("days.not_the_month") in notes
     assert sum(c for _, _, c in v.parts_of(m["scope"])) == cents
 
@@ -96,12 +99,19 @@ def test_a_view_of_days_is_fixed_and_late_rows_are_told(chat, text):
     p = next(c["params"] for c in v.cors if c["kind"] == "view")
     keys = set(v.view(p)["rows"])
     v.conn.execute("UPDATE ledger_entries SET first_seen='2099-01-31' WHERE key=?", (min(keys),))
-    assert any(texts.many("days.late", 1, month=ud.month_pt("2026-05")) in x for x in ud.notes(v, p, keys, CUTS[4]))
+    assert any(
+        texts.many("days.late", 1, month=ud.month_pt("2026-05")) in x
+        for x in ud.notes(v, p, keys, CUTS[4])
+    )
 
 
 @pytest.mark.parametrize(
     "text, key",
-    [("de 25 a 31 de abril", "impossible"), ("April 25 to 31", "impossible"), ("de 20 de abril a 10 de abril", "backwards")],
+    [
+        ("de 25 a 31 de abril", "impossible"),
+        ("April 25 to 31", "impossible"),
+        ("de 20 de abril a 10 de abril", "backwards"),
+    ],
 )
 def test_an_impossible_range_is_refused_before_any_call(chat, text, key):
     m = chat.say("quanto gastei " + text)
@@ -153,7 +163,10 @@ def test_a_follow_up_about_everything_drops_the_days(chat):
     chat.say(PT)
     chat.claude.plan = {"op": "ask", "filter": {"direction": "both"}, "facts": ["overview"]}
     m = chat.say("e como estão as finanças ali?")
-    assert "overview" in chat.claude.facts[-1]["facts"] and ud.day_long("2026-04-20") not in m["filter"]
+    assert (
+        "overview" in chat.claude.facts[-1]["facts"]
+        and ud.day_long("2026-04-20") not in m["filter"]
+    )
 
 
 @pytest.mark.parametrize("text", [PT, EN])
@@ -171,5 +184,10 @@ def test_the_text_says_both_days(chat):
     chat.claude.words = ["Em abril de 2026, o total foi R$ 961,50."]
     assert chat.say(PT)["by"] == "code"
     chat.app.clear(7)
-    chat.claude.words, chat.claude.facts = ["De 10 a 20 de abril de 2026, o total foi R$ 961,50, sem motivo informado."], []
-    assert chat.say(PT)["by"] == "model", chat.stored("SELECT error FROM llm_calls ORDER BY id DESC LIMIT 2")
+    chat.claude.words, chat.claude.facts = (
+        ["De 10 a 20 de abril de 2026, o total foi R$ 961,50, sem motivo informado."],
+        [],
+    )
+    assert chat.say(PT)["by"] == "model", chat.stored(
+        "SELECT error FROM llm_calls ORDER BY id DESC LIMIT 2"
+    )

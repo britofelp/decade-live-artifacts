@@ -6,9 +6,6 @@ import os
 import re
 
 import pytest
-from tests.helpers.guesses import BOSS, CAR, LAST, Guessed
-from tests.helpers.prose import Stub, cached, conn  # noqa: F401 - a fixture
-from tests.helpers.world import CUTS, acc
 
 from cashflow.analyse import report
 from cashflow.chat import wording
@@ -16,6 +13,9 @@ from cashflow.paths import under
 from cashflow.util import echoes
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers.guesses import BOSS, CAR, LAST, Guessed
+from tests.helpers.prose import Stub, cached
+from tests.helpers.world import CUTS, acc
 
 TENANT, PLAIN = "90000000000099", "91000000000091"
 
@@ -25,15 +25,44 @@ def export():
     for n, c in enumerate(CUTS):
         m = c[:7]
         tx += [
-            acc("pay-%d" % n, m + "-01", "Salario GRUNTCO LTDA", "30000.00" if n == 2 else "9000.00", "FOLHA_PAGAMENTO", "CREDITO", BOSS),
-            acc("rent-%d" % n, m + "-02", "Pix recebido FLATLY LTDA", "1200.00", direction="CREDITO", cp=TENANT),
-            acc("food-%d" % n, m + "-06", "Pix enviado ZORBLAT PAGAMENTOS LTDA", "5000.00", cp="11222333000144"),
-            acc("fee-%d" % n, m + "-07", "Tarifa pacote de servicos", "40.00", "TARIFA_SERVICOS_AVULSOS"),
+            acc(
+                "pay-%d" % n,
+                m + "-01",
+                "Salario GRUNTCO LTDA",
+                "30000.00" if n == 2 else "9000.00",
+                "FOLHA_PAGAMENTO",
+                "CREDITO",
+                BOSS,
+            ),
+            acc(
+                "rent-%d" % n,
+                m + "-02",
+                "Pix recebido FLATLY LTDA",
+                "1200.00",
+                direction="CREDITO",
+                cp=TENANT,
+            ),
+            acc(
+                "food-%d" % n,
+                m + "-06",
+                "Pix enviado ZORBLAT PAGAMENTOS LTDA",
+                "5000.00",
+                cp="11222333000144",
+            ),
+            acc(
+                "fee-%d" % n,
+                m + "-07",
+                "Tarifa pacote de servicos",
+                "40.00",
+                "TARIFA_SERVICOS_AVULSOS",
+            ),
         ]
     tx += [
         acc("car-0", "2026-01-12", "Pix enviado VROOMEX LTDA", "4000.00", cp=CAR),
         acc("back-0", "2026-02-12", "Pix enviado GRUNTCO LTDA", "6000.00", cp=BOSS),
-        acc("end", "2026-05-31", "Pix enviado ZORBLAT PAGAMENTOS LTDA", "1.00", cp="11222333000144"),
+        acc(
+            "end", "2026-05-31", "Pix enviado ZORBLAT PAGAMENTOS LTDA", "1.00", cp="11222333000144"
+        ),
     ]
     return tx
 
@@ -49,7 +78,9 @@ def made(tmp_path_factory):
     assert w.main("--all-cuts")[0] == 0
     with contextlib.closing(w.db()) as c:
         r, s = report.compute(c, "U7", 7, LAST, os.path.join(under(w.root).output(7)))
-        w.md, w.page = report.render(r, s, {k: (x[2], "code", None) for k, x in s.items()}, "U7", LAST)
+        w.md, w.page = report.render(
+            r, s, {k: (x[2], "code", None) for k, x in s.items()}, "U7", LAST
+        )
         w.found, w.asked = r.found, r.asked
     yield w
     w.close()
@@ -118,7 +149,7 @@ LEAK = ["a net of R$-388319.65 (written as -388319.65).", "It was 5.00 (copied e
 
 
 @pytest.mark.parametrize("text", LEAK)
-def test_an_echo_of_the_instructions_is_rejected_everywhere(text, conn):  # noqa: F811
+def test_an_echo_of_the_instructions_is_rejected_everywhere(text, conn):
     assert echoes(text)
     with texts.use("en"):
         assert "instructions" in wording.rejected(text, {}, [])
@@ -127,7 +158,7 @@ def test_an_echo_of_the_instructions_is_rejected_everywhere(text, conn):  # noqa
     assert (got, source) == ("fallback", "template (check failed twice)")
 
 
-def test_a_stored_paragraph_with_an_echo_is_asked_again_and_a_good_one_is_kept(conn, monkeypatch):  # noqa: F811
+def test_a_stored_paragraph_with_an_echo_is_asked_again_and_a_good_one_is_kept(conn, monkeypatch):
     facts = {"rows_labelled_unknown": 5}
     with monkeypatch.context() as m:
         m.setattr(report, "SYSTEM", report.SYSTEM_BEFORE)
@@ -136,5 +167,8 @@ def test_a_stored_paragraph_with_an_echo_is_asked_again_and_a_good_one_is_kept(c
         report.prose(conn, Stub(["There are 7."]), "V", "haiku", {"rows_labelled_unknown": 7}, "f")
     assert cached(conn) == 2
     assert report.prose(conn, Stub(["There are 5."]), "U", "haiku", facts, "f")[0] == "There are 5."
-    assert report.prose(conn, Stub([]), "V", "haiku", {"rows_labelled_unknown": 7}, "f")[0] == "There are 7."
+    assert (
+        report.prose(conn, Stub([]), "V", "haiku", {"rows_labelled_unknown": 7}, "f")[0]
+        == "There are 7."
+    )
     assert cached(conn) == 3

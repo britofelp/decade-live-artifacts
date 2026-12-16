@@ -1,4 +1,5 @@
 """The five engines, the sandbox and the results file. Synthetic rows, scripted model, no real call."""
+
 import io
 import json
 import os
@@ -6,7 +7,6 @@ import re
 from contextlib import redirect_stdout
 
 import pytest
-from tests.helpers.world import CPF, MEI, PERSON, REPLIES
 
 from cashflow import llm
 from cashflow.decide import judgment as jd
@@ -14,15 +14,18 @@ from cashflow.decide import privacy as pv
 from cashflow.engines import compare as en
 from cashflow.engines import sandbox
 from cashflow.paths import under
+from tests.helpers.world import CPF, MEI, PERSON, REPLIES
 
 CUTS = ("2026-01-31", "2026-02-28", "2026-03-31")
-REQS = [{"id": "1", "kind": "relabel", "label": "housing", "text": "pedido um"},
-        {"id": "2", "kind": "spread", "months": 12, "text": "pedido dois"},
-        {"id": "3", "kind": "view", "text": "pedido tres"},
-        {"id": "4", "kind": "date_group", "text": "pedido quatro"},
-        {"id": "5", "kind": "metric", "text": "pedido cinco"}]
+REQS = [
+    {"id": "1", "kind": "relabel", "label": "housing", "text": "pedido um"},
+    {"id": "2", "kind": "spread", "months": 12, "text": "pedido dois"},
+    {"id": "3", "kind": "view", "text": "pedido tres"},
+    {"id": "4", "kind": "date_group", "text": "pedido quatro"},
+    {"id": "5", "kind": "metric", "text": "pedido cinco"},
+]
 
-CODE = '''
+CODE = """
 def analyse(rows):
     labels, months = {}, {}
     for r in rows:
@@ -35,7 +38,7 @@ def analyse(rows):
     return {"labels": labels, "months": months, "month_totals": tot, "insights": [f"{len(rows)} linhas"], "tables": {},
             "totals": {"inflow": whole["in"], "outflow": whole["out"], "inflow_without_internal_moves": whole["in"],
                        "outflow_without_internal_moves": whole["out"]}}
-'''
+"""
 
 
 class Scripted(llm.Client):
@@ -43,11 +46,23 @@ class Scripted(llm.Client):
 
     def __init__(self, label="unknown", wrong=0.0, code=CODE, raw=()):
         llm.Client.__init__(self)
-        self.label, self.wrong, self.code, self.raw, self.prompts = label, wrong, code, list(raw), []
+        self.label, self.wrong, self.code, self.raw, self.prompts = (
+            label,
+            wrong,
+            code,
+            list(raw),
+            [],
+        )
 
     def _send(self, model, system, prompt):
         self.prompts.append(prompt)
-        ok = {"ok": True, "model_id": "fake-" + model, "tokens_in": 10, "tokens_out": 5, "cost_usd": 0.01}
+        ok = {
+            "ok": True,
+            "model_id": "fake-" + model,
+            "tokens_in": 10,
+            "tokens_out": 5,
+            "cost_usd": 0.01,
+        }
         if self.raw:
             return dict(ok, text=self.raw.pop(0))
         if system == en.AI_CODE:
@@ -61,14 +76,33 @@ class Scripted(llm.Client):
                 labels[ref] = self.label
             elif re.match(r"^\d{4}-\d{2}: ", line):
                 by = months.setdefault(line[:7], {"in": {}, "out": {}})[way]
-                by[self.label] = round(by.get(self.label, 0) + sum(float(x.split()[1]) for x in line[9:].split(", ")), 2)
+                by[self.label] = round(
+                    by.get(self.label, 0) + sum(float(x.split()[1]) for x in line[9:].split(", ")),
+                    2,
+                )
         tot = {m: {d: sum(v[d].values()) for d in ("in", "out")} for m, v in months.items()}
         months[min(months)]["out"][self.label] += self.wrong
         whole = {d: round(sum(v[d] for v in tot.values()), 2) for d in ("in", "out")}
-        return dict(ok, text="conta\n" + json.dumps({
-            "labels": labels, "months": months, "month_totals": tot, "insights": ["uma frase"], "tables": {}, "not_done": [],
-            "totals": {"inflow": whole["in"], "outflow": whole["out"], "inflow_without_internal_moves": whole["in"],
-                       "outflow_without_internal_moves": whole["out"]}}))
+        return dict(
+            ok,
+            text="conta\n"
+            + json.dumps(
+                {
+                    "labels": labels,
+                    "months": months,
+                    "month_totals": tot,
+                    "insights": ["uma frase"],
+                    "tables": {},
+                    "not_done": [],
+                    "totals": {
+                        "inflow": whole["in"],
+                        "outflow": whole["out"],
+                        "inflow_without_internal_moves": whole["in"],
+                        "outflow_without_internal_moves": whole["out"],
+                    },
+                }
+            ),
+        )
 
 
 class Lab:
@@ -116,7 +150,11 @@ def test_regenerate_sends_every_row_masked_and_replays_without_a_call(lab):
 def test_a_wrong_sum_is_measured_and_never_repaired(lab):
     e, _, _, _ = en.measure(lab.ctx(Scripted(wrong=7.5)), "regenerate", CUTS[0])
     g = e["ledger"]["category_months_against_own_labels"]
-    assert (g["totals_differing"], g["sum_of_differences"], g["largest_difference"]) == (1, "7.50", "7.50")
+    assert (g["totals_differing"], g["sum_of_differences"], g["largest_difference"]) == (
+        1,
+        "7.50",
+        "7.50",
+    )
     assert e["ledger"]["month_totals"]["totals_differing"] == 0
 
 
@@ -140,7 +178,11 @@ def test_drift_between_two_runs_and_in_settled_months(lab):
     _, r0, _ = c.at(CUTS[0])
     _, r1, _ = c.at(CUTS[1])
     s = en.settled(a, later, r0, r1, CUTS[0])
-    assert (s["closed_months"], s["closed_months_changed"], s["late_or_changed_ledger_rows"]) == (1, 1, 0)
+    assert (s["closed_months"], s["closed_months_changed"], s["late_or_changed_ledger_rows"]) == (
+        1,
+        1,
+        0,
+    )
     ours = [c.run("ours", k)[0] for k in CUTS[:2]]
     s = en.settled(ours[0], ours[1], r0, r1, CUTS[0])
     assert (s["closed_months_changed"], s["labels"]["rows_differing"]) == (0, 0)
@@ -168,10 +210,25 @@ def test_refused_code_is_asked_again_once_with_the_reason(lab):
 def test_resolve_once_has_our_labels_and_reports_what_does_not_fit(lab, monkeypatch):
     c = lab.ctx()
     assert c.run("resolve_once", CUTS[0])[0]["labels"] == c.run("ours", CUTS[0])[0]["labels"]
-    ops = ({"1": ("reclassify", {"key": c._req[0]["key"], "label": "housing"}),
+    ops = (
+        {
+            "1": ("reclassify", {"key": c._req[0]["key"], "label": "housing"}),
             "2": ("spread", {"tx": [c._req[1]["tx"]], "months": 12}),
-            "3": ("view", {"title": "t", "direction": "out", "max_cents": 2000, "group_by": "month", "measure": "sum"}),
-            "4": "não cabe", "5": "não cabe"}, [])
+            "3": (
+                "view",
+                {
+                    "title": "t",
+                    "direction": "out",
+                    "max_cents": 2000,
+                    "group_by": "month",
+                    "measure": "sum",
+                },
+            ),
+            "4": "não cabe",
+            "5": "não cabe",
+        },
+        [],
+    )
     monkeypatch.setattr(en, "typed", lambda *a, **kw: ops)
     monkeypatch.setattr(en, "FIRST", CUTS[0])
     for cut in CUTS:
@@ -188,7 +245,10 @@ def test_rules_only_uses_no_model_decision_and_leaves_more_unknown(lab):
     c = lab.ctx()
     _, rows, _ = c.at(CUTS[2])
     r, o = (c.run(e, CUTS[2])[0] for e in ("rules_only", "ours"))
-    assert en.share_of(rows, r["labels"], "unknown")["rows"] > en.share_of(rows, o["labels"], "unknown")["rows"]
+    assert (
+        en.share_of(rows, r["labels"], "unknown")["rows"]
+        > en.share_of(rows, o["labels"], "unknown")["rows"]
+    )
     res, calls = c.run("rules_only", CUTS[2], "corrected")
     assert (calls, sorted(res["not_supported"])) == ([], ["1", "2", "3", "4", "5"])
     got = en.corrected(c, "rules_only", CUTS[2], r)["requests"]
@@ -232,7 +292,11 @@ def test_a_savings_rate_is_checked_against_the_rows(lab, shift, want):
     _, rows, _ = c.at(CUTS[0])
     extra = dict(rows[0], key="pay", direction="in", cents=1000000, dkey="pay")
     more, lab_of = rows + [extra], dict(res["labels"], pay="salary")
-    spent = sum(e["cents"] for e in rows if e["direction"] == "out" and lab_of[e["key"]] not in jd.INTERNAL + ("taxes_fees",))
+    spent = sum(
+        e["cents"]
+        for e in rows
+        if e["direction"] == "out" and lab_of[e["key"]] not in jd.INTERNAL + ("taxes_fees",)
+    )
     rate = int(round(10000.0 * (1000000 - spent) / 1000000))
     r = dict(res, labels=lab_of, tables={"5": {"total": {"taxa": rate + shift}}})
     assert en.outcome(c._req[4], r, more, CUTS[0], c._req[3:], res)["outcome"] == want
@@ -242,8 +306,13 @@ def test_work_done_counts_even_if_the_model_lists_it_as_not_done(lab):
     c = lab.ctx()
     res, _ = c.run("ours", CUTS[0])
     _, rows, _ = c.at(CUTS[0])
-    labels = {e["key"]: "housing" if e["dkey"] == c._req[0]["key"] else res["labels"][e["key"]] for e in rows}
-    done = dict(res, labels=labels, cells=en.split("2026-01", labels, rows), not_done=["1: aplicado"])
+    labels = {
+        e["key"]: "housing" if e["dkey"] == c._req[0]["key"] else res["labels"][e["key"]]
+        for e in rows
+    }
+    done = dict(
+        res, labels=labels, cells=en.split("2026-01", labels, rows), not_done=["1: aplicado"]
+    )
     assert en.outcome(c._req[0], done, rows, CUTS[0], c._req, res)["outcome"] == "absorbed"
     same = dict(res, not_done=["1: aplicado"])
     assert en.outcome(c._req[0], same, rows, CUTS[0], c._req, res)["outcome"] == "refused"
@@ -303,11 +372,25 @@ def test_the_store_is_never_written(lab):
 
 def test_cli_replays_by_default_and_says_what_is_missing(lab):
     out = io.StringIO()
-    base = ["--user", "7", "--store", lab.store, "--out", lab.out, "--export-dir", lab.dir, "--first", CUTS[0]]
+    base = [
+        "--user",
+        "7",
+        "--store",
+        lab.store,
+        "--out",
+        lab.out,
+        "--export-dir",
+        lab.dir,
+        "--first",
+        CUTS[0],
+    ]
     with redirect_stdout(out):
         assert en.main(base + ["--engine", "regenerate", "--cut", CUTS[0]]) == 1
         assert en.main(base + ["--engine", "ours", "--cut", CUTS[0]]) == 0
-        assert en.main(base + ["--engine", "ours", "--cut", CUTS[0], "--model", "fake:" + REPLIES]) == 0
+        assert (
+            en.main(base + ["--engine", "ours", "--cut", CUTS[0], "--model", "fake:" + REPLIES])
+            == 0
+        )
     assert "not run: no stored reply" in out.getvalue()
 
 
@@ -317,7 +400,10 @@ def test_entries_survive_the_file_and_gaps_say_why(lab, tmp_path):
     assert miss["status"] == "not run"
     assert miss["reason"]
     path = tmp_path / "r.json"
-    en.save({"about": {}, "engines": {"regenerate": {"U1": {en.CUTS[0]: e, en.CUTS[1]: miss}}}}, str(path))
+    en.save(
+        {"about": {}, "engines": {"regenerate": {"U1": {en.CUTS[0]: e, en.CUTS[1]: miss}}}},
+        str(path),
+    )
     got = en.load(str(path))["engines"]
     assert got["regenerate"]["U1"][en.CUTS[0]]["shown"]["categories"] == e["shown"]["categories"]
     assert got["ours"]["U3"][en.CUTS[2]]["status"] == "not run"
@@ -332,9 +418,21 @@ def refused(body, head=""):
         sandbox.run("%s\ndef analyse(rows):\n    %s\n" % (head, body), [])
 
 
-@pytest.mark.parametrize("call", [
-    "open('/etc/passwd')", "eval('1')", "exec('1')", "getattr(rows, 'append')", "type(rows)", "vars()", "globals()",
-    "compile('1', '', 'eval')", "input()", "breakpoint()"])
+@pytest.mark.parametrize(
+    "call",
+    [
+        "open('/etc/passwd')",
+        "eval('1')",
+        "exec('1')",
+        "getattr(rows, 'append')",
+        "type(rows)",
+        "vars()",
+        "globals()",
+        "compile('1', '', 'eval')",
+        "input()",
+        "breakpoint()",
+    ],
+)
 def test_missing_builtins_fail_at_run_time(call):
     got, why = sandbox.run("def analyse(rows):\n    return %s\n" % call, [])
     assert got is None
@@ -342,16 +440,27 @@ def test_missing_builtins_fail_at_run_time(call):
 
 
 def test_module_copies_hold_only_the_listed_names():
-    got, why = sandbox.run("import re, datetime\ndef analyse(rows):\n    return [bool(re.search('a', 'ba')), "
-                           "datetime.date.fromisoformat('2026-01-03').weekday()]\n", [])
+    got, why = sandbox.run(
+        "import re, datetime\ndef analyse(rows):\n    return [bool(re.search('a', 'ba')), "
+        "datetime.date.fromisoformat('2026-01-03').weekday()]\n",
+        [],
+    )
     assert (got, why) == ([True, 5], None)
     refused("return datetime.date.today()", "import datetime")
 
 
-@pytest.mark.parametrize("body, limit, want", [
-    ("while True:\n        pass", {"seconds": 1}, "time limit|killed"),
-    ("x = []\n    while True:\n        x.append('a' * 1000000 + str(len(x)))", {"memory_mb": 200}, "memory|killed"),
-], ids=["time", "memory"])
+@pytest.mark.parametrize(
+    "body, limit, want",
+    [
+        ("while True:\n        pass", {"seconds": 1}, "time limit|killed"),
+        (
+            "x = []\n    while True:\n        x.append('a' * 1000000 + str(len(x)))",
+            {"memory_mb": 200},
+            "memory|killed",
+        ),
+    ],
+    ids=["time", "memory"],
+)
 def test_limits(body, limit, want):
     got, why = sandbox.run("def analyse(rows):\n    %s\n" % body, [], **limit)
     assert got is None

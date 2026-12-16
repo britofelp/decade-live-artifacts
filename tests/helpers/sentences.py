@@ -5,9 +5,8 @@ from __future__ import annotations
 import glob
 import os
 
-from tests.helpers.builders import ROOT
-
 from cashflow.web import texts
+from tests.helpers.builders import ROOT
 
 CODE = os.path.join(ROOT, "cashflow")
 

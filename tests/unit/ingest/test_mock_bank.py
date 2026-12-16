@@ -1,11 +1,11 @@
 """Mock transmitter: visibility by cut, pagination, monthly caps. Synthetic fixtures only."""
+
 import json
 import os
 import shutil
 
-from tests.helpers.builders import FIX
-
 from cashflow.ingest.ofb_mock.server import ACC, CARD, EX, Transmitter
+from tests.helpers.builders import FIX
 
 A, K = "acc-synth-A", "card-synth-A"
 
@@ -52,7 +52,12 @@ def test_transactions_current_last_7_days():
 def test_card_future_rows_served_from_transaction_date():
     t = Transmitter(FIX, "2026-01-31")
     _, env, _, _ = get(t, CARD + "/%s/transactions?page-size=1000" % K)
-    assert ids(env) == ["c-01", "c-02", "c-03", "c-04"]  # c-04 billPostDate 2026-02-15, flagged by itself
+    assert ids(env) == [
+        "c-01",
+        "c-02",
+        "c-03",
+        "c-04",
+    ]  # c-04 billPostDate 2026-02-15, flagged by itself
     t = Transmitter(FIX, "2026-03-31")
     _, env, _, _ = get(t, CARD + "/%s/transactions?page-size=1000" % K)
     assert "c-06" in ids(env)  # 0001-01-01 placeholder, visible from its transaction date
@@ -142,7 +147,9 @@ def test_full_history_cap_8_then_423():
 
 def test_short_window_and_other_classes():
     t = Transmitter(FIX, "2026-03-31")
-    _, _, h, _ = get(t, ACC + "/%s/transactions?fromBookingDate=2026-03-25&toBookingDate=2026-03-31" % A)
+    _, _, h, _ = get(
+        t, ACC + "/%s/transactions?fromBookingDate=2026-03-25&toBookingDate=2026-03-31" % A
+    )
     assert h["X-Mock-Call-Cap"] == "240"
     _, _, h, _ = get(t, ACC + "/%s/transactions-current" % A)
     assert h["X-Mock-Call-Cap"] == "240"
@@ -163,13 +170,19 @@ def test_cap_is_per_month_and_resource_and_errors_do_not_count():
     assert get(t, p)[0] == 200
 
 
-CUSTOMER_PATHS = ("/open-banking/customers/v2/personal/identifications", "/customer_data", "/__mock/window")
+CUSTOMER_PATHS = (
+    "/open-banking/customers/v2/personal/identifications",
+    "/customer_data",
+    "/__mock/window",
+)
 
 
 def test_mock_server_never_opens_customer_data(tmp_path, monkeypatch):
     for name in os.listdir(FIX):
         shutil.copy(os.path.join(FIX, name), str(tmp_path))
-    (tmp_path / "customer_data.json").write_text('{"marker": "SYNTH-CUSTOMER-SENTINEL"}', encoding="utf-8")
+    (tmp_path / "customer_data.json").write_text(
+        '{"marker": "SYNTH-CUSTOMER-SENTINEL"}', encoding="utf-8"
+    )
     real_open = open
     opened = []
 

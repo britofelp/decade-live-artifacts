@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
-
-import pytest
-
 from cashflow.analyse import report
 
 
@@ -26,13 +22,6 @@ class Stub:
             "tokens_out": 1,
             "cost_usd": 0.0,
         }
-
-
-@pytest.fixture
-def conn():
-    conn = sqlite3.connect(":memory:")
-    yield conn
-    conn.close()
 
 
 def cached(conn):

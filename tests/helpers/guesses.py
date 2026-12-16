@@ -5,9 +5,8 @@ from __future__ import annotations
 import json
 import os
 
-from tests.helpers.world import CUTS, World, acc, card
-
 from cashflow.web import ui_data as ud
+from tests.helpers.world import CUTS, World, acc, card
 
 CAR, BOSS, SMALL, BROKER = "10000000000011", "20000000000022", "30000000000033", "40000000000044"
 LAST = CUTS[4]

@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 
 import pytest
-from tests.helpers.world import acc
 
 from cashflow.decide import privacy as pv
 from cashflow.paths import under
 from cashflow.web import server as ui
 from cashflow.web import ui_data as ud
+from tests.helpers.world import acc
 
 OLD, NEW = "ZARPOLIN ATELIE MENSALIDADE", "ATELIE ZARP PLANO 0042"
 CUTS = ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31"]

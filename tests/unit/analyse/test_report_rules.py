@@ -5,9 +5,6 @@ from __future__ import annotations
 import json
 
 import pytest
-from tests.helpers.prose import (
-    conn,  # noqa: F401 - fixtures
-)
 
 from cashflow.analyse import report
 from cashflow.util import echoes

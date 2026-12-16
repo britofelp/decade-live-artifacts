@@ -1,11 +1,16 @@
 """The way through the product: open, ask, correct, confirm, change month, reload, in both languages."""
+
 import json
 import re
 
 from tests.helpers.person import ref
 
 NOT_TEXT = re.compile(r"undefined|NaN|\[object|\{\w+\}")
-QUESTION = {"op": "ask", "filter": {"direction": "out", "labels": ["shopping"]}, "facts": ["total", "by_month"]}
+QUESTION = {
+    "op": "ask",
+    "filter": {"direction": "out", "labels": ["shopping"]},
+    "facts": ["total", "by_month"],
+}
 
 
 def rent(request):
@@ -17,13 +22,19 @@ def month(page):
 
 
 def choose(page, value):
-    page.js("(s => { s.value = %r; s.dispatchEvent(new Event('change', {bubbles: true})); })(document.getElementById('month'))" % value)
+    page.js(
+        "(s => { s.value = %r; s.dispatchEvent(new Event('change', {bubbles: true})); })(document.getElementById('month'))"
+        % value
+    )
     page.wait("S.m === %r && document.getElementById('month').value === %r" % (value, value))
 
 
 def language(page, code):
     page.wait("!!document.querySelector('[data-lang] button[value=%s]')" % code)
-    page.js("[...document.querySelectorAll('[data-lang] button[value=%s]')].find(b => b.offsetParent).click()" % code)
+    page.js(
+        "[...document.querySelectorAll('[data-lang] button[value=%s]')].find(b => b.offsetParent).click()"
+        % code
+    )
     page.wait("document.documentElement.lang.startsWith(%r)" % code)
 
 
@@ -104,17 +115,33 @@ def test_the_pages_read_well_in_both_languages_and_on_a_phone(page, real_site):
     """The three real users, with the model off, and the other two pages."""
     for width in (1280, 390):
         page.width(width)
-        for path, where in (("/", "#log"), ("/explore", "main"), ("/app?u=1", "#fluxo"), ("/app?u=2", "#fluxo"), ("/app?u=3", "#fluxo")):
+        for path, where in (
+            ("/", "#log"),
+            ("/explore", "main"),
+            ("/app?u=1", "#fluxo"),
+            ("/app?u=2", "#fluxo"),
+            ("/app?u=3", "#fluxo"),
+        ):
             page.open(real_site + path)
             page.wait("(document.querySelector(%r)?.innerText || '').length > 40" % where)
-            said = {}
+            said, part = {}, ""
             for code in ("en", "pt"):  # English is the language of a first visit
                 if code == "pt":
                     language(page, code)
-                    page.wait("document.querySelector(%r).innerText !== %s" % (where, json.dumps(part)))
+                    page.wait(
+                        "document.querySelector(%r).innerText !== %s" % (where, json.dumps(part))
+                    )
                 part, said[code] = page.text(where), page.text()
-                assert not NOT_TEXT.search(said[code]), (path, code, NOT_TEXT.search(said[code]).group())
-                assert page.js("document.documentElement.scrollWidth <= innerWidth"), (path, code, width)
+                assert not NOT_TEXT.search(said[code]), (
+                    path,
+                    code,
+                    NOT_TEXT.search(said[code]).group(),
+                )
+                assert page.js("document.documentElement.scrollWidth <= innerWidth"), (
+                    path,
+                    code,
+                    width,
+                )
             page.js("localStorage.clear()")
 
 

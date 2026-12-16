@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import pytest
-from tests.helpers.conversation import chat  # noqa: F401
-from tests.helpers.question_page import cents, chat, known, talk, the_plan  # noqa: F401 - fixtures
 
 from cashflow.chat import wording
 from cashflow.web import texts

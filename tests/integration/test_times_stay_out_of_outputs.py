@@ -10,11 +10,10 @@ import os
 import sqlite3
 from unittest import mock
 
-from tests.helpers.builders import FIX
-
 from cashflow import cli as run
 from cashflow import telemetry
 from cashflow.paths import under
+from tests.helpers.builders import FIX
 
 FIXTURES = FIX
 REPLIES = os.path.join(FIXTURES, "model_replies.json")

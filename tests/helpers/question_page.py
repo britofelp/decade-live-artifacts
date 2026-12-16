@@ -3,15 +3,12 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from unittest import mock
-
-from tests.helpers import chat_questions as cq
-from tests.helpers import conversation as tc
-import pytest
-from tests.helpers.world import CPF, CUTS, PERSON, acc, card
 
 from cashflow.chat import intent, wording
 from cashflow.web import texts
+from tests.helpers import chat_questions as cq
+from tests.helpers import conversation as tc
+from tests.helpers.world import CPF, CUTS, PERSON, acc, card
 
 BASE = tc.export
 
@@ -31,24 +28,6 @@ def export():
         acc("roof", "2026-03-18", "Pix enviado TELHADOX LTDA", "4000.00", cp="66777888000199")
     )
     return tx, cards
-
-
-@pytest.fixture(scope="module")
-def talk():
-    """The page's app over the synthetic export, with a fake model for both calls."""
-    with mock.patch.object(tc, "export", export):
-        c = tc.Chat()
-        c.setUp()
-    yield c
-    c.tearDown()
-
-
-@pytest.fixture
-def chat(talk):
-    talk.app.clear(7)
-    talk.claude.__init__()
-    talk.claude.words = ["Os números estão abaixo."]
-    return talk
 
 
 def the_plan(item, **more):

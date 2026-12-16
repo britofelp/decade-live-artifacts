@@ -4,11 +4,11 @@ import json
 import os
 
 import pytest
-from tests.helpers.builders import files
-from tests.helpers.world import CUTS
 
 from cashflow import rebuild
 from cashflow.paths import under
+from tests.helpers.builders import files
+from tests.helpers.world import CUTS
 
 OK = "The table below gives the figures for this section."
 BAD = "Net was R$987654.32."  # not one of the facts: the number check refuses it

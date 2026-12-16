@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from tests.helpers import chat_questions as cq
 import pytest
-from tests.helpers.question_page import PAIRS
 
 from cashflow.chat import wording
 from cashflow.web import texts
+from tests.helpers import chat_questions as cq
+from tests.helpers.question_page import PAIRS
 
 
 def test_the_set_has_every_question_in_both_languages():

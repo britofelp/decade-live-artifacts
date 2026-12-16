@@ -2,6 +2,7 @@
 
 No driver and no package to install. Chrome is looked for in the usual places, or at $CHROME.
 """
+
 import json
 import os
 import select
@@ -9,7 +10,13 @@ import shutil
 import subprocess
 import time
 
-PLACES = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
+PLACES = (
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "google-chrome",
+    "google-chrome-stable",
+    "chromium",
+    "chromium-browser",
+)
 WAIT = 20  # seconds for anything the page has to do
 
 
@@ -25,17 +32,41 @@ class Page:
     def __init__(self, chrome, profile):
         to_chrome, self._out = os.pipe()
         self._in, from_chrome = os.pipe()
-        flags = ["--headless=new", "--remote-debugging-pipe", "--user-data-dir=" + str(profile), "--no-first-run", "--disable-gpu", "--lang=en"]
+        flags = [
+            "--headless=new",
+            "--remote-debugging-pipe",
+            "--user-data-dir=" + str(profile),
+            "--no-first-run",
+            "--disable-gpu",
+            "--lang=en",
+        ]
         if os.environ.get("CI"):
-            flags.append("--no-sandbox")  # the runner is thrown away, and only this repository's own pages are opened
+            flags.append(
+                "--no-sandbox"
+            )  # the runner is thrown away, and only this repository's own pages are opened
         # Chrome reads file 3 and writes file 4: the shell puts the pipes there, then becomes Chrome
-        self.process = subprocess.Popen(["/bin/bash", "-c", 'exec "$@" 3<&%d 4>&%d' % (to_chrome, from_chrome), "chrome", chrome, *flags, "about:blank"],
-                                        pass_fds=(to_chrome, from_chrome), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.process = subprocess.Popen(  # noqa: S603 - fixed arguments
+            [
+                "/bin/bash",
+                "-c",
+                'exec "$@" 3<&%d 4>&%d' % (to_chrome, from_chrome),
+                "chrome",
+                chrome,
+                *flags,
+                "about:blank",
+            ],
+            pass_fds=(to_chrome, from_chrome),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         os.close(to_chrome)
         os.close(from_chrome)
         self._id, self._buffer, self._session, self.errors = 0, b"", None, []
         tab = next(t for t in self._send("Target.getTargets")["targetInfos"] if t["type"] == "page")
-        self._session = self._send("Target.attachToTarget", targetId=tab["targetId"], flatten=True)["sessionId"]
+        self._session = self._send("Target.attachToTarget", targetId=tab["targetId"], flatten=True)[
+            "sessionId"
+        ]
         self._send("Runtime.enable")
         self._send("Page.enable")
 
@@ -69,9 +100,13 @@ class Page:
 
     def js(self, expression):
         """The value of a JavaScript expression in the page."""
-        r = self._send("Runtime.evaluate", expression=expression, awaitPromise=True, returnByValue=True)
+        r = self._send(
+            "Runtime.evaluate", expression=expression, awaitPromise=True, returnByValue=True
+        )
         if "exceptionDetails" in r:
-            raise RuntimeError(r["exceptionDetails"].get("exception", {}).get("description", "error in the page"))
+            raise RuntimeError(
+                r["exceptionDetails"].get("exception", {}).get("description", "error in the page")
+            )
         return r["result"].get("value")
 
     def wait(self, condition):
@@ -86,30 +121,56 @@ class Page:
                 if last:
                     return last
             time.sleep(0.05)
-        raise AssertionError("still not true after %d s: %s (last: %r); the page says: %s" % (WAIT, condition, last, self.text()[-600:]))
+        raise AssertionError(
+            "still not true after %d s: %s (last: %r); the page says: %s"
+            % (WAIT, condition, last, self.text()[-600:])
+        )
 
     def open(self, url):
         self._send("Page.navigate", url=url)
-        self.wait("location.href.startsWith(%s) && document.readyState === 'complete'" % json.dumps(url))
+        self.wait(
+            "location.href.startsWith(%s) && document.readyState === 'complete'" % json.dumps(url)
+        )
 
     def width(self, pixels):
-        self._send("Emulation.setDeviceMetricsOverride", width=pixels, height=900, deviceScaleFactor=1, mobile=pixels < 600)
+        self._send(
+            "Emulation.setDeviceMetricsOverride",
+            width=pixels,
+            height=900,
+            deviceScaleFactor=1,
+            mobile=pixels < 600,
+        )
 
     def text(self, where="body"):
         """What a person can read there."""
         return self.js("document.querySelector(%s)?.innerText || ''" % json.dumps(where))
 
     def wait_text(self, words, where="body"):
-        self.wait("(document.querySelector(%s)?.innerText || '').includes(%s)" % (json.dumps(where), json.dumps(words)))
+        self.wait(
+            "(document.querySelector(%s)?.innerText || '').includes(%s)"
+            % (json.dumps(where), json.dumps(words))
+        )
 
     def click(self, words, where="body"):
         """Click the last button or link that shows these words, as a person would: it has to be visible and enabled."""
-        found = ("[...document.querySelectorAll(%s)].flatMap(x => [...x.querySelectorAll('button, a, summary')])"
-                 ".filter(b => b.innerText.trim().startsWith(%s) && b.offsetParent && !b.disabled).pop()") % (json.dumps(where), json.dumps(words))
+        found = (
+            "[...document.querySelectorAll(%s)].flatMap(x => [...x.querySelectorAll('button, a, summary')])"
+            ".filter(b => b.innerText.trim().startsWith(%s) && b.offsetParent && !b.disabled).pop()"
+        ) % (json.dumps(where), json.dumps(words))
         self.wait("!!%s" % found)
-        box = self.js("(b => { b.scrollIntoView({block: 'center', behavior: 'instant'}); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })(%s)" % found)
+        box = self.js(
+            "(b => { b.scrollIntoView({block: 'center', behavior: 'instant'}); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })(%s)"
+            % found
+        )
         for kind in ("mousePressed", "mouseReleased"):
-            self._send("Input.dispatchMouseEvent", type=kind, x=box[0], y=box[1], button="left", clickCount=1)
+            self._send(
+                "Input.dispatchMouseEvent",
+                type=kind,
+                x=box[0],
+                y=box[1],
+                button="left",
+                clickCount=1,
+            )
 
     def type(self, words, where):
         """Type into a box and press Enter."""
@@ -117,7 +178,14 @@ class Page:
         self.js("document.querySelector(%s).focus()" % json.dumps(where))
         self._send("Input.insertText", text=words)
         for kind in ("keyDown", "keyUp"):
-            self._send("Input.dispatchKeyEvent", type=kind, key="Enter", code="Enter", windowsVirtualKeyCode=13, text="\r" if kind == "keyDown" else "")
+            self._send(
+                "Input.dispatchKeyEvent",
+                type=kind,
+                key="Enter",
+                code="Enter",
+                windowsVirtualKeyCode=13,
+                text="\r" if kind == "keyDown" else "",
+            )
 
     def close(self):
         try:

@@ -10,21 +10,19 @@ import unicodedata
 from collections import Counter
 
 import pytest
-
 from benchmark.authoring.second_route import Book, load
 from benchmark.conversations import fakes, lock
 from benchmark.conversations.cases import (
     HERE,
     KINDS,
     PROPERTIES,
-    Figure,
     load_all,
     load_answers,
     page,
     parse,
 )
-from benchmark.conversations.report import page as report_page
 from benchmark.conversations.contract import NO_REPLY, NOT_SUPPORTED, problems
+from benchmark.conversations.report import page as report_page
 from benchmark.conversations.scoring import MEASURES, amounts, detail, language, score, turns
 
 CASES = load_all()

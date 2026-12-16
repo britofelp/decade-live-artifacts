@@ -6,11 +6,7 @@ import sqlite3
 from contextlib import closing
 from unittest import mock
 
-from tests.helpers import conversation as tc
 import pytest
-from tests.helpers import question_page as tq
-from tests.helpers.builders import ROOT, quiet_main
-from tests.helpers.world import CUTS, acc
 
 from cashflow.analyse import oneoff, report
 from cashflow.chat import helping
@@ -18,6 +14,10 @@ from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
 from cashflow.paths import under
 from cashflow.web import ui_data as ud
+from tests.helpers import conversation as tc
+from tests.helpers import question_page as tq
+from tests.helpers.builders import ROOT, quiet_main
+from tests.helpers.world import CUTS, acc
 
 DATA = os.environ.get("BENCHMARK_DATA") or os.path.join(ROOT, "data", "openfinance")
 MOVER, MASON = "12121212000144", "55444333000122"
@@ -90,19 +90,20 @@ def mover(v):
 
 def test_a_payee_with_one_bank_id_is_one_group_of_a_view(v):
     got = mover(v)
-    with mock.patch.dict(got[0], name="pix enviado mudancax ltda"):
-        with mock.patch.dict(got[1], name="ted enviada mudancax"):
-            p = {"title": "x", "direction": "out", "group_by": "payee", "measure": "sum"}
-            found = [g for g in v.view(p)["groups"] if "mudancax" in g["group"]]
+    by_pix = mock.patch.dict(got[0], name="pix enviado mudancax ltda")
+    by_ted = mock.patch.dict(got[1], name="ted enviada mudancax")
+    with by_pix, by_ted:
+        p = {"title": "x", "direction": "out", "group_by": "payee", "measure": "sum"}
+        found = [g for g in v.view(p)["groups"] if "mudancax" in g["group"]]
     assert [(g["value"], g["rows"]) for g in found] == [("6400.00", 2)]
 
 
 def test_the_largest_payee_of_a_category_counts_every_way_it_was_paid(v):
     got = mover(v)
     parts = [x for x in v.parts if x[0]["direction"] == "in" or x[0] in got]
-    with mock.patch.dict(got[0], label="services"), mock.patch.dict(got[1], label="services"):
-        with mock.patch.object(v, "parts", parts):
-            said = " ".join(i["text"] for i in ud.insights(v))
+    services = [mock.patch.dict(e, label="services") for e in got]
+    with services[0], services[1], mock.patch.object(v, "parts", parts):
+        said = " ".join(i["text"] for i in ud.insights(v))
     assert "responde por 100,0% dessa categoria" in said
 
 

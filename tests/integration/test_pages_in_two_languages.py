@@ -7,10 +7,9 @@ import shutil
 import subprocess
 
 import pytest
-from tests.helpers.page_world import ask  # noqa: E402, F401 - the server fixture
-from tests.helpers.sentences import CASES, EN, PT, read
 
 from cashflow.web import texts
+from tests.helpers.sentences import CASES, EN, PT, read
 
 NODE = shutil.which("node") or ""
 
@@ -61,7 +60,7 @@ def test_python_and_the_page_write_everything_the_same_way():
     assert got == [getattr(texts, n)(lang, v) for lang, n, v in wanted]
 
 
-def test_the_texts_are_served_to_the_pages_behind_the_same_checks(ask):  # noqa: F811
+def test_the_texts_are_served_to_the_pages_behind_the_same_checks(ask):
     status, body, headers = ask("GET", "/texts.js")
     assert status == 200 and headers["Content-Type"].startswith("text/javascript")
     assert json.loads(body[len("const TEXTS = ") : -1]) == texts.TEXTS
@@ -70,7 +69,7 @@ def test_the_texts_are_served_to_the_pages_behind_the_same_checks(ask):  # noqa:
 
 
 @pytest.mark.parametrize("lang, said", [(None, EN), ("pt", PT), ("en", EN), ("fr", EN)])
-def test_the_server_answers_its_errors_in_the_language_of_the_page(ask, lang, said):  # noqa: F811
+def test_the_server_answers_its_errors_in_the_language_of_the_page(ask, lang, said):
     headers = {"X_Lang": lang} if lang else {}
 
     def error(*a):
@@ -81,5 +80,5 @@ def test_the_server_answers_its_errors_in_the_language_of_the_page(ask, lang, sa
     assert error("POST", "/api/route", {"text": " "}) == said["route.length"]
 
 
-def test_the_language_changes_no_data(ask):  # noqa: F811
+def test_the_language_changes_no_data(ask):
     assert ask("GET", "/api/explore", X_Lang="pt")[1] == ask("GET", "/api/explore", X_Lang="en")[1]

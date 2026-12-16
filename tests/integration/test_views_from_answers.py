@@ -1,13 +1,12 @@
 """A view from the answer before it, and how one-off payments are told. A scripted model."""
 
 import pytest
-from tests.helpers import question_page as tq
-from tests.helpers.world import CUTS
 
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers import question_page as tq
+from tests.helpers.world import CUTS
 
-talk, chat = tq.talk, tq.chat
 SPORADIC = "custos esporadicos? que nao terei nos prox meses?"
 
 
@@ -65,7 +64,9 @@ def test_every_kind_of_answer_gives_a_view_or_the_nearest_one(chat, facts, near)
         assert m["reason"].startswith("Você já guarda")
         return
     assert m["status"] == "proposed", m
-    said = {texts.t("pt", "follow.near.none")} | ({texts.t("pt", "follow.near." + near)} if near else set())
+    said = {texts.t("pt", "follow.near.none")} | (
+        {texts.t("pt", "follow.near." + near)} if near else set()
+    )
     assert m.get("intro") in said | (set() if near else {None})
     assert m["block"]["rows"] if "rows" in m["block"] else m["rows_total"]
 
@@ -116,7 +117,9 @@ def test_the_code_names_the_payments_first(chat):
     total = ud.brl_pt(sum(v.series("one").values()))
     first = m["text"].index("R$")
     assert len(top) == 1 or first < m["text"].index(total)
-    assert m["text"].count("5%") == 0 and "identificado" not in m["text"]  # the rule is under the numbers
+    assert (
+        m["text"].count("5%") == 0 and "identificado" not in m["text"]
+    )  # the rule is under the numbers
     assert any("um só" in x["value"] for x in m["numbers"])
     assert tq.wording.sentences(m["text"]) <= 4
 
@@ -128,11 +131,20 @@ def test_a_text_without_the_payments_is_not_used(chat):
     v_total = one["sum_of_period"]
     with texts.use("pt"):
         total = ud.brl_pt(tq.cents(v_total))
-        pays = [(x["name"], ud.brl_pt(tq.cents(x["value"])), ud.month_pt(x["month"])) for x in one["largest"]]
+        pays = [
+            (x["name"], ud.brl_pt(tq.cents(x["value"])), ud.month_pt(x["month"]))
+            for x in one["largest"]
+        ]
     listed = ", ".join("%s (%s, %s, o banco não informa o motivo)" % (n, m, c) for n, c, m in pays)
     good = "Foram %s. Ao todo, %s." % (listed, total)
-    for words, by in ((["Ao todo foram %s em gastos pontuais." % total], "code"), ([good], "model")):
+    for words, by in (
+        (["Ao todo foram %s em gastos pontuais." % total], "code"),
+        ([good], "model"),
+    ):
         chat.app.clear(7)
         chat.claude.words, chat.claude.facts = words, []
         m = ask(chat, SPORADIC, ["one_offs"])
-        assert m["by"] == by, (m["text"], chat.stored("SELECT error FROM llm_calls ORDER BY id DESC LIMIT 2"))
+        assert m["by"] == by, (
+            m["text"],
+            chat.stored("SELECT error FROM llm_calls ORDER BY id DESC LIMIT 2"),
+        )

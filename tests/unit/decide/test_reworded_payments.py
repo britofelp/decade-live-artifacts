@@ -1,6 +1,5 @@
 """The bank rewords a payment without an id: ask, never guess. Invented rows, unrelated to any benchmark case."""
 
-
 import pytest
 
 from cashflow.decide import reworded
@@ -61,8 +60,22 @@ def test_a_similar_payment_under_new_words_is_asked_about():
         [row(4, 9, 42000), row(4, 10, 42000, "desc:new")],
         [row(4, 10, 42000, "desc:new"), row(4, 20, 42000, "desc:new")],
     ],
-    ids="way type account card dearer cheaper later_day earlier_day month_between has_id same_label "
-    "known_before old_still_there twice".split(),
+    ids=[
+        "way",
+        "type",
+        "account",
+        "card",
+        "dearer",
+        "cheaper",
+        "later_day",
+        "earlier_day",
+        "month_between",
+        "has_id",
+        "same_label",
+        "known_before",
+        "old_still_there",
+        "twice",
+    ],
 )
 def test_a_near_miss_is_not(new):
     assert find(new) == []

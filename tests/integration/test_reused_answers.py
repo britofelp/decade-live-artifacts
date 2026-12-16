@@ -7,13 +7,13 @@ import json
 import sqlite3
 from contextlib import closing
 
-from tests.helpers import conversation as tc
 import pytest
-from tests.helpers.world import CUTS
 
 from cashflow.chat import questions, reuse
 from cashflow.decide import corrections
 from cashflow.web import texts
+from tests.helpers import conversation as tc
+from tests.helpers.world import CUTS
 
 Q = "quanto foi educação por mês?"
 
@@ -230,8 +230,8 @@ def test_a_payee_named_in_the_message_and_new_this_month_is_read_again(talk):
     """In April nobody is called that, so the model looked elsewhere; in May somebody is."""
     from unittest import mock
 
-    from tests.helpers import world as tj
     from tests.helpers import page_world as tu
+    from tests.helpers import world as tj
 
     base = tc.export
 
@@ -350,9 +350,9 @@ def test_the_stored_readings_cannot_be_changed(talk):
         for t in ("readings", "wordings", "reused"):
             c.execute("INSERT INTO reused VALUES (NULL,?,?)", (CUTS[4], "reading"))
             with pytest.raises(sqlite3.DatabaseError):
-                c.execute("UPDATE %s SET cut='x'" % t)
+                c.execute("UPDATE %s SET cut='x'" % t)  # noqa: S608 - fixed names
             with pytest.raises(sqlite3.DatabaseError):
-                c.execute("DELETE FROM %s" % t)
+                c.execute("DELETE FROM %s" % t)  # noqa: S608 - fixed names
 
 
 def test_an_empty_conversation_keeps_them_and_a_reset_does_not(talk):
@@ -395,7 +395,9 @@ LEANING = "quanto gastei em março de 2026?"  # no subject: read with the messag
 @pytest.mark.parametrize("turns", [3, 4, 5, 11, 12, 13, 30])
 def test_a_repeat_costs_nothing_however_long_the_conversation_is(talk, turns):
     for n in range(turns):
-        talk.say("quanto gastei com educação, pedido %s?" % "abcdefghijklmnopqrstuvwxyzabcdefgh"[n:][:3])
+        talk.say(
+            "quanto gastei com educação, pedido %s?" % "abcdefghijklmnopqrstuvwxyzabcdefgh"[n:][:3]
+        )
     _, first = ask(talk, LEANING)
     body = talk.claude.bodies[-1]
     assert first[0] == 1 and len(body["earlier"]) == min(turns, 4)

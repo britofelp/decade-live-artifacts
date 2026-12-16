@@ -9,13 +9,11 @@ import re
 import sqlite3
 
 import pytest
-from tests.helpers import question_page as tq
-from tests.helpers.question_page import BOTH, MONEY, PAIRS, put
 
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers.question_page import BOTH, MONEY, PAIRS, put
 
-chat, talk = tq.chat, tq.talk
 OWN = {
     "pt": re.compile(r"R\$ \d|\b(de 2026|saídas|entradas)\b"),
     "en": re.compile(r"R\$\d|\b(money|all months)\b"),
@@ -79,7 +77,7 @@ def test_a_question_and_its_twin_get_the_same_facts_and_figures(chat, a, b):
                 json.dumps(sent, sort_keys=True),
                 figures(m, m["lang"]),
                 m["rows"],
-                m["open"] if "open" in m else 0,
+                m.get("open", 0),
             )
         )
     assert got[0] == got[1]
@@ -164,7 +162,11 @@ def test_a_conversation_from_before_there_were_two_languages_still_opens(chat):
 
 
 def test_the_page_in_english_changes_no_stored_message(chat):
-    put(chat, {"text": "quanto gastei com mercado?", "needs": ["total"], "labels": "groceries"}, "pt")
+    put(
+        chat,
+        {"text": "quanto gastei com mercado?", "needs": ["total"], "labels": "groceries"},
+        "pt",
+    )
     before = chat.stored("SELECT * FROM chat_messages")
     with texts.use("en"):
         chat.app.page(7, None)

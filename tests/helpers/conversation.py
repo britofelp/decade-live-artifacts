@@ -8,7 +8,6 @@ from contextlib import closing
 from unittest import mock
 
 from tests.helpers import page_world as tu
-import pytest
 from tests.helpers import world as tj
 from tests.helpers.world import CUTS, card
 
@@ -85,13 +84,3 @@ class Chat(tu.Ui):
 
     def number(self, m, start):
         return [x["value"].replace(" ", " ") for x in m["numbers"] if x["name"].startswith(start)]
-
-
-@pytest.fixture
-def chat():
-    """The page's app over the synthetic export, with a fake model for both calls."""
-    c = Chat()
-    c.setUp()
-    c.claude.words = ["Os números estão abaixo."]
-    yield c
-    c.tearDown()

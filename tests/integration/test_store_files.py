@@ -1,11 +1,12 @@
 """Where files are kept: normal runs never change the main store. Synthetic, no model."""
+
 import os
 
 import pytest
-from tests.helpers.builders import FIX, files, quiet_main
 
 from cashflow.paths import under
 from cashflow.web import server as ui
+from tests.helpers.builders import FIX, files, quiet_main
 
 CUT = "2026-03-31"
 
@@ -26,7 +27,13 @@ def test_a_normal_run_works_on_a_copy_of_the_main_store(made):
     before = files(os.path.join(folders.storage, "main"))
     assert folders.newest(9) == folders.main(9)
     assert quiet_main(args + ["--cut", CUT])[0] == 0
-    assert quiet_main(args + ["--cut", CUT, "--correct", "reclassify", "--mcc", "5812", "--label", "eating_out"])[0] == 0
+    assert (
+        quiet_main(
+            args
+            + ["--cut", CUT, "--correct", "reclassify", "--mcc", "5812", "--label", "eating_out"]
+        )[0]
+        == 0
+    )
     assert files(os.path.join(folders.storage, "main")) == before
     assert folders.newest(9) == folders.work(9)
 

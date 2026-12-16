@@ -26,7 +26,6 @@ extend-exclude = [
     "*.md",  # prose, and the generated analyses
     # Scripts behind the numbers in docs/: kept as they were run.
     "docs",
-    "tests",
 ]
 
 [tool.ruff.lint]
@@ -46,7 +45,9 @@ ignore = ["UP031"]  # this code formats with %; S608 still flags SQL built that 
 [tool.ruff.lint.per-file-ignores]
 # word lists stay readable as text
 "cashflow/{decide/names,decide/privacy,engines/sandbox}.py" = ["SIM905"]
-"tests/*" = ["S101"]  # assert is how pytest tests
+# assert is how pytest tests; ruff format wraps the code, so what is still longer is text: what a test
+# says, sentences to read or to refuse
+"tests/*" = ["S101", "E501"]
 
 [tool.mypy]
 python_version = "3.9"

@@ -1,17 +1,18 @@
 """What every run promises: ledger.jsonl record, warm-check that can fail, customer_data never opened.
 Synthetic fixtures only; localhost only; no model calls."""
+
 import json
 import shutil
 import sqlite3
 from pathlib import Path
 
 import pytest
-from tests.helpers.builders import FIX, quiet_main
 
 from cashflow import cli as run
 from cashflow.decide import privacy as pv
 from cashflow.ingest.ofb_mock.server import Transmitter
 from cashflow.paths import under
+from tests.helpers.builders import FIX, quiet_main
 
 C1, C2 = "2026-01-31", "2026-02-28"
 
@@ -28,7 +29,10 @@ class Cli:
         return quiet_main(self.args + list(argv))
 
     def recs(self):
-        return [json.loads(x) for x in (self.root / "ledger.jsonl").read_text(encoding="utf-8").splitlines()]
+        return [
+            json.loads(x)
+            for x in (self.root / "ledger.jsonl").read_text(encoding="utf-8").splitlines()
+        ]
 
     def query(self, sql):
         conn = sqlite3.connect(self.store)
@@ -45,8 +49,20 @@ def cli(tmp_path):
 def test_record_has_every_contract_field(cli):
     assert cli("--cut", C1)[0] == 0
     (r,) = cli.recs()
-    for k in ("user", "cut", "totals", "new_since_previous_cut", "model_calls", "tokens_in", "tokens_out", "cost_usd",
-              "wall_time_s", "transactions_total", "ledger_sha256", "sync"):
+    for k in (
+        "user",
+        "cut",
+        "totals",
+        "new_since_previous_cut",
+        "model_calls",
+        "tokens_in",
+        "tokens_out",
+        "cost_usd",
+        "wall_time_s",
+        "transactions_total",
+        "ledger_sha256",
+        "sync",
+    ):
         assert k in r
     assert (r["user"], r["cut"]) == ("U9", C1)
 
@@ -158,7 +174,11 @@ def test_warm_run_does_not_touch_the_main_store(synced):
 
 # Customer data is never served, stored or sent.
 
-CUSTOMER_PATHS = ("/open-banking/customers/v2/personal/identifications", "/customer_data", "/__mock/window")
+CUSTOMER_PATHS = (
+    "/open-banking/customers/v2/personal/identifications",
+    "/customer_data",
+    "/__mock/window",
+)
 
 
 @pytest.fixture
@@ -172,9 +192,21 @@ def test_customer_data_is_never_served_stored_or_sent(tmp_path, forget_holder):
     """The run reads it in memory to mask the holder; no output, store or call log holds any of its values."""
     exp, runs = tmp_path / "exp", tmp_path / "runs"
     shutil.copytree(FIX, str(exp))
-    (exp / "customer_data.json").write_text(json.dumps(
-        {"identifications": {"data": [{"civilName": "SYNTHCUSTOMERSENTINEL",
-                                       "documents": {"cpfNumber": "98765432100"}}]}}), encoding="utf-8")
+    (exp / "customer_data.json").write_text(
+        json.dumps(
+            {
+                "identifications": {
+                    "data": [
+                        {
+                            "civilName": "SYNTHCUSTOMERSENTINEL",
+                            "documents": {"cpfNumber": "98765432100"},
+                        }
+                    ]
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
     assert Cli(runs, exp)("--all-cuts")[0] == 0
     files = [p for p in runs.rglob("*") if p.is_file()]
     assert files

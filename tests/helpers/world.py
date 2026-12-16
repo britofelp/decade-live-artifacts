@@ -9,10 +9,10 @@ import tempfile
 from unittest import mock
 
 import pytest
-from tests.helpers.builders import FIX, quiet_main
 
 from cashflow import llm
 from cashflow.paths import under
+from tests.helpers.builders import FIX, quiet_main
 
 REPLIES = os.path.join(FIX, "model_replies.json")
 CUTS = ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31"]

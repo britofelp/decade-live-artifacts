@@ -4,14 +4,14 @@ import json
 import os
 
 import pytest
-from tests.helpers.guesses import LAST, Guessed, row
-from tests.helpers.world import CUTS, acc
 
 from cashflow.analyse import unsure
 from cashflow.decide import decisions as dec
 from cashflow.paths import under
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers.guesses import LAST, Guessed, row
+from tests.helpers.world import CUTS, acc
 
 GROWS, JUMPS, TURNS, QUIET = "50000000000055", "60000000000066", "70000000000077", "80000000000088"
 
@@ -23,8 +23,20 @@ def export():
     for n, c in enumerate(CUTS):
         m = c[:7]
         tx += [
-            acc("base-%d" % n, m + "-06", "Pix enviado ZORBLAT PAGAMENTOS LTDA", "9000.00", cp="11222333000144"),
-            acc("jump-%d" % n, m + "-07", "Pix enviado LEAPCO LTDA", "1000.00" if n == 0 else "5000.00", cp=JUMPS),
+            acc(
+                "base-%d" % n,
+                m + "-06",
+                "Pix enviado ZORBLAT PAGAMENTOS LTDA",
+                "9000.00",
+                cp="11222333000144",
+            ),
+            acc(
+                "jump-%d" % n,
+                m + "-07",
+                "Pix enviado LEAPCO LTDA",
+                "1000.00" if n == 0 else "5000.00",
+                cp=JUMPS,
+            ),
             acc("turn-%d" % n, m + "-08", "Pix enviado TWIRLEX LTDA", "2000.00", cp=TURNS),
             acc("quiet-%d" % n, m + "-09", "Pix enviado HUMDRUM LTDA", "3.00", cp=QUIET),
         ]
@@ -44,7 +56,11 @@ def w(tmp_path):
 
 def found(w, cut):
     v = w.view(cut)
-    by = {row(v, t)["dkey"]: t for t in ("grow-0", "jump-0", "turn-0", "quiet-0") if any(e["key"].endswith("|" + t) for e in v.rows)}
+    by = {
+        row(v, t)["dkey"]: t
+        for t in ("grow-0", "jump-0", "turn-0", "quiet-0")
+        if any(e["key"].endswith("|" + t) for e in v.rows)
+    }
     return {by.get(k, k): why for k, why in unsure.outgrown(v.conn, v.rows, cut).items()}
 
 
@@ -79,7 +95,10 @@ def test_it_is_an_open_question_whose_first_answer_keeps_the_label(w):
 def test_an_answer_covers_every_payment_and_closes_the_question(w, text, label):
     v = w.view()
     with texts.use("en"):
-        assert ud.answer(w.db(), v, ud.ref("review:" + row(v, "grow-0")["dkey"]), text) == (label, False)
+        assert ud.answer(w.db(), v, ud.ref("review:" + row(v, "grow-0")["dkey"]), text) == (
+            label,
+            False,
+        )
     v = w.view()
     assert row(v, "grow-0")["label"] == row(v, "grow-3")["label"] == label
     assert len(asked(w)) == 2

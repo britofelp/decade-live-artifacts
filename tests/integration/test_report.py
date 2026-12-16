@@ -1,22 +1,23 @@
 """Report: prose number check, prose cache (0 calls on re-run), stable masking, no descriptor in a prompt.
 Synthetic export and fake model only (the person of world.py)."""
+
 import json
 import os
 import re
 import sqlite3
 
 import pytest
-from tests.helpers.prose import (
-    Stub,
-    cached,
-    conn,  # noqa: F401 - fixtures
-)
-from tests.helpers.world import CNPJ, CPF, CUTS, MEI, PERSON
 
 from cashflow.analyse import report
 from cashflow.paths import under
+from tests.helpers.prose import (
+    Stub,
+    cached,
+)
+from tests.helpers.world import CNPJ, CPF, CUTS, MEI, PERSON
 
 OK = "The table below gives the figures for this section."
+
 
 def test_zero_facts_are_written_by_code_not_sent(conn):
     facts = {"rows_labelled_unknown": 5, "rows_with_no_stored_decision": 0, "previous_cut": None}
@@ -25,7 +26,9 @@ def test_zero_facts_are_written_by_code_not_sent(conn):
     sent = c.calls[0][2]
     assert "rows_with_no_stored_decision" not in sent
     assert "previous_cut" not in sent
-    assert "Each of these is zero: number of transactions never judged by a rule or a model." in text
+    assert (
+        "Each of these is zero: number of transactions never judged by a rule or a model." in text
+    )
     assert "Not measured: date of the previous cut" in text
     c = Stub([])
     facts = {"loan_or_financing_payees": 0, "correction_kinds": []}
@@ -37,11 +40,22 @@ def test_zero_facts_are_written_by_code_not_sent(conn):
 def test_every_fact_has_a_definition_in_the_prompt_and_no_key_reaches_the_prose(conn):
     with pytest.raises(ValueError, match="facts without a definition: undefined_fact"):
         report.prose(conn, Stub(["x"]), "X", "haiku", {"undefined_fact": 3}, "f")
-    facts = {"categories_whose_totals_for_earlier_months_changed": 7, "rows_compared_with_previous_cut": 30}
-    c = Stub(["The categories_whose_totals_for_earlier_months_changed was 7.", "Seven categories changed: 7."])
+    facts = {
+        "categories_whose_totals_for_earlier_months_changed": 7,
+        "rows_compared_with_previous_cut": 30,
+    }
+    c = Stub(
+        [
+            "The categories_whose_totals_for_earlier_months_changed was 7.",
+            "Seven categories changed: 7.",
+        ]
+    )
     text, source, _ = report.prose(conn, c, "Changes", "haiku", facts, "f")
     assert "for any reason (restatements or corrections, not told apart)" in c.calls[0][2]
-    assert "- rows_compared_with_previous_cut: number of transactions present at both cuts" in c.calls[0][2]
+    assert (
+        "- rows_compared_with_previous_cut: number of transactions present at both cuts"
+        in c.calls[0][2]
+    )
     assert len(c.calls) == 2  # the field name in the first reply made it ask again
     assert source.startswith("model")
     assert "_" not in text
@@ -68,6 +82,7 @@ def test_no_cache_without_a_reply_and_key_has_system_and_model_id(conn, monkeypa
 
 
 # Card instalment plans: (payee key, total, purchase date), amounts a few cents apart are one plan.
+
 
 def section(md, title):
     return md.split("## " + title, 1)[1].split("\n## ", 1)[0]
@@ -140,14 +155,28 @@ def test_people_are_masked_stably(world):
 
 def test_no_row_or_descriptor_in_any_prose_prompt(world):
     _, _, prompts = world.report(world.replies([OK] * 9))
-    words = {"pix", "enviado", "zorblat", "quuxmart", "flimflam", "gnarl", "iptu", "prefeitura", "petz", "person a",
-             "business", "holder", "acc|", "card|"} | {w.lower() for w in PERSON.split() + MEI.split()}
+    words = {
+        "pix",
+        "enviado",
+        "zorblat",
+        "quuxmart",
+        "flimflam",
+        "gnarl",
+        "iptu",
+        "prefeitura",
+        "petz",
+        "person a",
+        "business",
+        "holder",
+        "acc|",
+        "card|",
+    } | {w.lower() for w in PERSON.split() + MEI.split()}
     assert prompts
     for _, p in prompts:
         low = p.lower()
         assert [w for w in words if w in low] == []
         assert CPF not in p
-        facts = json.loads(p[p.index("{"):])
+        facts = json.loads(p[p.index("{") :])
         assert report._facts_ok(facts)
 
 
@@ -155,11 +184,14 @@ def test_summary_ends_with_code_uncertainty_and_people_are_not_spending(world):
     md, _, _ = world.report(world.replies([OK] * 9))
     md = md.decode()
     summ = section(md, "Summary")
-    assert re.search(r"How sure: leaving out internal moves, [\d.]+% of the money is not explained: [\d.]+% is "
-                     r"labelled unknown, [\d.]+% moved to or from people with no stated purpose and [\d.]+% has a "
-                     r"likely category that nobody confirmed\. Counting "
-                     r"every move, [\d.]+% of value is labelled unknown, [\d.]+% rests on low-confidence "
-                     r"decisions, and the cold re-run has not been measured for this cut\.", summ)
+    assert re.search(
+        r"How sure: leaving out internal moves, [\d.]+% of the money is not explained: [\d.]+% is "
+        r"labelled unknown, [\d.]+% moved to or from people with no stated purpose and [\d.]+% has a "
+        r"likely category that nobody confirmed\. Counting "
+        r"every move, [\d.]+% of value is labelled unknown, [\d.]+% rests on low-confidence "
+        r"decisions, and the cold re-run has not been measured for this cut\.",
+        summ,
+    )
     out = section(md, "Outflow by category")
     assert "transfer_person" not in out
     assert "Spending by category" not in md
@@ -185,22 +217,48 @@ def test_trace_ids_are_in_order(world):
 
 def test_demo_corrections_stay_out_of_the_numbers_and_the_log(world):
     before, _, _ = world.report("none")
-    rc, out = world.env.main("--correct", "reclassify", "--cut", CUTS[-1], "--payee", PERSON, "--type", "PIX",
-                             "--direction", "out", "--min-amount", "1000", "--label", "rent", "--text", "demo: test")
+    rc, out = world.env.main(
+        "--correct",
+        "reclassify",
+        "--cut",
+        CUTS[-1],
+        "--payee",
+        PERSON,
+        "--type",
+        "PIX",
+        "--direction",
+        "out",
+        "--min-amount",
+        "1000",
+        "--label",
+        "rent",
+        "--text",
+        "demo: test",
+    )
     assert rc == 0, out
 
     def log():
-        return [world.env.db().execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0]
-                for t in ("corrections", "decisions")]
+        return [
+            world.env.db().execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0]  # noqa: S608 - fixed names
+            for t in ("corrections", "decisions")
+        ]
 
     n = log()
     after, _, _ = world.report("none")
     before, after = before.decode(), after.decode()
     assert log() == n  # nothing deleted, nothing added to the store's log
-    for title in ("Headline cashflow", "Outflow by category", "Transfers to people (purpose not stated)"):
-        assert section(before, title).replace(" --no-demo", "") == section(after, title).replace(" --no-demo", "")
+    for title in (
+        "Headline cashflow",
+        "Outflow by category",
+        "Transfers to people (purpose not stated)",
+    ):
+        assert section(before, title).replace(" --no-demo", "") == section(after, title).replace(
+            " --no-demo", ""
+        )
     assert "| rent |" not in section(after, "Outflow by category")
-    demo = section(after, "Example corrections (demonstration, chosen by a script, not by the person)")
+    demo = section(
+        after, "Example corrections (demonstration, chosen by a script, not by the person)"
+    )
     assert "relabel as rent" in demo
     assert "out rent | 0.00 | 7,500.00" in demo
     assert "not checked 3 cuts later" in demo
@@ -210,6 +268,7 @@ def test_demo_corrections_stay_out_of_the_numbers_and_the_log(world):
 @pytest.fixture
 def gap(tmp_path):
     """report.cold_gap against a cold store that holds these rows."""
+
     def gap(cold_keys, months):
         db = tmp_path / "run-1" / "store.sqlite"
         db.parent.mkdir(exist_ok=True)
@@ -221,6 +280,7 @@ def gap(tmp_path):
         c.commit()
         c.close()
         return report.cold_gap({"rows": len(cold_keys)}, str(tmp_path / "result.json"), months)
+
     return gap
 
 
@@ -237,8 +297,11 @@ def test_reason_matches_the_rows(gap):
 
 # A loan instalment seen only in the credit operations joins the one account loan it continues.
 
+
 def test_the_database_refuses_changes_to_stored_paragraphs(conn):
-    report.prose(conn, Stub(["Five are unknown: 5."]), "U", "haiku", {"rows_labelled_unknown": 5}, "fallback")
+    report.prose(
+        conn, Stub(["Five are unknown: 5."]), "U", "haiku", {"rows_labelled_unknown": 5}, "fallback"
+    )
     assert cached(conn) == 1
     for sql in ("UPDATE prose_cache SET text='x'", "DELETE FROM prose_cache"):
         with pytest.raises(sqlite3.DatabaseError, match="prose_cache is append-only"):

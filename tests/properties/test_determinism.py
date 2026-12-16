@@ -3,6 +3,7 @@
 The brief: "Same input → same analysis, generally. More important: settled conclusions persist unless new data or a correction
 contradicts them." (docs/00-case-brief.md, P2)
 """
+
 import json
 
 from tests.helpers.person import Claude, Person, ref
@@ -85,10 +86,16 @@ def test_a_closed_month_keeps_its_figures_when_months_are_added(person):
 def test_new_data_changes_the_month_it_belongs_to_and_no_other(person):
     life(person)
     person.run(CUTS[2])
-    before = {m["month"]: m["outflow"] for m in json.loads(person.file(CUTS[2], "ledger.json"))["months"]}
-    person.pix("2026-03-30", "Pix enviado ZORBLAT LTDA", "10.00", doc="11222333000144")  # the bank now shows one more payment
+    before = {
+        m["month"]: m["outflow"] for m in json.loads(person.file(CUTS[2], "ledger.json"))["months"]
+    }
+    person.pix(
+        "2026-03-30", "Pix enviado ZORBLAT LTDA", "10.00", doc="11222333000144"
+    )  # the bank now shows one more payment
     person.run(CUTS[2])
-    after = {m["month"]: m["outflow"] for m in json.loads(person.file(CUTS[2], "ledger.json"))["months"]}
+    after = {
+        m["month"]: m["outflow"] for m in json.loads(person.file(CUTS[2], "ledger.json"))["months"]
+    }
     assert float(after.pop("2026-03")) - float(before.pop("2026-03")) == 10
     assert after == before
 
@@ -98,7 +105,11 @@ def test_a_correction_changes_what_it_names_and_nothing_else(person):
     person.run(CUTS[2])
     scopes = ("label:out:services", "label:out:restaurants", "out")
     before = [person.figure(CUTS[2], s, "2026-03") for s in scopes]
-    person.correct(CUTS[2], "Zorblat is groceries", lambda r: {"op": "reclassify", "ref": ref(r, "pix enviado zorblat"), "label": "groceries"})
+    person.correct(
+        CUTS[2],
+        "Zorblat is groceries",
+        lambda r: {"op": "reclassify", "ref": ref(r, "pix enviado zorblat"), "label": "groceries"},
+    )
     after = [person.figure(CUTS[2], s, "2026-03") for s in scopes]
     assert person.figure(CUTS[2], "label:out:groceries", "2026-03") == 20000
     assert after == [before[0] - 20000, before[1], before[2]]

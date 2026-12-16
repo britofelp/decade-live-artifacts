@@ -3,12 +3,12 @@
 import json
 
 import pytest
-from tests.helpers.world import CUTS
 
 from cashflow import cli as run
 from cashflow import llm
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
+from tests.helpers.world import CUTS
 
 
 def asked(env):

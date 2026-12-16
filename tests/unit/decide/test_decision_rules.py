@@ -7,12 +7,12 @@ import os
 from unittest import mock
 
 import pytest
-from tests.helpers.world import CNPJ, CPF
 
 from cashflow import llm, paths
 from cashflow.analyse import metrics, unsure
 from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
+from tests.helpers.world import CNPJ, CPF
 
 
 def key_of(

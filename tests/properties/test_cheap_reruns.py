@@ -5,7 +5,9 @@ not history size." (docs/00-case-brief.md, P1)
 
 Cost here is what is sent to Claude: how many calls, and how many payees it is asked to sort.
 """
+
 import pytest
+
 from tests.helpers.person import ref
 
 MONTHS = ["2026-%02d" % m for m in range(1, 13)]
@@ -30,7 +32,10 @@ def asked(person, run):
     calls, payees = person.claude.calls, len(person.claude.sorted)
     line = run()
     sent = person.claude.calls - calls, len(person.claude.sorted) - payees
-    assert (sum(line["model_calls"].values()), line["new_keys_to_model"]) == sent  # the ledger says what really happened
+    assert (
+        sum(line["model_calls"].values()),
+        line["new_keys_to_model"],
+    ) == sent  # the ledger says what really happened
     return sent
 
 
@@ -62,7 +67,7 @@ def test_a_new_month_asks_only_about_the_new_payees(person):
 
 @pytest.mark.parametrize("history", [1, 5, 11])
 def test_the_cost_of_one_new_payee_is_the_same_after_one_month_or_eleven(person, history):
-    usual(person, MONTHS[:history + 1])
+    usual(person, MONTHS[: history + 1])
     person.pix(MONTHS[history] + "-20", "Pix enviado FRAMBOESA LTDA", "70.00", doc=doc(90))
     for cut in CUTS[:history]:
         person.run(cut)
@@ -72,7 +77,11 @@ def test_the_cost_of_one_new_payee_is_the_same_after_one_month_or_eleven(person,
 def test_a_correction_and_the_months_after_it_cost_no_sorting(person):
     usual(person, MONTHS[:5])
     person.run(CUTS[2])
-    person.correct(CUTS[2], "Alfazema is groceries", lambda r: {"op": "reclassify", "ref": ref(r, "pix enviado alfazema"), "label": "groceries"})
+    person.correct(
+        CUTS[2],
+        "Alfazema is groceries",
+        lambda r: {"op": "reclassify", "ref": ref(r, "pix enviado alfazema"), "label": "groceries"},
+    )
     assert person.figure(CUTS[2], "label:out:groceries", MONTHS[2]) == 5000
     for cut in CUTS[3:5]:
         assert asked(person, lambda cut=cut: person.run(cut)) == (0, 0)
@@ -84,7 +93,11 @@ def test_asking_the_same_question_again_never_sorts_a_payee_again(person):
     person.run(CUTS[2])
     sent = len(person.claude.sorted)
     plan = {"op": "ask", "filter": {"direction": "out", "labels": ["services"]}, "facts": ["total"]}
-    for text in ("How much went to services?", "How much went to services?", "And what did services cost in all?"):
+    for text in (
+        "How much went to services?",
+        "How much went to services?",
+        "And what did services cost in all?",
+    ):
         assert person.say(CUTS[2], text, plan)["status"] == "answer"
     assert len(person.claude.sorted) == sent
 

@@ -2,12 +2,12 @@
 
 import json
 
-from tests.helpers import conversation as tc
 import pytest
-from tests.helpers.world import CUTS
 
 from cashflow.chat import asking
 from cashflow.web import texts
+from tests.helpers import conversation as tc
+from tests.helpers.world import CUTS
 
 
 @pytest.fixture
@@ -69,7 +69,13 @@ def test_the_choice_holds_whatever_the_model_then_says(chat):
     chat.claude.plan = lambda b: (
         {"op": "unclear", "about": "payee", "refs": two(b)}
         if "chosen" not in b
-        else reclassify(next(i["ref"] for i in b["refs"] if i["ref"] != b["chosen"]["ref"] and i["ref"] in ("K1", "K8")))
+        else reclassify(
+            next(
+                i["ref"]
+                for i in b["refs"]
+                if i["ref"] != b["chosen"]["ref"] and i["ref"] in ("K1", "K8")
+            )
+        )
     )
     m = pick(chat, chat.say("a da escola é moradia"))
     assert m["status"] == "refused"
@@ -95,13 +101,21 @@ def test_a_category_and_a_meaning(chat):
         f = {"direction": "out"}
         if "chosen" in b:
             return {"op": "ask", "filter": f, "facts": ["total"]}
-        return {"op": "unclear", "about": "category", "labels": ["education", "restaurants", "no_such"]}
+        return {
+            "op": "unclear",
+            "about": "category",
+            "labels": ["education", "restaurants", "no_such"],
+        }
 
     chat.claude.plan = plan
     m = chat.say("quanto foi aquilo tudo?")
     assert [c["name"] for c in m["candidates"]][:2] == ["Educação", "Restaurantes"]
     assert "Educação" in pick(chat, m)["filter"]
-    chat.claude.plan = lambda b: {"op": "unclear", "about": "meaning", "facts": ["payees", "cash_flow"]}
+    chat.claude.plan = lambda b: {
+        "op": "unclear",
+        "about": "meaning",
+        "facts": ["payees", "cash_flow"],
+    }
     m = chat.say("e o movimento todo?")
     assert m["question"] == "O que você quer saber?"
     got = pick(chat, m, 0)
@@ -110,8 +124,11 @@ def test_a_category_and_a_meaning(chat):
 
 @pytest.mark.parametrize("text", ["e aquilo?", "what about that thing?"])
 def test_it_never_asks_twice_in_a_row(chat, text):
-    chat.claude.plan = lambda b: {"op": "unclear", "about": "payee", "refs": two(b)[:1] * 2 + [
-        i["ref"] for i in b["refs"] if i["ref"] in ("K1", "K8")]}
+    chat.claude.plan = lambda b: {
+        "op": "unclear",
+        "about": "payee",
+        "refs": two(b)[:1] * 2 + [i["ref"] for i in b["refs"] if i["ref"] in ("K1", "K8")],
+    }
     first = chat.say(text)
     assert first["status"] == "which_one"
     still = {t["unclear.still"] for t in texts.TEXTS.values()}
@@ -147,7 +164,10 @@ def test_two_refs_of_one_payee_are_not_asked_about(chat):
     prop = {"about": "payee", "refs": ["K1", "K2"]}
     assert asking.options(prop, refs, [], None, (), ()) == [{"key": refs["K1"]}]
     prop["refs"].append("K3")
-    assert asking.options(prop, refs, [], None, (), ()) == [{"key": refs["K1"]}, {"key": refs["K3"]}]
+    assert asking.options(prop, refs, [], None, (), ()) == [
+        {"key": refs["K1"]},
+        {"key": refs["K3"]},
+    ]
     with pytest.MonkeyPatch.context() as m:
         m.setattr(asking, "options", lambda *a: [{"key": a[1]["K8"]}])
         chat.claude.plan = payees(reclassify)

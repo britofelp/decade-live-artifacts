@@ -1,24 +1,31 @@
 """Judgment layer: keys, cascade, replay, privacy, decision log, corrections, trace. Synthetic rows, fake model."""
+
 import json
 import os
 import re
 import sqlite3
 
 import pytest
-from tests.helpers.world import CPF, CUTS, MEI, PERSON, acc, export
 
 from cashflow import cli as run
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
+from tests.helpers.world import CPF, CUTS, MEI, PERSON, acc, export
 
 
 # ------------------------------------------------------------------------------------------ keys
 # ------------------------------------------------------------------------------------------ cascade
 def test_labels_and_sources(env):
     an = env.cut(CUTS[0])
-    want = {"rent-0": "transfer_person", "shop-0": "shopping", "bare-0": "unknown", "low-0": "services",
-            "low-1": "unknown", "vet-0": "services"}
+    want = {
+        "rent-0": "transfer_person",
+        "shop-0": "shopping",
+        "bare-0": "unknown",
+        "low-0": "services",
+        "low-1": "unknown",
+        "vet-0": "services",
+    }
     assert {k: env.label(an, k) for k in want} == want
     assert [m for m, _ in env.prompts] == ["haiku", "sonnet"]
     sent = json.loads(env.prompts[1][1].split("\n", 1)[1])
@@ -36,11 +43,20 @@ def test_replay_makes_no_call_and_only_new_keys_are_asked(env):
 
 def test_replies_that_cannot_be_read_go_to_sonnet_and_are_not_stored(env, tmp_path):
     bad = tmp_path / "bad.json"
-    bad.write_text(json.dumps({"default": "services", "raw": ["not json", '{"items": "no"}']}), encoding="utf-8")
+    bad.write_text(
+        json.dumps({"default": "services", "raw": ["not json", '{"items": "no"}']}),
+        encoding="utf-8",
+    )
     an = env.cut(CUTS[0], model="fake:%s" % bad)
     assert env.label(an, "shop-0") == "services"
-    assert [m for m, _ in env.prompts] == ["haiku", "haiku", "sonnet"]  # one retry, then the other model
-    reasons = {r[0] for r in env.db().execute("SELECT reason FROM decisions WHERE llm_call IS NOT NULL")}
+    assert [m for m, _ in env.prompts] == [
+        "haiku",
+        "haiku",
+        "sonnet",
+    ]  # one retry, then the other model
+    reasons = {
+        r[0] for r in env.db().execute("SELECT reason FROM decisions WHERE llm_call IS NOT NULL")
+    }
     assert reasons == {"fixture"}
 
 
@@ -71,9 +87,21 @@ def no_holder_after():
 
 def test_holder_name_in_a_boleto_is_masked_in_prompt_and_html(env, no_holder_after):
     holder = "GLORBIN VEXWORTH"  # invented; company-marked, so only the holder list can catch it
-    env.write("customer_data", {"identifications": {"data": [{"civilName": holder, "documents": {"cpfNumber": CPF}}]}})
+    env.write(
+        "customer_data",
+        {"identifications": {"data": [{"civilName": holder, "documents": {"cpfNumber": CPF}}]}},
+    )
     tx, _ = export()
-    tx.append(acc("bol-0", "2026-01-16", "Boleto %s LTDA" % holder, "250.00", "BOLETO", cp="66777888000199"))
+    tx.append(
+        acc(
+            "bol-0",
+            "2026-01-16",
+            "Boleto %s LTDA" % holder,
+            "250.00",
+            "BOLETO",
+            cp="66777888000199",
+        )
+    )
     env.write("accounts", [{"id": "A", "transactions": tx}])
     env.cut(CUTS[0])
     sent = "".join(p for _, p in env.prompts)
@@ -87,9 +115,14 @@ def test_holder_name_in_a_boleto_is_masked_in_prompt_and_html(env, no_holder_aft
 def test_append_only_and_superseding_chain(env):
     env.cut(CUTS[0])
     c = env.db()
-    for sql in ("UPDATE decisions SET label='x'", "DELETE FROM decisions", "UPDATE llm_calls SET reply=''",
-                "DELETE FROM corrections WHERE 1" if c.execute("SELECT COUNT(*) FROM corrections").fetchone()[0] else
-                "DELETE FROM pseudonyms"):
+    for sql in (
+        "UPDATE decisions SET label='x'",
+        "DELETE FROM decisions",
+        "UPDATE llm_calls SET reply=''",
+        "DELETE FROM corrections WHERE 1"
+        if c.execute("SELECT COUNT(*) FROM corrections").fetchone()[0]
+        else "DELETE FROM pseudonyms",
+    ):
         with pytest.raises(sqlite3.DatabaseError):
             c.execute(sql)
     d = dec.all_until(c, CUTS[0])[0]
@@ -104,13 +137,21 @@ def test_trace_links_total_rows_decision_call_and_raw(env):
     env.cut(CUTS[0])
     rc, out = env.main("--trace", "--label", "shopping", "--month", "2026-01")
     assert rc == 0
-    for bit in ("TOTAL out shopping 2026-01: 100.00", "ROW acc|A|shop-0", "raw response ", "decision ", "model call "):
+    for bit in (
+        "TOTAL out shopping 2026-01: 100.00",
+        "ROW acc|A|shop-0",
+        "raw response ",
+        "decision ",
+        "model call ",
+    ):
         assert bit in out
     call = int(re.search(r"model call (\d+)", out).group(1))
     raw = int(re.search(r"raw response (\d+)", out).group(1))
     c = env.db()
     assert c.execute("SELECT COUNT(*) FROM llm_calls WHERE id=?", (call,)).fetchone()[0] == 1
-    assert b"shop-0" in bytes(c.execute("SELECT body FROM raw_responses WHERE id=?", (raw,)).fetchone()[0])
+    assert b"shop-0" in bytes(
+        c.execute("SELECT body FROM raw_responses WHERE id=?", (raw,)).fetchone()[0]
+    )
 
 
 # ------------------------------------------------------------------------------------------ typed corrections
@@ -130,9 +171,30 @@ def fix(env, kind, *a):
 
 def test_reclassify_outranks_and_holds_three_cuts(two_cuts):
     env = two_cuts
-    fix(env, "reclassify", "--payee", PERSON, "--type", "PIX", "--direction", "out", "--min-amount", "1000",
-        "--label", "rent")
-    fix(env, "reclassify", "--payee", "ZORBLAT", "--direction", "out", "--label", "leisure_subscriptions")
+    fix(
+        env,
+        "reclassify",
+        "--payee",
+        PERSON,
+        "--type",
+        "PIX",
+        "--direction",
+        "out",
+        "--min-amount",
+        "1000",
+        "--label",
+        "rent",
+    )
+    fix(
+        env,
+        "reclassify",
+        "--payee",
+        "ZORBLAT",
+        "--direction",
+        "out",
+        "--label",
+        "leisure_subscriptions",
+    )
     assert env.label(env.cut(CUTS[1]), "rent-1") == "rent"
     for n in (2, 3, 4):
         an = env.cut(CUTS[n])
@@ -156,18 +218,33 @@ def test_spread_cancel_track(two_cuts):
 
 
 def test_spread_later_rows_anchor_at_their_own_month(two_cuts):
-    fix(two_cuts, "spread", "--payee", PERSON, "--min-amount", "1000", "--months", "2", "--start", "2026-01")
+    fix(
+        two_cuts,
+        "spread",
+        "--payee",
+        PERSON,
+        "--min-amount",
+        "1000",
+        "--months",
+        "2",
+        "--start",
+        "2026-01",
+    )
     an = two_cuts.cut(CUTS[2])
     # Jan row -> Jan, Feb; Feb row -> Feb, Mar (never before its month); Mar row (later) -> Mar, Apr
     assert an["spread_into_later_months"]["out"] == "750.00"
     assert an["reconciles_with_ledger"]
 
 
-@pytest.mark.parametrize("a", [
-    ["cancel", "--tx", "acc|A|off-b", "--tx", "acc|A|bare-0"],
-    ["reclassify", "--payee", "Pix", "--label", "rent"],
-    ["reclassify", "--key", "label:mercado|5411|PAGAMENTO|out", "--label", "pets"],
-], ids=["cancel unequal amounts", "payee too generic", "key not a payee"])
+@pytest.mark.parametrize(
+    "a",
+    [
+        ["cancel", "--tx", "acc|A|off-b", "--tx", "acc|A|bare-0"],
+        ["reclassify", "--payee", "Pix", "--label", "rent"],
+        ["reclassify", "--key", "label:mercado|5411|PAGAMENTO|out", "--label", "pets"],
+    ],
+    ids=["cancel unequal amounts", "payee too generic", "key not a payee"],
+)
 def test_unsupported_corrections_are_refused(two_cuts, a):
     rc, out = two_cuts.main("--correct", a[0], "--cut", CUTS[1], *a[1:])
     assert rc == 2
@@ -196,7 +273,11 @@ def stored(env):
 
 def test_proposal_needs_confirm_then_stores_a_typed_correction(one_cut):
     env = one_cut
-    rc, out = say(env, "the big monthly payment is my rent", {"op": "reclassify", "ref": "K1", "label": "rent"})
+    rc, out = say(
+        env,
+        "the big monthly payment is my rent",
+        {"op": "reclassify", "ref": "K1", "label": "rent"},
+    )
     assert rc == 0, out
     pid = re.search(r"--confirm (\d+)", out).group(1)
     assert stored(env) == 0  # printed for confirmation, not applied
@@ -208,14 +289,25 @@ def test_proposal_needs_confirm_then_stores_a_typed_correction(one_cut):
     assert env.main("--confirm", pid)[0] == 2  # a proposal is stored once
 
 
-@pytest.mark.parametrize("reply", [
-    {"op": "refuse", "reason": "two payees fit"},
-    {"op": "reclassify", "ref": "K999", "label": "rent"},
-    {"op": "delete", "ref": "K1"},
-    {"op": "reclassify", "ref": "K1", "label": "Not A Label"},
-    {"op": "cancel", "refs": ["K1", "K2"], "amount": "1.23"},
-    "not json",
-], ids=["model refuses", "unknown ref", "unknown operation", "bad label", "amount not found", "not json"])
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"op": "refuse", "reason": "two payees fit"},
+        {"op": "reclassify", "ref": "K999", "label": "rent"},
+        {"op": "delete", "ref": "K1"},
+        {"op": "reclassify", "ref": "K1", "label": "Not A Label"},
+        {"op": "cancel", "refs": ["K1", "K2"], "amount": "1.23"},
+        "not json",
+    ],
+    ids=[
+        "model refuses",
+        "unknown ref",
+        "unknown operation",
+        "bad label",
+        "amount not found",
+        "not json",
+    ],
+)
 def test_ambiguous_invalid_or_unsupported_proposals_are_refused(one_cut, reply):
     rc, out = say(one_cut, "do something", reply)
     assert rc == 2, out

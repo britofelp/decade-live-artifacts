@@ -5,17 +5,17 @@ import json
 import re
 
 import pytest
-from tests.helpers import question_page as tq
-from tests.helpers.world import CUTS
 
 from cashflow.chat import helping, intent
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from tests.helpers import question_page as tq
+from tests.helpers.world import CUTS
 
-talk, chat = tq.talk, tq.chat
 
-
-@pytest.mark.parametrize("text", ["quais visoes voce pode fazer pra mim?", "what can you do?", "oi", "obrigado"])
+@pytest.mark.parametrize(
+    "text", ["quais visoes voce pode fazer pra mim?", "what can you do?", "oi", "obrigado"]
+)
 def test_help_is_a_reply_with_examples_and_costs_no_call(chat, text):
     m = chat.say(text)
     assert m["status"] == "help" and chat.claude.bodies == [] and chat.claude.facts == []
@@ -37,7 +37,7 @@ def test_the_model_can_say_it_is_about_the_chat(chat):
 @pytest.mark.parametrize("lang", texts.LANGS)
 def test_every_example_offered_is_accepted(chat, lang):
     """Each example is typed as offered; the model's part is the operation it stands for."""
-    v = chat.app.views[(7, CUTS[4])] if (7, CUTS[4]) in chat.app.views else None
+    v = chat.app.views.get((7, CUTS[4]))
     if v is None:
         chat.say("oi")
         v = chat.app.views[(7, CUTS[4])]
@@ -45,14 +45,26 @@ def test_every_example_offered_is_accepted(chat, lang):
         offered = helping.every_example(v)
         shown = {x for t in helping.TOPICS for x in helping.chips(v, t)}
     assert shown <= {x["text"] for x in offered.values()}
-    assert {"category_view", "payee_view", "one_off_view", "days", "spread", "reclassify", "track"} <= set(offered)
+    assert {
+        "category_view",
+        "payee_view",
+        "one_off_view",
+        "days",
+        "spread",
+        "reclassify",
+        "track",
+    } <= set(offered)
     for key, x in offered.items():
         chat.app.clear(7)
 
         def plan(b, op=x["op"]):
             refs = {"@" + i["name"]: i["ref"] for i in b["refs"] if i["direction"] == "out"}
             return json.loads(
-                re.sub(r'"(@[^"]+)"', lambda m: '"%s"' % refs[json.loads(m[0])], json.dumps(op))
+                re.sub(
+                    r'"(@[^"]+)"',
+                    lambda found, refs=refs: '"%s"' % refs[json.loads(found[0])],
+                    json.dumps(op),
+                )
             )
 
         chat.claude.plan = plan
@@ -78,12 +90,15 @@ REPLIES = [
     "not an object",
 ]
 INTERNAL = re.compile(
-    r"modelo|operaç|filtro|JSON|\bref\b|campo|coisa interna|model|operation|filter|field|None|\{", re.I
+    r"modelo|operaç|filtro|JSON|\bref\b|campo|coisa interna|model|operation|filter|field|None|\{",
+    re.I,
 )
 
 
 @pytest.mark.parametrize("reply", REPLIES, ids=lambda r: json.dumps(r)[:40])
-@pytest.mark.parametrize("text", ["muda a cor da página", "qual é daquele negócio ali?", "change the colour of the page"])
+@pytest.mark.parametrize(
+    "text", ["muda a cor da página", "qual é daquele negócio ali?", "change the colour of the page"]
+)
 def test_a_refusal_says_what_to_do_next_and_nothing_internal(chat, text, reply):
     chat.claude.plan = reply
     m = chat.say(text)

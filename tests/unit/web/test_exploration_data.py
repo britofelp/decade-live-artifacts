@@ -270,7 +270,9 @@ def test_a_checkout_without_runs_shows_every_result():
         ("ours", "after_names_fix"),
         ("resolve_once", "after_names_fix"),
     }
-    done = {e: x["pooled"]["all"]["measures"]["requests"].get("done") for e, x in b["engines"].items()}
+    done = {
+        e: x["pooled"]["all"]["measures"]["requests"].get("done") for e, x in b["engines"].items()
+    }
     # rules_only did none: the counter is absent beside its total of 17, and the page shows 0 of 17
     want = {"ours": 7, "ai_code": 12, "regenerate": 10, "resolve_once": 3, "rules_only": None}
     assert done == want

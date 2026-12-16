@@ -42,7 +42,12 @@ def test_one_case_is_run_scored_and_kept_apart(tmp_path, engine):
     assert r["status"] == "ok" and record["official"] is False
     assert r["checks"][0]["measures"]["requests"]["asked_of_engine"] == 1
     first = r["checks"][0]["lines"][0]
-    assert first["expected"] == ["done"] and first["given"] in ("done", "partly", "refused", "asked")
+    assert first["expected"] == ["done"] and first["given"] in (
+        "done",
+        "partly",
+        "refused",
+        "asked",
+    )
     assert len(list((tmp_path / "live").iterdir())) == 1
     assert {p: os.path.getmtime(p) for p in files(live.RESULTS)} == before
 
