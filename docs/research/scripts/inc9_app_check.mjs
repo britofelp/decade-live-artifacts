@@ -19,7 +19,7 @@ const send = (method, params = {}) => new Promise(r => { open[++id] = r; ws.send
 
 async function inPage(months) {
   const wait = ms => new Promise(r => setTimeout(r, ms)), bad = [], count = {states: 0, figures: 0, details: 0, rows: 0};
-  const pick = async l => { const was = S.d; document.querySelector(`[data-lang] button[value=${l}]`).click(); for (let i = 0; i < 200 && S.d === was; i++) await wait(50); await wait(80); };
+  const pick = async l => { const was = S.d; document.querySelector(`[data-lang] button[value=${l}]`).click(); for (let i = 0; i < 200 && S.d === was; i++) await wait(50); await wait(500); };
   const get = async (p, q, l) => { const r = await fetch(p + "?" + new URLSearchParams(q), {headers: {"X-Lang": l}}); return r.json(); };
   // texts that the language may change; everything else must be equal
   const said = new Set(["name", "title", "text", "why", "what", "lead", "label", "type", "filter", "about", "question", "reason", "facts", "limits", "settled", "notice", "options", "examples", "sub", "spread", "left", "partial"]);
