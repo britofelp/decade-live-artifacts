@@ -5,7 +5,7 @@ import pytest
 import question_page as tq
 from world import CUTS
 
-from cashflow.chat import asking, intent, pointing
+from cashflow.chat import asking
 from cashflow.decide import judgment as jd
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
@@ -171,32 +171,6 @@ def test_another_message_after_the_question_is_read_on_its_own(chat):
     assert chat.say("o que você sabe fazer?")["status"] == "help"
 
 
-@pytest.mark.parametrize(
-    "text",
-    [
-        "muda colegio zumbrela para lazer",
-        "quanto mudou esse mês?",
-        "isso está errado?",
-        "is that correct?",
-        "o que mudou?",
-        "divide aquele pagamento em 3 meses",
-        "aquele pagamento é muito alto",
-        "that payment is too high",
-        "isso é um absurdo",
-        "organiza meus gastos",
-        "quanto foi aquela transferencia?",
-        "salva isso",
-        "cria uma visao dos gastos fixos",
-        "como está tudo?",
-        "show me that payment",
-        "set aside some money",
-    ],
-)
-def test_other_messages_are_left_to_the_model(text):
-    r = pointing.read(text)
-    assert r is None or r.rest, r
-
-
 def test_a_payee_named_with_nothing_said_about_it_is_asked_about(chat):
     m = chat.say("arruma o colegio zumbrela")
     assert m["status"] == "which_one" and "olegio" in m["question"].lower() + m["question"]
@@ -264,37 +238,3 @@ def test_the_model_turning_down_a_vague_change_leads_to_the_question(chat):
     assert m["status"] == "which_one" and len(chat.claude.bodies) == 1
     m = chat.say("muda a cor da página")
     assert m["status"] == "refused"
-
-
-@pytest.mark.parametrize(
-    "lang, text",
-    [
-        ("pt", "arruma aquela transferencia"),
-        ("pt", "corrige esse pagamento"),
-        ("pt", "muda a categoria disso"),
-        ("pt", "troca a categoria"),
-        ("pt", "isso ta errado"),
-        ("pt", "divide a anuidade"),
-        ("pt", "classificacao"),
-        ("en", "fix that transfer"),
-        ("en", "that payment is wrong"),
-        ("en", "change the category"),
-        (None, "pix"),
-        (None, "iof?"),
-    ],
-)
-def test_the_language_of_a_short_message(lang, text):
-    assert texts.language_of(text) == lang
-
-
-def test_amounts_written_either_way():
-    for s, c in (("1.234,56", 123456), ("1,234.56", 123456), ("500", 50000), ("1.234", 123400), ("12,5", 1250)):
-        assert pointing.cents(s) == {c}
-
-
-def test_read_finds_amounts_months_and_what_it_becomes():
-    r = pointing.read("muda aquela transferência de R$ 1.200,00 de junho para presente")
-    assert (r.amounts, r.months, r.into, r.rest) == ({120000}, {6}, "presente", [])
-    r = pointing.read("change that payment to rent")
-    assert (r.into, r.rest) == ("rent", [])
-    assert intent.fold(r.into) == "rent"

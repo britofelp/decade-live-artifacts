@@ -96,7 +96,7 @@ python3 -m cashflow --user 1 --runs-root outputs/demo --trace --label eating_out
 
 The last command traces a July total to its rows, their bank responses and April's correction.
 
-Tests: `uv run pytest -n auto`, 30 to 40 seconds as measured. [docs/running.md](docs/running.md) has the other corrections, the stores, the rebuild and the development checks.
+Tests: `uv run pytest -n auto`, one to two minutes; [tests/README.md](tests/README.md) lists the levels. [docs/running.md](docs/running.md) has the other corrections, the stores, the rebuild and the development checks.
 
 ## How each property was approached
 

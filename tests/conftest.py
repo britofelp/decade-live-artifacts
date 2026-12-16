@@ -1,12 +1,29 @@
-"""Shared pytest set-up. Registers the markers, and wraps the invented
+"""Shared pytest set-up. Marks each test with the level of its folder, and wraps the invented
 person of world.py as a fixture."""
+import pathlib
 import socketserver
 
 import pytest
 
+HERE = pathlib.Path(__file__).parent
+LEVELS = {
+    "unit": "one rule, in memory: no database, server or process",
+    "integration": "parts working together, over a temporary store or a local server",
+    "e2e": "the whole product as a person uses it: commands and a real browser",
+    "properties": "what the brief asks: cheap re-runs, determinism, flexibility, verifiability",
+}
+
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "slow: takes over about 5 seconds; leave out with -m 'not slow'")
+    for level, what in LEVELS.items():
+        config.addinivalue_line("markers", "%s: %s" % (level, what))
+
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if HERE in item.path.parents:
+            item.add_marker(item.path.relative_to(HERE).parts[0])
 
 
 @pytest.fixture(scope="session", autouse=True)

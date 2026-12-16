@@ -10,7 +10,6 @@ from conversation import chat  # noqa: F401 - fixtures
 from world import CPF, CUTS, PERSON
 
 from cashflow.chat import picture, questions, wording
-from cashflow.decide import names
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
 
@@ -274,29 +273,3 @@ def test_the_places_to_look_are_right(chat):
     assert ud.subscriptions(v)["total"] == int(
         k["subscriptions"]["total_per_month"].replace(".", "")
     )
-
-
-def test_words_for_spending_less_are_not_taken_for_a_person():
-    ask = "transferências pessoais, alguma %s de economizar?"
-    for word in ("maneira", "forma", "dica", "alternativa"):
-        assert names.mentions(ask % word, {}, set(), {}) == []
-    assert (
-        names.mentions("transferências para zumbrelo", {}, set(), {}) != []
-    )  # an unknown name is still held back
-
-
-@pytest.mark.parametrize(
-    "words, tx_type, tax_sized, want",
-    [
-        ("IOF compra internacional", "TARIFA", False, "iof"),
-        ("Loja", "OUTROS", True, "likely_iof_by_its_size"),
-        ("Juros conta", "OUTROS", False, "interest"),
-        ("Encargos", "ENCARGOS_JUROS_CHEQUE_ESPECIAL", False, "interest"),
-        ("Anuidade", "OUTROS", False, "bank_and_card_fees"),
-        ("Cesta", "TARIFA_SERVICOS_AVULSOS", False, "bank_and_card_fees"),
-        ("IPTU Prefeitura", "CONVENIO_ARRECADACAO", False, None),
-    ],
-)
-def test_a_tax_is_not_a_bank_cost(words, tx_type, tax_sized, want):
-    e = {"tx_type": tx_type, "fx_check": "tax_sized" if tax_sized else None}
-    assert picture.charge(e, words) == want

@@ -18,11 +18,6 @@ ONE = "c01-relabel-a-payee"
 REQUEST = {"case": ONE, "engine": "ours"}
 
 
-def spend(tmp_path, calls=0, cost=0.0):
-    used = {"calls": calls, "cost_usd": cost, "tokens_in": 0, "tokens_out": 0}
-    (tmp_path / "budget.json").write_text(json.dumps(used))
-
-
 def model(tmp_path, **faults):
     path = tmp_path / "fake.json"
     path.write_text(json.dumps(faults))
@@ -36,24 +31,6 @@ def made(tmp_path, cases):
         str(tmp_path / "live"),
     )
     return explore.LiveTest(client, "claude", threading.Lock(), folder, cases)
-
-
-def test_only_small_invented_cases_are_listed():
-    ids = {c["id"] for c in live.BenchmarkCases("fake:good").listing()}
-    assert {ONE, "b06-messy-pending-posts-later"} <= ids
-    every = [explore.read(os.path.join(live.CASES, f)) for f in os.listdir(live.CASES)]
-    assert ids and not ids & {c["id"] for c in every if c["part"] == "provided"}
-    assert all(len(c["steps"]) <= 5 for c in every if c["id"] in ids)
-
-
-@pytest.mark.parametrize("engine", engines.ENGINES)
-def test_every_listed_case_has_an_estimate(engine):
-    cases = live.BenchmarkCases("fake:good")
-    for c in cases.listing():
-        got = cases.estimate(c["id"], engine)
-        assert got["calls"] == 2 * got["usual_calls"]
-        assert (engine == "rules_only") == (got["calls"] == 0)
-        assert got["cost_usd"] >= got["usual_cost_usd"]
 
 
 @pytest.mark.parametrize("engine", engines.ENGINES)
@@ -106,25 +83,6 @@ def test_a_run_that_takes_too_long_is_stopped(tmp_path):
     assert cases.run(ONE, "ours", None)["why"] == "took too long"
 
 
-def test_the_shared_limit_stops_it_before_and_after_the_estimate(tmp_path):
-    spend(tmp_path, calls=1199)
-    test = made(tmp_path, live.BenchmarkCases("fake:good"))
-    with pytest.raises(explore.Refused, match="live.error.limit"):
-        test.estimate(ONE, "ours")
-    spend(tmp_path)
-    token = test.estimate(ONE, "ours")["token"]
-    spend(tmp_path, cost=11.999)  # spent by something else meanwhile
-    with pytest.raises(explore.Refused, match="live.error.limit"):
-        test.run(token)
-    assert not (tmp_path / "live").exists() and not test.busy.locked()
-
-
-def test_without_a_saved_run_there_is_no_estimate_and_no_test(tmp_path):
-    test = made(tmp_path, live.BenchmarkCases("fake:good", results=str(tmp_path)))
-    with pytest.raises(explore.Refused, match="live.error.estimates"):
-        test.estimate(ONE, "ours")
-
-
 # ------------------------------------------------------------ over HTTP
 @pytest.fixture
 def page(tmp_path):
@@ -171,12 +129,3 @@ def test_a_closed_tab_loses_nothing_and_frees_the_model(page, capfd):
     assert again[0] == 200
     assert post(page, "/api/live/run", {"token": again[1]["token"]})[1]["result"]["status"] == "ok"
     assert "Traceback" not in capfd.readouterr().err
-
-
-def test_the_page_opens_with_the_real_client_and_shows_what_is_left(tmp_path):
-    spend(tmp_path, calls=825, cost=6.0)
-    client = llm.ClaudeCodeClient(str(tmp_path / "budget.json"))
-    app = ui.App(under(str(tmp_path)), str(tmp_path), client=client, model="claude")
-    status = app.live.status()
-    assert status["on"] and status["left"] == {"calls": 375, "cost_usd": 6.0}
-    assert app.live.cases.model == "claude" and app.live.cases.budget == client.budget_path

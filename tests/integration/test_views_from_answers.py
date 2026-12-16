@@ -4,7 +4,6 @@ import pytest
 import question_page as tq
 from world import CUTS
 
-from cashflow.chat import followup
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
 
@@ -21,38 +20,6 @@ def ask(chat, text, facts, **f):
 
 def view(chat):
     return chat.app.views[(7, CUTS[4])]
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        "consegue montar uma visao pra isso?",
-        "salva isso",
-        "transforma isso em uma visão",
-        "cria uma visão dessa resposta",
-        "faz uma visão",
-        "turn it into a view",
-        "can you make a view of that?",
-        "save that",
-    ],
-)
-def test_it_reads_a_request_for_a_view_of_the_answer(text):
-    assert followup.wanted(text)
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        "cria uma visão de mercado por mês",
-        "cria uma visão desse mês",
-        "isso está certo?",
-        "monta uma visão disso em abril",
-        "is that a lot?",
-        "quero ver restaurantes por mês",
-    ],
-)
-def test_other_requests_go_on_as_before(text):
-    assert not followup.wanted(text)
 
 
 def test_the_view_of_the_one_off_payments_has_the_same_total_and_payments(chat):

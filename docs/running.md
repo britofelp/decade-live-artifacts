@@ -97,7 +97,8 @@ uv sync                         # once: ruff, mypy, pytest, at the versions in u
 uv run ruff check               # lint
 uv run ruff format              # format; add --check to only look
 uv run mypy                     # types
-uv run pytest -n auto           # 3,747 tests: 30 to 40 seconds on the laptop this was built on
+uv run pytest -n auto           # every test: one to two minutes on the laptop this was built on
+uv run pytest -n auto -m unit   # one level, in seconds; tests/README.md lists the levels
 uv run pytest -n auto --cov     # tests with coverage
 ```
 

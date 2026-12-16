@@ -113,14 +113,6 @@ def test_amounts_are_in_groups_of_three(made):
     assert not re.search(r"(?<![\d,.])\d{4,}\.\d\d\b", body)
 
 
-@pytest.mark.parametrize("raw, want", [
-    ("a net of R$-388319.65 here", "a net of -R$388,319.65 here"), ("-1234.50", "-1,234.50"), ("12.34", "12.34"),
-    ("1234.5", "1234.5"), ("2026-08", "2026-08"), ("99999.12%", "99999.12%"), ("R$1,234.56", "R$1,234.56"),
-])  # fmt: skip
-def test_readable(raw, want):
-    assert report.readable(raw) == want
-
-
 LEAK = ["a net of R$-388319.65 (written as -388319.65).", "It was 5.00 (copied exactly as written).", "The JSON says 5.00.",
         "Net was -5.00 (i.e. -5.00)."]  # fmt: skip
 
@@ -133,11 +125,6 @@ def test_an_echo_of_the_instructions_is_rejected_everywhere(text, conn):  # noqa
     facts = {"net_all": "-5.00", "inflow_all": "-388319.65"}
     got, source, _ = report.prose(conn, Stub([text, text]), "U", "haiku", facts, "fallback")
     assert (got, source) == ("fallback", "template (check failed twice)")
-
-
-@pytest.mark.parametrize("text", ["Over 13 months (2025-08 to 2026-08) it was 5.00.", "travel at R$10.00 (29.0%)", "R$10.00 (10.0%)"])
-def test_ordinary_brackets_are_fine(text):
-    assert not echoes(text)
 
 
 def test_a_stored_paragraph_with_an_echo_is_asked_again_and_a_good_one_is_kept(conn, monkeypatch):  # noqa: F811

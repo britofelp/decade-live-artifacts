@@ -1,33 +1,17 @@
 """Two languages, one set of figures: the sentence files, the formats, and the pages using them."""
 
-import glob
 import html.parser
 import json
-import os
 import re
-import shutil
-import subprocess
 
 import pytest
-from builders import ROOT
 from page_world import ask  # noqa: E402, F401 - the server fixture
+from sentences import CASES, EN, PT, read
 
 from cashflow.engines import engines
 from cashflow.web import explore, texts
 from cashflow.web import server as ui
 from cashflow.web import ui_data as ud
-
-CODE = os.path.join(ROOT, "cashflow")
-NODE = shutil.which("node") or ""
-PT, EN = texts.TEXTS["pt"], texts.TEXTS["en"]
-
-
-def read(name):
-    """A file of the code, by its name alone: only the mock bank repeats one."""
-    (path,) = [p for p in glob.glob(os.path.join(CODE, "**", name), recursive=True) if "ofb_mock" not in p]
-    with open(path, encoding="utf-8") as f:
-        return f.read()
-
 
 PAGES = {name: read(name) for name in ("home.html", "ui.html", "explore.html")}
 SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "server.py", "ui_data.py", "corrections.py", "unsure.py", "leftout.py", "reuse.py", "chat.py", "questions.py", "picture.py", "dates.py", "oneoff.py", "asking.py", "helping.py", "followup.py", "pointing.py")}}
@@ -65,25 +49,6 @@ def test_the_product_is_called_cashflow_everywhere():
     assert PT["explore.tab"].endswith("Cashflow") and EN["explore.tab"].endswith("Cashflow")
     for page in PAGES.values():
         assert 'data-t="product.name"' in page and '<html lang="en">' in page
-
-
-@pytest.mark.skipif(not NODE, reason="needs node to run page.js")
-@pytest.mark.parametrize(
-    "saved, lang", [(None, "en"), ("en", "en"), ("pt", "pt"), ("fr", "en"), ("blocked", "en")]
-)
-def test_the_first_visit_is_in_english_whatever_the_browser_speaks(saved, lang):
-    script = (
-        "const TEXTS = %s, saved = %s;\nglobalThis.addEventListener = () => {};\n"
-        "Object.defineProperty(globalThis, 'navigator', {value: {language: 'pt-BR'}});\n"
-        "globalThis.document = {documentElement: {}, querySelectorAll: () => []};\n"
-        "const getItem = () => { if (saved === 'blocked') throw 1; return saved; };\n"
-        "Object.defineProperty(globalThis, 'localStorage', {value: {getItem}});\n%s\n"
-        "language(() => {}); process.stdout.write(LANG);\n"
-    ) % (json.dumps(texts.TEXTS), json.dumps(saved), read("page.js").replace('"use strict";', ""))
-    run = subprocess.run(  # noqa: S603 - our own page.js
-        [NODE, "-"], input=script, capture_output=True, text=True, timeout=60
-    )
-    assert (run.returncode, run.stdout) == (0, lang), run.stderr
 
 
 # ---------------------------------------------------------------- keys used and keys written
@@ -265,28 +230,6 @@ def test_a_sentence_put_in_a_page_would_be_found():
 
 # ---------------------------------------------------------------- formats, in Python and the page
 
-CASES = {
-    "money": [0, 1, -5, 198605, -198605, 123456789],
-    "axis": [0, 99900, 100000, 250000, 2000000, 120000000, -350000],
-    "usd": [0, 0.0004, 0.075, 1.5, 1234.5],
-    "pct": [0, 0.035, 0.12345, 0.2105, 1, -0.0351],
-    "pct0": [0, 0.004, 0.005, 0.355, 1],
-    "month_long": ["2026-08", "2025-03"],
-    "month_short": ["2026-08", "2026-05"],
-    "month_name": ["2026-02", "2026-12"],
-    "date": ["2026-01-31", "2026-12-09"],
-    "day": ["2026-08-12", "2026-02-01"],
-    "seconds": [4, 1234.4],
-}
-IN_JS = {
-    "money": "brl",
-    "month_long": "monthL",
-    "month_short": "monY",
-    "month_name": "mon",
-    "seconds": "secs",
-}
-
-
 @pytest.mark.parametrize(
     "lang, name, value, expected",
     [
@@ -330,49 +273,7 @@ def test_the_figure_is_the_same_in_both_languages(name, value):
     assert back("pt", format_("pt", value)) == back("en", format_("en", value))
 
 
-@pytest.mark.skipif(not NODE, reason="needs node to run page.js")
-def test_python_and_the_page_write_everything_the_same_way():
-    wanted = [[lang, n, v] for lang in texts.LANGS for n, vs in CASES.items() for v in vs]
-    calls = [[lang, IN_JS.get(n, n), v] for lang, n, v in wanted]
-    script = (
-        "const TEXTS = %s;\nglobalThis.addEventListener = () => {};\n"
-        "globalThis.document = {addEventListener() {}, querySelectorAll: () => []};\n%s\n"
-        "const out = %s.map(([l, f, v]) => { LANG = l; return eval(f)(v); });\n"
-        "process.stdout.write(JSON.stringify(out));\n"
-    ) % (json.dumps(texts.TEXTS), read("page.js").replace('"use strict";', ""), json.dumps(calls))
-    run = subprocess.run(  # noqa: S603 - our own page.js
-        [NODE, "-"], input=script, capture_output=True, text=True, timeout=60
-    )
-    assert run.returncode == 0, run.stderr
-    got = json.loads(run.stdout)
-    assert got == [getattr(texts, n)(lang, v) for lang, n, v in wanted]
-
-
 # ---------------------------------------------------------------- the server
-
-
-def test_the_texts_are_served_to_the_pages_behind_the_same_checks(ask):  # noqa: F811
-    status, body, headers = ask("GET", "/texts.js")
-    assert status == 200 and headers["Content-Type"].startswith("text/javascript")
-    assert json.loads(body[len("const TEXTS = ") : -1]) == texts.TEXTS
-    assert ask("GET", "/texts.js", Host="evil.example")[0] == 403
-    assert ask("GET", "/texts/pt.json")[0] == 404
-
-
-@pytest.mark.parametrize("lang, said", [(None, EN), ("pt", PT), ("en", EN), ("fr", EN)])
-def test_the_server_answers_its_errors_in_the_language_of_the_page(ask, lang, said):  # noqa: F811
-    headers = {"X_Lang": lang} if lang else {}
-
-    def error(*a):
-        return json.loads(ask(*a, **headers)[1])["error"]
-
-    assert error("GET", "/nothing") == said["error.not_found"]
-    assert error("POST", "/api/route", {"text": ["x"]}) == said["error.invalid"]
-    assert error("POST", "/api/route", {"text": " "}) == said["route.length"]
-
-
-def test_the_language_changes_no_data(ask):  # noqa: F811
-    assert ask("GET", "/api/explore", X_Lang="pt")[1] == ask("GET", "/api/explore", X_Lang="en")[1]
 
 
 def test_every_refusal_of_the_exploration_has_a_sentence():

@@ -1,7 +1,6 @@
 """Contract items for the walking skeleton: ledger.jsonl record, warm-check that can fail, customer_data never opened.
 Synthetic fixtures only; localhost only; no model calls."""
 import json
-import os
 import shutil
 import sqlite3
 from pathlib import Path
@@ -189,27 +188,6 @@ def test_customer_data_is_never_served_stored_or_sent(tmp_path, forget_holder):
     for path in CUSTOMER_PATHS:
         _, body, _ = t.handle("GET", path)
         assert b"SYNTHCUSTOMERSENTINEL" not in (body or b"")
-
-
-def test_mock_server_never_opens_customer_data(tmp_path, monkeypatch):
-    for name in os.listdir(FIX):
-        shutil.copy(os.path.join(FIX, name), str(tmp_path))
-    (tmp_path / "customer_data.json").write_text('{"marker": "SYNTH-CUSTOMER-SENTINEL"}', encoding="utf-8")
-    real_open = open
-    opened = []
-
-    def spy(file, *a, **kw):
-        opened.append(os.path.basename(str(file)))
-        return real_open(file, *a, **kw)
-
-    with monkeypatch.context() as m:
-        m.setattr("builtins.open", spy)
-        t = Transmitter(str(tmp_path), "2026-01-31")
-    assert "accounts.json" in opened  # the spy saw the reads
-    assert "customer_data.json" not in opened
-    for path in CUSTOMER_PATHS:
-        _, body, _ = t.handle("GET", path)
-        assert b"SYNTH-CUSTOMER-SENTINEL" not in (body or b"")
 
 
 def test_sync_never_requests_a_customer_endpoint(cli):

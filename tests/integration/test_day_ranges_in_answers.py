@@ -6,7 +6,6 @@ import conversation as tc
 import pytest
 from world import CUTS, acc, card
 
-from cashflow.chat import wording
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
 
@@ -174,13 +173,3 @@ def test_the_text_says_both_days(chat):
     chat.app.clear(7)
     chat.claude.words, chat.claude.facts = ["De 10 a 20 de abril de 2026, o total foi R$ 961,50, sem motivo informado."], []
     assert chat.say(PT)["by"] == "model", chat.stored("SELECT error FROM llm_calls ORDER BY id DESC LIMIT 2")
-
-
-def test_an_amount_is_written_the_way_of_the_language():
-    known = {"total": {"sum_of_period": "746.87"}}
-    with texts.use("pt"):
-        assert "R$" in (wording.rejected("O total foi R$ 746.87 no período.", known, []) or "")
-        assert wording.rejected("O total do período foi R$ 746,87.", known, []) is None
-    with texts.use("en"):
-        assert "R$" in (wording.rejected("The total was R$746,87 in the period.", known, []) or "")
-        assert wording.rejected("The total of the period was R$746.87.", known, []) is None

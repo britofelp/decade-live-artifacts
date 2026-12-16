@@ -38,7 +38,9 @@ jobs:
         run: uv run --locked ruff format --check
       - name: Types
         run: uv run --locked mypy
-      - name: Tests and coverage
-        run: uv run --locked pytest -n auto --cov --cov-report=term --cov-report=markdown:coverage.md
+      - name: Unit tests
+        run: uv run --locked pytest -n auto -m unit --cov --cov-report=
+      - name: The other tests, and coverage of all
+        run: uv run --locked pytest -n auto -m "not unit" --cov --cov-append --cov-report=term --cov-report=markdown:coverage.md
       - name: Coverage summary
         run: cat coverage.md >> "$GITHUB_STEP_SUMMARY"

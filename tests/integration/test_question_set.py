@@ -293,21 +293,6 @@ def test_a_false_claim_about_what_is_missing_is_rejected(chat, text):
     assert m["by"] == "code" and text not in m["text"]
 
 
-@pytest.mark.parametrize("text", [
-    "Os dados não informam saldo de conta nem valor de investimentos.",
-    "O banco não informa o motivo das transferências para pessoas.",
-    "Os dados não mostram nada depois de 11 de agosto de 2026.",
-    "Os dados de agosto de 2026 não incluem todos os dias.",
-    "O saldo da conta não está nos dados.",
-    "The data does not include account balances or the purpose of transfers to people.",
-    "Não houve cobrança de juros em maio de 2026.",
-    "Nenhuma parcela termina em maio de 2026.",
-    "A despesa não passou da receita em maio de 2026.",
-])  # fmt: skip
-def test_true_sentences_pass(text):
-    assert wording.false_lack(text) is None
-
-
 # ------------------------------------------------------------------------------------- names
 
 

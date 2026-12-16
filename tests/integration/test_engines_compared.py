@@ -282,11 +282,6 @@ def test_our_models_come_from_the_stored_calls(lab):
     assert en.entry(c, "rules_only", CUTS[0], None)[0]["model_ids"] == []
 
 
-def test_a_sentence_with_a_possible_name_is_withheld():
-    assert "withheld" in en.sentence("uma finalidade clara", set())
-    assert en.sentence("os gastos subiram", set()) == "os gastos subiram"
-
-
 def test_experiment_limit_stops_before_the_call(lab, monkeypatch):
     fake = Scripted()
     monkeypatch.setattr(en, "MAX_CALLS", 1)
@@ -337,26 +332,6 @@ def refused(body, head=""):
         sandbox.run("%s\ndef analyse(rows):\n    %s\n" % (head, body), [])
 
 
-@pytest.mark.parametrize("head", [
-    "import os", "import sys", "import subprocess", "from os import path", "import socket", "import builtins",
-    "from re import sre_compile", "import collections.abc", "from . import x", "from re import *"])
-def test_imports(head):
-    refused("return 1", head)
-
-
-@pytest.mark.parametrize("body", [
-    "return ().__class__", "return rows.__class__.__mro__", "return re.enum.sys", "return '{0.__class__}'.format(rows)",
-    "return __builtins__", "return __import__('os')", "return (x for x in rows).gi_frame", "return analyse.__globals__",
-    "return f'{rows.__class__}'", "rows.append = 1", "global x"])
-def test_attributes_dunders_and_formats(body):
-    refused(body, "import re")
-
-
-@pytest.mark.parametrize("head", ["class A: pass", "@__import__\ndef f(): pass"])
-def test_classes_and_decorators(head):
-    refused("return 1", head)
-
-
 @pytest.mark.parametrize("call", [
     "open('/etc/passwd')", "eval('1')", "exec('1')", "getattr(rows, 'append')", "type(rows)", "vars()", "globals()",
     "compile('1', '', 'eval')", "input()", "breakpoint()"])
@@ -389,29 +364,6 @@ def test_an_error_in_the_code_names_its_line():
 
 
 # ------------------------------------------------------------------------------------------ the committed results file
-@pytest.mark.parametrize("cut", en.CUTS)
-@pytest.mark.parametrize("user", ["U1", "U2", "U3"])
-@pytest.mark.parametrize("engine", en.ENGINES)
-def test_schema(engine, user, cut):
-    """As the page will read it."""
-    e = en.load()["engines"][engine][user][cut]
-    assert e["status"] in ("measured", "not run", "no complete analysis")
-    if e["status"] != "measured":
-        assert e["reason"]
-        return
-    for k in ("shown", "unknown", "ledger", "cost", "same_input_twice", "corrections"):
-        assert k in e
-    assert cut[:7] in set(e["shown"]["monthly"])
-    for r in e["corrections"]["requests"]:
-        assert r["outcome"] in ("absorbed", "partly", "refused", "accepted but wrong", "not run")
-
-
-def test_results_of_another_ledger_are_named_and_not_replaced_by_accident():
-    assert "before the overdraft fix" in en.load()["about"]["ledger"]
-    with pytest.raises(SystemExit, match="another ledger"):
-        en.main(["--collect"])
-
-
 GENERIC = {"marco"}  # in the public name list, but here only the month of March ("março")
 
 

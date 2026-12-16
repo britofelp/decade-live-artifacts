@@ -1,6 +1,7 @@
 """Mock transmitter: visibility by cut, pagination, monthly caps. Synthetic fixtures only."""
 import json
 import os
+import shutil
 
 from builders import FIX
 
@@ -160,3 +161,27 @@ def test_cap_is_per_month_and_resource_and_errors_do_not_count():
     assert get(t, CARD + "/%s/transactions" % K)[0] == 200  # other resource: own counter
     t.as_of = t.as_of.replace(month=4, day=30)  # new month: fresh counter
     assert get(t, p)[0] == 200
+
+
+CUSTOMER_PATHS = ("/open-banking/customers/v2/personal/identifications", "/customer_data", "/__mock/window")
+
+
+def test_mock_server_never_opens_customer_data(tmp_path, monkeypatch):
+    for name in os.listdir(FIX):
+        shutil.copy(os.path.join(FIX, name), str(tmp_path))
+    (tmp_path / "customer_data.json").write_text('{"marker": "SYNTH-CUSTOMER-SENTINEL"}', encoding="utf-8")
+    real_open = open
+    opened = []
+
+    def spy(file, *a, **kw):
+        opened.append(os.path.basename(str(file)))
+        return real_open(file, *a, **kw)
+
+    with monkeypatch.context() as m:
+        m.setattr("builtins.open", spy)
+        t = Transmitter(str(tmp_path), "2026-01-31")
+    assert "accounts.json" in opened  # the spy saw the reads
+    assert "customer_data.json" not in opened
+    for path in CUSTOMER_PATHS:
+        _, body, _ = t.handle("GET", path)
+        assert b"SYNTH-CUSTOMER-SENTINEL" not in (body or b"")

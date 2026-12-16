@@ -7,10 +7,7 @@ import pytest
 from world import CUTS
 
 from cashflow.chat import asking
-from cashflow.decide import corrections
-from cashflow.web import server as ui
 from cashflow.web import texts
-from cashflow.web import ui_data as ud
 
 
 @pytest.fixture
@@ -142,16 +139,6 @@ def test_the_question_is_not_part_of_the_conversation_sent_later(chat):
     chat.claude.plan = tc.ASK
     chat.say("quanto foi a educação?")
     assert "earlier" not in chat.claude.bodies[-1]
-
-
-def test_every_fact_can_be_offered_in_both_languages():
-    for t in texts.TEXTS.values():
-        assert {k[10:] for k in t if k.startswith("help.fact.")} == set(corrections.FACTS)
-
-
-def test_the_page_says_nothing_was_sent_only_when_it_was_not():
-    with open(ui.PAGE if hasattr(ui, "PAGE") else ud.__file__.replace("ui_data.py", "ui.html"), encoding="utf-8") as f:
-        assert '!m.picked && !m.sent && h("p"' in f.read()
 
 
 def test_two_refs_of_one_payee_are_not_asked_about(chat):

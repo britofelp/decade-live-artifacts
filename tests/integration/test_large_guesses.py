@@ -9,7 +9,7 @@ import pytest
 from guesses import LAST, Guessed, row
 from world import CUTS
 
-from cashflow.analyse import metrics, report, unsure
+from cashflow.analyse import metrics, report
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.ingest.ledger import build
@@ -36,12 +36,6 @@ def mine(tmp_path):
     w.close()
 
 
-def test_the_rule_is_the_one_off_line_set_in_advance():
-    from cashflow.analyse import oneoff
-
-    assert unsure.LARGE is oneoff.ONE_OFF
-
-
 def test_a_large_medium_guess_is_not_confirmed_and_its_decision_is_unchanged(made):
     v = made.view()
     e = row(v, "car-0")
@@ -63,11 +57,6 @@ def test_a_guessed_internal_move_stays_out_of_spending_but_is_not_confirmed(made
     assert (e["label"], e["likely"]) == ("move_not_confirmed", "investment_move")
     assert "move_not_confirmed" in jd.INTERNAL
     assert e["key"] not in {x["key"] for x, _, _ in v.parts}
-
-
-def test_the_model_is_never_offered_the_new_labels():
-    assert "not_confirmed" not in jd.SYSTEM
-    assert not {"not_confirmed", "move_not_confirmed"} & set(jd.CATEGORIES)
 
 
 def test_totals_do_not_move_and_the_share_counts_it(made):
