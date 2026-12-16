@@ -79,7 +79,7 @@ The log records the kind of run but not the `--model` setting. The proof with Cl
 
 **Report paragraphs** are stored too, under a key made of the prompt, its version, the model and the numbers. A paragraph is written again only when one of those changes. U1's report took 7 calls (US$0.011), and the next run took 0 (`runs/u1/report/runs.jsonl`, lines 8 and 9; `run.py --user 1 --report --cut 2026-08-31 --model claude`).
 
-**If the counting code changes**, rows can move and new keys can appear. That is the case today: a later fix to the ledger means the next rebuild needs 4 calls for U1 and none for U2 and U3. `uv run prototype/rebuild.py --limit 4` counts them without making any.
+**If the counting code changes**, rows can move and new keys can appear. This happened on 2026-12-16: after a fix to the ledger, the rebuild needed 4 calls (US$0.01) for U1, because four of its paragraphs had new numbers, and none for U2 and U3. No label was asked again. `uv run prototype/rebuild.py --limit 4` counts the calls without making any.
 
 ## 4. Who decides a label
 

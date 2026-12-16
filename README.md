@@ -171,7 +171,7 @@ Costs are the list price Claude Code reports per call, including its own overhea
 
 | | U1 | U2 | U3 |
 |---|---|---|---|
-| Transactions counted at the last cut | 3,356 | 1,781 | 3,218 |
+| Transactions counted at the last cut | 3,351 | 1,781 | 3,218 |
 | **First run, whole history at once** | 5 calls, US$0.063 | 4 calls, US$0.066 | 5 calls, US$0.057 |
 | **First run, month by month** (13 cuts) | 24 calls, US$0.097 | 26 calls, US$0.101 | 21 calls, US$0.082 |
 | Most expensive month | US$0.012 | US$0.015 | US$0.024 |
@@ -267,9 +267,9 @@ The exports are mocked. Masking names is a feature of the product, so it is buil
 - **Unknown money and withheld names go together.** Rows whose name was withheld hold 62.6% (U1), 76.6% (U2) and 75.4% (U3) of the unknown value. That is an association, not a proven cause. I have not tested whether sending the names would settle them.
 - **A stored `unknown` is never asked again**, even when later months add evidence. A stored label changes in only two ways: the person corrects it, or the bank marks that payee as the account holder, which makes it a move between own accounts.
 - **No accuracy figure.** Nobody has labelled a sample to compare against.
-- **The cold check is one sample per user.** It starts at the last cut, and a first sync reaches back only 12 months, so it misses some rows from the first month (27 for U1, 108 for U2, 39 for U3). U3's check also ran before a later fix to duplicate counting.
+- **The cold check is one sample per user.** It starts at the last cut, and a first sync reaches back only 12 months, so it misses some rows from the first month (27 for U1, 108 for U2, 39 for U3). U1's and U3's checks also ran before later fixes to duplicate counting.
 - **Totals of past months can move.** The largest change at one cut was R$202,111.76 (U3). The report lists these changes, but does not mark recent months as provisional.
-- **The last fixes were not reviewed again.** They answer the [final review](docs/verification/2026-12-15-submission.md): the list of answers, the shares above, the cold-check wording, instalment plans whose date moves each month, and traces for loan and exchange rows. The tests pass, and no total in the three analyses changed.
+- **The last fixes were not reviewed again.** They answer the [final review](docs/verification/2026-12-15-submission.md): the list of answers, the shares above, the cold-check wording, instalment plans whose date moves each month, and traces for loan and exchange rows. The tests pass, and they changed no total in the three analyses. A later fix did: five overdraft charges were counted twice, so U1's spending fell by R$10.12 when its analysis was rebuilt on 2026-12-16.
 - **Paragraph checks cover digits, not meaning.** A correct number described wrongly would pass.
 - **Updates come only from dates inside one export**, such as pending rows that post later. No bank edit or deletion was simulated.
 - **The trace commands printed in `analyses/` need the original `runs/` folder**, which is not committed. Your own run prints its own, and a few labels may differ, as in the cold check.
