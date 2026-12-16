@@ -12,10 +12,9 @@ from unittest import mock
 
 import pytest
 
-from cashflow.paths import under
-
 from cashflow import cli as run
 from cashflow import llm, telemetry
+from cashflow.paths import under
 from cashflow.telemetry import Rate, Recorder, summary
 
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")

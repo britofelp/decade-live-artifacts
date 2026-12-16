@@ -6,8 +6,6 @@ import re
 from contextlib import redirect_stdout
 
 import pytest
-
-from cashflow.paths import under
 from test_judgment import CPF, MEI, PERSON, REPLIES
 
 from cashflow import llm
@@ -15,6 +13,7 @@ from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
 from cashflow.engines import engines as en
 from cashflow.engines import sandbox
+from cashflow.paths import under
 
 CUTS = ("2026-01-31", "2026-02-28", "2026-03-31")
 REQS = [{"id": "1", "kind": "relabel", "label": "housing", "text": "pedido um"},

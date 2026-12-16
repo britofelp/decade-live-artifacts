@@ -67,7 +67,7 @@ def test_it_asks_which_one_and_then_what_it_should_be(chat, lang, text, page):
 
 
 def test_nothing_changes_until_it_is_confirmed():
-    c = tc.Chat("thread")
+    c = tc.Chat()
     c.setUp()
     try:
         got = pick(c, pick(c, c.say("arruma aquela transferencia")))
@@ -77,7 +77,6 @@ def test_nothing_changes_until_it_is_confirmed():
         assert c.say("arruma aquela transferencia")["status"] == "which_one"
     finally:
         c.tearDown()
-        c.doCleanups()
 
 
 def test_a_category_for_money_out_is_not_offered_for_money_in(chat):

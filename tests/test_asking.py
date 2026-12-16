@@ -15,12 +15,11 @@ from cashflow.web import ui_data as ud
 
 @pytest.fixture
 def chat():
-    c = tc.Chat("thread")
+    c = tc.Chat()
     c.setUp()
     c.claude.words = ["x 1"]  # turned down: the text is the code's
     yield c
     c.tearDown()
-    c.doCleanups()
 
 
 def two(b):

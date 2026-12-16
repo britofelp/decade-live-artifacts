@@ -4,12 +4,9 @@ import os
 import re
 import sqlite3
 import tempfile
-import unittest
 from unittest import mock
 
 import pytest
-
-from cashflow.paths import under
 from builders import FIX, quiet_main
 
 from cashflow import cli as run
@@ -18,6 +15,7 @@ from cashflow.analyse import metrics
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
+from cashflow.paths import under
 
 REPLIES = os.path.join(FIX, "model_replies.json")
 
@@ -111,9 +109,15 @@ class World:
             c.close()
 
 
-class Env(World, unittest.TestCase):
-    """The same world for the test files still written as TestCase (test_ui, test_ui_review, test_chat,
-    test_corrections_text). Goes away with the last of them."""
+class Env(World):
+    """The same world for the test classes of test_ui, test_ui_review, test_chat and test_corrections_text: a new one for
+    each test, with what addCleanup was given run after it, last one first."""
+
+    @pytest.fixture(autouse=True)
+    def _each_test(self):
+        self.setUp()
+        yield
+        self.tearDown()
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -123,8 +127,14 @@ class Env(World, unittest.TestCase):
         self.addCleanup(patcher.stop)
         self.addCleanup(self.close)
 
+    def addCleanup(self, f, *args):  # a class may call it before this setUp
+        self.cleanups = getattr(self, "cleanups", []) + [(f, args)]
+
     def tearDown(self):
         self.tmp.cleanup()
+        while self.cleanups:
+            f, args = self.cleanups.pop()
+            f(*args)
 
 
 # ------------------------------------------------------------------------------------------ keys

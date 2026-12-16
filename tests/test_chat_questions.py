@@ -4,7 +4,6 @@ reached, its figures are those of the page, and no question about money ends in 
 from __future__ import annotations
 
 import json
-import os
 from decimal import Decimal
 from unittest import mock
 
@@ -52,11 +51,10 @@ def export():
 def talk():
     """The page's app over the synthetic export, with a fake model for both calls."""
     with mock.patch.object(tc, "export", export):
-        c = tc.Chat("thread")
+        c = tc.Chat()
         c.setUp()
     yield c
     c.tearDown()
-    c.doCleanups()
 
 
 @pytest.fixture

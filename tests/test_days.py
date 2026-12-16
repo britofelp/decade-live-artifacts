@@ -26,7 +26,7 @@ def bought(tid, day, posted, amount):
 
 @pytest.fixture
 def chat():
-    c = tc.Chat("thread")
+    c = tc.Chat()
     real = tc.export
 
     def more():
@@ -43,7 +43,6 @@ def chat():
     c.claude.words = ["x 1"]  # turned down: the text is the code's
     yield c
     c.tearDown()
-    c.doCleanups()
     tc.export = real
 
 

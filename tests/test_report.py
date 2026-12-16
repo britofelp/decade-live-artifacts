@@ -6,11 +6,10 @@ import re
 import sqlite3
 
 import pytest
-
-from cashflow.paths import under
 from test_judgment import CNPJ, CPF, CUTS, MEI, PERSON
 
 from cashflow.analyse import report
+from cashflow.paths import under
 
 OK = "The table below gives the figures for this section."
 

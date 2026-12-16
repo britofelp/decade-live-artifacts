@@ -7,8 +7,6 @@ from contextlib import closing
 from unittest import mock
 
 import pytest
-
-from cashflow.paths import under
 import test_chat as tc
 import test_chat_questions as tq
 from builders import quiet_main
@@ -18,6 +16,7 @@ from cashflow.analyse import oneoff, report
 from cashflow.chat import helping
 from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
+from cashflow.paths import under
 from cashflow.web import ui_data as ud
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -42,11 +41,10 @@ def export():
 @pytest.fixture(scope="module")
 def world():
     with mock.patch.object(tc, "export", export):
-        c = tc.Chat("thread")
+        c = tc.Chat()
         c.setUp()
     yield c
     c.tearDown()
-    c.doCleanups()
 
 
 @pytest.fixture

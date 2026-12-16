@@ -25,12 +25,11 @@ PLACES = {"subscriptions", "all_spending", "above_average", "fees"}
 @pytest.fixture
 def chat():
     """The page's app over the synthetic export, with a fake model for both calls."""
-    c = tc.Chat("thread")
+    c = tc.Chat()
     c.setUp()
     c.claude.words = ["Os números estão abaixo."]
     yield c
     c.tearDown()
-    c.doCleanups()
 
 
 def facts(chat):

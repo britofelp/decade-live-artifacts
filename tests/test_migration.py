@@ -10,14 +10,13 @@ from contextlib import closing
 from unittest import mock
 
 import pytest
-
-from cashflow.paths import under
 import test_ui_review
 from builders import FIX, quiet_main
 from test_judgment import CUTS
 
 from cashflow.decide import decisions as dec
 from cashflow.ingest.sync import open_store
+from cashflow.paths import under
 
 NEW = [name for name, _ in dec.CALL_COLUMNS]
 MODEL = "fake:" + os.path.join(FIX, "model_replies.json")
@@ -120,12 +119,12 @@ class TestNewMonthsReachThePage(test_ui_review.Review):
         with open(self.store, "rb") as f:
             main = f.read()
         page = self.app.page(7, None)
-        self.assertEqual((page["cut"], page["notice"], page["changes"]), (CUTS[3], None, 1))
+        assert (page["cut"], page["notice"], page["changes"]) == (CUTS[3], None, 1)
         with open(self.store, "rb") as f:
-            self.assertEqual(f.read(), main)  # the page never writes to the main store
+            assert f.read() == main  # the page never writes to the main store
         copy = rows(self.app._path(7), "cut, prompt")
         # every call of the main store once, plus the person's own
-        self.assertEqual(len(copy), len(rows(self.store)) + 1)
+        assert len(copy) == len(rows(self.store)) + 1
 
     def test_old_copy_and_migrated_main_store(self):
         self.arrives(self.app._path(7))
@@ -148,9 +147,9 @@ class TestNewMonthsReachThePage(test_ui_review.Review):
                 to_old_format(path)
         self.app.page(7, None)
         self.app.restore(7, True)
-        self.assertEqual(self.app.page(7, None)["changes"], 1)
+        assert self.app.page(7, None)["changes"] == 1
         # every call of the main store once, plus that one
-        self.assertEqual(len(rows(self.app._path(7))), len(rows(self.store)) + 1)
+        assert len(rows(self.app._path(7))) == len(rows(self.store)) + 1
 
     def test_a_mismatch_is_said_not_swallowed(self):
         self.app.page(7, None)
@@ -163,12 +162,12 @@ class TestNewMonthsReachThePage(test_ui_review.Review):
         bring = mock.patch.object(test_ui_review.ui.ud, "bring", side_effect=broken)
         with bring, contextlib.redirect_stderr(err):
             page = self.app.page(7, None)
-        self.assertEqual(page["cut"], CUTS[2])
-        self.assertIn("meses novos", page["notice"])
-        self.assertIn("13 columns", page["notice"])
-        self.assertIn("13 columns", err.getvalue())
+        assert page["cut"] == CUTS[2]
+        assert "meses novos" in page["notice"]
+        assert "13 columns" in page["notice"]
+        assert "13 columns" in err.getvalue()
         page = self.app.page(7, None)  # tried again on the next load
-        self.assertEqual((page["cut"], page["notice"]), (CUTS[3], None))
+        assert (page["cut"], page["notice"]) == (CUTS[3], None)
 
     def test_a_run_that_is_writing_is_waited_for_in_silence(self):
         self.app.page(7, None)
@@ -176,7 +175,7 @@ class TestNewMonthsReachThePage(test_ui_review.Review):
         busy = sqlite3.OperationalError("database is locked")
         with mock.patch.object(test_ui_review.ui.ud, "bring", side_effect=busy):
             page = self.app.page(7, None)
-        self.assertEqual((page["cut"], page["notice"]), (CUTS[2], None))
+        assert (page["cut"], page["notice"]) == (CUTS[2], None)
 
 
 def test_stage_times_are_in_the_run_log_only(cli, tmp_path):
