@@ -23,6 +23,8 @@ from cashflow.web import server
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+GUESS = "Não confirmado, provável: "
+
 
 @pytest.fixture(scope="module")
 def app(tmp_path_factory):
@@ -86,17 +88,25 @@ def test_every_row_of_a_month_leads_to_the_bank_s_reply_and_to_who_decided(app, 
     """The stored reply is the one named, unchanged, and it holds this very amount."""
     month = app.page(user, None)["ref_month"]
     rows = app.detail(user, None, "in", month)["rows"] + app.detail(user, None, "out", month)["rows"]
+    waiting, guesses = {r["ref"] for r in app.detail(user, None, "open", month)["rows"]}, 0
     assert rows
     with closing(sqlite3.connect(os.path.join(ROOT, "storage", "main", "u%d.sqlite" % user))) as store:
         for r in rows:
             t = app.trace(user, None, r["ref"])
             assert t["decisions"] and all(d["by"] and d["label"] for d in t["decisions"])
-            assert t["decisions"][-1]["label"] == r["label"]
+            last = t["decisions"][-1]
+            if r["label"].startswith(GUESS):  # a large guess: the category is the decision's, and it still waits for an answer
+                assert r["label"] == GUESS + last["label"]
+                assert (last["by"], last["confidence"]) == ("model", "média") and r["ref"] in waiting
+                guesses += 1
+            else:
+                assert r["label"] == last["label"]
             body, sha = store.execute("SELECT body, sha256 FROM raw_responses WHERE id=?", (t["raw"]["id"],)).fetchone()
             assert hashlib.sha256(body).hexdigest() == sha and sha.startswith(t["raw"]["sha"].replace(" ", ""))
             data = json.loads(bytes(body))["data"]
             found = data if isinstance(data, list) else data.get("releases") or [data]
             assert r["row_cents"] in {abs(cents(x) or 0) for x in found}
+    assert guesses  # each of the three has some in July
 
 
 def said(t):

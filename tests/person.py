@@ -17,7 +17,7 @@ USER = 7
 
 
 class Claude(llm.Client):
-    """Sorts payees by `labels` (else `other`), and turns a request on the page into `plan`."""
+    """Sorts payees by `labels` (else `other`; money in is always other_income), and turns a request on the page into `plan`."""
 
     def __init__(self, labels=None, other="services"):
         super().__init__()
@@ -30,7 +30,7 @@ class Claude(llm.Client):
         if "[" in body and '"descriptor"' in body:
             items = json.loads(body[body.index("["):])
             self.sorted += [i["descriptor"] for i in items]
-            text = json.dumps({"items": [{"i": i["i"], "label": self._label(i["descriptor"]), "confidence": "high", "reason": "invented"}
+            text = json.dumps({"items": [{"i": i["i"], "label": self._label(i), "confidence": "high", "reason": "invented"}
                                          for i in items]})
         elif "refs" not in json.loads(body):  # the facts of an answer, to put into words
             text = "Here is the answer."  # no figure, so the product writes its own sentence
@@ -40,8 +40,9 @@ class Claude(llm.Client):
         return {"ok": True, "text": text, "model_id": "fake-" + model, "tokens_in": 10, "tokens_out": 5, "cost_usd": 0.01,
                 "tokens_new": 10, "tokens_cache_write": 0, "tokens_cache_read": 0}
 
-    def _label(self, descriptor):
-        return next((v for k, v in self.labels.items() if k in descriptor), self.other)
+    def _label(self, item):
+        other = self.other if item["direction"] == "out" else "other_income"
+        return next((v for k, v in self.labels.items() if k in item["descriptor"]), other)
 
 
 def ref(request, name, direction="out"):
