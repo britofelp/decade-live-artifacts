@@ -87,6 +87,7 @@ function vCash(d) {
         o !== undefined ? h("div", {class: "o"}, t("app.unexplained_part", {value: brl(o)})) : h("div", {class: "o"}, t(c.rate ? "app.rate_is" : "app.net_is")),
         src(t(c.rate || i === 2 ? "app.see_both" : "app.see"), c.scope, d.ref_month));
     })),
+    d.pending && h("p", {class: "note"}, d.pending),
     !d.ref_complete && h("p", {class: "note"}, "* " + t("app.incomplete", {why: d.partial[d.ref_month]}) + "."));
 }
 
@@ -136,11 +137,10 @@ function vMonthly(d) {
 
 function vSubs(d) {
   const x = d.subscriptions;
-  const items = x.items.map(i => ({...i, sub: [i.kind && t("app.subs.kind"), i.label, t(i.fixed ? "app.subs.fixed" : "app.subs.varies"), t("app.subs.paid", {n: i.months})].filter(Boolean).join(" · ")}));
+  const items = x.items.map(i => ({...i, sub: [i.label, t("app.subs.paid", {n: i.months})].join(" · ")}));
   return h("section", {id: "assinaturas"}, h("div", {class: "head"}, h("h2", {}, t("app.subs"))),
     items.length ? [h("div", {class: "sum"}, h("span", {class: "c"}, t("app.subs.typical")), h("span", {class: "n"}, brl(x.total))), segbar(items, BLUES), list(items, x.total, BLUES),
-      h("p", {class: "note"}, t("app.subs.note", {value: brl(x.fixed)}), " ", x.classes > 0 && t("app.subs.kinds", {value: brl(x.classes)}) + " ",
-        x.total > x.fixed && t("app.subs.leisure", {value: brl(x.total - x.fixed)}) + " ", t("app.subs.median"))]
+      h("p", {class: "note"}, t("app.subs.note"), " ", t("app.subs.median"))]
     : h("p", {class: "empty"}, t("app.subs.empty")));
 }
 

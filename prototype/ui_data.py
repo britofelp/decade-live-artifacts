@@ -12,13 +12,13 @@ every cut from April on, and is not there when the reader goes back to March.
 import json
 import re
 import sqlite3
-import statistics
 from decimal import Decimal
 
 import chat
 import corrections
 import decisions as dec
 import judgment as jd
+import leftout
 import oneoff
 import privacy as pv
 import report
@@ -31,6 +31,7 @@ from ledger import build
 from texts import say
 from util import month_end, parse_day
 
+KINDS = {"streaming", "utilidades"}  # words of the bank's names for kinds of shop that pv's list lacks; added there, keys would change
 LABELS = {k[4:]: s for k, s in texts.TEXTS["pt"].items() if k.startswith("cat.")}  # category -> its name in Portuguese
 OPEN = jd.OPEN
 ACCENTS = {"comercio": "comércio", "servicos": "serviços", "servico": "serviço", "eletronicos": "eletrônicos",
@@ -521,28 +522,18 @@ def monthly(v):
             "threshold": v.threshold}
 
 
+def one_payee(name, k):
+    """The key stands for one payee: it has a bank id, or its name is more than a kind of shop ("Software e eletrônicos")."""
+    return k.startswith("id:") or masked(name) or bool(set(pv.unknown_words(pv.tokens(name))) - KINDS)
+
+
 def subscriptions(v):
-    """The report's fixed debits, plus regular spending labelled leisure/streaming/software whose amount varies."""
-    items, keys = [], set()
-    for kind, name, lab, n, med, _, _, _, k in v.recs:
-        keys.add(k)
-        if kind != "loan or financing" and lab != "transfer_person":
-            items.append({"name": name_pt(name, k), "label": v.label(lab), "cents": med, "months": n, "fixed": True, "kind": k.startswith("label:"),
-                          "scope": "key:" + ref(k)})
-    last6 = [_add_months(v.cm, -i) for i in range(6)]
-    by = {}
-    for e in v.live:
-        if (e["direction"] == "out" and e["label"] == "leisure_subscriptions" and e["dkey"] not in keys
-                and e["key"] not in v.inst and e["month"] in last6 and not e["dkey"].startswith("row:")):
-            g = by.setdefault(e["dkey"], ({}, e))[0]
-            g[e["month"]] = g.get(e["month"], 0) + e["cents"]
-    for k, (g, e) in sorted(by.items()):
-        if len(g) >= 3 and {last6[0], last6[1]} & set(g) and statistics.median(g.values()) > 0:
-            items.append({"name": name_pt(e["name"], k), "label": v.label(e["label"]), "months": len(g), "fixed": False, "kind": k.startswith("label:"),
-                          "cents": int(statistics.median(g.values())), "scope": "key:" + ref(k)})
+    """The report's fixed debits, of one payee each: the same amount every month. Several shops under one name are none."""
+    items = [{"name": name_pt(name, k), "label": v.label(lab), "cents": med, "months": n, "scope": "key:" + ref(k)}
+             for kind, name, lab, n, med, _, _, _, k in v.recs
+             if kind != "loan or financing" and lab != "transfer_person" and one_payee(name, k)]
     items.sort(key=lambda i: (-i["cents"], i["name"]))
-    return {"items": items, "total": sum(i["cents"] for i in items), "fixed": sum(i["cents"] for i in items if i["fixed"]),
-            "classes": sum(i["cents"] for i in items if i["kind"])}  # generic card descriptors: a kind of shop, not one
+    return {"items": items, "total": sum(i["cents"] for i in items)}
 
 
 def recurring(v):
@@ -772,7 +763,7 @@ def page(v):
             "earlier": len(v.earlier), "months": v.months, "partial": v.partial, "last_day": v.last_day,
             "lead": lead(v), "cards": cards(v), "unexplained": unexplained(v), "monthly": monthly(v),
             "subscriptions": subscriptions(v), "insights": insights(v), "questions": questions(v), "recurring": recurring(v),
-            "requests": requests(v),
+            "requests": requests(v), "pending": " ".join(leftout.sentences(v.conn, v.cut)),
             "people": {d: any(e["label"] == "transfer_person" and e["direction"] == d for e in v.live) for d in ("in", "out")},
             "totals": dict(tot, rows=len(v.rows), first=v.months[0])}
 

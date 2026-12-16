@@ -37,8 +37,10 @@ from typing import Any, Optional, TypedDict, Union, cast
 import decisions as dec
 import highlights
 import judgment as jd
+import leftout
 import metrics
 import privacy as pv
+import texts
 import unsure
 from analysis import Analysis, AnalysisRow, Category, CorrectionRef, _add_months, analyse
 from judgment import Row
@@ -1163,6 +1165,11 @@ def compute(
         S["unsure"] = guesses[0]
         R.blocks.append(guesses[1])
 
+    with texts.use("en"):
+        waiting = leftout.sentences(base, cut)
+        if waiting:
+            S["pending"] = (leftout.title(), {}, " ".join(waiting), None)
+
     # unknown share
     notes = []
     u, un = an["unknown"], an["unknown_never_asked"]
@@ -1871,6 +1878,7 @@ ORDER = (
     "recurring",
     "people",
     "unsure",
+    "pending",
     "unknown",
     "changes",
     "corrections",
