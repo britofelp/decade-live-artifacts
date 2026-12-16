@@ -166,6 +166,10 @@ What arrived since the plan was written, and what changed in it:
 - Files not in git move with `cashflow/migrate.py`: it copies, compares hashes, shows what it would do with `--dry-run`, and never deletes or overwrites.
 - Commit 5 went into 4, because the benchmark's tests need the new imports. The video script left in a commit of its own.
 - `Env` in `tests/test_judgment.py` stays as a plain class: six files build on it. It no longer uses unittest.
+- The three committed stores were compacted with `VACUUM INTO`, and compared with the rebuilt ones table by table. SHA-256:
+  - `u1.sqlite`: `f16e817e992c6172e3116f23592eab264643511d6e22e6c6a17ae66995f3428a`
+  - `u2.sqlite`: `1cb37695fbb9f57b71a433fe6c94f99e6be5d4c354924d6a26ca65383fe744d1`
+  - `u3.sqlite`: `15f0d0cb0a328a058f507e7d658b62f24b63d1cd5eed7d2f0c81040e13c7aa04`
 - `CLAUDE.md` and `.claude/commands/` still name the old paths: they are Felipe's instructions, so he approves their change.
 - Commits 12 to 15 (file splits) are left out: working code matters more two days before the deadline.
 
