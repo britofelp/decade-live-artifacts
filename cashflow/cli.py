@@ -30,9 +30,9 @@ Real calls stop at 1,200 or US$12 in all, as counted in storage/model_budget.jso
 Warm check: copies the raw rows and sync log of cuts < k from the main store into
 outputs/u<N>/warm-check/cut-<k>/store.sqlite (a scratch copy, rebuilt each check), runs cut k
 twice on it (run-1, run-2) against a fresh mock, and compares ledger.json, analysis.json and
-index.html byte-for-byte. Run-1 may call the model for keys new at k; run-2 must make 0 calls, as counted by
-the model client. Cold check: runs cut k twice from an empty store and reports how many labels
-differ.
+index.html byte-for-byte. Run-1 may call the model for keys new at k; run-2 must make 0
+calls, as counted by the model client. Cold check: runs cut k twice from an empty store and
+reports how many labels differ.
 """
 
 from __future__ import annotations

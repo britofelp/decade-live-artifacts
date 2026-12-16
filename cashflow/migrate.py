@@ -112,8 +112,10 @@ def main(argv: list[str] | None = None) -> int:
         count[1] += os.path.getsize(path)
         if not args.dry_run:
             copy(path, dst)
+    verb = "to copy" if args.dry_run else "copied"
     for group, (new, size, same) in sorted(done.items()):
-        print("%-45s %5d copied %8.1f MB %5d already there" % (group, new, size / 1e6, same))
+        line = "%5d %s %7.1f MB, %d already there  %s"
+        print(line % (new, verb, size / 1e6, same, os.path.relpath(group)))
     for name in sorted(left):
         print("stays in runs/: " + name)
     for dst in mains:
