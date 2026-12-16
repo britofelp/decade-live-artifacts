@@ -33,7 +33,7 @@ from cashflow.decide import names
 from cashflow.decide import privacy as pv
 from cashflow.ingest.ledger import build
 from cashflow.llm import BudgetExceeded
-from cashflow.util import brl, cents
+from cashflow.util import brl, cents, schema
 from cashflow.web.texts import say
 
 
@@ -194,8 +194,7 @@ GROUPS, MEASURES = ("month", "category", "payee", "type"), ("sum", "count", "ave
 
 
 def _proposals(conn):
-    conn.execute("CREATE TABLE IF NOT EXISTS correction_proposals (id INTEGER PRIMARY KEY, cut TEXT, text TEXT,"
-                 " proposal TEXT, args TEXT, status TEXT, llm_call INTEGER)")
+    conn.execute(schema("proposals"))
 
 
 def _ns(cut, text, **kw):

@@ -12,14 +12,14 @@ from cashflow.decide import corrections, names
 from cashflow.decide import privacy as pv
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
+from cashflow.util import schema
 
 TURNS, TURN_CHARS = 4, 300  # how much of the conversation a new request carries
 SHOWN = 400  # messages the page gets
 
 
 def init(conn):
-    conn.execute("CREATE TABLE IF NOT EXISTS chat_messages (id INTEGER PRIMARY KEY, cut TEXT NOT NULL, who TEXT NOT NULL,"
-                 " body TEXT NOT NULL, raw TEXT, shown TEXT, proposal INTEGER, suggested INTEGER)")
+    conn.execute(schema("chat"))
 
 
 def changes(conn):

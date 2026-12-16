@@ -120,7 +120,7 @@ Two more triggers guard `decisions`:
 - `decisions_chain`: a key that has a decision changes only through a new record that points to the latest one.
 - `decisions_user_wins`: only the person can replace a decision made by the person.
 
-The tables are created in `sync.py`, `ledger.py`, `decisions.py`, `report.py` (`prose_cache`), `corrections.py` (`correction_proposals`) and `chat.py`.
+Every table is in `cashflow/schema.sql`, one section for each module that creates it. Six later columns of `llm_calls` (timing and tokens) are added in `decide/decisions.py`, the same way for old and new stores.
 
 **What the lock does not cover.** It stops mistakes in the code, not someone with access to the file, who could drop a trigger. The code does that itself in three places, always on a copy: to show a past month on the page, to leave the example corrections out of a report, and in the engine comparison.
 

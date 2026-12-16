@@ -12,6 +12,8 @@ import sqlite3
 from collections.abc import Collection, Mapping, Sequence
 from typing import Any, TypedDict, cast
 
+from cashflow.util import schema
+
 Params = dict[str, Any]  # a correction's arguments as stored: which ones depends on its kind
 
 
@@ -36,39 +38,7 @@ class Decision(TypedDict):
     correction: int | None
 
 
-TABLES = ("llm_calls", "corrections", "decisions", "pseudonyms")
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS llm_calls (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, cut TEXT NOT NULL, tier TEXT NOT NULL, model_id TEXT NOT NULL,
-  fields_sent TEXT NOT NULL, items INTEGER NOT NULL, prompt TEXT NOT NULL, reply TEXT NOT NULL, ok INTEGER NOT NULL,
-  error TEXT NOT NULL, tokens_in INTEGER NOT NULL, tokens_out INTEGER NOT NULL, cost_usd REAL NOT NULL
-);
-CREATE TABLE IF NOT EXISTS corrections (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, cut TEXT NOT NULL, kind TEXT NOT NULL, params TEXT NOT NULL, text TEXT
-);
-CREATE TABLE IF NOT EXISTS decisions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, label TEXT NOT NULL, confidence TEXT NOT NULL,
-  reason TEXT NOT NULL, evidence TEXT NOT NULL, source TEXT NOT NULL, cut TEXT NOT NULL,
-  supersedes INTEGER UNIQUE, llm_call INTEGER, correction INTEGER
-);
-CREATE INDEX IF NOT EXISTS decisions_key ON decisions (key, id);
-CREATE TABLE IF NOT EXISTS pseudonyms (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, ref TEXT NOT NULL UNIQUE, n INTEGER NOT NULL, cut TEXT NOT NULL
-);
-CREATE TRIGGER IF NOT EXISTS decisions_chain BEFORE INSERT ON decisions
-  WHEN NEW.supersedes IS NOT (SELECT MAX(id) FROM decisions WHERE key = NEW.key)
-  BEGIN SELECT RAISE(ABORT, 'a key already decided changes only through a superseding record'); END;
-CREATE TRIGGER IF NOT EXISTS decisions_user_wins BEFORE INSERT ON decisions
-  WHEN NEW.source <> 'user' AND (SELECT source FROM decisions WHERE id = NEW.supersedes) = 'user'
-  BEGIN SELECT RAISE(ABORT, 'only the user may supersede a user decision'); END;
-""" + "".join(  # noqa: E501, S608 - SQL as stored; fixed names
-    """
-CREATE TRIGGER IF NOT EXISTS %s_no_%s BEFORE %s ON %s BEGIN SELECT RAISE(ABORT, '%s is append-only'); END;
-"""  # noqa: E501 - SQL as stored
-    % (t, op.lower(), op, t, t)
-    for t in TABLES
-    for op in ("UPDATE", "DELETE")
-)
+SCHEMA = schema("decisions")
 COLS = "id, key, label, confidence, reason, evidence, source, cut, supersedes, llm_call, correction"
 
 

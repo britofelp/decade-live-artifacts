@@ -27,6 +27,8 @@ from collections.abc import Mapping
 from typing import Any, TypedDict
 from urllib.parse import urlencode
 
+from cashflow.util import schema
+
 Window = tuple[datetime.date, datetime.date]
 
 
@@ -49,38 +51,7 @@ ACC = "/open-banking/accounts/v2/accounts"
 CARD = "/open-banking/credit-cards-accounts/v2/accounts"
 EX = "/open-banking/exchanges/v1/operations"
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS raw_responses (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  cut TEXT NOT NULL,
-  sync_run INTEGER NOT NULL,
-  endpoint TEXT NOT NULL,
-  resource TEXT NOT NULL,
-  params TEXT NOT NULL,
-  fetched_seq INTEGER NOT NULL,
-  http_status INTEGER NOT NULL,
-  sha256 TEXT NOT NULL,
-  body BLOB NOT NULL
-);
-CREATE TRIGGER IF NOT EXISTS raw_no_update BEFORE UPDATE ON raw_responses
-  BEGIN SELECT RAISE(ABORT, 'raw_responses is append-only'); END;
-CREATE TRIGGER IF NOT EXISTS raw_no_delete BEFORE DELETE ON raw_responses
-  BEGIN SELECT RAISE(ABORT, 'raw_responses is append-only'); END;
-CREATE TABLE IF NOT EXISTS sync_log (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  cut TEXT NOT NULL,
-  sync_run INTEGER NOT NULL,
-  endpoint TEXT NOT NULL,
-  resource TEXT NOT NULL,
-  window_from TEXT,
-  window_to TEXT,
-  calls INTEGER NOT NULL,
-  pages INTEGER NOT NULL,
-  cap INTEGER,
-  used_in_month INTEGER,
-  status TEXT NOT NULL
-);
-"""
+SCHEMA = schema("raw")
 
 
 def open_store(path: str) -> sqlite3.Connection:

@@ -64,7 +64,7 @@ def conn():
 
 
 def cached(conn):
-    conn.execute(report.SCHEMA)
+    conn.executescript(report.SCHEMA)
     return conn.execute("SELECT COUNT(*) FROM prose_cache").fetchone()[0]
 
 

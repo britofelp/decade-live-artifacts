@@ -73,25 +73,13 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any, Optional, TypedDict, cast
 
-from cashflow.util import Json, brl, cents, date_of, is_sentinel, money
+from cashflow.util import Json, brl, cents, date_of, is_sentinel, money, schema
 
 PENDING_STATUS = "TRANSACAO_PROCESSANDO"
 MATCH_CENTS, MATCH_DAYS, LINK_DAYS = 1, 7, 3
 OVERDRAFT, OVERDRAFT_DAYS = "CHEQUE_ESPECIAL", 1
 
-DERIVED = """
-DROP TABLE IF EXISTS ledger_entries;
-DROP TABLE IF EXISTS ledger_links;
-CREATE TABLE ledger_entries (
-  key TEXT PRIMARY KEY, kind TEXT, label TEXT, date TEXT, month TEXT, direction TEXT, cents INTEGER,
-  status TEXT, role TEXT, counted INTEGER, first_seen TEXT, matured INTEGER, replaced_by_id INTEGER,
-  tx_type TEXT, descriptor TEXT, cp_id TEXT, cp_person TEXT, mcc TEXT, fx_check TEXT,
-  raw_id INTEGER, bought TEXT
-);
-CREATE TABLE ledger_links (
-  kind TEXT, from_key TEXT, to_key TEXT, day_gap INTEGER, cents_gap INTEGER
-);
-"""
+DERIVED = schema("ledger")
 
 
 Version = tuple[int, str, str, Json]  # raw response id, cut, source (tx, cc, bt or cur), bank row

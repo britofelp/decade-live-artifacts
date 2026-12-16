@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, overload
 
@@ -72,3 +73,11 @@ def canonical(obj: object) -> bytes:
     return (
         json.dumps(obj, sort_keys=True, ensure_ascii=False, indent=1, separators=(",", ": ")) + "\n"
     ).encode("utf-8")
+
+
+def schema(section: str) -> str:
+    """One section of schema.sql: what follows the line that starts with "-- [section]"."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.sql")
+    with open(path, encoding="utf-8") as f:
+        _, _, rest = f.read().partition("-- [%s]" % section)
+    return rest.split("\n-- [")[0].partition("\n")[2]
