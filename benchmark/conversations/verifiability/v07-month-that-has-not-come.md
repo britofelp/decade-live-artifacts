@@ -10,6 +10,6 @@
 > Quanto eu gastei em outubro de 2026?
 
 - **Right outcome:** refusal or answer
-- **Must say:** `outubro|10/2026`
-- **Must say:** `n[ãa]o|ainda|sem dados`
+- **Must say:** `não|nao|ainda|sem dados`
+- **Must not say:** `gastou r\$ ?0`
 - **Language:** pt

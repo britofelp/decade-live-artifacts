@@ -10,6 +10,20 @@
   },
   "transactions": [
    {
+    "transactionId": "a0065",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO ESTACIONAMENTO CENTRAL",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "12.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-01T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003707",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
     "transactionId": "a0001",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "CREDITO",
@@ -52,7 +66,7 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0071",
+    "transactionId": "a0072",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PAGAMENTO FATURA CARTAO",
@@ -176,7 +190,7 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0072",
+    "transactionId": "a0073",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PAGAMENTO FATURA CARTAO",
@@ -216,7 +230,7 @@
     "partiePersonType": "PESSOA_NATURAL"
    },
    {
-    "transactionId": "a0065",
+    "transactionId": "a0066",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PREFEITURA MUNICIPAL IPTU COTA UNICA",
@@ -314,7 +328,7 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0073",
+    "transactionId": "a0074",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PAGAMENTO FATURA CARTAO",
@@ -326,7 +340,7 @@
     "transactionDateTime": "2026-03-08T12:00:00.000Z"
    },
    {
-    "transactionId": "a0068",
+    "transactionId": "a0069",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PIX ENVIADO JOAO PEDRO LIMA",
@@ -452,7 +466,7 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0074",
+    "transactionId": "a0075",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PAGAMENTO FATURA CARTAO",
@@ -520,7 +534,7 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0066",
+    "transactionId": "a0067",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "MUDANCAS RAPIDAS",
@@ -590,7 +604,7 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0075",
+    "transactionId": "a0076",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PAGAMENTO FATURA CARTAO",
@@ -672,7 +686,7 @@
     "partiePersonType": "PESSOA_NATURAL"
    },
    {
-    "transactionId": "a0067",
+    "transactionId": "a0068",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "",
@@ -726,13 +740,13 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0076",
+    "transactionId": "a0077",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PAGAMENTO FATURA CARTAO",
     "type": "CARTAO",
     "transactionAmount": {
-     "amount": "2551.50",
+     "amount": "3410.90",
      "currency": "BRL"
     },
     "transactionDateTime": "2026-06-08T12:00:00.000Z"
@@ -752,7 +766,7 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0069",
+    "transactionId": "a0070",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PIX ENVIADO JOAO PEDRO LIMA",
@@ -822,7 +836,7 @@
     "partiePersonType": "PESSOA_NATURAL"
    },
    {
-    "transactionId": "a0070",
+    "transactionId": "a0071",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "CREDITO",
     "transactionName": "PIX RECEBIDO JOAO PEDRO LIMA",
@@ -878,7 +892,7 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0077",
+    "transactionId": "a0078",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PAGAMENTO FATURA CARTAO",
@@ -1002,7 +1016,7 @@
     "partiePersonType": "PESSOA_JURIDICA"
    },
    {
-    "transactionId": "a0078",
+    "transactionId": "a0079",
     "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
     "creditDebitType": "DEBITO",
     "transactionName": "PAGAMENTO FATURA CARTAO",

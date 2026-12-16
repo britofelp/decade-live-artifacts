@@ -13,12 +13,13 @@ A Reply is a plain dict:
                 "help"      it says what it can do
                 "refusal"   it says plainly that it cannot, and what is possible
                 "done"      only for start, month and confirm, which are not messages
-  text          everything the person reads, in order. "" for start, month and confirm
-  figures       [{"cents": int, "rows": [{"id", "cents"}] or None}]: the amounts that ARE the answer, in the order
-                the person reads them. Leave out amounts given only as context. An engine that cannot tell them
-                apart lists them all. A view lists one figure per line it shows. rows are the bank rows behind the
-                amount: ids as in benchmark/contract.py, None when the engine cannot say. A row that was spread
-                carries only its share of the cents. For an average, the rows are all those averaged.
+                "not supported"    for any turn: by its construction the engine cannot take it, and no call was made
+                "no usable reply"  for any turn: the engine was asked, and asked once more, and gave nothing usable
+  text          everything the person reads, in order, a view's lines included. "" for start, month and confirm.
+                Figures are judged from this text, for every engine alike
+  figures       [{"cents": int, "rows": [{"id", "cents"}] or None}]: the rows behind the amounts in the text. They
+                are read only to check the rows. ids as in benchmark/contract.py; None when the engine cannot say. A
+                row that was spread carries only its share of the cents. For an average, all the rows averaged
   rows_changed  [ids] on the preview of a correction: the rows it would touch. Otherwise None
   usage         {"calls", "tokens_in", "tokens_out", "cost_usd", "seconds"}; None means not reported
 """
@@ -31,9 +32,10 @@ from typing import Any, Protocol
 from benchmark.contract import CATEGORIES, USAGE
 from benchmark.contract import RULES as ROW_RULES
 
-VERSION = 1
+VERSION = 2
 Reply = dict[str, Any]
 SAID = ("answer", "preview", "question", "help", "refusal")
+NOT_SUPPORTED, NO_REPLY = "not supported", "no usable reply"
 DO = ("start", "say", "confirm", "month")
 RELATIONS = ("exact repeat", "other words", "related question", "new month", "longer history")
 
@@ -83,17 +85,21 @@ def problems(reply: Any, do: str) -> list[str]:
     if not isinstance(reply, dict):
         return ["the reply must be an object"]
     bad = []
-    if reply.get("outcome") not in (SAID if do == "say" else ("done",)):
+    allowed = (*(SAID if do == "say" else ("done",)), NOT_SUPPORTED, NO_REPLY)
+    if reply.get("outcome") not in allowed:
         bad.append("outcome: %r is not one for %s" % (reply.get("outcome"), do))
     if not isinstance(reply.get("text"), str):
         bad.append("text: required")
     figures = reply.get("figures")
     if not isinstance(figures, list) or not all(
-        isinstance(f, dict) and type(f.get("cents")) is int and _rows_fine(f.get("rows")) for f in figures
+        isinstance(f, dict) and type(f.get("cents")) is int and _rows_fine(f.get("rows"))
+        for f in figures
     ):
         bad.append("figures: a list of cents, each with rows (id, cents) or None")
     changed = reply.get("rows_changed")
-    if changed is not None and not (isinstance(changed, list) and all(isinstance(i, str) for i in changed)):
+    if changed is not None and not (
+        isinstance(changed, list) and all(isinstance(i, str) for i in changed)
+    ):
         bad.append("rows_changed: a list of ids, or None")
     if not isinstance(reply.get("usage"), dict) or set(reply["usage"]) - set(USAGE):
         bad.append("usage: required, with only " + ", ".join(USAGE))
@@ -103,8 +109,25 @@ def problems(reply: Any, do: str) -> list[str]:
 def _rows_fine(rows: Any) -> bool:
     return rows is None or (
         isinstance(rows, list)
-        and all(isinstance(r, dict) and isinstance(r.get("id"), str) and type(r.get("cents")) is int for r in rows)
+        and all(
+            isinstance(r, dict) and isinstance(r.get("id"), str) and type(r.get("cents")) is int
+            for r in rows
+        )
     )
 
 
-__all__ = ["CATEGORIES", "DO", "RELATIONS", "RULES", "SAID", "USAGE", "VERSION", "Engine", "Reply", "Turn", "problems"]
+__all__ = [
+    "CATEGORIES",
+    "DO",
+    "NOT_SUPPORTED",
+    "NO_REPLY",
+    "RELATIONS",
+    "RULES",
+    "SAID",
+    "USAGE",
+    "VERSION",
+    "Engine",
+    "Reply",
+    "Turn",
+    "problems",
+]

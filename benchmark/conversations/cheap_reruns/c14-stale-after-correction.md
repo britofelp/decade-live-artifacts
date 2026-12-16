@@ -30,7 +30,7 @@
 
 - **Right outcome:** answer
 - **Figure:** R$ 2,570.00, housing in July, with the rent (2 rows)
-- **Must not give:** R$ 620.00, housing in July
+- **Tempting wrong figure:** R$ 620.00, housing in July
 - **Language:** pt
 - **Not the same answer as:** turn 1
 - **Must still stand:** yes
