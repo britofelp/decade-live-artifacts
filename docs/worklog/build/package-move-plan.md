@@ -164,6 +164,9 @@ What arrived since the plan was written, and what changed in it:
 - The standard check is now 3,582 tests, with ruff and mypy over all of `cashflow/`. `cashflow/live.py` starts itself in a second process: it must be started as a module, from the repository root.
 - The page reads `storage/work/u<N>.sqlite` when a normal run made one, and `storage/main/u<N>.sqlite` otherwise.
 - Files not in git move with `cashflow/migrate.py`: it copies, compares hashes, shows what it would do with `--dry-run`, and never deletes or overwrites.
+- Commit 5 went into 4, because the benchmark's tests need the new imports. The video script left in a commit of its own.
+- `Env` in `tests/test_judgment.py` stays as a plain class: six files build on it. It no longer uses unittest.
+- `CLAUDE.md` and `.claude/commands/` still name the old paths: they are Felipe's instructions, so he approves their change.
 - Commits 12 to 15 (file splits) are left out: working code matters more two days before the deadline.
 
 ## Review log

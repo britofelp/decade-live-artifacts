@@ -1,6 +1,6 @@
 # Decisions
 
-One home for every decision. Agents may add `proposed`; only Felipe moves one to `accepted` or `rejected`. Downstream docs cite the ID.
+One home for every decision. Agents may add `proposed`; only Felipe moves one to `accepted` or `rejected`. Downstream docs cite the ID. The rows cite files as they were named then: `research/`, `build/`, `verification/` and `process/` are now in `worklog/`.
 
 | ID | Decision | Status | Date | Evidence / doc | Alternatives rejected (why) |
 |---|---|---|---|---|---|
