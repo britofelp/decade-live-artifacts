@@ -20,7 +20,7 @@ storage/main/*
 !storage/main/u1.sqlite
 !storage/main/u2.sqlite
 !storage/main/u3.sqlite
-# The folder before 2026-12-16: cashflow/migrate.py copies it
+# Where stores and outputs were kept before storage/ and outputs/
 runs/
 # Keep shared Claude Code settings committable; local settings stay ignored
 !.claude/settings.json
