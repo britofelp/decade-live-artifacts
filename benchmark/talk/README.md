@@ -5,26 +5,29 @@ scoring are in [`../conversations/`](../conversations/), written by someone else
 only what the person does: the words, the day, and whether it is a new conversation.
 
 ```
-export BENCHMARK_DATA=<the folder with openfinance-1, -2 and -3>
 export BENCHMARK_BUDGET=<the project's model_budget.json>
-python3 -m benchmark.talk.run prepare  --stores DIR --model claude --max-calls N
-python3 -m benchmark.talk.run estimate --stores DIR --runs 3
-python3 -m benchmark.talk.run run      --stores DIR --model claude --name first --runs 1 --max-calls N --max-cost US$
+python3 -m benchmark.talk.run prepare  --model claude --max-calls N
+python3 -m benchmark.talk.run estimate --runs 1 --more determinism --more-runs 2
+python3 -m benchmark.talk.run run      --runs 1 --more determinism --more-runs 2 --model claude --name first --max-calls N --max-cost US$
 python3 -m benchmark.talk.run pages    --name first
 ```
 
-Without `--model claude` everything runs on fakes. `prepare` copies the stores of the three given
-people (`--main`) and builds the invented one's, which asks the model about each payee the rules do
-not know. `run` shows its estimate and stops if that is above its limits. Every reply of the model is
-kept in `runs/benchmark-conversations/`, which git ignores. The same command goes on where it stopped.
+Without `--model claude` everything runs on fakes. `prepare` copies the stores of the given people from
+`storage/main/` (`--main`) and builds the invented one's, which asks the model about each payee the
+rules do not know. Everything is kept in `outputs/benchmark-conversations/`, which git ignores.
+
+`run` shows its estimate and stops if that is above its limits. It also stops at the limits of the
+campaign and of the project. The same command then goes on: finished cases are kept, and the calls of
+an unfinished one are replayed and not paid again. Only a call that was out when the process was
+killed is asked again, since its reply was lost.
 
 ## The engines
 
 | | Reads | Keeps from turn to turn | Cannot do, by construction |
 | --- | --- | --- | --- |
-| `ours` | the store, through the functions behind the page's API | corrections, views, its conversation | |
+| `ours` | the store, through the functions behind the page's API | corrections, views, its conversation, its checked readings and texts | |
 | `regenerate` | every row and the conversation, at every turn | the words said and the changes confirmed | Use earlier work: every answer costs a whole reading, and nothing makes two answers agree. Its figures are the model's own sums. |
-| `ai_code` | a list of payees and 12 sample rows; its function reads every row | the same, and its functions | Use a function for other words: only the same question (letter case and punctuation aside) with the same changes in force finds it. The categories are rules it writes again in each function. |
+| `ai_code` | a list of payees and 12 sample rows; its function reads every row | the same, and its functions | Use a function for other words: only the same question with the same changes in force finds it. The categories are rules it writes again in each function. |
 | `resolve_once` | the store | one category per payee | Answer a question, show a view, spread or cancel a payment, or make a category. |
 | `rules_only` | the rows | nothing | Read any message. |
 
@@ -49,6 +52,25 @@ refuses if that is no change of category.
 - Confirming and a new month ask no model in any engine.
 - An outage or a spent budget stops the run and is never scored. A timeout counts as a reply that
   cannot be used. A fault in an adapter also stops the run.
+
+## What may be used again
+
+Reuse is part of two engines, and both have it on the same terms. `ours` keeps readings and texts as its
+page does, in the person's own copy of the store. `ai_code` keeps its functions. Both compare questions in
+the same way (letter case, accents and final punctuation aside), and one that leans on the
+conversation is found only after the same conversation. What is kept lasts through a new session
+inside a case. It never goes to another case, person or run.
+
+So determinism has two parts, shown apart:
+
+- **Asked again inside a case:** the answer may come from reuse.
+- **The same turn in every run:** each run starts cold, so this does not measure an engine's own cache.
+
+One thing differs by design. A function runs again in a later month. Our reading of a question about a
+period holds for its month only, and a text only while its figures are the same.
+
+The estimate counts this reuse. Its fake reads each new wording as a new plan, so it asks rather too
+often for other words, and it counts no reply that has to be asked for again.
 
 ## How our reply is put in the contract
 

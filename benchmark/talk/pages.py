@@ -160,6 +160,10 @@ def summary(c: Campaign) -> str:
         "- **Whole reply right:** also what it must say or not say, refusals, questions back and the "
         "rows a correction touches.",
         "- **Wordings agree** says nothing about being right: the line below it does.",
+        "- **Same answer** has two parts. Inside a case an engine may use its earlier work again: "
+        "`ours` its checked readings and texts, `ai_code` its functions. Each run starts with none "
+        "of that, so agreement between runs is not its own cache answering. Both say nothing about "
+        "being right.",
         "- **Cost** is the first ask and the later one it is compared with, on average, only where "
         "both answers were right.",
         "- **Not supported:** a turn the engine cannot take by construction. It is not a wrong "
@@ -180,7 +184,8 @@ def summary(c: Campaign) -> str:
         for name, measure in (
             ("Wordings agree", "wordings_agree"),
             ("Wordings all right", "wordings_right"),
-            ("Same answer in every run, right or wrong", "runs_agree"),
+            ("Same answer when asked again inside a case, reuse allowed", "repeats"),
+            ("Same answer in every run, each started cold", "runs_agree"),
         ):
             rows.append([name, *(c.tally(e, prop, measure) for e in ENGINES)])
         rows.append(["Cost, first → later ask", *(c.cost(e, prop) for e in ENGINES)])

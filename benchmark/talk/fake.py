@@ -7,8 +7,10 @@ FakeTalk({"unusable": [1], "timeouts": [3], "outage_at": 7}): numbers of calls, 
 from __future__ import annotations
 
 import json
+import zlib
 from typing import Any
 
+from cashflow.chat import reuse
 from cashflow.decide import corrections, judgment
 
 from benchmark.adapters._fake_model import FakeModel
@@ -28,7 +30,20 @@ def answer(data):
     return {"outcome": "answer", "text": "Your spending was %d cents." % total,
             "figures": [{"cents": total, "rows": [r["id"] for r in out]}], "rows_changed": None}
 ```"""
-READ = {"op": "ask", "filter": {"direction": "out"}, "facts": ["total", "by_month"]}
+TEXTS = {
+    "Portuguese": "O que você pediu está na lista que fica logo abaixo.",
+    "English": "What you asked for is in the list that is just below.",
+}
+
+
+def plan(prompt: str) -> str:
+    """A question read as a plan of its own: the same words give the same plan, other words another.
+    Real wordings of one question may share a plan, so the fake asks rather too often than too
+    seldom."""
+    asked = reuse.same(str(json.loads(prompt)["request"]))
+    least = "%.2f" % (1 + zlib.crc32(asked.encode()) % 10000 / 100)
+    narrow = {"direction": "out", "min_amount": least}
+    return json.dumps({"op": "ask", "filter": narrow, "facts": ["total", "by_month"]})
 
 
 class FakeTalk(FakeModel):
@@ -49,9 +64,10 @@ class FakeTalk(FakeModel):
         elif system.startswith(ai.CODE[:120]):
             kind, text = "ai_code", CODE
         elif system.startswith(corrections.TEXT_SYSTEM):
-            kind, text = "ours_read", json.dumps(READ)
+            kind, text = "ours_read", plan(prompt)
         else:
-            kind, text = "ours_write", "ok"  # code refuses it, asks again, then writes it itself
+            kind = "ours_write"
+            text = next((t for name, t in TEXTS.items() if name in system), TEXTS["Portuguese"])
         self.kinds.append(kind)
         if self.made in self.plan.get("unusable", []):
             text = "not an answer"
