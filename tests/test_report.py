@@ -1,12 +1,17 @@
 """Report (D2): prose number check, prose cache (0 calls on re-run), stable masking, no descriptor in a prompt.
-Synthetic export and fake model only (the world of test_judgment)."""
+Synthetic export and fake model only (the person of world.py)."""
 import json
 import os
 import re
 import sqlite3
 
 import pytest
-from test_judgment import CNPJ, CPF, CUTS, MEI, PERSON
+from prose import (
+    Stub,
+    cached,
+    conn,  # noqa: F401 - fixtures
+)
+from world import CNPJ, CPF, CUTS, MEI, PERSON
 
 from cashflow.analyse import report
 from cashflow.paths import under
@@ -40,31 +45,6 @@ def test_numbers_in_prose_must_be_facts(facts, text, ok):
 ])
 def test_facts_refuse_free_text(facts, ok):
     assert bool(report._facts_ok(facts)) is ok
-
-
-class Stub:
-    """A client that answers from a list; ok=False when the text is None."""
-
-    def __init__(self, texts):
-        self.texts, self.calls = list(texts), []
-
-    def call(self, model, system, prompt):
-        self.calls.append((model, system, prompt))
-        t = self.texts.pop(0)
-        return {"ok": t is not None, "text": t or "", "model_id": model, "tokens_in": 1, "tokens_out": 1,
-                "cost_usd": 0.0}
-
-
-@pytest.fixture
-def conn():
-    conn = sqlite3.connect(":memory:")
-    yield conn
-    conn.close()
-
-
-def cached(conn):
-    conn.executescript(report.SCHEMA)
-    return conn.execute("SELECT COUNT(*) FROM prose_cache").fetchone()[0]
 
 
 def test_zero_facts_are_written_by_code_not_sent(conn):
@@ -187,7 +167,7 @@ def section(md, title):
 
 
 class World:
-    """The synthetic world of test_judgment after every cut, with the report command."""
+    """The invented person of world.py after every cut, with the report command."""
 
     def __init__(self, env):
         self.env, self.runs = env, env.root

@@ -3,8 +3,8 @@ import json
 import os
 from unittest import mock
 
-import test_judgment as tj
-from test_judgment import CUTS, acc, card
+import world as tj
+from world import CUTS, acc, card
 
 from cashflow import llm
 from cashflow.decide import corrections, names

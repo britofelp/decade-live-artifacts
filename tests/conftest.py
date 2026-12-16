@@ -1,5 +1,5 @@
-"""Shared pytest set-up. Registers the markers, and wraps the synthetic world of
-test_judgment as a fixture."""
+"""Shared pytest set-up. Registers the markers, and wraps the invented
+person of world.py as a fixture."""
 import socketserver
 
 import pytest
@@ -36,8 +36,8 @@ def nothing_reused(request):
 
 @pytest.fixture
 def env(tmp_path):
-    """test_judgment.World in its own folder, with the fake model's prompts kept."""
-    from test_judgment import World
+    """world.World in its own folder, with the fake model's prompts kept."""
+    from world import World
     e = World().build(tmp_path / "world")
     with e.recording():
         yield e

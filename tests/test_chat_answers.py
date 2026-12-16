@@ -5,9 +5,9 @@ import json
 import re
 
 import pytest
-import test_chat as tc
-import test_chat_questions as tq
-from test_judgment import CPF, CUTS, PERSON
+import question_page as tq
+from conversation import chat  # noqa: F401 - fixtures
+from world import CPF, CUTS, PERSON
 
 from cashflow.chat import picture, questions, wording
 from cashflow.decide import names
@@ -20,16 +20,6 @@ WHAT = "o que tem em transferências pessoais? alguma maneira de cortar custos?"
 NO = {"op": "no_answer", "why": "advice"}
 CHOICE = "é escolha sua"
 PLACES = {"subscriptions", "all_spending", "above_average", "fees"}
-
-
-@pytest.fixture
-def chat():
-    """The page's app over the synthetic export, with a fake model for both calls."""
-    c = tc.Chat()
-    c.setUp()
-    c.claude.words = ["Os números estão abaixo."]
-    yield c
-    c.tearDown()
 
 
 def facts(chat):

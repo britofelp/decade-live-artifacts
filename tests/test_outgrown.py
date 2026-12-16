@@ -4,14 +4,14 @@ import json
 import os
 
 import pytest
+from guesses import LAST, Guessed, row
+from world import CUTS, acc
 
+from cashflow.analyse import unsure
 from cashflow.decide import decisions as dec
 from cashflow.paths import under
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
-from cashflow.analyse import unsure
-from test_judgment import CUTS, acc
-from test_unsure import LAST, Guessed, row
 
 GROWS, JUMPS, TURNS, QUIET = "50000000000055", "60000000000066", "70000000000077", "80000000000088"
 

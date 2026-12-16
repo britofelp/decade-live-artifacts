@@ -3,8 +3,9 @@
 import json
 import os
 
+from world import CUTS
+
 from cashflow.paths import under
-from test_judgment import CUTS
 
 
 def line(out):

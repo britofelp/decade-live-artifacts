@@ -4,20 +4,17 @@ reached, its figures are those of the page, and no question about money ends in 
 from __future__ import annotations
 
 import json
-from decimal import Decimal
-from unittest import mock
 
 import chat_questions as cq
 import pytest
-import test_chat as tc
-from test_judgment import CPF, CUTS, PERSON, acc, card
+from question_page import cents, chat, known, talk, the_plan  # noqa: F401 - fixtures
+from world import CPF, CUTS, PERSON
 
-from cashflow.chat import intent, picture, wording
+from cashflow.chat import picture, wording
 from cashflow.decide import corrections
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
 
-BASE = tc.export
 # What a fact is called among the facts the model gets.
 KEY = {
     "average": "average_of_complete_months",
@@ -30,57 +27,6 @@ KEY = {
 }
 
 
-def export():
-    """More than the spending of test_chat: income, money from a person, and an open plan."""
-    tx, cards = BASE()
-    for n, c in enumerate(CUTS):
-        tx.append(acc("pay-%d" % n, c[:7] + "-02", "Salario", "9000.00", direction="CREDITO"))
-        part = card("tv-%d" % n, c[:7] + "-04", "Loja Zumbrela", "5732", "150.00")
-        part.update(chargeIdentificator=str(n + 1), chargeNumber="10")
-        cards.append(dict(part, transactionDate="2026-01-04"))
-    cards.append(card("drug", "2026-04-08", "Farmacia", "5912", "60.00"))
-    name = "Pix recebido " + PERSON
-    tx.append(acc("back", "2026-04-20", name, "400.00", direction="CREDITO", cp=CPF))
-    tx.append(
-        acc("roof", "2026-03-18", "Pix enviado TELHADOX LTDA", "4000.00", cp="66777888000199")
-    )
-    return tx, cards
-
-
-@pytest.fixture(scope="module")
-def talk():
-    """The page's app over the synthetic export, with a fake model for both calls."""
-    with mock.patch.object(tc, "export", export):
-        c = tc.Chat()
-        c.setUp()
-    yield c
-    c.tearDown()
-
-
-@pytest.fixture
-def chat(talk):
-    talk.app.clear(7)
-    talk.claude.__init__()
-    talk.claude.words = ["Os números estão abaixo."]
-    return talk
-
-
-def the_plan(item, **more):
-    """What a good model would return for one question of the set."""
-    needs = [n if isinstance(n, str) else n[0] for n in item["needs"]]
-    f = {"direction": item.get("direction", "out")}
-    if "labels" in item:
-        f["labels"] = [item["labels"]]
-    out = {"op": "ask", "filter": f, "facts": needs}
-    if item.get("month"):
-        out["month"] = "2026-%02d" % min(intent.named_months(item["text"]))
-        if out["month"] > CUTS[4][:7]:
-            out.pop("month")
-    if "cannot" in item:
-        out["cannot"] = [item["cannot"]]
-    return dict(out, **more)
-
-
 def ask(chat, item, reply):
     if "after" in item:
         before = next(x for x in cq.QUESTIONS if x["text"] == item["after"])
@@ -88,19 +34,6 @@ def ask(chat, item, reply):
         chat.say(before["text"])
     chat.claude.plan = reply
     return chat.say(item["text"])
-
-
-def undated(x):
-    """The facts without the months that the names of averages carry."""
-    if isinstance(x, list):
-        return [undated(y) for y in x]
-    if isinstance(x, dict):
-        return {wording.OWN.sub("", k): undated(y) for k, y in x.items()}
-    return x
-
-
-def known(chat):
-    return undated(chat.claude.facts[-1]["facts"])
 
 
 def has(k, fact):
@@ -193,10 +126,6 @@ def test_a_question_that_names_its_topic_gets_it_whatever_the_model_planned(chat
 
 
 # ------------------------------------------------------------------- the figures are the page's
-
-
-def cents(x):
-    return int(Decimal(x) * 100)
 
 
 @pytest.fixture

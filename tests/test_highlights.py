@@ -6,16 +6,16 @@ import os
 import re
 
 import pytest
+from guesses import BOSS, CAR, LAST, Guessed
+from prose import Stub, cached, conn  # noqa: F401 - a fixture
+from world import CUTS, acc
 
 from cashflow.analyse import report
+from cashflow.chat import wording
 from cashflow.paths import under
+from cashflow.util import echoes
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
-from cashflow.chat import wording
-from test_judgment import CUTS, acc
-from test_report import Stub, cached, conn  # noqa: F401 - a fixture
-from test_unsure import BOSS, CAR, LAST, Guessed
-from cashflow.util import echoes
 
 TENANT, PLAIN = "90000000000099", "91000000000091"
 

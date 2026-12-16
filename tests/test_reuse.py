@@ -7,14 +7,13 @@ import json
 import sqlite3
 from contextlib import closing
 
+import conversation as tc
 import pytest
+from world import CUTS
 
+from cashflow.chat import questions, reuse
 from cashflow.decide import corrections
-from cashflow.chat import questions
-from cashflow.chat import reuse
-import test_chat as tc
 from cashflow.web import texts
-from test_judgment import CUTS
 
 Q = "quanto foi educação por mês?"
 
@@ -231,8 +230,8 @@ def test_a_payee_named_in_the_message_and_new_this_month_is_read_again(talk):
     """In April nobody is called that, so the model looked elsewhere; in May somebody is."""
     from unittest import mock
 
-    import test_judgment as tj
-    import test_ui as tu
+    import world as tj
+    import page_world as tu
 
     base = tc.export
 

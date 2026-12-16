@@ -5,8 +5,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-from builders import FIX, quiet_main
-from test_rebuild import files
+from builders import FIX, files, quiet_main
 
 from cashflow import migrate
 from cashflow.paths import under

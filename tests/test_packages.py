@@ -1,13 +1,12 @@
 """Every module is loaded under one name. privacy.HOLDER, the holder's names, lives in its module: a second copy would be
 empty, and names would go out unmasked."""
-import os
 import pkgutil
 import subprocess
 import sys
 
-import cashflow
+from builders import ROOT
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import cashflow
 
 
 def modules():

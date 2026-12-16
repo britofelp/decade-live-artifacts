@@ -1,11 +1,11 @@
 """rebuild.py: the count comes before any call, stored answers are reused, and the limit holds. Synthetic, fake model."""
 
-import hashlib
 import json
 import os
 
 import pytest
-from test_judgment import CUTS
+from builders import files
+from world import CUTS
 
 from cashflow import rebuild
 from cashflow.paths import under
@@ -41,17 +41,6 @@ def go(world, tmp_path, capsys):
         return rebuild.main(argv), capsys.readouterr().out
 
     return run
-
-
-def files(root):
-    out = {}
-    for d, _, names in os.walk(root):
-        for n in names:
-            with open(os.path.join(d, n), "rb") as f:
-                out[os.path.relpath(os.path.join(d, n), root)] = hashlib.sha256(
-                    f.read()
-                ).hexdigest()
-    return out
 
 
 def world_files(folders):

@@ -10,16 +10,14 @@ import sqlite3
 
 import chat_questions as cq
 import pytest
-import test_chat_questions as tq
+import question_page as tq
+from question_page import BOTH, MONEY, PAIRS, put
 
 from cashflow.chat import wording
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
 
 chat, talk = tq.chat, tq.talk
-PAIRS = [(x, cq.twin(x)) for x in cq.QUESTIONS]
-BOTH = [x for pair in PAIRS for x in pair]
-MONEY = [x for x in BOTH if not x.get("bare")]
 OWN = {
     "pt": re.compile(r"R\$ \d|\b(de 2026|saídas|entradas)\b"),
     "en": re.compile(r"R\$\d|\b(money|all months)\b"),
@@ -35,17 +33,6 @@ def test_the_set_has_every_question_in_both_languages():
             a["text"],
             b["text"],
         )
-
-
-def put(chat, item, page, reply=None):
-    """Ask in the page's language `page`; a message before it is of the same language."""
-    with texts.use(page):
-        if "after" in item:
-            before = next(x for x in BOTH if x["text"] == item["after"])
-            chat.claude.plan = tq.the_plan(before)
-            chat.say(before["text"])
-        chat.claude.plan = reply or tq.the_plan(item)
-        return chat.say(item["text"])
 
 
 def said(m):

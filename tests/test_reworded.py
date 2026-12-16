@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from test_judgment import acc
+from world import acc
 
 from cashflow.decide import privacy as pv
 from cashflow.decide import reworded

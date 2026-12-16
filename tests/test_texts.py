@@ -9,17 +9,15 @@ import shutil
 import subprocess
 
 import pytest
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-
-from test_pages import ask  # noqa: E402, F401 - the server fixture
+from builders import ROOT
+from page_world import ask  # noqa: E402, F401 - the server fixture
 
 from cashflow.engines import engines
 from cashflow.web import explore, texts
 from cashflow.web import server as ui
 from cashflow.web import ui_data as ud
 
-CODE = os.path.join(os.path.dirname(HERE), "cashflow")
+CODE = os.path.join(ROOT, "cashflow")
 NODE = shutil.which("node") or ""
 PT, EN = texts.TEXTS["pt"], texts.TEXTS["en"]
 

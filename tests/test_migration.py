@@ -10,13 +10,14 @@ from contextlib import closing
 from unittest import mock
 
 import pytest
-import test_ui_review
+import second_person
 from builders import FIX, quiet_main
-from test_judgment import CUTS
+from world import CUTS
 
 from cashflow.decide import decisions as dec
 from cashflow.ingest.sync import open_store
 from cashflow.paths import under
+from cashflow.web import ui_data as ud
 
 NEW = [name for name, _ in dec.CALL_COLUMNS]
 MODEL = "fake:" + os.path.join(FIX, "model_replies.json")
@@ -104,7 +105,7 @@ def test_warm_check_works_from_an_old_store(cli):
     cli("--warm-check", "--cut", CUTS[1])
 
 
-class TestNewMonthsReachThePage(test_ui_review.Review):
+class TestNewMonthsReachThePage(second_person.Review):
     """The page's copy and the main store may be migrated at different times, in either order."""
 
     ran = CUTS[:3]
@@ -159,7 +160,7 @@ class TestNewMonthsReachThePage(test_ui_review.Review):
         broken = sqlite3.OperationalError(
             "table llm_calls has 13 columns but 19 values were supplied"
         )
-        bring = mock.patch.object(test_ui_review.ui.ud, "bring", side_effect=broken)
+        bring = mock.patch.object(ud, "bring", side_effect=broken)
         with bring, contextlib.redirect_stderr(err):
             page = self.app.page(7, None)
         assert page["cut"] == CUTS[2]
@@ -173,7 +174,7 @@ class TestNewMonthsReachThePage(test_ui_review.Review):
         self.app.page(7, None)
         self.cut(CUTS[3])
         busy = sqlite3.OperationalError("database is locked")
-        with mock.patch.object(test_ui_review.ui.ud, "bring", side_effect=busy):
+        with mock.patch.object(ud, "bring", side_effect=busy):
             page = self.app.page(7, None)
         assert (page["cut"], page["notice"]) == (CUTS[2], None)
 

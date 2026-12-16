@@ -3,12 +3,12 @@
 import contextlib
 import os
 
-from cashflow.analyse import leftout
-from cashflow.analyse import report
+from world import CUTS, card, export
+
+from cashflow.analyse import leftout, report
 from cashflow.paths import under
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
-from test_judgment import CUTS, card, export
 
 
 def waiting(tid, day, amount):

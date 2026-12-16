@@ -2,10 +2,9 @@
 
 import json
 
+import conversation as tc
 import pytest
-import test_chat as tc
-from test_judgment import acc, card
-from test_ui import CUTS
+from world import CUTS, acc, card
 
 from cashflow.chat import wording
 from cashflow.web import texts

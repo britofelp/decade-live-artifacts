@@ -6,11 +6,11 @@ import sqlite3
 from contextlib import closing
 from unittest import mock
 
+import conversation as tc
 import pytest
-import test_chat as tc
-import test_chat_questions as tq
-from builders import quiet_main
-from test_judgment import CUTS, acc
+import question_page as tq
+from builders import ROOT, quiet_main
+from world import CUTS, acc
 
 from cashflow.analyse import oneoff, report
 from cashflow.chat import helping
@@ -19,7 +19,6 @@ from cashflow.decide import privacy as pv
 from cashflow.paths import under
 from cashflow.web import ui_data as ud
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.environ.get("BENCHMARK_DATA") or os.path.join(ROOT, "data", "openfinance")
 MOVER, MASON = "12121212000144", "55444333000122"
 BASE = tq.export

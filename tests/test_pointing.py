@@ -1,9 +1,9 @@
 """A change that does not say which payment or what it should be. Invented rows, a scripted model."""
 
+import conversation as tc
 import pytest
-import test_chat as tc
-import test_chat_questions as tq
-from test_judgment import CUTS
+import question_page as tq
+from world import CUTS
 
 from cashflow.chat import asking, intent, pointing
 from cashflow.decide import judgment as jd

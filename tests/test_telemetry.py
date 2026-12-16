@@ -11,13 +11,14 @@ import subprocess
 from unittest import mock
 
 import pytest
+from builders import FIX
 
 from cashflow import cli as run
 from cashflow import llm, telemetry
 from cashflow.paths import under
 from cashflow.telemetry import Rate, Recorder, summary
 
-FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+FIXTURES = FIX
 REPLIES = os.path.join(FIXTURES, "model_replies.json")
 CUTS = ("2026-01-31", "2026-02-28")
 CLAUDE = {

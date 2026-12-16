@@ -5,8 +5,8 @@ import json
 import re
 
 import pytest
-import test_chat_questions as tq
-from test_judgment import CUTS
+import question_page as tq
+from world import CUTS
 
 from cashflow.chat import helping, intent
 from cashflow.decide import corrections

@@ -1,8 +1,8 @@
 """A view from the answer before it, and how one-off payments are told. A scripted model."""
 
 import pytest
-import test_chat_questions as tq
-from test_judgment import CUTS
+import question_page as tq
+from world import CUTS
 
 from cashflow.chat import followup
 from cashflow.web import texts
