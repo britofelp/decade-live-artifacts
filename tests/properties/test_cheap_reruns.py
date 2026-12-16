@@ -88,7 +88,7 @@ def test_a_correction_and_the_months_after_it_cost_no_sorting(person):
 
 
 def test_asking_the_same_question_again_never_sorts_a_payee_again(person):
-    """A question costs its own calls each time it is asked. What was already decided about the payees is reused."""
+    """The same question again costs no call, and other words for it only their own. Neither sorts a payee again."""
     usual(person, MONTHS[:3])
     person.run(CUTS[2])
     sent = len(person.claude.sorted)
