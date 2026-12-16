@@ -24,11 +24,12 @@ def page(tmp_path):
             pytest.fail(why + ". In CI the pages must be tested, not skipped.")
         pytest.skip(why)
     p = browser.Page(chrome, tmp_path / "chrome")
-    p.width(1280)
-    yield p
-    errors = p.errors
-    p.close()
-    assert not errors, "the page threw: %s" % errors
+    try:
+        p.width(1280)
+        yield p
+    finally:
+        p.close()
+    assert not p.errors, "the page threw: %s" % p.errors
 
 
 def serving(app):

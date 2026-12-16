@@ -73,6 +73,13 @@ def test_gate_accepts_structure(descriptors):
     pv.assert_clean('{"direction": "out"}', {"out"}, descriptors)  # structure is not a name
 
 
+def test_a_person_s_name_is_never_in_what_is_sent():
+    """Known as a person by the document number or by the bank's word, whatever the name looks like."""
+    for doc, kind in ((CPF, None), (None, "PESSOA_NATURAL")):
+        sent = pv.classify("account", "Pix enviado Zeferino Quimby", doc, kind, set())
+        assert sent == ("person", "pix enviado")
+
+
 def test_unsure_descriptor_is_withheld():
     assert pv.classify("account", "Pix enviado FOO BAR", None, None, set()) == (
         "person",

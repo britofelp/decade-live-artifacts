@@ -16,7 +16,7 @@ const url = process.argv[2] || "http://127.0.0.1:8765", home = path.join(root, "
 // ---- the files, read without the project's own reader
 const lines = JSON.parse(fs.readFileSync(path.join(root, "engine_results.json"), "utf8")), flat = new Map(lines);
 const first = JSON.parse(fs.readFileSync(path.join(root, "engine_first_prompt.json"), "utf8"));
-const source = fs.readFileSync(path.join(root, "engines.py"), "utf8");
+const source = fs.readFileSync(path.join(root, "compare.py"), "utf8");
 const cuts = [...new Set(lines.map(l => (l[0].match(/^\/engines\/ours\/U1\/([\d-]+)\//) || [])[1]).filter(Boolean))].sort();
 const files = d => fs.existsSync(d) ? fs.readdirSync(d).sort() : [], json = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const cases = files(path.join(home, "benchmark", "cases")).filter(f => f.endsWith(".json")).map(f => json(path.join(home, "benchmark", "cases", f)));
@@ -122,6 +122,7 @@ function want(from, as) {
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "explore-check-")), port = 9377, sleep = t => new Promise(r => setTimeout(r, t));
 const child = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, "--user-data-dir=" + profile, "about:blank"], {stdio: "ignore"});
 process.on("exit", () => child.kill());  // also when the check itself fails: a browser left open would answer the next run
+for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, () => process.exit(1));  // a signal alone would skip the line above
 let tab; for (let i = 0; i < 60 && !tab; i++) { await sleep(250); try { tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === "page"); } catch {} }
 const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0; const wait = {}, errors = [];

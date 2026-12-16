@@ -11,6 +11,8 @@ import {spawn} from "node:child_process"; import fs from "node:fs"; import os fr
 const url = process.argv[2] || "http://127.0.0.1:8765", months = +(process.argv[3] || 4), chrome = process.argv[4] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const wait = ms => new Promise(r => setTimeout(r, ms)), dir = fs.mkdtempSync(path.join(os.tmpdir(), "app-check-")), port = 9347;
 const browser = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, "--user-data-dir=" + dir, "about:blank"], {stdio: "ignore"});
+process.on("exit", () => browser.kill());  // also when the check itself fails: a browser left open would go on working
+for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, () => process.exit(1));  // a signal alone would skip the line above
 let tab; for (let i = 0; i < 60 && !tab; i++) { await wait(250); try { tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === "page"); } catch { /* not up yet */ } }
 const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
 let id = 0; const open = {}, errors = [];

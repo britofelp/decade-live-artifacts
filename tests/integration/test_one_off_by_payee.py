@@ -115,6 +115,15 @@ def test_an_example_of_a_single_payment_is_a_payee_paid_once(v):
     assert found and len(by[jd.party_key(found[1]["dkey"])]) == 1
 
 
+def test_a_payment_exactly_at_the_line_is_one_off(v):
+    """The line is 5% of an average month. The mason is paid once, 3,500.00."""
+    live = [e for e in v.live if e["key"].endswith("|wall")]
+    for average, want in ((7_000_000, "one"), (7_000_020, "var")):
+        with mock.patch.object(oneoff, "average", return_value=average):
+            got = oneoff.split(v.conn, live, v.parts, [CUTS[3][:7]], CUTS[4][:7])
+        assert [got.bucket[e["key"]] for e in live] == [want]
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("user", (1, 2, 3))
 def test_no_wrong_one_off_in_any_month_of_the_provided_users(user, tmp_path):

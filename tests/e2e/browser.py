@@ -63,6 +63,13 @@ class Page:
         os.close(to_chrome)
         os.close(from_chrome)
         self._id, self._buffer, self._session, self.errors = 0, b"", None, []
+        try:
+            self._attach()
+        except BaseException:  # Ctrl-C too: nobody else can close this browser yet
+            self.close()
+            raise
+
+    def _attach(self):
         tab = next(t for t in self._send("Target.getTargets")["targetInfos"] if t["type"] == "page")
         self._session = self._send("Target.attachToTarget", targetId=tab["targetId"], flatten=True)[
             "sessionId"
@@ -193,7 +200,9 @@ class Page:
             self._send("Browser.close")
             self.process.wait(10)
         except (OSError, RuntimeError, subprocess.TimeoutExpired):
+            pass
+        finally:  # whatever happened above, interrupted or not, no browser is left
             self.process.kill()
             self.process.wait()
-        os.close(self._out)
-        os.close(self._in)
+            os.close(self._out)
+            os.close(self._in)
