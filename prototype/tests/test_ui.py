@@ -254,7 +254,8 @@ class Requests(Ui):
         self.assertEqual(self.sha(), self.before)
 
     def test_an_answer_that_names_someone_else_still_lands_on_the_question(self):
-        ref = [q for q in self.app.page(7, CUTS[2])["questions"]["open"] if not q["person"] and not q["generic"]][0]["ref"]
+        q = [q for q in self.app.page(7, CUTS[2])["questions"]["open"] if not q["person"] and not q["generic"]][0]
+        ref, of = q["ref"], lambda e: "review:" + e["dkey"] if q.get("review") else jd.party_key(e["dkey"])
         self.label("obra_da_casa")
         p = self.app.answer(7, CUTS[2], ref, "paguei para " + PERSON + ", é aluguel")
         if p["status"] == "which_one":
@@ -264,7 +265,7 @@ class Requests(Ui):
             self.assertNotIn(w.lower(), self.claude.bodies[0].lower())
         self.yes(p)
         self.app.page(7, CUTS[2])
-        self.assertEqual({ud.ref(jd.party_key(e["dkey"])) for e in self.app.views[(7, CUTS[2])].rows if e["source"] == "user"}, {ref})
+        self.assertEqual({ud.ref(of(e)) for e in self.app.views[(7, CUTS[2])].rows if e["source"] == "user"}, {ref})
 
     def test_replies_that_do_not_answer_the_question_are_refused_and_kept_on_record(self):
         ref = self.question(CUTS[2], person=True)["ref"]

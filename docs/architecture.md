@@ -100,6 +100,8 @@ Three consequences:
 
 **Large guesses are shown as guesses.** A label that Claude gave at medium confidence is provisional when its payee is large: all its money in one direction, up to the month, is at least 5% of the spending of an average complete month. That is the same line that makes a payment one-off; it was not chosen for these payees. Such money appears as "not confirmed" with the likely category beside it. It is in no category, counts as not explained, and raises an open question with the likely category as the first choice. If the same bank id also moves money the other way, the question says so; code finds that, not Claude. The stored decision and its confidence do not change, and neither do the totals of money in and out. The code is in [`prototype/unsure.py`](../prototype/unsure.py).
 
+**A label is never judged again by itself.** Claude sees a payee once, and its answer then covers every later payment. Code flags such a label for the person, without changing it, if the payee is large now and one of these is true: it was not large when it was judged; its usual amount is now at least 5 times larger or smaller, over 3 or more new payments; or the same bank id has started to move large sums the other way. Nothing else starts a second look. A small payee whose meaning changes, or a wrong label that was large from the start and marked high confidence, stays as it is until the person corrects it.
+
 ## 5. The database
 
 One SQLite file per person: `runs/u<N>/store.sqlite`. "Locked" means that database triggers reject every UPDATE and DELETE.

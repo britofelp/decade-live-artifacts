@@ -320,6 +320,9 @@ class View:
         """(row, month, cents) behind a scope. Views and themes may hold moves between own accounts; nothing else does.
         A theme counts each row in the month it was booked, as analyse() does; everything else follows the spreads."""
         mine = self._custom(s)
+        if s.startswith("ask:"):  # a question can be about a move between own accounts, which is in no total
+            pick = self.scope(s)[2]
+            return [(e, m, c) for e in self.live if pick(e) for m, c in counted_in({}, e, self.spreads) if m <= self.cm]
         if not mine:
             pick = self.scope(s)[2]
             return [x for x in self.parts if pick(x[0])]
@@ -635,13 +638,26 @@ def guesses(v, groups):
                "generic": g[0]["dkey"].startswith(("label:", "row:")), "person": False, "settled": settled(v, g), "scope": "ask:" + ref(k), "likely": lab}
 
 
+def reviews(v):
+    """Labels given on little that now cover a lot (unsure.outgrown), as questions: the label stays until one is answered."""
+    found = unsure.outgrown(v.conn, v.rows, v.cut)
+    for k in sorted(found, key=lambda k: (-sum(e["cents"] for e in v.rows if e["dkey"] == k), k)):
+        g = [e for e in v.rows if e["dkey"] == k]
+        e, cents = dict(g[0], name=shown_name(g)), sum(e["cents"] for e in g)
+        since = month_pt(dec.active(v.conn, k, v.cut)["cut"][:7])
+        yield {"ref": ref("review:" + k), "review": True, "dir": e["direction"], "cents": cents, "rows": len(g), "generic": False, "person": False,
+               "title": say("ask.review.title", name=name_pt(e["name"], k), label=v.label(e["label"]), total=brl_pt(cents)), "settled": "",
+               "why": " ".join([say("ask.review." + x, month=since) for x in found[k]] + [say("ask.review.keeps")]),
+               "facts": texts.many("word.rows", len(g)), "scope": "key:" + ref(k), "likely": v.label(e["label"])}
+
+
 def questions(v):
     """Open questions (the large guesses, the unknowns worth most, then the largest transfers with a person) and the
     answers in force."""
     unk_v = sum(e["cents"] for e in v.rows if e["label"] == "unknown") or 1
     ppl_v = sum(e["cents"] for e in v.rows if e["label"] == "transfer_person") or 1
     unk, ppl, guessed = asks(v)
-    out = list(asked_again(v)) + list(guesses(v, guessed))
+    out = list(asked_again(v)) + list(guesses(v, guessed)) + list(reviews(v))
     for k, g, person in [x + (False,) for x in unk[:5]] + [x + (True,) for x in ppl[:5]]:
         e, total = dict(g[0], name=shown_name(g)), sum(x["cents"] for x in g)
         generic = e["dkey"].startswith(("label:", "row:"))
@@ -826,6 +842,9 @@ def target(store, v, r):
     payee's rows that are open; for an answer, the rows it decides. Those rows keep it whatever is decided later. Rows that
     arrive later follow it only while they are open or, for a changed answer, would have followed the answer it replaces.
     An answer given with an earlier month on screen takes from a later one only the rows it listed."""
+    again = [e for e in v.rows if ref("review:" + e["dkey"]) == r]
+    if again:  # a label to look at again: the answer takes its place for the whole payee, kept or changed
+        return again[0], {"key": again[0]["dkey"]}
     g = [e for e in v.rows if ref(e["party"]) == r and e["label"] in OPEN]
     old = None
     if not g:

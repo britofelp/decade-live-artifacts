@@ -131,6 +131,35 @@ def money_by_label(rows: Sequence[Row]) -> Mapping[str, int]:
     return out
 
 
+WORDS = {
+    "grew": "its payee held much less money when the label was given",
+    "amount": "the amounts since then are of a very different size",
+    "direction": "the same bank id now moves money the other way too",
+}
+
+
+def review_blocks(
+    conn: sqlite3.Connection, rows: Sequence[Row], R: Report, cut: str, notes: list[tuple[str, str]]
+) -> list[Any]:
+    """The report's table of labels to look at again, or nothing."""
+    table = []
+    for key, why in outgrown(conn, rows, cut).items():
+        g = [e for e in rows if e["dkey"] == key]
+        fix = ("--correct", "reclassify", "--key '%s'" % key, "--label", g[0]["label"])
+        table.append(
+            [g[0]["name"], g[0]["label"], len(g), amount(sum(e["cents"] for e in g))]
+            + ["; ".join(WORDS[x] for x in why)]
+            + [R.t(notes, "to keep it: " + R.cmd("--cut", cut, *fix, flag=False))]
+        )
+    if not table:
+        return []
+    head = ["Payee", "Label", "Rows", "Value", "Why", "Trace"]
+    return [
+        ("p", "Labels to look at again. Each one stays in force until the person answers."),
+        ("table", head, table),
+    ]
+
+
 def section(
     rows: Sequence[Row], R: Report, cut: str
 ) -> tuple[Section, tuple[str, Any, Any]] | None:
@@ -155,7 +184,9 @@ def section(
                 amount(sum(by.values())),
                 ", ".join(sorted(by, key=lambda k: (-by[k], k))[:3]),
             )
-        fix = ("--correct", "reclassify", "--key '%s'" % key, "--label", g[0]["likely"])
+        target = " ".join("'%s'" % e["key"] for e in g)
+        what = "--tx " + target if key.startswith(("label:", "row:")) else "--key '%s'" % key
+        fix = ("--correct", "reclassify", what, "--label", g[0]["likely"])
         note = "decision #%s; to confirm: %s" % (
             g[0]["decision"],
             R.cmd("--cut", cut, *fix, flag=False),

@@ -1267,7 +1267,8 @@ def compute(
                 ]
                 if arows
                 else []
-            ),
+            )
+            + unsure.review_blocks(base, rows, R, cut, notes),
             notes,
         )
     )
