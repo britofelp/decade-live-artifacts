@@ -120,6 +120,8 @@ def test_an_example_of_a_single_payment_is_a_payee_paid_once(v):
 def test_no_wrong_one_off_in_any_month_of_the_provided_users(user, tmp_path):
     """Rules only, no model: what is checked is who was paid, not the category."""
     if not glob.glob(os.path.join(DATA, "openfinance-%d" % user)):
+        if os.environ.get("CI") and os.path.isdir(os.path.dirname(DATA)):
+            pytest.fail("the exports are in the repository but not where this test looks")
         pytest.skip("NOT CHECKED, the provided exports are missing: set BENCHMARK_DATA")
     args = ["--user", str(user), "--all-cuts", "--data-root", DATA, "--runs-root", str(tmp_path)]
     assert quiet_main(args)[0] == 0
