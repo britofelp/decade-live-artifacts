@@ -1,6 +1,6 @@
 # Architecture
 
-For a reviewer with ten minutes. Checked against the code on 2026-12-15. This is a prototype that runs on one machine, with Python's standard library and one SQLite file per person. How to run it is in the [README](../README.md).
+For a reviewer with ten minutes. Checked against the code on 2026-12-16. This is a prototype that runs on one machine, with Python's standard library and one SQLite file per person. How to run it is in the [README](../README.md).
 
 ## 1. The idea
 
@@ -79,6 +79,24 @@ The log records the kind of run but not the `--model` setting. The proof with Cl
 
 **Report paragraphs** are stored too, under a key made of the prompt, its version, the model and the numbers. A paragraph is written again only when one of those changes. U1's report took 7 calls (US$0.011), and the next run took 0 (`outputs/u1/report/runs.jsonl`, lines 8 and 9; `python3 -m cashflow --user 1 --report --cut 2026-08-31 --model claude`).
 
+**A question on the page** takes two calls: one to read it into a plan, one to word the answer. Both are used again ([`cashflow/chat/reuse.py`](../cashflow/chat/reuse.py)):
+
+| Asked with Claude, U1, 2026-12-16 | Calls | Cost |
+|---|---|---|
+| A question for the first time | 2 | US$0.0010 |
+| The same again, in capitals and with no question mark | 0 | US$0 |
+| Other words, same plan and figures | 1 | US$0.0002 |
+| The first one again, a month later | 1 | US$0.0005 |
+
+These are single runs. Other words save a call only when Claude reads them into the same plan; in another try it did not, and the answer took two.
+
+- **A plan is stored** under the message, the language, the prompts and what Claude read beside it: saved views, categories the person made, and the payees the message names. A message that leans on the conversation ("and in April?") is stored with the messages before it. One that speaks of a period holds only for its month. Payees are kept by their own key.
+- **Only case, accents, spaces and final punctuation are ignored.** Nothing is matched by similarity.
+- **No figure is stored as an answer.** Code checks a stored plan again and computes the facts from today's data. A text is used only if the facts sent would be exactly the same, and it goes through the same checks. A text that says yes or no is used only for its own question.
+- **Never stored:** a request for a change or a view, a plan or text the checks refused, and a plan with a payee the message does not name.
+- **Emptying the conversation keeps them. Going back to the original data sets them aside** with everything in the copy, and undoing that brings them back.
+- The answer says when something was used again, and the page counts it beside the calls made.
+
 **If the counting code changes**, rows can move and new keys can appear. This happened on 2026-12-16: after a fix to the ledger, the rebuild needed 4 calls (US$0.01) for U1, because four of its paragraphs had new numbers, and none for U2 and U3. No label was asked again. `python3 -m cashflow.rebuild --limit 4` counts the calls without making any.
 
 ## 4. Who decides a label
@@ -98,7 +116,7 @@ Three consequences:
 - A call that fails is not an answer. If `claude` is missing, times out or the limit is reached, nothing is stored, the run says what was not judged, and the next run asks again. An item with an invalid answer in a good reply is asked once more, then goes to Sonnet; if Sonnet's answer is invalid twice, it stays undecided. Until 2026-12-16 such items were stored as `unknown` with the reason "invalid model reply". A run lists any that are left and asks again, adding a record that replaces the old one.
 - With Claude switched off, nothing is stored for what the rules cannot settle, so a later run with Claude can still ask.
 
-**Large guesses are shown as guesses.** A label that Claude gave at medium confidence is provisional when its payee is large: all its money in one direction, up to the month, is at least 5% of the spending of an average complete month. That is the same line that makes a payment one-off; it was not chosen for these payees. Such money appears as "not confirmed" with the likely category beside it. It is in no category, counts as not explained, and raises an open question with the likely category as the first choice. If the same bank id also moves money the other way, the question says so; code finds that, not Claude. The stored decision and its confidence do not change, and neither do the totals of money in and out. The code is in [`prototype/unsure.py`](../prototype/unsure.py).
+**Large guesses are shown as guesses.** A label that Claude gave at medium confidence is provisional when its payee is large: all its money in one direction, up to the month, is at least 5% of the spending of an average complete month. That is the same line that makes a payment one-off; it was not chosen for these payees. Such money appears as "not confirmed" with the likely category beside it. It is in no category, counts as not explained, and raises an open question with the likely category as the first choice. If the same bank id also moves money the other way, the question says so; code finds that, not Claude. The stored decision and its confidence do not change, and neither do the totals of money in and out. The code is in [`cashflow/analyse/unsure.py`](../cashflow/analyse/unsure.py).
 
 **A label is never judged again by itself.** Claude sees a payee once, and its answer then covers every later payment. Code flags such a label for the person, without changing it, if the payee is large now and one of these is true: it was not large when it was judged; its usual amount is now at least 5 times larger or smaller, over 3 or more new payments; or the same bank id has started to move large sums the other way. Nothing else starts a second look. A small payee whose meaning changes, or a wrong label that was large from the start and marked high confidence, stays as it is until the person corrects it.
 
@@ -117,6 +135,9 @@ One SQLite file per person: `storage/main/u<N>.sqlite`, as committed. "Locked" m
 | `llm_calls` | Each labelling, request and answer call: prompt, reply, tokens, cost | Locked |
 | `pseudonyms` | "Person A" and similar, so a name is masked the same way every month | Locked |
 | `prose_cache` | Report paragraphs, with the numbers they were written from and their cost | Locked; older stores get the lock at their next report |
+| `readings` | The plan of each question already read, under its message and context, in the page's copy only | Locked |
+| `wordings` | The text of each answer, under the facts it was written from, in the page's copy only | Locked |
+| `reused` | One row each time one of the two above saved a call | Locked |
 | `correction_proposals` | Requests waiting for a yes or no, and their outcome | Status and arguments are updated |
 | `chat_messages` | The conversation on the page, in the page's copy only | Edited, and cleared when the person asks |
 
@@ -188,7 +209,7 @@ In this table, "masked" means that people and possible people are replaced by "P
 
 Before calls 1, 3 and 4, `privacy.assert_clean` checks the text again and stops the call if something slipped through. Call 2 accepts only labels, months and numbers.
 
-**The filter is not perfect.** The data here is mocked, but the filter is built as if it were not. The mocked account holder's name once got through, inside a company-style description, and was sent only to Anthropic. That is fixed, but two gaps remain: a sole trader whose name looks like a company's, and a name typed in lower case that is in no list and on no row. The README [describes the incident](../README.md#where-the-data-goes).
+**The filter is not perfect.** The data here is mocked, but the filter is built as if it were not. The mocked account holder's name once got through, inside a company-style description, and was sent only to Anthropic. That is fixed, but two gaps remain: a sole trader whose name looks like a company's, and a name typed in lower case that is in no list and on no row. [Where the data goes](data-handling.md) describes the incident.
 
 Calls go through the `claude` command line with its tools switched off. A shared budget stops them at 1,200 calls or US$12.
 

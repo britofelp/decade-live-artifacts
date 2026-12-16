@@ -65,3 +65,7 @@ The backbone of the 5–10 minute video (D3: "the paths you rejected are as inte
 | 2026-12-16 | Commit the mocked exports and one finished store per person, to a private repository only | taken | A fresh clone opens all three pages with no model and no file sent apart (D-014) | `build/package-move-plan.md` |
 | 2026-12-16 | Split the four largest files before delivery | rejected | The risk was not worth it two days before the deadline | `build/package-move-plan.md` |
 | 2026-12-16 | Move the old outputs when the package starts | rejected | A separate script copies and compares hashes, and never deletes or overwrites | `build/package-move-plan.md` |
+| 2026-12-16 | Show a large, medium-confidence label as a category | rejected | The final review found U1's two largest categories rested on guesses. Such money is now "not confirmed"; the unexplained share went from 21.7%, 96.5% and 86.4% to 44.1%, 97.0% and 88.4% | `../architecture.md` §4 |
+| 2026-12-16 | Judge old labels again when new evidence arrives | rejected | It would bring back unstable answers. Code raises a question instead, and the limit is stated | `../architecture.md` §4 |
+| 2026-12-16 | Match similar questions so that more of them are reused | rejected | July and June, or 10 and 100, are similar and not the same. Only an exact message or exact facts are used again | `../architecture.md` §3 |
+| 2026-12-16 | Use stored question plans and answer texts again | taken | The same question takes 0 calls instead of 2; figures are still computed each time | `../architecture.md` §3 |
