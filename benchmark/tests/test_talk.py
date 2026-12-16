@@ -41,6 +41,7 @@ class Scripted(FakeTalk):
 def settings(**more: Any) -> argparse.Namespace:
     base = {
         "engines": list(run.ENGINES),
+        "do": "run",
         "runs": 1,
         "more": None,
         "more_runs": 0,
@@ -272,6 +273,37 @@ def test_wherever_it_stops_no_paid_call_is_made_twice(
         got = talk(make(stores, rest), folder, *ASKED)
         assert rest.made == whole.made - (at - 1)
         assert [(r["text"], r["figures"]) for r in got] == [(r["text"], r["figures"]) for r in want]
+
+
+def test_the_run_takes_over_what_the_pilot_paid_for(stores: str, tmp_path: Path) -> None:
+    some = [c for c in run.blind() if c.id in (*run.PILOT, "d01-same-question-twice")]
+    some = [c for c in some if {t["user"] for t in c.turns} == {"casa"}]
+    folder = str(tmp_path)
+    pilot = [c for c in some if c.id in run.PILOT]
+    run.campaign(settings(stores=stores, do="pilot", max_calls=100), pilot, folder, "fake")
+    paid = json.loads((tmp_path / "budget.json").read_text())["calls"]
+    done = run.campaign(settings(stores=stores), some, folder, "fake")
+    assert done == [{"done": len(run.ENGINES) * (len(some) - len(pilot)), "stopped": None}]
+    both = json.loads((tmp_path / "budget.json").read_text())["calls"]
+    alone = run.dry(settings(stores=stores), some)
+    assert paid < both == sum(calls for calls, _ in alone.values())
+
+
+def test_the_pilot_has_every_property_and_kind() -> None:
+    some = [c for c in cases.load_all() if c.id in run.PILOT]
+    assert {c.property for c in some} == set(cases.PROPERTIES)
+    assert {c.kind for c in some} == set(cases.KINDS)
+    assert len(some) == len(cases.PROPERTIES)
+
+
+def test_what_is_said_when_a_month_arrives_is_kept_and_not_scored(
+    stores: str, tmp_path: Path
+) -> None:
+    for make in run.ENGINES.values():
+        got = talk(make(stores, FakeTalk()), tmp_path / make.name, ("month", "", JULY, 1))[0]
+        assert got["text"] == ""
+        assert bool(got["on_arrival"]["all"]) == (make.name == "ours")
+        assert len(got["on_arrival"]["new"]) <= len(got["on_arrival"]["all"])
 
 
 def test_more_runs_of_one_property_only(stores: str, tmp_path: Path) -> None:

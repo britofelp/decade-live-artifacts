@@ -7,14 +7,20 @@ only what the person does: the words, the day, and whether it is a new conversat
 ```
 export BENCHMARK_BUDGET=<the project's model_budget.json>
 python3 -m benchmark.talk.run prepare  --model claude --max-calls N
-python3 -m benchmark.talk.run estimate --runs 1 --more determinism --more-runs 2
+python3 -m benchmark.talk.run estimate
+python3 -m benchmark.talk.run pilot    --model claude --name first --max-calls N --max-cost US$
 python3 -m benchmark.talk.run run      --runs 1 --more determinism --more-runs 2 --model claude --name first --max-calls N --max-cost US$
 python3 -m benchmark.talk.run pages    --name first
 ```
 
 Without `--model claude` everything runs on fakes. `prepare` copies the stores of the given people from
-`storage/main/` (`--main`) and builds the invented one's, which asks the model about each payee the
+`storage/main/` (`--main`) and builds those of the two invented ones, which asks the model about each payee the
 rules do not know. Everything is kept in `outputs/benchmark-conversations/`, which git ignores.
+
+`pilot` plays four cases on every engine: one per property, with a happy, a sad and an edge case among
+them. A `run` with the same `--name` takes them over and does not pay for them again, as long as
+nothing in `cashflow/` or `benchmark/` was committed in between. The pilot has its own limit, and its calls count
+towards the limit of the run.
 
 `run` shows its estimate and stops if that is above its limits. It also stops at the limits of the
 campaign and of the project. The same command then goes on: finished cases are kept, and the calls of
@@ -82,6 +88,14 @@ often for other words, and it counts no reply that has to be asked for again.
 - A confirmation also keeps the view an answer offers, as its button does.
 - Whatever the page was given is kept in `replies.json`, under `page`.
 
+## What is said when a month arrives
+
+The contract has no text for a month that arrives, and no case scores one. If a case wants something
+pointed out, it has to be said in reply to a message, for every engine. Only `ours` says something by
+itself then: its page shows findings and questions for the person. Every line is kept under
+`on_arrival` in `replies.json`, and the pages list those that are new that month. The other engines
+are not asked anything.
+
 ## The pages
 
 One per property and a summary, with no overall score. The verdicts are the author's
@@ -92,6 +106,9 @@ the same for every engine:
   it stands how often the right figure is stated anywhere. That alone says little: a made-up engine
   that lists every amount gets 171 of 174.
 - Wordings that agree are shown apart from wordings that are right.
+- Ten cases were added after the first lock, for the reason given on the summary and in
+  [LOCK-HISTORY](../conversations/LOCK-HISTORY.md). They are marked, and each table they change is also
+  given without them.
 - A cost is never shown without how many of the answers were right.
 
 ## What is not covered

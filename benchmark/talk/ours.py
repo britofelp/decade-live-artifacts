@@ -67,6 +67,16 @@ def words(m: Json) -> list[str]:
     return [str(x) for x in some if x]
 
 
+def unasked(page: Json) -> dict[str, str]:
+    """What the page says by itself: its findings and the questions it has for the person, each under
+    what makes it the same one next month."""
+    out = {x["title"]: "%s. %s" % (x["title"], x["text"]) for x in page["insights"]}
+    for q in page["questions"]["open"]:
+        lines = [str(q[k]) for k in ("title", "facts", "why") if q.get(k)]
+        out["question " + str(q.get("ref") or q.get("title"))] = "Asks: " + " ".join(lines)
+    return out
+
+
 class Page(Person):
     def __init__(self, engine: Engine, turn: Turn) -> None:
         super().__init__(engine, turn)
@@ -75,18 +85,21 @@ class Page(Person):
         lay(engine.store(turn.user, turn.today), self.main)
         self.user = turn.user
         self.app = server.App(self.folders, "", self.export, client=self.calls, model="claude")
-        self.app.page(ONE, self.today)
+        self.known = set(unasked(self.app.page(ONE, self.today)))
         self.last: Json = {}  # the newest message, as the page's buttons have it
 
     def new_session(self) -> None:
         self.app.clear(ONE)
         self.last = {}
 
-    def move(self, turn: Turn) -> None:
+    def move(self, turn: Turn) -> Json:
         lay(self.engine.store(self.user, self.today), self.main)
         page = self.app.page(ONE, self.today)
         if page["cut"] != self.today or page["notice"]:
             raise RuntimeError("the page did not get the new month: %s" % page["notice"])
+        now, before = unasked(page), self.known
+        self.known = set(now)
+        return {"all": list(now.values()), "new": [x for k, x in now.items() if k not in before]}
 
     def say(self, text: str) -> Json:
         try:
