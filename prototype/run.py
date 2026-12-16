@@ -41,6 +41,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -73,6 +74,9 @@ from util import canonical, month_end, month_ends, parse_day  # noqa: E402
 from views import render  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
+# the parts of index.html that depend on the history of runs, not on the data
+DECISION_LOG = "<h2>Decision log"
+NEVER_ASKED = r"<tr><td>of which no model was available.*?</tr>"
 STATE = {
     "raw_responses": "cut<?",
     "sync_log": "cut<?",
@@ -352,6 +356,37 @@ def print_answer(r: dict[str, Any]) -> None:
         print(r.get("summary") or "proposal #%d %s" % (r["id"], r["status"]))
 
 
+def against_main(main_dir: str, run_dir: str) -> str:
+    """The check's first run against the files the main store wrote for the same cut. The check
+    starts from the month before and records the cut's decisions again, so the numbers of those
+    records, and the calls listed, are not the main store's. They are left out, and it is said."""
+
+    def read(d: str, name: str) -> str:
+        with open(os.path.join(d, name), encoding="utf-8") as f:
+            return f.read()
+
+    def figures(d: str) -> list[object]:
+        an = json.loads(read(d, "analysis.json"))
+        rows = [[r["row"], r["label"], r["month"], r["cents"]] for r in an["rows"]]
+        return [an["months"], an["categories"], rows]
+
+    def word(same: bool) -> str:
+        return "identical" if same else "DIFFERENT"
+
+    pages = [read(d, "index.html") for d in (main_dir, run_dir)]
+    log = "identical"
+    if pages[0] != pages[1]:
+        log = "differs only in record numbers, the call log and which rows no model has seen"
+        tops = [re.sub(NEVER_ASKED, "", p.split(DECISION_LOG)[0]) for p in pages]
+        if tops[0] != tops[1]:
+            log = "DIFFERENT"
+    return "ledger.json %s, labels and totals %s, index.html %s" % (
+        word(read(main_dir, "ledger.json") == read(run_dir, "ledger.json")),
+        word(figures(main_dir) == figures(run_dir)),
+        log,
+    )
+
+
 def warm_check(
     args: argparse.Namespace,
     export: str,
@@ -418,14 +453,7 @@ def warm_check(
     main_dir = os.path.join(out_root, "cut-%s" % k)
     vs_main = "n/a (no all-cuts output for this cut)"
     if os.path.exists(os.path.join(main_dir, "ledger.json")):
-        with open(os.path.join(main_dir, "ledger.json"), "rb") as f:
-            ml = f.read()
-        with open(os.path.join(main_dir, "index.html"), "rb") as f:
-            mh = f.read()
-        vs_main = "ledger.json %s, index.html %s" % (
-            "identical" if ml == l1 else "DIFFERENT",
-            "identical" if mh == h1 else "DIFFERENT",
-        )
+        vs_main = against_main(main_dir, os.path.join(wdir, "run-1", "cut-%s" % k))
     print("warm check cut %s from state of %s" % (k, p))
     print(
         "  raw rows: state %d, after run-1 %d (+%d), after run-2 %d (+%d)"
