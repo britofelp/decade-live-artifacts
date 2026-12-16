@@ -16,7 +16,7 @@ The exports are mocked. Masking names is a feature of the product, so it is buil
 - **A last check** runs on the text before every label, request and answer call, and stops the call if a listed name or a CPF-like number is still there.
 - **The comparison of approaches** (`cashflow/engines/engines.py`, not part of the product) sends more, because some approaches need it: transactions with their amounts and dates, with people masked the same way.
 
-**Asked before.** The plan of a question and the text of an answer are kept in the page's own copy and used again, so the same question sends nothing (see "Used again" in [architecture.md](architecture.md)).
+**Asked before.** The plan of a question and the text of an answer are kept in the page's own copy and used again, so the same question sends nothing if it is repeated right away or names its subject. Otherwise it is read again, with the messages before it (see "A question on the page" in [architecture.md](architecture.md)).
 
 **While building this**, Claude Code agents read the exports. Any other provider or web tool gets a text only if it first passes a [privacy check](worklog/process/scripts/privacy_gate.py). The exports and the stores are committed because the data is mocked, and only to a private repository ([D-014](decisions.md)).
 

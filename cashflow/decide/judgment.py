@@ -32,7 +32,7 @@ from typing import Any, TypedDict, cast
 
 from cashflow.decide import decisions as dec
 from cashflow.decide import privacy as pv
-from cashflow.decide import reworded
+from cashflow.decide import reworded, stretched
 from cashflow.llm import BudgetExceeded, Client
 
 Item = dict[str, Any]  # one group as the model sees it: plain JSON, optional fields left out
@@ -68,6 +68,7 @@ class Row(_Ledger, total=False):
     guess: bool  # the model said so at medium confidence
     large: bool  # and its payee's money is large: see unsure
     likely: str  # the label behind a "not confirmed" one
+    beyond: stretched.Far  # far from what the rule that covers it has settled: see stretched
     same_as: Asked  # open until the person says if this is a payment corrected before (reworded)
 
 
@@ -852,6 +853,14 @@ def resolve(
         by[e["key"]] = d["correction"] if d else None
         if e.get("large") and d and d["source"] != "user":
             e["label"], e["likely"] = unsure.shown(d["label"]), d["label"]
+    far = stretched.find(conn, rows, cut, by)
+    for e in rows:
+        if e["key"] in far:
+            e["label"], e["likely"], e["beyond"] = (
+                unsure.shown(e["label"]),
+                e["label"],
+                far[e["key"]],
+            )
     waiting = {a["party"]: a for a in reworded.find(rows, dec.corrections(conn, cut), by)}
     for e in rows:  # not settled until the person answers
         same = waiting.get(party_key(e["dkey"]))

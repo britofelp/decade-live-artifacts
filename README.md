@@ -40,7 +40,7 @@ python3 -m cashflow.web.server --model claude     # needs the Claude Code comman
 
 Ask a question and you get an answer in words, with the numbers used, the filter, a link to the transactions and what could change it. Code computes every number; Claude picks which ones and writes the sentences. A sentence with a digit that is not in those numbers is thrown away. Ask for a change or a view and you get a proposal: the transactions and totals before and after, then confirm or discard.
 
-A first question takes two calls. The same question again takes none, and code computes its figures again. Other words for the same figures take one, and so does the same question in a new month.
+A first question takes two calls. The same one takes none if repeated right away or naming its subject, else one. Code always computes figures. Other words for them take one, as does a new month.
 
 [docs/data-handling.md](docs/data-handling.md) lists what Claude is sent.
 
@@ -149,7 +149,7 @@ Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-jud
 ## Known limits
 
 - **U2's and U3's analyses explain little.** The bank names the person but not the reason. One payee holds 65.8% of U2's unknown value; five answers would take U2 from 28.2% of all money unknown to 1.6%. Transfers to people need their own answers.
-- **A stored label is never judged again.** It may have been decided on one row and now cover many. Code raises a question when that payee's money becomes large or its amounts or direction clearly change, and nothing else looks at it again. A slow or small change goes unseen.
+- **A stored label is never judged again.** Code asks when its payee's money becomes large or clearly changes in size or direction, and when a payment is over twice, or under half, what a rule you taught has covered. A slow or small change goes unseen.
 - **Old pending card purchases are left out of the totals.** Some never post: U3 has 69 pending card rows, R$35,053.49, the oldest from August 2025 (U1: 31, R$5,876.90; U2: 16, R$7,418.02). The page and each report say so.
 - **Reuse is exact.** Only case, accents, spaces and final punctuation are ignored, so most rewordings still take a call. Requests for a change always do.
 - **Totals of past months can move.** The largest change at one cut was R$202,111.76 (U3).

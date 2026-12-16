@@ -218,7 +218,7 @@ function groupsOf(b) {
   return box;
 }
 function sameForm(q, d) {
-  return flow(d, q.ref, b => post("/api/answer", {...b, ref: q.ref}), (F, go) => [h("div", {class: "acts"}, [["yes", t("app.same_payment.yes")], ["no", t("app.same_payment.no")]].map(([x, text]) =>
+  return flow(d, q.ref, b => post("/api/answer", {...b, ref: q.ref}), (F, go) => [h("div", {class: "acts"}, [["yes", q.yes || t("app.same_payment.yes")], ["no", q.no || t("app.same_payment.no")]].map(([x, text]) =>
     h("button", {class: x === "yes" ? "btn" : "ghost", type: "button", disabled: F.wait, onclick: () => { F.text = x; go(); }}, text)))]);
 }
 function ansForm(q, id, d, label) {

@@ -110,6 +110,11 @@ def _judgment(conn: sqlite3.Connection, cut: str, an: Analysis, rows: Sequence[R
                 list(t["months"].items()) + [("Total (%d rows)" % t["rows"], t["total"])],
             ),
         ]
+        if "not_confirmed" in t:
+            out.append(
+                "<p>Left out until the person answers: %(total)s in %(rows)d payments of a size "
+                "far from the others.</p>" % t["not_confirmed"]
+            )
     names: dict[str, str] = {}
     for e in rows:
         names.setdefault(e["dkey"], e["name"])

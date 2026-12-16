@@ -385,3 +385,58 @@ def test_they_are_taken_to_the_copy_made_for_a_new_month(talk):
         ud.append(a, b, {t: [] for t in ud.OWN})
         assert b.execute("SELECT COUNT(*) FROM readings").fetchone() == (1,)
         assert b.execute("SELECT COUNT(*) FROM wordings").fetchone() == (1,)
+
+
+# ---------------------------------------------------------------- long conversations
+
+
+LEANING = "quanto gastei em março de 2026?"  # no subject: read with the messages before it
+
+
+@pytest.mark.parametrize("turns", [3, 4, 5, 11, 12, 13, 30])
+def test_a_repeat_costs_nothing_however_long_the_conversation_is(talk, turns):
+    for n in range(turns):
+        talk.say("quanto gastei com educação, pedido %s?" % "abcdefghijklmnopqrstuvwxyzabcdefgh"[n:][:3])
+    _, first = ask(talk, LEANING)
+    body = talk.claude.bodies[-1]
+    assert first[0] == 1 and len(body["earlier"]) == min(turns, 4)
+    for _ in range(6):  # more repeats than the window holds
+        assert ask(talk, LEANING)[1] == (0, 0)
+
+
+def test_the_model_reads_a_repeat_with_the_context_of_the_first_time(talk, monkeypatch):
+    for t in "abcde":
+        talk.say("quanto gastei com educação, pedido %s?" % t)
+    monkeypatch.setattr(reuse.Kept, "reading", lambda *a: None)
+    ask(talk, LEANING)
+    ask(talk, LEANING)
+    a, b = talk.claude.bodies[-2:]
+    assert a["earlier"] == b["earlier"] and len(a["earlier"]) == 4
+
+
+def test_after_another_question_it_is_read_again_in_a_long_conversation(talk):
+    for t in "abcde":
+        talk.say("quanto gastei com educação, pedido %s?" % t)
+    ask(talk, LEANING)
+    ask(talk, "quanto paguei de tarifas?")
+    assert ask(talk, LEANING)[1][0] == 1
+    ask(talk, "e em abril?")
+    ask(talk, "quanto recebi por mês?")
+    assert ask(talk, "e em abril?")[1][0] == 1
+
+
+# ---------------------------------------------------------------- a stored text is checked again
+
+
+def test_a_stored_text_that_says_all_the_money_is_worded_again(talk):
+    """Stored before the check existed, it must not come back."""
+    talk.claude.plan = {"op": "ask", "filter": {"direction": "out"}, "facts": ["total"]}
+    talk.claude.words = ["Veja o total na lista."]
+    ask(talk, "quanto foi?")
+    with closing(sqlite3.connect(talk.app._path(7))) as c:
+        (key,) = c.execute("SELECT key FROM wordings").fetchone()
+        bad = "Esse total é de todo o dinheiro que saiu da sua conta."
+        c.execute("INSERT INTO wordings VALUES (NULL,?,?,?)", (CUTS[4], key, bad))
+        c.commit()
+    m, n = ask(talk, "quanto foi?")
+    assert "todo o dinheiro" not in m["text"] and n == (0, 1)

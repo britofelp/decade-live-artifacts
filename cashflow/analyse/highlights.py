@@ -233,9 +233,19 @@ def asked(v: Any, rows: Sequence[Row], R: Report) -> Said:
         by.setdefault("key:" + ud.ref(e["dkey"]), [x for x in rows if x["dkey"] == e["dkey"]])
     out = []
     for q in ud.questions(v)["open"]:
+        if "beyond" in q:
+            g = [e for e in v.rows if v.scope(q["scope"])[2](e)]
+            theme = "only the page asks about a theme" if q.get("same") else ""
+            out.append(
+                (
+                    "%s. %s" % (q["title"].rstrip("?."), q["why"]),
+                    theme or unsure.how_to_confirm(g, R, v.cut),
+                )
+            )
+            continue
         g = by[q["scope"]]
         if q["scope"].startswith("ask:"):
-            g = [e for e in g if e["label"] in jd.OPEN] or g
+            g = [e for e in g if e["label"] in jd.OPEN and "beyond" not in e] or g
         lab = g[0].get("likely") or (g[0]["label"] if q.get("review") else "LABEL")
         keys = sorted({e["dkey"] for e in g})
         how = "; ".join(

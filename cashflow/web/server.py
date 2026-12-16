@@ -346,9 +346,9 @@ class App:
                         r = helping.reply(v, topic) if topic else followup.reply(store, v, cut, text, chat.turns(store))
                         if r:
                             return r
-                    turns = [] if ref else chat.turns(store)
+                    turns = [] if ref else chat.turns(store, chat.SHOWN)  # the engine cuts it, after dropping repeats (reuse.context)
                     before, by_model = chat.asked_before(store)
-                    fix = None if ref else pointing.reply(store, v, text, choices, chosen, turns, before)  # "fix that transfer": which one?
+                    fix = None if ref else pointing.reply(store, v, text, choices, chosen, turns[-chat.TURNS:], before)  # "fix that transfer": which one?
                     if fix and fix["status"] != "chosen":
                         return fix
                     chosen = fix["option"] if fix else chosen
@@ -367,7 +367,7 @@ class App:
                         return helping.reply(v, r["topic"], r["id"])
                     lost = r.get("code") == "model_refused" and r["reason"] == texts.say("refuse.other") or r["status"] == "unclear" and not r["options"]
                     if lost and not ref:
-                        fix = pointing.reply(store, v, text, choices, chosen, turns, before, sure=False)
+                        fix = pointing.reply(store, v, text, choices, chosen, turns[-chat.TURNS:], before, sure=False)
                         if fix and fix["status"] != "chosen":
                             return fix
                     if r["status"] == "unclear":

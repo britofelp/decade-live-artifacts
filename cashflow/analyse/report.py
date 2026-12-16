@@ -704,6 +704,10 @@ def _what(
         return "not the payment corrected before", [
             e for e in rows if jd.party_key(e["dkey"]) == p["party"]
         ]
+    if c["kind"] == "theme_part":
+        return ("in the theme of #%d" if p["yes"] else "not in the theme of #%d") % p["of"], [
+            e for e in rows if jd.is_one(e, p["rows"])
+        ]
     if c["kind"] == "spread":
         return "spread over %d months" % p["months"], [
             r for r in an["rows"] if r["spread_by"] == c["id"]
@@ -716,7 +720,13 @@ def _what(
         keys = set([v for v in an["views"] if v["correction"] == c["id"]][0]["rows"])
         return "view: %s" % p["title"], [r for r in an["rows"] if r["row"] in keys]
     th = [t for t in an["themes"] if t["correction"] == c["id"]][0]
-    return "track theme %s" % th["theme"], [None] * th["rows"]
+    apart = th.get("not_confirmed")
+    more = (
+        "; R$%s in %s left out until answered" % (apart["total"], _rows(apart["rows"]))
+        if apart
+        else ""
+    )
+    return "track theme %s%s" % (th["theme"], more), [None] * th["rows"]
 
 
 def compute(
