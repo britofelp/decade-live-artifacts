@@ -33,7 +33,7 @@ from benchmark.conversations.contract import Turn, problems
 from benchmark.paid import LimitReached
 from benchmark.run import frozen_code
 from benchmark.talk import ai, costs, ours, pages, pipeline
-from benchmark.talk.base import FAILED, NOT_SUPPORTED, Capped, Json, lay
+from benchmark.talk.base import Capped, Json, lay
 from benchmark.talk.fake import FakeTalk
 
 ENGINES: dict[str, Any] = {
@@ -89,10 +89,9 @@ def play(engine: Any, case: Blind, folder: str, run: int) -> list[Json]:
             engine.reply(Turn(**{**turn.__dict__, "do": "start", "today": opens, "text": ""}))
             started.add(turn.user)
         got = engine.reply(turn)
-        if got["outcome"] not in (NOT_SUPPORTED, FAILED):
-            bad = problems(got, turn.do)
-            if bad:
-                raise RuntimeError("%s, %s: %s" % (engine.name, case.id, "; ".join(bad)))
+        bad = problems(got, turn.do)
+        if bad:
+            raise RuntimeError("%s, %s: %s" % (engine.name, case.id, "; ".join(bad)))
         replies.append(got)
     engine.close(folder)
     return replies
@@ -197,37 +196,34 @@ def prepare(a: argparse.Namespace, some: list[Blind]) -> dict[str, int]:
     return need
 
 
-def estimate(folder: str, runs: int) -> Json:
-    """From a dry run: what each engine would ask, and what that would cost."""
-    out: Json = {}
-    for name in ENGINES:
-        usage = [r["usage"] for _, _, replies in pages.results(folder, name) for r in replies]
-        calls = runs * sum(u["calls"] for u in usage)
-        out[name] = {
-            "calls": calls,
-            "cost_usd": round(runs * sum(u["cost_usd"] for u in usage), 4),
-            "seconds": calls * costs.EACH[name],
-        }
-    return out
-
-
 def dry(a: argparse.Namespace, some: list[Blind]) -> tuple[int, float]:
     """Play every case once on fakes and print what the real one would need -> (calls, US$)."""
     fake = argparse.Namespace(
         **{**vars(a), "model": "fake", "max_calls": 10**6, "max_cost": 10.0**6, "runs": 1}
     )
+    prop = {c.id: c.property for c in cases.load_all()}
+    need: dict[tuple[str, str], list[float]] = {}
     with tempfile.TemporaryDirectory(prefix="conversation-dry-") as folder:
         for did in campaign(fake, some, folder, "dry"):
             if did["stopped"]:
                 raise SystemExit(did["stopped"])
-        need = estimate(folder, a.runs)
+        for name in a.engines:
+            for _, case, replies in pages.results(folder, name):
+                cell = need.setdefault((name, prop[case]), [0, 0.0])
+                cell[0] += a.runs * sum(r["usage"]["calls"] for r in replies)
+                cell[1] += a.runs * sum(r["usage"]["cost_usd"] for r in replies)
     print("Estimate for %d run(s) of %d cases, without retries:" % (a.runs, len(some)))
-    for name, x in need.items():
-        print(
-            "%-13s %5d calls  US$%7.2f  %6.0f min, one after the other"
-            % (name, x["calls"], x["cost_usd"], x["seconds"] / 60)
-        )
-    return sum(x["calls"] for x in need.values()), sum(x["cost_usd"] for x in need.values())
+    print("%-13s" % "" + "".join("%20s" % p for p in (*cases.PROPERTIES, "all", "hours")))
+    total = [0, 0.0]
+    for name in a.engines:
+        mine = [need.get((name, p), [0, 0.0]) for p in cases.PROPERTIES]
+        whole = [sum(c[0] for c in mine), sum(c[1] for c in mine)]
+        total = [total[0] + whole[0], total[1] + whole[1]]
+        hours = whole[0] * costs.EACH[name] / 3600
+        cells = "".join("%20s" % ("%d, US$%.2f" % (c[0], c[1])) for c in (*mine, whole))
+        print("%-13s%s%20.1f" % (name, cells, hours))
+    print("Together: %d calls, US$%.2f" % (total[0], total[1]))
+    return int(total[0]), total[1]
 
 
 def main(argv: list[str] | None = None) -> int:

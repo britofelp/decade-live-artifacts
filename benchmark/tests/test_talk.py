@@ -5,16 +5,17 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
 import pytest
 from benchmark import data
-from benchmark.conversations import cases
-from benchmark.conversations.contract import problems
+from benchmark.conversations import cases, fakes
+from benchmark.conversations.contract import NO_REPLY, NOT_SUPPORTED, problems
 from benchmark.paid import LimitReached
 from benchmark.talk import ai, ours, pages, pipeline, run
-from benchmark.talk.base import FAILED, NOT_SUPPORTED, Capped, amounts
+from benchmark.talk.base import Capped
 from benchmark.talk.fake import CODE, REPLY, FakeTalk
 
 JUNE, JULY = "2026-06-30", "2026-07-31"
@@ -43,7 +44,7 @@ def settings(**more: Any) -> argparse.Namespace:
 @pytest.fixture(scope="session")
 def stores(tmp_path_factory: pytest.TempPathFactory) -> str:
     folder = str(tmp_path_factory.mktemp("talk") / "stores")
-    some = [c for c in run.blind() if c.user == "casa"][:1]
+    some = [c for c in run.blind() if {t["user"] for t in c.turns} == {"casa"}][:1]
     run.prepare(settings(stores=folder), some)
     return folder
 
@@ -70,7 +71,7 @@ def test_every_case_runs_dry(engine: str, stores: str, tmp_path: Path) -> None:
         )
         assert len(replies) == len(case.turns)
         for r, t in zip(replies, case.turns):
-            assert r["outcome"] in (NOT_SUPPORTED, FAILED) or problems(r, t["do"]) == []
+            assert problems(r, t["do"]) == []
         played += 1
     assert played
 
@@ -106,7 +107,7 @@ def test_ours_previews_confirms_and_keeps_it_in_a_later_month(stores: str, tmp_p
 def test_confirming_nothing_is_no_usable_reply(stores: str, tmp_path: Path) -> None:
     for make in (ours.ENGINE, ai.Regenerate, ai.AiCode):
         got = talk(make(stores, FakeTalk()), tmp_path / make.name, ("confirm", "", JUNE, 1))
-        assert got[0]["outcome"] == FAILED
+        assert got[0]["outcome"] == NO_REPLY
 
 
 def test_regenerate_is_told_what_was_said_and_confirmed(stores: str, tmp_path: Path) -> None:
@@ -151,7 +152,7 @@ def test_a_function_that_leans_on_the_conversation_is_not_kept(stores: str, tmp_
 def test_generated_code_cannot_leave_the_sandbox(stores: str, tmp_path: Path) -> None:
     bad = "```python\nimport os\ndef answer(data):\n    return os.environ\n```"
     got = talk(ai.AiCode(stores, Scripted(bad, bad)), tmp_path, ("say", "Quanto gastei?", JUNE, 1))
-    assert got[0]["outcome"] == FAILED
+    assert got[0]["outcome"] == NO_REPLY
     assert got[0]["usage"]["calls"] == 2  # one retry, like the other engines
 
 
@@ -173,10 +174,12 @@ def test_one_category_per_payee_takes_that_change_only(stores: str, tmp_path: Pa
         ("say", "Muda isso para moradia", JUNE, 1),
         ("confirm", "", JUNE, 1),
         ("month", "", JULY, 1),
-        ("say", "Quero uma tabela por mês", JULY, 1),
+        ("say", "Crie uma tabela por mês", JULY, 1),
+        ("say", "me diz quanto foi maio", JULY, 1),
     )
     said = [r["outcome"] for r in got]
-    assert said == [NOT_SUPPORTED, "preview", "done", "done", NOT_SUPPORTED]
+    assert said == [NOT_SUPPORTED, "preview", "done", "done", "refusal", NOT_SUPPORTED]
+    assert [r["usage"]["calls"] for r in got if r["outcome"] == NOT_SUPPORTED] == [0, 0]
     assert got[0]["usage"]["calls"] == 0
     assert got[1]["rows_changed"]
 
@@ -192,7 +195,7 @@ def test_an_outage_is_never_scored_and_the_case_goes_on_later(stores: str, tmp_p
 
 
 def test_a_campaign_stops_at_its_limit_and_goes_on(stores: str, tmp_path: Path) -> None:
-    some = [c for c in run.blind() if c.user == "casa"][:2]
+    some = [c for c in run.blind() if {t["user"] for t in c.turns} == {"casa"}][:2]
     a = settings(stores=stores, max_calls=3)
     assert run.campaign(a, some, str(tmp_path / "x"), "fake")[0]["stopped"]
     spent = json.loads((tmp_path / "x" / "budget.json").read_text())
@@ -218,27 +221,44 @@ def test_the_campaign_limit_holds_before_the_shared_one(tmp_path: Path) -> None:
 
 def test_the_pages_keep_what_is_not_supported_apart(stores: str, tmp_path: Path) -> None:
     folder = str(tmp_path / "z")
-    some = [c for c in run.blind() if c.user == "casa"]
+    some = [c for c in run.blind() if {t["user"] for t in c.turns} == {"casa"}]
     run.campaign(settings(stores=stores), some, folder, "fake")
 
-    def judge(case: Any, replies: list[Any]) -> list[bool | None]:
-        return [False for _ in replies]
-
-    written = pages.write_all(folder, cases.load_all(), judge)
+    written = pages.write_all(folder, cases.load_all())
     assert len(written) == 5
-    c = pages.Campaign(folder, cases.load_all(), judge)
+    c = pages.Campaign(folder, cases.load_all())
     for prop in cases.PROPERTIES:
-        assert c.agreement("rules_only", prop) == "-"
-        assert c.costs("rules_only", prop) == ([], [])
+        assert c.tally("rules_only", prop, "wordings_agree") == "-"
+        assert c.cost("rules_only", prop) == "-"
         for kind in cases.KINDS:
-            assert c.correct("rules_only", prop, kind).startswith("-")
+            assert c.leads("rules_only", prop, kind) == "-"
+            assert c.right("rules_only", prop, kind).startswith("-")
     assert "not supported" in Path(written[0]).read_text()
 
 
-def test_amounts_are_read_in_both_languages() -> None:
-    assert amounts("de R$ 1.234,56 para R$ 1,234.56, -R$ 10 e R$ 7.") == [
-        123456,
-        123456,
-        -1000,
-        700,
+def test_listing_every_amount_is_not_leading_with_the_answer(tmp_path: Path) -> None:
+    """The author's own fakes, as if an engine had replied."""
+    some = cases.load_all()
+    for engine, fake in (("ours", "perfect"), ("regenerate", "lists_all")):
+        for case in some:
+            path = tmp_path / "run-1" / engine / case.id / "replies.json"
+            run.write(str(path), fakes.play(fake, case))
+    c = pages.Campaign(str(tmp_path), some)
+
+    def counts(engine: str) -> list[int]:
+        cells = [c.leads(engine, p, k) for p in cases.PROPERTIES for k in cases.KINDS]
+        found = [[int(n) for n in re.findall(r"\d+", x)] for x in cells if x != "-"]
+        return [sum(x) for x in zip(*found)]
+
+    led, due, stated = counts("ours")
+    assert led == due == stated
+    led, due, stated = counts("regenerate")
+    assert led < due / 2 < stated
+
+
+def test_what_the_page_folds_is_not_in_the_text() -> None:
+    answer = {"status": "answer", "text": "Foi R$ 10,00.", "filter": "maio", "limits": []}
+    assert ours.words({**answer, "numbers": [{"name": "x", "value": "R$ 99,00"}]}) == [
+        "Foi R$ 10,00.",
+        "maio",
     ]

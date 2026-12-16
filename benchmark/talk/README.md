@@ -28,9 +28,10 @@ kept in `runs/benchmark-conversations/`, which git ignores. The same command goe
 | `resolve_once` | the store | one category per payee | Answer a question, show a view, spread or cancel a payment, or make a category. |
 | `rules_only` | the rows | nothing | Read any message. |
 
-A turn an engine cannot take is recorded as **not supported**. It is not a wrong answer and is in no
-average. `resolve_once` knows a message with a question mark is not for it without asking. For any
-other message it has to ask once, and that cost stays in its record.
+A turn an engine cannot take is recorded as **not supported**, with no model call. It is not a wrong
+answer and is in no average. For `resolve_once` that is a message with a question mark, or with none
+of the words our product knows a change by. It has to ask the model about any other message, and
+refuses if that is no change of category.
 
 ## The same for every engine
 
@@ -51,12 +52,27 @@ other message it has to ask once, and that cost stays in its record.
 
 ## How our reply is put in the contract
 
-- The page does not mark which amounts are the answer, so all are listed as they are read.
+- The text is what the page shows before anything is opened, from top to bottom: the answer, what it
+  covers, its limits, a suggested view, and the lines of a preview. The folded table of figures under
+  an answer and the page's fixed captions are not in it.
 - An amount has rows if it is what opens under the answer: the whole, one month, the monthly average
   or one row. Any other amount has none, and so do the figures of a preview.
-- Whatever the page was given is kept beside it in `replies.json`, under `page`.
+- A confirmation also keeps the view an answer offers, as its button does.
+- Whatever the page was given is kept in `replies.json`, under `page`.
 
 ## The pages
 
-One per property and a summary, with no overall score. Wordings agree if all gave the same outcome
-and the same expected amounts. If a reply gave none of those, all its amounts are compared.
+One per property and a summary, with no overall score. The verdicts are the author's
+([`scoring.py`](../conversations/scoring.py)). How they are shown was decided before any run, and is
+the same for every engine:
+
+- Where a figure is expected, the headline is whether the reply **leads with the right figure**. Beside
+  it stands how often the right figure is stated anywhere. That alone says little: a made-up engine
+  that lists every amount gets 171 of 174.
+- Wordings that agree are shown apart from wordings that are right.
+- A cost is never shown without how many of the answers were right.
+
+## What is not covered
+
+No conversation uses U3. No figure about U3 passed the author's check against the raw files, because
+its purchases come up under several ids. So these results say nothing about U3.

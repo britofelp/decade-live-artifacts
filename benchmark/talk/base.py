@@ -1,20 +1,17 @@
 """What the engines of the conversation benchmark share: the stores, the model calls of one case,
 and one turn's reply (benchmark/conversations/contract.py).
 
-Two outcomes are added to the contract's: "not supported", a turn the engine cannot take by
-construction, and "failed", no usable reply. The reply also keeps what the contract has no place
-for: `said_by`, `error`, the engine's own form, and whether stored work was used again.
+The reply also keeps what the contract has no place for: `error`, `page` or `code`, the engine's own
+form, and whether stored work was used again.
 """
 
 from __future__ import annotations
 
 import contextlib
 import os
-import re
 import shutil
 import sqlite3
 import time
-from decimal import Decimal
 from typing import Any
 
 from cashflow import llm
@@ -27,7 +24,6 @@ from benchmark.conversations.contract import Turn
 from benchmark.paid import PaidCalls, total
 
 Json = dict[str, Any]
-NOT_SUPPORTED, FAILED = "not supported", "failed"
 
 
 class Calls(PaidCalls):
@@ -155,23 +151,6 @@ def empty(folder: str) -> str:
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(folder)
     return folder
-
-
-MONEY = re.compile(r"([-−]\s?)?R\$\s?([-−]\s?)?(\d[\d.,]*)")
-
-
-def amounts(text: Any) -> list[int]:
-    """The amounts in a text, in cents, in order. The last mark is the decimal one when two digits
-    follow it; both languages' ways of writing are read."""
-    out = []
-    for before, after, digits in MONEY.findall(str(text)):
-        digits = digits.rstrip(".,")
-        whole, cents = (
-            (digits[:-3], digits[-2:]) if re.search(r"[.,]\d\d$", digits) else (digits, "00")
-        )
-        number = int(Decimal(re.sub(r"\D", "", whole) or 0)) * 100 + int(cents)
-        out.append(-number if before or after else number)
-    return out
 
 
 class Capped(llm.ClaudeCodeClient):

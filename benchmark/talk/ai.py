@@ -21,8 +21,8 @@ from cashflow.engines import engines, sandbox
 from cashflow.ingest import ledger
 
 from benchmark.adapters._shared import counted, row_id
-from benchmark.conversations.contract import SAID, Turn
-from benchmark.talk.base import FAILED, Engine, Json, Person, made
+from benchmark.conversations.contract import NO_REPLY, SAID, Turn
+from benchmark.talk.base import Engine, Json, Person, made
 
 MODEL = "haiku"  # the model our own conversation uses
 DEFINITIONS = """More about the data and the report:
@@ -38,7 +38,7 @@ DEFINITIONS = """More about the data and the report:
 - Names are masked ("Person A" is the same person everywhere). Never guess who somebody is.
 - The person can correct the report: what a payee or one payment is, one payment spread over months, two rows that cancel each other. They can also ask for a view: a table to keep. Once confirmed, a change holds in every later answer, month and conversation.
 """
-REPLY = """{"outcome": "answer|preview|question|help|refusal", "text": "<all the person reads, at most 4 sentences, in the language of the request>", "figures": [{"cents": <integer>, "rows": [<the rows behind it>]}], "rows_changed": [<rows>] or null}
+REPLY = """{"outcome": "answer|preview|question|help|refusal", "text": "<all the person reads, at most 4 sentences and the lines of a view, in the language of the request>", "figures": [{"cents": <integer>, "rows": [<the rows behind it>]}], "rows_changed": [<rows>] or null}
 outcome: answer, a question answered; preview, a change or a view you propose, which waits for the person to confirm; question, the request fits several things and you ask which, with the choices in the text; help, you say what you can do; refusal, you say plainly that it cannot be done or known, and what is possible.
 figures: the amounts that are the answer, in the order of the text; leave out amounts given only as context. A view has one figure per line. For an average, rows are all those averaged.
 rows_changed: the rows a correction would touch, on its preview; otherwise null."""
@@ -244,6 +244,9 @@ class FromModel(Person):
 
     def say(self, text: str) -> Json:
         text = self.rows.masked(text)
+        # no name may leave, as in our product. What the model said needs no check: it got none
+        given = [str(d["payee"]) for d in self.rows.data + self.rows.later]
+        privacy.assert_clean(" ".join([*given, text]), self.rows.deny)
         got = self.think(text)
         self.said += ["Person: " + text, "You (%s): %s" % (got["outcome"], got["text"])]
         self.preview = None
@@ -255,7 +258,7 @@ class FromModel(Person):
         """The button under a preview. No model is asked: what was confirmed is told to it in every
         later turn, and whether it holds is up to the engine."""
         if self.preview is None:
-            return made(FAILED, error="nothing to confirm")
+            return made(NO_REPLY, error="nothing to confirm")
         self.said.append("(The person confirmed this.)")
         self.changes.append(self.preview)
         self.preview = None
@@ -272,10 +275,6 @@ class FromModel(Person):
     def ask(self, system: str, prompt: str, read: Any) -> tuple[Any, str]:
         """One call, and one more with the reason if the reply cannot be used -> (what read()
         makes of it, why there is nothing)."""
-        seen = " ".join(
-            [*(str(d["payee"]) for d in self.rows.data + self.rows.later), prompt[-2000:]]
-        )
-        privacy.assert_clean(prompt, self.rows.deny, seen)  # no name may leave, as in our product
         why = ""
         for _ in range(2):
             note = "\n\nYour last reply could not be used: %s. Reply again." % why if why else ""
@@ -320,7 +319,7 @@ class EveryRow(FromModel):
             self.prompt(text, "Rows:\n" + self.rows.whole()),
             lambda reply: self.read(last_object(reply)),
         )
-        return got or made(FAILED, error=why)
+        return got or made(NO_REPLY, error=why)
 
 
 class Functions(FromModel):
@@ -341,7 +340,7 @@ class Functions(FromModel):
             try:
                 return dict(self.run(self.functions[question]), reused=True)
             except (ValueError, TypeError, KeyError, AttributeError) as bad:
-                return made(FAILED, error=str(bad)[:300], reused=True)
+                return made(NO_REPLY, error=str(bad)[:300], reused=True)
 
         def read(reply: str) -> tuple[str, Json]:
             code = engines.code_block(reply)
@@ -349,7 +348,7 @@ class Functions(FromModel):
 
         got, why = self.ask(CODE, self.prompt(text, self.rows.outline()), read)
         if got is None:
-            return made(FAILED, error=why)
+            return made(NO_REPLY, error=why)
         code, answer = got
         if re.match(r"\s*#\s*alone:\s*yes", code, re.I):
             self.functions[question] = code

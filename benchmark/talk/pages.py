@@ -1,33 +1,27 @@
 """The readable pages of a campaign: one per property, and a summary with one table per property.
 No overall score. They are the only part that sees the expected answers.
 
-A turn counts as right when `judge` says so: the scoring is the case author's, not ours.
+Every verdict is the case author's (benchmark/conversations/scoring.py). What is ours is how it is
+shown, decided before any run and the same for every engine:
+- where a figure is expected, the headline is whether the reply leads with it. An engine that lists
+  every amount states nearly all the right ones, so "stated somewhere" only stands beside it;
+- wordings that agree are shown apart from wordings that are right;
+- a cost is never shown without how many of the answers were right.
 """
 
 from __future__ import annotations
 
 import glob
-import importlib
 import json
 import os
-from collections.abc import Callable, Iterable
 from typing import Any
 
+from benchmark.conversations import scoring
 from benchmark.conversations.cases import KINDS, PROPERTIES
-from benchmark.talk.base import FAILED, NOT_SUPPORTED
+from benchmark.conversations.contract import NO_REPLY, NOT_SUPPORTED
 
 Json = dict[str, Any]
 ENGINES = ("ours", "regenerate", "ai_code", "resolve_once", "rules_only")
-Judge = Callable[[Any, list[Json]], "list[bool | None]"]  # case, replies -> each turn right or not
-NOTE = {NOT_SUPPORTED: "not supported", FAILED: "no usable reply"}
-
-
-def scoring() -> Judge | None:
-    """benchmark/conversations/scoring.py: turns(case, replies) -> [True, False or None]."""
-    try:
-        return importlib.import_module("benchmark.conversations.scoring").turns  # type: ignore[no-any-return]
-    except (ImportError, AttributeError):
-        return None
 
 
 def results(folder: str, engine: str) -> list[tuple[int, str, list[Json]]]:
@@ -45,106 +39,104 @@ def money(cents: int) -> str:
 
 
 def shown(reply: Json) -> str:
-    """What an engine gave, in a table cell."""
-    if reply["outcome"] in NOTE:
-        return NOTE[reply["outcome"]]
-    amounts = [money(f["cents"]) for f in reply["figures"]]
-    more = " and %d more" % (len(amounts) - 2) if len(amounts) > 2 else ""
-    return reply["outcome"] + (": " + ", ".join(amounts[:2]) + more if amounts else "")
+    """What an engine said, in a table cell: the outcome and the first amounts a person reads."""
+    if reply["outcome"] in (NOT_SUPPORTED, NO_REPLY):
+        return str(reply["outcome"])
+    some = [money(c) for c in scoring.amounts(reply["text"])]
+    more = " and %d more" % (len(some) - 2) if len(some) > 2 else ""
+    return reply["outcome"] + (": " + ", ".join(some[:2]) + more if some else "")
 
 
-def gist(reply: Json, figures: Iterable[Any]) -> Any:
-    """What two wordings are compared on: the outcome and which expected amounts it gave; with none
-    of them, all it gave."""
-    given = [f["cents"] for f in reply["figures"]]
-    hit = tuple(f.cents for f in figures if f.cents in given)
-    return reply["outcome"], hit or tuple(sorted(given))
-
-
-def share(some: list[bool]) -> str:
-    return "%d of %d" % (sum(some), len(some)) if some else "-"
-
-
-def usd(some: list[float]) -> str:
-    return "US$%.4f" % (sum(some) / len(some)) if some else "-"
+def expects_figure(turn: Any, reply: Json) -> bool:
+    """Whether a figure was due. It was not if the engine rightly said it cannot know."""
+    other = reply["outcome"] in turn.outcomes and reply["outcome"] not in scoring.GIVES
+    return bool(turn.figures) and not other
 
 
 class Campaign:
-    def __init__(self, folder: str, cases: list[Any], judge: Judge | None) -> None:
+    def __init__(self, folder: str, cases: list[Any]) -> None:
         self.cases = {c.id: c for c in cases}
-        self.played: dict[tuple[str, int, str], list[Json]] = {}
-        self.right: dict[tuple[str, int, str], list[bool | None]] = {}
-        for engine in ENGINES:
-            for run, case, replies in results(folder, engine):
-                if case in self.cases:
-                    key = engine, run, case
-                    self.played[key] = replies
-                    self.right[key] = (
-                        judge(self.cases[case], replies) if judge else [None] * len(replies)
-                    )
-        self.runs = sorted({run for _, run, _ in self.played})
+        self.played: dict[str, dict[tuple[str, int], list[Json]]] = {
+            e: {(case, run): r for run, case, r in results(folder, e) if case in self.cases}
+            for e in ENGINES
+        }
+        self.runs = sorted({run for some in self.played.values() for _, run in some})
+        self.scores = {
+            e: scoring.score(
+                [c for c in cases if any(c.id == case for case, _ in self.played[e])],
+                self.played[e],  # type: ignore[arg-type]
+            )
+            for e in ENGINES
+        }
+        self.found = {
+            e: {k: scoring.detail(self.cases[k[0]], r) for k, r in some.items()}  # type: ignore[arg-type]
+            for e, some in self.played.items()
+        }
 
-    def turns(self, engine: str, prop: str, kind: str | None = None) -> Iterable[Any]:
-        """(key, number from 0, expected turn, reply, right or None), leaving out what the engine
-        cannot take."""
-        for key, replies in self.played.items():
-            case = self.cases[key[2]]
-            if key[0] != engine or case.property != prop or kind not in (None, case.kind):
-                continue
-            for n, (t, r) in enumerate(zip(case.turns, replies)):
-                if r["outcome"] != NOT_SUPPORTED:
-                    yield key, n, t, r, self.right[key][n]
-
-    def correct(self, engine: str, prop: str, kind: str) -> str:
-        judged = [ok for _, _, _, _, ok in self.turns(engine, prop, kind) if ok is not None]
-        cannot = sum(
-            r["outcome"] == NOT_SUPPORTED
-            for key, replies in self.played.items()
-            if key[0] == engine
-            and self.cases[key[2]].property == prop
-            and self.cases[key[2]].kind == kind
-            for r in replies
-        )
-        return share(judged) + (" (%d not supported)" % cannot if cannot else "")
-
-    def groups(self, prop: str) -> dict[str, list[tuple[str, int, Any]]]:
-        """{group of wordings: [(case id, turn number from 0, expected turn)]}"""
-        out: dict[str, list[tuple[str, int, Any]]] = {}
-        for case in self.cases.values():
-            if case.property == prop:
-                for n, t in enumerate(case.turns):
-                    if t.group:
-                        out.setdefault(t.group, []).append((case.id, n, t))
-        return out
-
-    def same(self, engine: str, run: int, wordings: list[tuple[str, int, Any]]) -> bool | None:
-        """Whether every wording came to the same result. None: it cannot take them all."""
-        got = [
-            (self.played[engine, run, case][n], t)
-            for case, n, t in wordings
-            if (engine, run, case) in self.played
+    def messages(self, engine: str, prop: str, kind: str) -> list[tuple[Any, Json, Json]]:
+        """(expected, reply, what was measured) of every message of this kind."""
+        return [
+            (t, r, d)
+            for (case, run), replies in self.played[engine].items()
+            if self.cases[case].property == prop and self.cases[case].kind == kind
+            for t, r, d in zip(self.cases[case].turns, replies, self.found[engine][case, run])
+            if d is not None
         ]
-        if len(got) < 2 or any(r["outcome"] == NOT_SUPPORTED for r, _ in got):
-            return None
-        if any(r["outcome"] == FAILED for r, _ in got):
-            return False
-        return len({gist(r, t.figures) for r, t in got}) == 1
 
-    def agreement(self, engine: str, prop: str) -> str:
-        found = [self.same(engine, run, w) for w in self.groups(prop).values() for run in self.runs]
-        return share([x for x in found if x is not None])
+    def leads(self, engine: str, prop: str, kind: str) -> str:
+        due = [
+            d
+            for t, r, d in self.messages(engine, prop, kind)
+            if r["outcome"] != NOT_SUPPORTED and expects_figure(t, r)
+        ]
+        if not due:
+            return "-"
+        first = sum(d.get("leads") is True for d in due)
+        stated = sum(d.get("figures") is True for d in due)
+        return "**%d of %d** (stated in %d)" % (first, len(due), stated)
 
-    def costs(self, engine: str, prop: str) -> tuple[list[float], list[float]]:
-        """US$ of the first ask, and of the later asks compared with it."""
-        first, later = [], []
-        for key, _, t, r, _ in self.turns(engine, prop):
-            if t.cost_against is None:
-                continue
-            before = self.played[key][t.cost_against - 1]
-            if before["outcome"] != NOT_SUPPORTED:
-                first.append(before["usage"]["cost_usd"])
-                later.append(r["usage"]["cost_usd"])
-        return first, later
+    def right(self, engine: str, prop: str, kind: str) -> str:
+        some = self.messages(engine, prop, kind)
+        judged = [d for _, r, d in some if r["outcome"] != NOT_SUPPORTED]
+        broke = sum(r["outcome"] == NO_REPLY for _, r, _ in some)
+        text = (
+            "%d of %d" % (sum(d["correct"] is True for d in judged), len(judged)) if judged else "-"
+        )
+        notes = ["%d not supported" % (len(some) - len(judged))] * (len(some) > len(judged))
+        notes += ["%d no usable reply" % broke] * bool(broke)
+        return text + (" (%s)" % ", ".join(notes) if notes else "")
+
+    def tally(self, engine: str, prop: str, measure: str) -> str:
+        t = self.scores[engine][prop]["measures"][measure]
+        return "%d of %d" % (t.right, t.of) if t.of else "-"
+
+    def takes(self, engine: str, pair: Json) -> bool:
+        """Whether the engine can take the messages a pair is judged by. A month has no answer of
+        its own: the next message shows whether it was read well."""
+        name, number = pair["where"].rsplit(" turn ", 1)
+        case = next(c for c in self.cases.values() if name.split()[0].rstrip(",") == c.id)
+        runs = [r for (i, _), r in self.played[engine].items() if i == case.id]
+        for at in (pair["against"], int(number)):
+            n = next((n for n in range(at - 1, len(case.turns)) if case.turns[n].do == "say"), None)
+            if n is not None and any(r[n]["outcome"] == NOT_SUPPORTED for r in runs):
+                return False
+        return True
+
+    def cost(self, engine: str, prop: str, relation: str | None = None) -> str:
+        """US$ of the first and the later ask where both were right, and how many pairs were."""
+        pairs = [
+            p
+            for p in self.scores[engine][prop]["cost"]
+            if relation in (None, p["relation"]) and self.takes(engine, p)
+        ]
+        good = [p["usage"]["cost_usd"] for p in pairs if p["credit"]]
+        if not pairs:
+            return "-"
+        text = "%d of %d pairs right" % (len(good), len(pairs))
+        if good:
+            first, later = (sum(x[n] for x in good) / len(good) for n in (0, 1))
+            text = "US$%.4f → US$%.4f, %s" % (first, later, text)
+        return text
 
 
 def table(head: list[str], rows: list[list[str]]) -> list[str]:
@@ -153,50 +145,97 @@ def table(head: list[str], rows: list[list[str]]) -> list[str]:
     return [lines[0], "|" + " --- |" * len(head), *lines[1:]]
 
 
-def summary(c: Campaign, judged: bool) -> str:
+def summary(c: Campaign) -> str:
     out = [
         "# Conversation benchmark: summary",
         "",
-        "Runs: %d. Cases: %d. There is no overall score." % (len(c.runs), len(c.cases)),
+        "Runs: %d. Cases played: %s. There is no overall score."
+        % (
+            len(c.runs),
+            ", ".join("%s %d" % (e, len({k[0] for k in c.played[e]})) for e in ENGINES),
+        ),
         "",
-        "Right is counted per turn. A turn an engine cannot take by construction is shown as not "
-        "supported: it is not a wrong answer, and it is in no average. No usable reply is a wrong answer.",
+        "- **Leads with the right figure:** the first amount the person reads is the answer. Beside "
+        "it, in how many replies the right figure is stated anywhere and no forbidden one is.",
+        "- **Whole reply right:** also what it must say or not say, refusals, questions back and the "
+        "rows a correction touches.",
+        "- **Wordings agree** says nothing about being right: the line below it does.",
+        "- **Cost** is the first ask and the later one it is compared with, on average, only where "
+        "both answers were right.",
+        "- **Not supported:** a turn the engine cannot take by construction. It is not a wrong "
+        "answer, and it is in no average. No usable reply is a wrong answer.",
+        "",
+        "Two of the three provided people are in these conversations. U3 is not: no figure about U3 "
+        "passed the author's check against the raw files, since its purchases come up under several "
+        "ids. So nothing here says how an engine does on U3.",
     ]
-    if not judged:
-        out += ["", "**Not scored yet:** the case author's scoring is not in this version."]
     for prop in PROPERTIES:
-        rows = [["Right, %s" % k, *(c.correct(e, prop, k) for e in ENGINES)] for k in KINDS]
-        rows.append(["Wordings that agree", *(c.agreement(e, prop) for e in ENGINES)])
-        pairs = [c.costs(e, prop) for e in ENGINES]
-        rows.append(["Cost of the first ask", *(usd(a) for a, _ in pairs)])
-        rows.append(["Cost of the later ask", *(usd(b) for _, b in pairs)])
+        rows = [
+            ["Leads with the right figure, " + k, *(c.leads(e, prop, k) for e in ENGINES)]
+            for k in KINDS
+        ]
+        rows += [
+            ["Whole reply right, " + k, *(c.right(e, prop, k) for e in ENGINES)] for k in KINDS
+        ]
+        for name, measure in (
+            ("Wordings agree", "wordings_agree"),
+            ("Wordings all right", "wordings_right"),
+            ("Same answer in every run, right or wrong", "runs_agree"),
+        ):
+            rows.append([name, *(c.tally(e, prop, measure) for e in ENGINES)])
+        rows.append(["Cost, first → later ask", *(c.cost(e, prop) for e in ENGINES)])
         title = prop.replace("_", " ").capitalize()
         out += ["", "## [%s](%s.md)" % (title, prop), "", *table(["", *ENGINES], rows)]
     return "\n".join(out) + "\n"
 
 
+def verdict(turn: Any, found: Json) -> str:
+    if found["correct"] is not True:
+        return "wrong, but it states the right figure" if found.get("figures") else "wrong"
+    return "right" if found.get("leads", True) else "right, but does not lead with it"
+
+
+def cell(c: Campaign, engine: str, run: int, case: str, n: int) -> str:
+    """One engine's reply to one turn."""
+    played = c.played[engine].get((case, run))
+    if not played:
+        return "not run"
+    found, use = c.found[engine][case, run][n], played[n]["usage"]
+    if found is None or played[n]["outcome"] == NOT_SUPPORTED:
+        return shown(played[n])
+    return "%s (%s; %d calls, US$%.4f, %.0f s)" % (
+        shown(played[n]),
+        verdict(c.cases[case].turns[n], found),
+        use["calls"],
+        use["cost_usd"],
+        use["seconds"],
+    )
+
+
+def same(c: Campaign, engine: str, run: int, case: str, numbers: list[int]) -> str:
+    played = c.played[engine].get((case, run))
+    if not played or any(played[n]["outcome"] == NOT_SUPPORTED for n in numbers):
+        return "-"
+    if any(played[n]["outcome"] == NO_REPLY for n in numbers):
+        return "differ"
+    given = {scoring.signature(c.cases[case].turns[n], played[n]) for n in numbers}  # type: ignore[arg-type]
+    return "agree" if len(given) == 1 else "differ"
+
+
+def all_right(c: Campaign, engine: str, run: int, case: str, numbers: list[int]) -> str:
+    played = c.played[engine].get((case, run))
+    if not played or any(played[n]["outcome"] == NOT_SUPPORTED for n in numbers):
+        return "-"
+    found = [c.found[engine][case, run][n] or {} for n in numbers]
+    return "%d of %d" % (sum(d.get("correct") is True for d in found), len(numbers))
+
+
 def of_property(c: Campaign, prop: str) -> str:
     out = ["# %s" % prop.replace("_", " ").capitalize()]
-    mark = {True: "right", False: "wrong", None: "not scored"}
-    groups = c.groups(prop)
-    for name, wordings in groups.items():
-        out += ["", "## Wordings: %s" % name]
-        for run in c.runs:
-            rows = []
-            for case, n, t in wordings:
-                cells = []
-                for e in ENGINES:
-                    got = c.played.get((e, run, case))
-                    if not got:
-                        cells.append("not run")
-                    elif got[n]["outcome"] == NOT_SUPPORTED:
-                        cells.append(shown(got[n]))
-                    else:
-                        cells.append("%s (%s)" % (shown(got[n]), mark[c.right[e, run, case][n]]))
-                rows.append([t.text, *cells])
-            say = {True: "all agree", False: "differ", None: "-"}
-            rows.append(["**Same result**", *(say[c.same(e, run, wordings)] for e in ENGINES)])
-            out += ["", "Run %d" % run, "", *table(["Wording", *ENGINES], rows)]
+    relations = sorted({p["relation"] for e in ENGINES for p in c.scores[e][prop]["cost"]})
+    if relations:
+        rows = [[r, *(c.cost(e, prop, r) for e in ENGINES)] for r in relations]
+        out += ["", "## Cost, first → later ask", "", *table(["The later ask is", *ENGINES], rows)]
     for case in c.cases.values():
         if case.property != prop:
             continue
@@ -206,39 +245,31 @@ def of_property(c: Campaign, prop: str) -> str:
             "",
             "%s. %s" % (case.kind.capitalize(), case.why),
         ]
+        groups: dict[str, list[int]] = {}
+        for n, t in enumerate(case.turns):
+            if t.group:
+                groups.setdefault(t.group, []).append(n)
         for run in c.runs:
             rows = []
             for n, t in enumerate(case.turns):
-                cells = []
-                for e in ENGINES:
-                    got = c.played.get((e, run, case.id))
-                    if not got or got[n]["outcome"] == NOT_SUPPORTED:
-                        cells.append(shown(got[n]) if got else "not run")
-                        continue
-                    use = got[n]["usage"]
-                    cells.append(
-                        "%s (%s; %d calls, US$%.4f, %.0f s)"
-                        % (
-                            shown(got[n]),
-                            mark[c.right[e, run, case.id][n]],
-                            use["calls"],
-                            use["cost_usd"],
-                            use["seconds"],
-                        )
+                said = t.text or {"confirm": "(confirms)", "month": "(month: %s)" % t.today}[t.do]
+                rows.append([str(n + 1), said, *(cell(c, e, run, case.id, n) for e in ENGINES)])
+            for group, ns in groups.items():
+                for name, count in (("the same answer", same), ("right", all_right)):
+                    rows.append(
+                        [
+                            "",
+                            "**%s: %s**" % (group, name),
+                            *(count(c, e, run, case.id, ns) for e in ENGINES),
+                        ]
                     )
-                said = (
-                    t.text
-                    or {"confirm": "(confirms)", "month": "(a month arrives: %s)" % t.today}[t.do]
-                )
-                rows.append([str(n + 1), said, *cells])
             out += ["", "Run %d" % run, "", *table(["", "The person", *ENGINES], rows)]
     return "\n".join(out) + "\n"
 
 
-def write_all(folder: str, cases: list[Any], judge: Judge | None = None) -> list[str]:
-    judge = judge or scoring()
-    c = Campaign(folder, cases, judge)
-    texts = {"summary": summary(c, judge is not None), **{p: of_property(c, p) for p in PROPERTIES}}
+def write_all(folder: str, cases: list[Any]) -> list[str]:
+    c = Campaign(folder, cases)
+    texts = {"summary": summary(c), **{p: of_property(c, p) for p in PROPERTIES}}
     paths = []
     os.makedirs(os.path.join(folder, "pages"), exist_ok=True)
     for name, text in texts.items():

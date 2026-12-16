@@ -11,12 +11,13 @@ from typing import Any
 
 from cashflow import paths
 from cashflow.decide import corrections
-from cashflow.web import server, ui_data
+from cashflow.web import server, texts, ui_data
 
 from benchmark.adapters._shared import row_id
-from benchmark.conversations.contract import Turn
+from benchmark.conversations.contract import NO_REPLY, Turn
+from benchmark.conversations.scoring import amounts
 from benchmark.paid import LimitReached
-from benchmark.talk.base import FAILED, Engine, Json, Person, amounts, empty, ids, lay, made
+from benchmark.talk.base import Engine, Json, Person, empty, ids, lay, made
 
 ONE = "1"  # the only person in these stores
 OUTCOME = {
@@ -29,18 +30,37 @@ OUTCOME = {
 }
 
 
+GROUPS, ROWS = 12, 5  # lines of a view, and rows of a preview, that the page shows unopened
+
+
+def view_lines(block: Json) -> list[str]:
+    said = ui_data.brl_pt if block["money"] else str
+    lines = [block["title"], block["filter"]]
+    for g in block["groups"][:GROUPS]:
+        lines.append("%s: %s" % (g["name"], "—" if g["value"] is None else said(g["value"])))
+    return lines
+
+
 def words(m: Json) -> list[str]:
-    """The sentences of a reply, in the order the page shows them."""
-    out = []
-    for key in ("intro", "title", "text", "question", "reason"):
-        if isinstance(m.get(key), str) and m[key] and m[key] not in out:
-            out.append(m[key])
-    for key in ("more", "limits"):
-        out += [s for s in m.get(key) or () if isinstance(s, str)]
-    return out + [
-        " · ".join(str(c[k]) for k in ("name", "facts") if c.get(k))
-        for c in m.get("candidates") or ()
-    ]
+    """What the page shows of a reply before anything is opened, from top to bottom (ui.html). The
+    folded table of figures under an answer is not in it, nor are the page's fixed captions."""
+    some = [m.get(k) for k in ("intro", "title", "text", "question", "reason", "next")]
+    some += m.get("more") or []
+    if m["status"] == "proposed":
+        some += [m["moves"], m["replaces"], *(view_lines(m["block"]) if m.get("block") else [])]
+        for x in m["lines"]:
+            both = ui_data.brl_pt(x["before"]), ui_data.brl_pt(x["after"])
+            some.append("%s: %s" % (x["name"], " → ".join(dict.fromkeys(both))))
+        if m["rows_total"] <= ROWS:
+            some += ["%s %s" % (r["name"], ui_data.brl_pt(r["cents"])) for r in m["rows"]]
+    for c in m.get("candidates") or ():
+        some.append(" · ".join(str(c[k]) for k in ("name", "facts") if c.get(k)))
+    if m["status"] == "answer":
+        some += [m["filter"], *m["limits"]]
+        if m.get("suggest"):
+            some += view_lines(m["suggest"]["block"])
+    some += m.get("examples") or []
+    return [str(x) for x in some if x]
 
 
 class Page(Person):
@@ -72,7 +92,7 @@ class Page(Person):
         except LimitReached:
             raise
         except Exception as broken:  # the page answers "something went wrong" (a 500)
-            return made(FAILED, error="%s: %s" % (type(broken).__name__, broken))
+            return made(NO_REPLY, error="%s: %s" % (type(broken).__name__, broken))
         return self.read(self.last)
 
     def confirm(self) -> Json:
@@ -81,7 +101,7 @@ class Page(Person):
             self.last if self.last.get("status") == "proposed" else self.last.get("suggest") or {}
         )
         if not asked.get("id"):
-            return made(FAILED, error="nothing to confirm")
+            return made(NO_REPLY, error="nothing to confirm")
         got = self.app.decide(ONE, asked["id"], asked["token"], True)
         if got["status"] == "proposed":  # something changed since: a new preview, nothing applied
             self.last = got
@@ -99,31 +119,17 @@ class Page(Person):
             return list(corrections.refresh(copy, proposal).get("keys") or ())
 
     def read(self, m: Json) -> Json:
-        text = "\n".join(words(m))
-        figures: list[Json] = []
+        with texts.use(m.get("lang")):
+            text = "\n".join(words(m))
+        figures = [{"cents": c, "rows": None} for c in amounts(text)]
         changed = None
         if m["status"] == "answer":
             behind = self.app._with(ONE, m["cut"], lambda _, v: Behind(v, m["scope"]))
-            # the page does not mark which amounts are the answer: all, as they are read
-            shown = amounts(m.get("text"))
-            shown += [
-                c for x in m.get("numbers") or () for c in amounts(x["value"]) if c not in shown
-            ]
-            figures = [{"cents": c, "rows": behind.rows(c)} for c in shown]
-        elif m["status"] == "proposed":
-            block = m.get("block")
-            if block and block["money"]:
-                figures = [
-                    {"cents": g["value"], "rows": None}
-                    for g in block["groups"]
-                    if g["value"] is not None
-                ]
-            else:
-                figures = [{"cents": x["after"], "rows": None} for x in m["lines"]]
-            if m["kind"] in ("reclassify", "spread", "cancel"):
-                changed = ids(self.touched(m["id"]))
+            figures = [{"cents": f["cents"], "rows": behind.rows(f["cents"])} for f in figures]
+        elif m["status"] == "proposed" and m["kind"] in ("reclassify", "spread", "cancel"):
+            changed = ids(self.touched(m["id"]))
         return made(
-            OUTCOME.get(m["status"], FAILED),
+            OUTCOME.get(m["status"], NO_REPLY),
             text,
             figures=figures,
             rows_changed=changed,
