@@ -6,6 +6,7 @@ each with a note that says how to trace it. No advice: it says what is, never wh
 
 from __future__ import annotations
 
+import re
 import sqlite3
 import statistics
 from collections.abc import Callable, Sequence
@@ -250,4 +251,7 @@ def lines(base: sqlite3.Connection, rows: Sequence[Row], R: Report) -> tuple[Sai
 
     with texts.use("en"):
         v = ud.View(base, "U%d" % R.n, R.cut)
-        return found(v, R.cmd), asked(v, rows, R)
+        # the page's word for the account holder inside a payee's name; the analysis says Holder
+        both = found(v, R.cmd), asked(v, rows, R)
+        stands, open_ = ([(re.sub(r"\b[Tt]itular\b", "Holder", t), n) for t, n in x] for x in both)
+        return stands, open_
