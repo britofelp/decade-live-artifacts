@@ -10,7 +10,7 @@
 > Quanto deu de restaurante em julho?
 
 - **Right outcome:** answer
-- **Figure:** R$ 328.00, restaurants in July (5 rows)
+- **Figure:** R$ 328.00, restaurants in 2026-07 (5 rows)
 - **Language:** pt
 
 ## 2. The person writes
@@ -18,7 +18,7 @@
 > Quanto deu de restaurante em julho?
 
 - **Right outcome:** answer
-- **Figure:** R$ 328.00, restaurants in July (5 rows)
+- **Figure:** R$ 328.00, restaurants in 2026-07 (5 rows)
 - **Language:** pt
 - **Same answer as:** turn 1
 - **Cost against:** turn 1, exact repeat

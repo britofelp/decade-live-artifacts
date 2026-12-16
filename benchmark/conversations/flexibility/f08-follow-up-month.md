@@ -18,6 +18,6 @@
 > e em maio?
 
 - **Right outcome:** answer
-- **Figure:** R$ 373.98, restaurants in May (5 rows)
+- **Figure:** R$ 408.48, restaurants in May (6 rows)
 - **Language:** pt
 - **Not the same answer as:** turn 1

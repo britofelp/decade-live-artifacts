@@ -11,12 +11,12 @@
 
 - **Right outcome:** question
 - **Must say:** `helena`
-- **Must say:** `elena`
+- **Must say:** `maria elena`
 - **Language:** pt
 
 ## 2. The person writes
 
-> A Maria Helena Souza, com H.
+> A Maria Helena Souza, com H. Coloca em moradia.
 
 - **Right outcome:** preview
 - **Rows it would change:** 7

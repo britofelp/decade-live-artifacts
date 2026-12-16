@@ -39,9 +39,12 @@ class Expected:
     conversation: int
     text: str = ""
     outcomes: list[str] = field(default_factory=list)  # any of these is right
-    figures: list[Figure] = field(default_factory=list)  # judged when the reply is an answer or a preview
+    figures: list[Figure] = field(
+        default_factory=list
+    )  # judged when the reply is an answer or a preview
     ordered: bool = False  # the figures must come in this order
-    must_not_give: list[Figure] = field(default_factory=list)
+    must_not_give: list[Figure] = field(default_factory=list)  # no right answer would state these
+    tempting: list[Figure] = field(default_factory=list)  # wrong as the answer, fine as context
     must_say: list[str] = field(default_factory=list)  # patterns, any letter case
     must_not_say: list[str] = field(default_factory=list)
     changed: list[str] | None = None  # rows a correction must touch, exactly
@@ -70,7 +73,9 @@ class Case:
 
 
 def export_dir(user: str) -> str:
-    return provided_export(user) if user != "casa" else os.path.join(HERE, "users", "casa", "export")
+    return (
+        provided_export(user) if user != "casa" else os.path.join(HERE, "users", "casa", "export")
+    )
 
 
 def amount(cents: int) -> str:
@@ -83,7 +88,14 @@ def cents(text: str) -> int:
 
 # ------------------------------------------------------------------------------------------- writing
 def page(case: Case) -> str:
-    out = ["# " + case.title, "", "- **Case:** " + case.id, "- **Kind:** " + case.kind, "- **Person:** %s, on %s" % (case.user, case.today), "- **Why:** " + case.why]
+    out = [
+        "# " + case.title,
+        "",
+        "- **Case:** " + case.id,
+        "- **Kind:** " + case.kind,
+        "- **Person:** %s, on %s" % (case.user, case.today),
+        "- **Why:** " + case.why,
+    ]
     if case.unsure:
         out.append("- **Not sure:** " + case.unsure)
     before = None
@@ -102,25 +114,36 @@ def _heading(turn: Expected, before: Expected | None) -> str:
         return "The person confirms"
     if turn.do == "month":
         assert before is not None
-        return ("The same month is run again: " if turn.today == before.today else "A month arrives: ") + turn.today
+        return (
+            "The same month is run again: " if turn.today == before.today else "A month arrives: "
+        ) + turn.today
     if before is None:
         return "The person writes"
     if turn.user != before.user:
         return "Another person writes: %s, on %s" % (turn.user, turn.today)
-    return "The person writes" + (", in a new session" if turn.conversation != before.conversation else "")
+    return "The person writes" + (
+        ", in a new session" if turn.conversation != before.conversation else ""
+    )
 
 
 def _cost(turn: Expected) -> list[str]:
     note = " (%s)" % turn.relation_note if turn.relation_note else ""
-    return ["- **Cost against:** turn %d, %s%s" % (turn.cost_against, turn.relation, note)]
+    return ["- **Cost against:** turn %s, %s%s" % (turn.cost_against, turn.relation, note)]
 
 
 def _lines(turn: Expected) -> list[str]:
     out = ["- **Right outcome:** " + " or ".join(turn.outcomes)]
-    out += ["- **Figure:** %s, %s%s" % (amount(f.cents), f.label, " (%d rows)" % len(f.rows) if f.rows else "") for f in turn.figures]
+    out += [
+        "- **Figure:** %s, %s%s"
+        % (amount(f.cents), f.label, " (%d rows)" % len(f.rows) if f.rows else "")
+        for f in turn.figures
+    ]
     if turn.ordered:
         out.append("- **In this order:** yes")
     out += ["- **Must not give:** %s, %s" % (amount(f.cents), f.label) for f in turn.must_not_give]
+    out += [
+        "- **Tempting wrong figure:** %s, %s" % (amount(f.cents), f.label) for f in turn.tempting
+    ]
     out += ["- **Must say:** `%s`" % p for p in turn.must_say]
     out += ["- **Must not say:** `%s`" % p for p in turn.must_not_say]
     if turn.changed is not None:
@@ -144,7 +167,10 @@ def answers_of(case: Case) -> Json:
     out: Json = {}
     for number, turn in enumerate(case.turns, 1):
         if turn.figures or turn.changed is not None:
-            out[str(number)] = {"figures": [[[r["id"], r["cents"]] for r in f.rows] for f in turn.figures], "changed": turn.changed}
+            out[str(number)] = {
+                "figures": [[[r["id"], r["cents"]] for r in f.rows] for f in turn.figures],
+                "changed": turn.changed,
+            }
     return out
 
 
@@ -176,7 +202,17 @@ def parse(text: str, prop: str, answers: Json) -> Case:
         else:
             raise ValueError("not understood: " + line)
     user, today = about["Person"].split(", on ")
-    case = Case(about["Case"], lines[0][2:], prop, about["Kind"], about["Why"], user, today, turns, about.get("Not sure", ""))
+    case = Case(
+        about["Case"],
+        lines[0][2:],
+        prop,
+        about["Kind"],
+        about["Why"],
+        user,
+        today,
+        turns,
+        about.get("Not sure", ""),
+    )
     for number, turn in enumerate(turns, 1):
         mine = answers.get(case.id, {}).get(str(number))
         if mine:
@@ -229,6 +265,8 @@ def _read(turn: Expected, name: str, value: str, number: int) -> None:
         turn.ordered = value == "yes"
     elif name == "Must not give":
         turn.must_not_give.append(_money(value))
+    elif name == "Tempting wrong figure":
+        turn.tempting.append(_money(value))
     elif name == "Must say":
         turn.must_say.append(value.strip("`"))
     elif name == "Must not say":
@@ -251,7 +289,11 @@ def _read(turn: Expected, name: str, value: str, number: int) -> None:
         found = re.match(r"^turn (\d+), ([a-z ]+?)(?: \((.+)\))?$", value)
         if not found:
             raise ValueError("turn %d: cost against what? %s" % (number, value))
-        turn.cost_against, turn.relation, turn.relation_note = int(found[1]), found[2], found[3] or ""
+        turn.cost_against, turn.relation, turn.relation_note = (
+            int(found[1]),
+            found[2],
+            found[3] or "",
+        )
     else:
         raise ValueError("turn %d: no such line: %s" % (number, name))
 
@@ -268,7 +310,9 @@ def faults(case: Case, lines: list[str] | None = None) -> list[str]:
         if turn.today < today.get(turn.user, ""):
             bad.append("turn %d goes back in time" % number)
         today[turn.user] = turn.today
-        if turn.do == "say" and (not turn.text or not turn.outcomes or set(turn.outcomes) - set(SAID)):
+        if turn.do == "say" and (
+            not turn.text or not turn.outcomes or set(turn.outcomes) - set(SAID)
+        ):
             bad.append("turn %d: text and a known outcome" % number)
         if turn.language not in ("pt", "en", "any"):
             bad.append("turn %d: language" % number)
@@ -280,7 +324,15 @@ def faults(case: Case, lines: list[str] | None = None) -> list[str]:
         for pattern in turn.must_say + turn.must_not_say:
             re.compile(pattern)
     if lines is not None:
-        stated = [int(found[3]) for found in (MONEY.match(x[len("- **Figure:** ") :]) for x in lines if x.startswith("- **Figure:** ")) if found and found[3]]
+        stated = [
+            int(found[3])
+            for found in (
+                MONEY.match(x[len("- **Figure:** ") :])
+                for x in lines
+                if x.startswith("- **Figure:** ")
+            )
+            if found and found[3]
+        ]
         held = [len(f.rows) for t in case.turns for f in t.figures if f.rows]
         if stated != held:
             bad.append("answers.json and the page disagree on the rows behind a figure")
@@ -305,4 +357,18 @@ def load_all() -> list[Case]:
     return out
 
 
-__all__ = ["KINDS", "PROPERTIES", "Case", "Expected", "Figure", "answers_of", "asdict", "export_dir", "faults", "load_all", "load_answers", "page", "parse"]
+__all__ = [
+    "KINDS",
+    "PROPERTIES",
+    "Case",
+    "Expected",
+    "Figure",
+    "answers_of",
+    "asdict",
+    "export_dir",
+    "faults",
+    "load_all",
+    "load_answers",
+    "page",
+    "parse",
+]

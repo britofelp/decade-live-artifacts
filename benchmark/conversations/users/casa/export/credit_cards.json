@@ -350,7 +350,7 @@
     "identificationNumber": "0000"
    },
    {
-    "transactionId": "c0206",
+    "transactionId": "c0271",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -371,7 +371,7 @@
     "chargeNumber": 3
    },
    {
-    "transactionId": "c0207",
+    "transactionId": "c0272",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -392,7 +392,7 @@
     "chargeNumber": 3
    },
    {
-    "transactionId": "c0208",
+    "transactionId": "c0273",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -527,7 +527,7 @@
     "identificationNumber": "0000"
    },
    {
-    "transactionId": "c0203",
+    "transactionId": "c0268",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_VISTA",
@@ -755,7 +755,7 @@
     "identificationNumber": "0000"
    },
    {
-    "transactionId": "c0209",
+    "transactionId": "c0274",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -776,7 +776,7 @@
     "chargeNumber": 10
    },
    {
-    "transactionId": "c0210",
+    "transactionId": "c0275",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -797,7 +797,7 @@
     "chargeNumber": 10
    },
    {
-    "transactionId": "c0211",
+    "transactionId": "c0276",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -818,7 +818,7 @@
     "chargeNumber": 10
    },
    {
-    "transactionId": "c0212",
+    "transactionId": "c0277",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -839,7 +839,7 @@
     "chargeNumber": 10
    },
    {
-    "transactionId": "c0213",
+    "transactionId": "c0278",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -860,7 +860,7 @@
     "chargeNumber": 10
    },
    {
-    "transactionId": "c0214",
+    "transactionId": "c0279",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -881,7 +881,7 @@
     "chargeNumber": 10
    },
    {
-    "transactionId": "c0215",
+    "transactionId": "c0280",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -902,7 +902,7 @@
     "chargeNumber": 10
    },
    {
-    "transactionId": "c0216",
+    "transactionId": "c0281",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -923,7 +923,7 @@
     "chargeNumber": 10
    },
    {
-    "transactionId": "c0217",
+    "transactionId": "c0282",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -944,7 +944,7 @@
     "chargeNumber": 10
    },
    {
-    "transactionId": "c0218",
+    "transactionId": "c0283",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_PRAZO",
@@ -1383,7 +1383,7 @@
     "identificationNumber": "0000"
    },
    {
-    "transactionId": "c0204",
+    "transactionId": "c0269",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_VISTA",
@@ -1554,6 +1554,44 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0197",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POUSADA SERRA VERDE",
+    "payeeMCC": 7011,
+    "amount": {
+     "amount": "380.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "380.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-02T15:00:00.000Z",
+    "billPostDate": "2026-05-03",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0198",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFE DA ESTACAO",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "34.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "34.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-02T15:00:00.000Z",
+    "billPostDate": "2026-05-03",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0106",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -1566,6 +1604,25 @@
     },
     "brazilianAmount": {
      "amount": "285.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-03T15:00:00.000Z",
+    "billPostDate": "2026-05-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0199",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MUSEU DO VALE",
+    "payeeMCC": 7991,
+    "amount": {
+     "amount": "40.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "40.00",
      "currency": "BRL"
     },
     "transactionDateTime": "2026-05-03T15:00:00.000Z",
@@ -1668,7 +1725,7 @@
     "identificationNumber": "0000"
    },
    {
-    "transactionId": "c0205",
+    "transactionId": "c0270",
     "creditDebitType": "CREDITO",
     "transactionType": "ESTORNO",
     "paymentType": "A_VISTA",
@@ -1741,6 +1798,25 @@
     },
     "transactionDateTime": "2026-05-15T15:00:00.000Z",
     "billPostDate": "2026-05-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0200",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LIVRARIA PAGINA UM",
+    "payeeMCC": 5942,
+    "amount": {
+     "amount": "87.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "87.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-16T15:00:00.000Z",
+    "billPostDate": "2026-05-17",
     "identificationNumber": "0000"
    },
    {
@@ -1893,6 +1969,44 @@
     },
     "transactionDateTime": "2026-05-25T15:00:00.000Z",
     "billPostDate": "2026-05-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0201",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "OTICA CLAREZA",
+    "payeeMCC": 8043,
+    "amount": {
+     "amount": "245.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "245.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-28T15:00:00.000Z",
+    "billPostDate": "2026-05-29",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0202",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "FLORICULTURA LIRIO",
+    "payeeMCC": 5992,
+    "amount": {
+     "amount": "72.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "72.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-29T15:00:00.000Z",
+    "billPostDate": "2026-05-30",
     "identificationNumber": "0000"
    },
    {
@@ -2086,7 +2200,7 @@
     "identificationNumber": "0000"
    },
    {
-    "transactionId": "c0199",
+    "transactionId": "c0264",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
     "paymentType": "A_VISTA",
@@ -2523,6 +2637,82 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0203",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "35.73",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "35.73",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-01T15:00:00.000Z",
+    "billPostDate": "2026-08-02",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0204",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "34.58",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "34.58",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-01T15:00:00.000Z",
+    "billPostDate": "2026-08-02",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0205",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "33.08",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "33.08",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-02T15:00:00.000Z",
+    "billPostDate": "2026-08-03",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0206",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "40.69",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "40.69",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-02T15:00:00.000Z",
+    "billPostDate": "2026-08-03",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0179",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2535,6 +2725,44 @@
     },
     "brazilianAmount": {
      "amount": "261.42",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-03T15:00:00.000Z",
+    "billPostDate": "2026-08-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0207",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "24.73",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "24.73",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-03T15:00:00.000Z",
+    "billPostDate": "2026-08-04",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0208",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "44.15",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "44.15",
      "currency": "BRL"
     },
     "transactionDateTime": "2026-08-03T15:00:00.000Z",
@@ -2561,6 +2789,82 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0209",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "39.38",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.38",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-04T15:00:00.000Z",
+    "billPostDate": "2026-08-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0210",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "43.06",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "43.06",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-04T15:00:00.000Z",
+    "billPostDate": "2026-08-05",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0211",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "32.84",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "32.84",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-05T15:00:00.000Z",
+    "billPostDate": "2026-08-06",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0212",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "24.29",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "24.29",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-05T15:00:00.000Z",
+    "billPostDate": "2026-08-06",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0190",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2580,6 +2884,82 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0213",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "30.60",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "30.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-06T15:00:00.000Z",
+    "billPostDate": "2026-08-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0214",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "34.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "34.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-06T15:00:00.000Z",
+    "billPostDate": "2026-08-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0215",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "21.65",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "21.65",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-07T15:00:00.000Z",
+    "billPostDate": "2026-08-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0216",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "11.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "11.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-07T15:00:00.000Z",
+    "billPostDate": "2026-08-08",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0183",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2592,6 +2972,44 @@
     },
     "brazilianAmount": {
      "amount": "42.31",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-08T15:00:00.000Z",
+    "billPostDate": "2026-08-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0217",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "27.40",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "27.40",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-08T15:00:00.000Z",
+    "billPostDate": "2026-08-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0218",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "38.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "38.03",
      "currency": "BRL"
     },
     "transactionDateTime": "2026-08-08T15:00:00.000Z",
@@ -2618,6 +3036,44 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0219",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "19.60",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "19.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-09T15:00:00.000Z",
+    "billPostDate": "2026-08-10",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0220",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "43.42",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "43.42",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-09T15:00:00.000Z",
+    "billPostDate": "2026-08-10",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0180",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2637,6 +3093,82 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0221",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "34.43",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "34.43",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-10T15:00:00.000Z",
+    "billPostDate": "2026-08-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0222",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "41.04",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "41.04",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-10T15:00:00.000Z",
+    "billPostDate": "2026-08-11",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0223",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "32.08",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "32.08",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-11T15:00:00.000Z",
+    "billPostDate": "2026-08-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0224",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "29.87",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "29.87",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-11T15:00:00.000Z",
+    "billPostDate": "2026-08-12",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0186",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2649,6 +3181,44 @@
     },
     "brazilianAmount": {
      "amount": "83.38",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-12T15:00:00.000Z",
+    "billPostDate": "2026-08-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0225",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "26.30",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "26.30",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-12T15:00:00.000Z",
+    "billPostDate": "2026-08-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0226",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "37.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "37.03",
      "currency": "BRL"
     },
     "transactionDateTime": "2026-08-12T15:00:00.000Z",
@@ -2675,6 +3245,82 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0227",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "27.23",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "27.23",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-13T15:00:00.000Z",
+    "billPostDate": "2026-08-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0228",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "41.57",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "41.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-13T15:00:00.000Z",
+    "billPostDate": "2026-08-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0229",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "37.56",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "37.56",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-14T15:00:00.000Z",
+    "billPostDate": "2026-08-15",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0230",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "22.53",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "22.53",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-14T15:00:00.000Z",
+    "billPostDate": "2026-08-15",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0192",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2691,6 +3337,82 @@
     },
     "transactionDateTime": "2026-08-15T15:00:00.000Z",
     "billPostDate": "2026-08-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0231",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "35.67",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "35.67",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-15T15:00:00.000Z",
+    "billPostDate": "2026-08-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0232",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "14.94",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "14.94",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-15T15:00:00.000Z",
+    "billPostDate": "2026-08-16",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0233",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "26.77",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "26.77",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-16T15:00:00.000Z",
+    "billPostDate": "2026-08-17",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0234",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "37.73",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "37.73",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-16T15:00:00.000Z",
+    "billPostDate": "2026-08-17",
     "identificationNumber": "0000"
    },
    {
@@ -2713,6 +3435,82 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0235",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "31.16",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "31.16",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-17T15:00:00.000Z",
+    "billPostDate": "2026-08-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0236",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "34.02",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "34.02",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-17T15:00:00.000Z",
+    "billPostDate": "2026-08-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0237",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "24.96",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "24.96",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-18T15:00:00.000Z",
+    "billPostDate": "2026-08-19",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0238",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "23.87",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "23.87",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-18T15:00:00.000Z",
+    "billPostDate": "2026-08-19",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0191",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2725,6 +3523,44 @@
     },
     "brazilianAmount": {
      "amount": "221.20",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-19T15:00:00.000Z",
+    "billPostDate": "2026-08-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0239",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "21.99",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "21.99",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-19T15:00:00.000Z",
+    "billPostDate": "2026-08-20",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0240",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "23.85",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "23.85",
      "currency": "BRL"
     },
     "transactionDateTime": "2026-08-19T15:00:00.000Z",
@@ -2751,6 +3587,44 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0241",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "16.85",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "16.85",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-20T15:00:00.000Z",
+    "billPostDate": "2026-08-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0242",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "36.67",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "36.67",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-20T15:00:00.000Z",
+    "billPostDate": "2026-08-21",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0184",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2763,6 +3637,44 @@
     },
     "brazilianAmount": {
      "amount": "48.52",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-21T15:00:00.000Z",
+    "billPostDate": "2026-08-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0243",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "21.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "21.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-21T15:00:00.000Z",
+    "billPostDate": "2026-08-22",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0244",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "13.91",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "13.91",
      "currency": "BRL"
     },
     "transactionDateTime": "2026-08-21T15:00:00.000Z",
@@ -2789,6 +3701,44 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0245",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "25.74",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "25.74",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-22T15:00:00.000Z",
+    "billPostDate": "2026-08-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0246",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "30.30",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "30.30",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-22T15:00:00.000Z",
+    "billPostDate": "2026-08-23",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0195",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2801,6 +3751,44 @@
     },
     "brazilianAmount": {
      "amount": "181.76",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-23T15:00:00.000Z",
+    "billPostDate": "2026-08-24",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0247",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "15.34",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "15.34",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-23T15:00:00.000Z",
+    "billPostDate": "2026-08-24",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0248",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "11.95",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "11.95",
      "currency": "BRL"
     },
     "transactionDateTime": "2026-08-23T15:00:00.000Z",
@@ -2827,6 +3815,44 @@
     "identificationNumber": "0000"
    },
    {
+    "transactionId": "c0249",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "18.54",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "18.54",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-24T15:00:00.000Z",
+    "billPostDate": "2026-08-25",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0250",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "26.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "26.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-24T15:00:00.000Z",
+    "billPostDate": "2026-08-25",
+    "identificationNumber": "0000"
+   },
+   {
     "transactionId": "c0187",
     "creditDebitType": "DEBITO",
     "transactionType": "PAGAMENTO",
@@ -2843,6 +3869,196 @@
     },
     "transactionDateTime": "2026-08-25T15:00:00.000Z",
     "billPostDate": "2026-08-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0251",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "17.74",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "17.74",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-25T15:00:00.000Z",
+    "billPostDate": "2026-08-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0252",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "15.31",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "15.31",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-25T15:00:00.000Z",
+    "billPostDate": "2026-08-26",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0253",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "27.18",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "27.18",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-26T15:00:00.000Z",
+    "billPostDate": "2026-08-27",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0254",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "33.20",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "33.20",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-26T15:00:00.000Z",
+    "billPostDate": "2026-08-27",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0255",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "20.48",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "20.48",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-27T15:00:00.000Z",
+    "billPostDate": "2026-08-28",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0256",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "21.36",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "21.36",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-27T15:00:00.000Z",
+    "billPostDate": "2026-08-28",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0257",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "19.82",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "19.82",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-28T15:00:00.000Z",
+    "billPostDate": "2026-08-29",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0258",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "40.21",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "40.21",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-28T15:00:00.000Z",
+    "billPostDate": "2026-08-29",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0259",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LANCHONETE DO PARQUE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "18.88",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "18.88",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-29T15:00:00.000Z",
+    "billPostDate": "2026-08-30",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0260",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADINHO DO ZE",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "18.06",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "18.06",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-29T15:00:00.000Z",
+    "billPostDate": "2026-08-30",
     "identificationNumber": "0000"
    }
   ],
@@ -3567,7 +4783,7 @@
       "billId": "casa-bill-2026-02"
      },
      {
-      "transactionId": "c0203",
+      "transactionId": "c0268",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_VISTA",
@@ -3587,7 +4803,7 @@
       "billId": "casa-bill-2026-02"
      },
      {
-      "transactionId": "c0206",
+      "transactionId": "c0271",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_PRAZO",
@@ -3976,7 +5192,7 @@
       "billId": "casa-bill-2026-03"
      },
      {
-      "transactionId": "c0207",
+      "transactionId": "c0272",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_PRAZO",
@@ -3998,7 +5214,7 @@
       "billId": "casa-bill-2026-03"
      },
      {
-      "transactionId": "c0209",
+      "transactionId": "c0274",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_PRAZO",
@@ -4367,7 +5583,7 @@
       "billId": "casa-bill-2026-04"
      },
      {
-      "transactionId": "c0204",
+      "transactionId": "c0269",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_VISTA",
@@ -4387,7 +5603,7 @@
       "billId": "casa-bill-2026-04"
      },
      {
-      "transactionId": "c0208",
+      "transactionId": "c0273",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_PRAZO",
@@ -4409,7 +5625,7 @@
       "billId": "casa-bill-2026-04"
      },
      {
-      "transactionId": "c0210",
+      "transactionId": "c0275",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_PRAZO",
@@ -4439,11 +5655,11 @@
      "billClosingDate": "2026-05-28",
      "isInstalment": false,
      "billTotalAmount": {
-      "amount": "2551.50",
+      "amount": "3410.90",
       "currency": "BRL"
      },
      "billMinimumAmount": {
-      "amount": "255.15",
+      "amount": "341.09",
       "currency": "BRL"
      },
      "payments": [
@@ -4451,7 +5667,7 @@
        "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
        "paymentDate": "2026-06-08",
        "paymentMode": "DEBITO_CONTA_CORRENTE",
-       "amount": "2551.50",
+       "amount": "3410.90",
        "currency": "BRL"
       }
      ]
@@ -4798,7 +6014,127 @@
       "billId": "casa-bill-2026-05"
      },
      {
-      "transactionId": "c0205",
+      "transactionId": "c0197",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POUSADA SERRA VERDE",
+      "payeeMCC": 7011,
+      "amount": {
+       "amount": "380.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "380.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-02T15:00:00.000Z",
+      "billPostDate": "2026-05-03",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0198",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CAFE DA ESTACAO",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "34.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "34.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-02T15:00:00.000Z",
+      "billPostDate": "2026-05-03",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0199",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MUSEU DO VALE",
+      "payeeMCC": 7991,
+      "amount": {
+       "amount": "40.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "40.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-03T15:00:00.000Z",
+      "billPostDate": "2026-05-04",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0200",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LIVRARIA PAGINA UM",
+      "payeeMCC": 5942,
+      "amount": {
+       "amount": "87.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "87.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-16T15:00:00.000Z",
+      "billPostDate": "2026-05-17",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0201",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "OTICA CLAREZA",
+      "payeeMCC": 8043,
+      "amount": {
+       "amount": "245.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "245.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-28T15:00:00.000Z",
+      "billPostDate": "2026-05-29",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0202",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "FLORICULTURA LIRIO",
+      "payeeMCC": 5992,
+      "amount": {
+       "amount": "72.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "72.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-29T15:00:00.000Z",
+      "billPostDate": "2026-05-30",
+      "identificationNumber": "0000",
+      "billId": "casa-bill-2026-05"
+     },
+     {
+      "transactionId": "c0270",
       "creditDebitType": "CREDITO",
       "transactionType": "ESTORNO",
       "paymentType": "A_VISTA",
@@ -4818,7 +6154,7 @@
       "billId": "casa-bill-2026-05"
      },
      {
-      "transactionId": "c0211",
+      "transactionId": "c0276",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_PRAZO",
@@ -5187,7 +6523,7 @@
       "billId": "casa-bill-2026-06"
      },
      {
-      "transactionId": "c0199",
+      "transactionId": "c0264",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_VISTA",
@@ -5207,7 +6543,7 @@
       "billId": "casa-bill-2026-06"
      },
      {
-      "transactionId": "c0212",
+      "transactionId": "c0277",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_PRAZO",
@@ -5576,7 +6912,7 @@
       "billId": "casa-bill-2026-07"
      },
      {
-      "transactionId": "c0213",
+      "transactionId": "c0278",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_PRAZO",
@@ -5598,7 +6934,7 @@
       "billId": "casa-bill-2026-07"
      },
      {
-      "transactionId": "c0219",
+      "transactionId": "c0284",
       "creditDebitType": "DEBITO",
       "transactionType": "PAGAMENTO",
       "paymentType": "A_VISTA",
