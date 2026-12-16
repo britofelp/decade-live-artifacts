@@ -1,0 +1,536 @@
+{
+    "financings": [
+        {
+            "id": "5f8884a5-f743-a74c-4bb8-4cfd3c7aecee",
+            "identification": {
+                "data": {
+                    "CET": "0.085800",
+                    "amortizationScheduled": "SAC",
+                    "contractAmount": "236820.6175",
+                    "contractDate": "2021-09-21",
+                    "contractNumber": "847318653519283",
+                    "contractedFees": [],
+                    "contractedFinanceCharges": [
+                        {
+                            "chargeAdditionalInfo": "juros nominal ao ano",
+                            "chargeRate": "0.075343",
+                            "chargeType": "JUROS_REMUNERATORIOS_POR_ATRASO"
+                        },
+                        {
+                            "chargeAdditionalInfo": "para o periodo de 30 dias",
+                            "chargeRate": "0.020000",
+                            "chargeType": "MULTA_ATRASO_PAGAMENTO"
+                        },
+                        {
+                            "chargeAdditionalInfo": "para o periodo de 30 dias",
+                            "chargeRate": "0.010000",
+                            "chargeType": "JUROS_MORA_ATRASO"
+                        },
+                        {
+                            "chargeAdditionalInfo": "Correcao monetaria por atraso",
+                            "chargeRate": "0.000000",
+                            "chargeType": "OUTROS"
+                        }
+                    ],
+                    "currency": "BRL",
+                    "disbursementDates": [
+                        "2021-09-21"
+                    ],
+                    "dueDate": "2049-11-21",
+                    "firstInstalmentDueDate": "2021-10-21",
+                    "instalmentPeriodicity": "MENSAL",
+                    "interestRates": [
+                        {
+                            "calculation": "30/360",
+                            "interestRateType": "SIMPLES",
+                            "postFixedRate": "0.000000",
+                            "preFixedRate": "0.078000",
+                            "referentialRateIndexerSubType": "PRE_FIXADO",
+                            "referentialRateIndexerType": "PRE_FIXADO",
+                            "taxPeriodicity": "AA",
+                            "taxType": "EFETIVA"
+                        }
+                    ],
+                    "ipocCode": "6300038824118629616068791378580626190408425162400",
+                    "productName": "FINANCIAMENTO IMOBILIARIO",
+                    "productSubType": "FINANCIAMENTO_HABITACIONAL_SFH",
+                    "productType": "FINANCIAMENTOS_IMOBILIARIOS"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/financings/5f8884a5-f743-a74c-4bb8-4cfd3c7aecee"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-12T17:59:46Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            },
+            "warranties": [
+                {
+                    "currency": "BRL",
+                    "warrantyAmount": "98314261.8407",
+                    "warrantySubType": "IMOVEIS_RESIDENCIAIS",
+                    "warrantyType": "ALIENACAO_FIDUCIARIA"
+                }
+            ],
+            "scheduled_installments": {
+                "data": {
+                    "contractRemainingNumber": 278,
+                    "dueInstalments": 279,
+                    "paidInstalments": 59,
+                    "pastDueInstalments": 0,
+                    "totalNumberOfInstalments": 338,
+                    "typeContractRemaining": "MES",
+                    "typeNumberOfInstalments": "MES"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/financings/5f8884a5-f743-a74c-4bb8-4cfd3c7aecee/scheduled-instalments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T17:59:45Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            },
+            "payments": {
+                "data": {
+                    "contractOutstandingBalance": "207020.7201",
+                    "paidInstalments": 59,
+                    "releases": [
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "93",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2150.8770",
+                            "paidDate": "2025-09-22",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "69",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2149.8436",
+                            "paidDate": "2025-10-21",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "37",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2149.5496",
+                            "paidDate": "2025-11-21",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "76",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2148.5073",
+                            "paidDate": "2025-12-22",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "26",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2147.3937",
+                            "paidDate": "2026-01-21",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "47",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2146.3247",
+                            "paidDate": "2026-02-23",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "78",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2145.2022",
+                            "paidDate": "2026-03-23",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "95",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2144.0530",
+                            "paidDate": "2026-04-22",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "47",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2142.8770",
+                            "paidDate": "2026-05-21",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "91",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2141.7546",
+                            "paidDate": "2026-06-22",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "91",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2140.5875",
+                            "paidDate": "2026-07-21",
+                            "paymentId": "PARCELA"
+                        },
+                        {
+                            "currency": "BRL",
+                            "instalmentId": "25",
+                            "isOverParcelPayment": false,
+                            "overParcel": {
+                                "charges": [],
+                                "fees": []
+                            },
+                            "paidAmount": "2139.4918",
+                            "paidDate": "2026-08-21",
+                            "paymentId": "PARCELA"
+                        }
+                    ]
+                },
+                "links": {
+                    "self": "https://mock.decade.com/financings/5f8884a5-f743-a74c-4bb8-4cfd3c7aecee/payments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T17:59:44Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            }
+        }
+    ],
+    "loans": [
+        {
+            "id": "852b9865-e89c-82dd-7acd-3aeaa56c3e0e",
+            "identification": {
+                "data": {
+                    "CET": "1.653100",
+                    "amortizationScheduled": "SEM_SISTEMA_AMORTIZACAO",
+                    "contractAmount": "3322.9115",
+                    "contractDate": "2024-12-10",
+                    "contractNumber": "083830505091625",
+                    "contractedFees": [],
+                    "contractedFinanceCharges": [
+                        {
+                            "chargeRate": "0.010000",
+                            "chargeType": "JUROS_MORA_ATRASO"
+                        },
+                        {
+                            "chargeRate": "0.020000",
+                            "chargeType": "JUROS_REMUNERATORIOS_POR_ATRASO"
+                        }
+                    ],
+                    "currency": "BRL",
+                    "custodia": "SU",
+                    "dueDate": "2026-09-10",
+                    "hasInsuranceContracted": false,
+                    "instalmentPeriodicity": "SEM_PERIODICIDADE_REGULAR",
+                    "interestRates": [
+                        {
+                            "calculation": "21/252",
+                            "interestRateType": "COMPOSTO",
+                            "postFixedRate": "0.000000",
+                            "preFixedRate": "0.077200",
+                            "referentialRateIndexerSubType": "PRE_FIXADO",
+                            "referentialRateIndexerType": "PRE_FIXADO",
+                            "taxPeriodicity": "AM",
+                            "taxType": "NOMINAL"
+                        }
+                    ],
+                    "ipocCode": "1574915583755000873135263895211720778989904448847",
+                    "nextInstalmentAmount": "0.0000",
+                    "productName": "CEP PLUS DIAS SEM JUROS",
+                    "productSubType": "CHEQUE_ESPECIAL",
+                    "productSubTypeCategory": "OUTRO",
+                    "productType": "EMPRESTIMOS"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/852b9865-e89c-82dd-7acd-3aeaa56c3e0e"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T17:59:43Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            },
+            "warranties": null,
+            "scheduled_installments": {
+                "data": {
+                    "contractRemainingNumber": 0,
+                    "dueInstalments": 0,
+                    "paidInstalments": 0,
+                    "pastDueInstalments": 0,
+                    "totalNumberOfInstalments": 0,
+                    "typeContractRemaining": "SEM_PRAZO_REMANESCENTE",
+                    "typeNumberOfInstalments": "SEM_PRAZO_TOTAL"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/852b9865-e89c-82dd-7acd-3aeaa56c3e0e/scheduled-instalments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T17:59:44Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            },
+            "payments": {
+                "data": {
+                    "contractOutstandingBalance": "0.0000",
+                    "lastUpdatedContractOutstandingBalance": "2026-08-31T17:59:44.703Z",
+                    "paidInstalments": 0,
+                    "releases": [],
+                    "totalRemainingAmount": "0.0000"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/852b9865-e89c-82dd-7acd-3aeaa56c3e0e/payments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-31T17:59:44Z",
+                    "totalPages": 1,
+                    "totalRecords": 1
+                }
+            }
+        },
+        {
+            "id": "eefa9abd-8ad8-8899-aef3-01b2153d8d77",
+            "identification": {
+                "data": {
+                    "CET": "0.000000",
+                    "amortizationScheduled": "SEM_SISTEMA_AMORTIZACAO",
+                    "contractAmount": "4454.3050",
+                    "contractDate": "2026-08-11",
+                    "contractNumber": "871754324699428847337409",
+                    "contractedFees": [
+                        {
+                            "feeAmount": "0.0000",
+                            "feeCharge": "FIXO",
+                            "feeChargeType": "UNICA",
+                            "feeCode": "NA",
+                            "feeName": "NA"
+                        }
+                    ],
+                    "contractedFinanceCharges": [
+                        {
+                            "chargeRate": "0.080000",
+                            "chargeType": "JUROS_REMUNERATORIOS_POR_ATRASO"
+                        }
+                    ],
+                    "currency": "BRL",
+                    "dueDate": "2026-09-11",
+                    "instalmentPeriodicity": "MENSAL",
+                    "interestRates": [
+                        {
+                            "additionalInfo": "NA",
+                            "calculation": "30/365",
+                            "interestRateType": "COMPOSTO",
+                            "preFixedRate": "1.518170",
+                            "referentialRateIndexerAdditionalInfo": "NA",
+                            "referentialRateIndexerType": "PRE_FIXADO",
+                            "taxPeriodicity": "AA",
+                            "taxType": "NOMINAL"
+                        }
+                    ],
+                    "ipocCode": "403136243694281963362990529814BRLA553607529979238625",
+                    "productName": "CHEQUE_ESPECIAL",
+                    "productSubType": "CHEQUE_ESPECIAL",
+                    "productSubTypeCategory": "OUTRO",
+                    "productType": "EMPRESTIMOS"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/eefa9abd-8ad8-8899-aef3-01b2153d8d77"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T18:00:55Z"
+                }
+            },
+            "warranties": null,
+            "scheduled_installments": {
+                "data": {
+                    "balloonPayments": [
+                        {
+                            "amount": {
+                                "amount": "0.0000",
+                                "currency": "BRL"
+                            },
+                            "dueDate": "2026-09-01"
+                        }
+                    ],
+                    "contractRemainingNumber": 0,
+                    "dueInstalments": 0,
+                    "paidInstalments": 0,
+                    "pastDueInstalments": 0,
+                    "totalNumberOfInstalments": 0,
+                    "typeContractRemaining": "SEM_PRAZO_REMANESCENTE",
+                    "typeNumberOfInstalments": "SEM_PRAZO_TOTAL"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/eefa9abd-8ad8-8899-aef3-01b2153d8d77/scheduled-instalments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T18:00:55Z"
+                }
+            },
+            "payments": {
+                "data": {
+                    "contractOutstandingBalance": "0.0000",
+                    "paidInstalments": 0,
+                    "releases": []
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/eefa9abd-8ad8-8899-aef3-01b2153d8d77/payments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-31T18:00:56Z"
+                }
+            }
+        },
+        {
+            "id": "f90ef3ff-2e58-f37c-bd87-db8a183fefe4",
+            "identification": {
+                "data": {
+                    "CET": "0.000000",
+                    "amortizationScheduled": "SEM_SISTEMA_AMORTIZACAO",
+                    "contractAmount": "22004.2667",
+                    "contractDate": "2026-08-07",
+                    "contractNumber": "003916600113468663911954",
+                    "contractedFees": [
+                        {
+                            "feeAmount": "0.0000",
+                            "feeCharge": "FIXO",
+                            "feeChargeType": "UNICA",
+                            "feeCode": "NA",
+                            "feeName": "NA"
+                        }
+                    ],
+                    "contractedFinanceCharges": [
+                        {
+                            "chargeRate": "0.080000",
+                            "chargeType": "JUROS_REMUNERATORIOS_POR_ATRASO"
+                        }
+                    ],
+                    "currency": "BRL",
+                    "dueDate": "2026-09-08",
+                    "instalmentPeriodicity": "MENSAL",
+                    "interestRates": [
+                        {
+                            "additionalInfo": "NA",
+                            "calculation": "30/365",
+                            "interestRateType": "COMPOSTO",
+                            "preFixedRate": "1.518170",
+                            "referentialRateIndexerAdditionalInfo": "NA",
+                            "referentialRateIndexerType": "PRE_FIXADO",
+                            "taxPeriodicity": "AA",
+                            "taxType": "NOMINAL"
+                        }
+                    ],
+                    "ipocCode": "122257186874705867592231974833BRLA079844693053555510",
+                    "productName": "CHEQUE_ESPECIAL",
+                    "productSubType": "CHEQUE_ESPECIAL",
+                    "productSubTypeCategory": "OUTRO",
+                    "productType": "EMPRESTIMOS"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/f90ef3ff-2e58-f37c-bd87-db8a183fefe4"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T18:00:55Z"
+                }
+            },
+            "warranties": null,
+            "scheduled_installments": {
+                "data": {
+                    "balloonPayments": [
+                        {
+                            "amount": {
+                                "amount": "0.0000",
+                                "currency": "BRL"
+                            },
+                            "dueDate": "2026-09-01"
+                        }
+                    ],
+                    "contractRemainingNumber": 0,
+                    "dueInstalments": 0,
+                    "paidInstalments": 0,
+                    "pastDueInstalments": 0,
+                    "totalNumberOfInstalments": 0,
+                    "typeContractRemaining": "SEM_PRAZO_REMANESCENTE",
+                    "typeNumberOfInstalments": "SEM_PRAZO_TOTAL"
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/f90ef3ff-2e58-f37c-bd87-db8a183fefe4/scheduled-instalments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-30T18:00:56Z"
+                }
+            },
+            "payments": {
+                "data": {
+                    "contractOutstandingBalance": "0.0000",
+                    "paidInstalments": 0,
+                    "releases": []
+                },
+                "links": {
+                    "self": "https://mock.decade.com/loans/f90ef3ff-2e58-f37c-bd87-db8a183fefe4/payments"
+                },
+                "meta": {
+                    "requestDateTime": "2026-08-31T18:00:56Z"
+                }
+            }
+        }
+    ]
+}

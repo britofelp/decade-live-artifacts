@@ -1,8 +1,10 @@
-# Raw Open Finance exports: personal data, never committed. See README for where to put them.
-data/
+# The three mocked exports are committed (D-014), nothing else under data/
+data/*
+!data/openfinance/
 # Any JSON outside docs/ (run outputs, caches)
 *.json
 !docs/**/*.json
+!data/openfinance/openfinance-[123]/**/*.json
 # Spike outputs
 docs/worklog/spikes/**/out*
 # OS / tooling

@@ -1,0 +1,434 @@
+[
+    {
+        "id": "0ede4049-f7c8-f494-1af4-d6fb3ed6583d",
+        "detail": {
+            "data": {
+                "authorizedInstitutionCnpjNumber": "18236120000158",
+                "authorizedInstitutionName": "Nubank",
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-09-15",
+                "foreignOperationValue": {
+                    "amount": "2455.45",
+                    "currency": "USD"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.115086360999999",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "13299.22",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationDate": "2025-09-15T00:00:00Z",
+                "operationNumber": "473455785781",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "USD"
+                },
+                "operationType": "VENDA",
+                "vetAmount": {
+                    "amount": "5.294112858420925",
+                    "currency": "BRL"
+                }
+            },
+            "links": {
+                "self": "https://mock.decade.com/exchanges/0ede4049-f7c8-f494-1af4-d6fb3ed6583d"
+            },
+            "meta": {
+                "requestDateTime": "2026-08-12T02:01:20Z"
+            }
+        },
+        "metadata": {
+            "brandName": "Nubank",
+            "companyCnpj": "18236120000158"
+        },
+        "events": [
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-09-15",
+                "eventDate": "2025-09-15T09:26:19Z",
+                "eventSequenceNumber": "731816467790",
+                "eventType": "1",
+                "foreignOperationValue": {
+                    "amount": "2455.45",
+                    "currency": "USD"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.115086360999999",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "13299.22",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "2455.45",
+                    "currency": "USD"
+                },
+                "vetAmount": {
+                    "amount": "5.294112858420925",
+                    "currency": "BRL"
+                }
+            },
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-09-15",
+                "eventDate": "2025-09-15T09:31:29Z",
+                "eventSequenceNumber": "055230509672",
+                "eventType": "4",
+                "foreignOperationValue": {
+                    "amount": "2455.45",
+                    "currency": "USD"
+                },
+                "foreignPartie": {
+                    "foreignPartieCountryCode": "US",
+                    "foreignPartieName": "PARTE ESTRANGEIRA 7371",
+                    "relationshipCode": "67"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.115086360999999",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "13299.22",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "USD"
+                },
+                "vetAmount": {
+                    "amount": "5.294112858420925",
+                    "currency": "BRL"
+                }
+            }
+        ]
+    },
+    {
+        "id": "4a5ef3e2-c76e-a8b3-464b-8831a1b5029b",
+        "detail": {
+            "data": {
+                "authorizedInstitutionCnpjNumber": "18236120000158",
+                "authorizedInstitutionName": "Nubank",
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-12-01",
+                "foreignOperationValue": {
+                    "amount": "2361.01",
+                    "currency": "USD"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.091948438500000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "12729.87",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationDate": "2025-12-01T00:00:00Z",
+                "operationNumber": "586790597671",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "USD"
+                },
+                "operationType": "VENDA",
+                "vetAmount": {
+                    "amount": "5.270165217240000",
+                    "currency": "BRL"
+                }
+            },
+            "links": {
+                "self": "https://mock.decade.com/exchanges/4a5ef3e2-c76e-a8b3-464b-8831a1b5029b"
+            },
+            "meta": {
+                "requestDateTime": "2026-08-12T02:01:21Z"
+            }
+        },
+        "metadata": {
+            "brandName": "Nubank",
+            "companyCnpj": "18236120000158"
+        },
+        "events": [
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-12-01",
+                "eventDate": "2025-12-01T10:18:18Z",
+                "eventSequenceNumber": "616965895210",
+                "eventType": "1",
+                "foreignOperationValue": {
+                    "amount": "2361.01",
+                    "currency": "USD"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.091948438500000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "12729.87",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "2361.01",
+                    "currency": "USD"
+                },
+                "vetAmount": {
+                    "amount": "5.270165217240000",
+                    "currency": "BRL"
+                }
+            },
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-12-01",
+                "eventDate": "2025-12-01T10:21:50Z",
+                "eventSequenceNumber": "536181461132",
+                "eventType": "4",
+                "foreignOperationValue": {
+                    "amount": "2361.01",
+                    "currency": "USD"
+                },
+                "foreignPartie": {
+                    "foreignPartieCountryCode": "US",
+                    "foreignPartieName": "PARTE ESTRANGEIRA 7371",
+                    "relationshipCode": "67"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.091948438500000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "12729.87",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "USD"
+                },
+                "vetAmount": {
+                    "amount": "5.270165217240000",
+                    "currency": "BRL"
+                }
+            }
+        ]
+    },
+    {
+        "id": "9340a1da-586d-630f-f41d-b683d21c658f",
+        "detail": {
+            "data": {
+                "authorizedInstitutionCnpjNumber": "18236120000158",
+                "authorizedInstitutionName": "Nubank",
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-10-27",
+                "foreignOperationValue": {
+                    "amount": "1416.61",
+                    "currency": "USD"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.147385012000000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "7721.08",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationDate": "2025-10-27T00:00:00Z",
+                "operationNumber": "672813495723",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "USD"
+                },
+                "operationType": "VENDA",
+                "vetAmount": {
+                    "amount": "5.327546006148135",
+                    "currency": "BRL"
+                }
+            },
+            "links": {
+                "self": "https://mock.decade.com/exchanges/9340a1da-586d-630f-f41d-b683d21c658f"
+            },
+            "meta": {
+                "requestDateTime": "2026-08-12T02:01:21Z"
+            }
+        },
+        "metadata": {
+            "brandName": "Nubank",
+            "companyCnpj": "18236120000158"
+        },
+        "events": [
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-10-27",
+                "eventDate": "2025-10-27T09:53:21Z",
+                "eventSequenceNumber": "303852093543",
+                "eventType": "1",
+                "foreignOperationValue": {
+                    "amount": "1416.61",
+                    "currency": "USD"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.147385012000000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "7721.08",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "1416.61",
+                    "currency": "USD"
+                },
+                "vetAmount": {
+                    "amount": "5.327546006148135",
+                    "currency": "BRL"
+                }
+            },
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-10-27",
+                "eventDate": "2025-10-27T09:56:32Z",
+                "eventSequenceNumber": "896738242252",
+                "eventType": "4",
+                "foreignOperationValue": {
+                    "amount": "1416.61",
+                    "currency": "USD"
+                },
+                "foreignPartie": {
+                    "foreignPartieCountryCode": "US",
+                    "foreignPartieName": "PARTE ESTRANGEIRA 7371",
+                    "relationshipCode": "67"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.147385012000000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "7721.08",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "USD"
+                },
+                "vetAmount": {
+                    "amount": "5.327546006148135",
+                    "currency": "BRL"
+                }
+            }
+        ]
+    },
+    {
+        "id": "ba2bc1ee-7433-2913-9743-8c1538636938",
+        "detail": {
+            "data": {
+                "authorizedInstitutionCnpjNumber": "18236120000158",
+                "authorizedInstitutionName": "Nubank",
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-09-24",
+                "foreignOperationValue": {
+                    "amount": "1416.61",
+                    "currency": "USD"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.040950568500000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "7561.43",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationDate": "2025-09-24T00:00:00Z",
+                "operationNumber": "433970006666",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "USD"
+                },
+                "operationType": "VENDA",
+                "vetAmount": {
+                    "amount": "5.217384310600000",
+                    "currency": "BRL"
+                }
+            },
+            "links": {
+                "self": "https://mock.decade.com/exchanges/ba2bc1ee-7433-2913-9743-8c1538636938"
+            },
+            "meta": {
+                "requestDateTime": "2026-08-12T02:01:21Z"
+            }
+        },
+        "metadata": {
+            "brandName": "Nubank",
+            "companyCnpj": "18236120000158"
+        },
+        "events": [
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-09-24",
+                "eventDate": "2025-09-24T10:00:22Z",
+                "eventSequenceNumber": "553429695390",
+                "eventType": "1",
+                "foreignOperationValue": {
+                    "amount": "1416.61",
+                    "currency": "USD"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.040950568500000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "7561.43",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "1416.61",
+                    "currency": "USD"
+                },
+                "vetAmount": {
+                    "amount": "5.217384310600000",
+                    "currency": "BRL"
+                }
+            },
+            {
+                "deliveryForeignCurrency": "TELETRANSMISSAO",
+                "dueDate": "2025-09-24",
+                "eventDate": "2025-09-24T10:06:21Z",
+                "eventSequenceNumber": "464064818272",
+                "eventType": "4",
+                "foreignOperationValue": {
+                    "amount": "1416.61",
+                    "currency": "USD"
+                },
+                "foreignPartie": {
+                    "foreignPartieCountryCode": "US",
+                    "foreignPartieName": "PARTE ESTRANGEIRA 7371",
+                    "relationshipCode": "67"
+                },
+                "localCurrencyOperationTax": {
+                    "amount": "5.040950568500000",
+                    "currency": "BRL"
+                },
+                "localCurrencyOperationValue": {
+                    "amount": "7561.43",
+                    "currency": "BRL"
+                },
+                "operationCategoryCode": "67995",
+                "operationOutstandingBalance": {
+                    "amount": "0.00",
+                    "currency": "USD"
+                },
+                "vetAmount": {
+                    "amount": "5.217384310600000",
+                    "currency": "BRL"
+                }
+            }
+        ]
+    }
+]
