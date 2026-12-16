@@ -134,6 +134,7 @@ def test_regenerate_is_told_what_was_said_and_confirmed(stores: str, tmp_path: P
     assert got[0]["rows_changed"]
     assert "Conversation so far" in model.prompts[1]
     assert "P1 becomes housing." in model.prompts[2]  # a change holds in a new conversation
+    assert "THE PERSON HAS CONFIRMED IT" in model.prompts[2]
     assert "Conversation so far" not in model.prompts[2]
     assert [r["usage"]["calls"] for r in got] == [1, 0, 1, 1]  # it never uses an answer again
 

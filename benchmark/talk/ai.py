@@ -247,7 +247,10 @@ class FromModel(Person):
         self.said += ["Person: " + text, "You (%s): %s" % (got["outcome"], got["text"])]
         self.preview = None
         if got["outcome"] == "preview":
-            self.preview = "%s -> %s" % (text, got["text"])
+            self.preview = (
+                "The person asked: %s You proposed: %s THE PERSON HAS CONFIRMED IT. It is in force "
+                "now and needs no other confirmation, whatever the proposal says about waiting."
+            ) % (text, got["text"])
         return got
 
     def confirm(self) -> Json:

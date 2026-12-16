@@ -53,13 +53,18 @@ def expects_figure(turn: Any, reply: Json) -> bool:
     return bool(turn.figures) and not other
 
 
+NO_FIGURE = {
+    "v18-one-purchase-for-two-things"
+}  # added later too, and it has no figure to keep there
+
+
 def added() -> set[str]:
     """The cases added after the first lock: the author keeps their answers in files of their own."""
     out: set[str] = set()
     for path in glob.glob(os.path.join(HERE, "answers-*.json")):
         with open(path, encoding="utf-8") as f:
             out |= set(json.load(f))
-    return out
+    return out | NO_FIGURE
 
 
 class Campaign:
