@@ -85,6 +85,8 @@ class BudgetExceeded(Exception):
 class Client:
     """Counts every call. Subclasses implement _send."""
 
+    gives_up = True  # after a failed call, a run of many months asks no more
+
     def __init__(self) -> None:
         self.stats: Stats = {"calls": {}, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
         self.records: list[CallRecord] = []
@@ -150,8 +152,8 @@ class Client:
 
 class FakeClient(Client):
     """Replies from a fixture: {"raw": [texts served first, in order], "low": [descriptors Haiku is
-    unsure of], "labels": {descriptor: label}, "default": label}. Reads the items the prompt
-    carries; keeps prompts for tests."""
+    unsure of], "labels": {descriptor: label}, "default": label, "default_in": label of money in}.
+    Reads the items the prompt carries; keeps prompts for tests."""
 
     def __init__(self, fixture: str | dict[str, Any]) -> None:
         super().__init__()
@@ -162,6 +164,7 @@ class FakeClient(Client):
             fx = fixture
         self.fx = fx
         self.raw: list[str] = list(fx.get("raw", []))
+        self.received: str = fx.get("default_in", "unknown")  # a spending label would be invalid
         self.prompts: list[str] = []
 
     def _send(self, model: str, system: str, prompt: str) -> PartialReply:
@@ -172,13 +175,14 @@ class FakeClient(Client):
             out = []
             for it in json.loads(prompt[prompt.index("[") :]):
                 d = it.get("descriptor", "")
+                other = self.fx["default"] if it.get("direction") != "in" else self.received
                 low = d in self.fx.get("low", []) and (
                     model == "haiku" or d in self.fx.get("low_sonnet", [])
                 )
                 out.append(
                     {
                         "i": it["i"],
-                        "label": self.fx.get("labels", {}).get(d, self.fx["default"]),
+                        "label": self.fx.get("labels", {}).get(d, other),
                         "confidence": "low" if low else "high",
                         "reason": "fixture",
                     }

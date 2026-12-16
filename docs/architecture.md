@@ -94,7 +94,8 @@ Highest authority first:
 
 Two consequences:
 
-- `unknown` from a model is also stored and not asked again. The same happens when a reply is unusable twice, including a failed call. Only the person, or the same-holder rule above, changes it.
+- `unknown` from a model is also stored and not asked again. Only the person, or the same-holder rule above, changes it.
+- A call that fails is not an answer. If `claude` is missing, times out or the limit is reached, nothing is stored, the run says what was not judged, and the next run asks again. An item with an invalid answer in a good reply is asked once more, then goes to Sonnet; if Sonnet's answer is invalid twice, it stays undecided. Until 2026-12-16 such items were stored as `unknown` with the reason "invalid model reply". A run lists any that are left and asks again, adding a record that replaces the old one.
 - With Claude switched off, nothing is stored for what the rules cannot settle, so a later run with Claude can still ask.
 
 ## 5. The database

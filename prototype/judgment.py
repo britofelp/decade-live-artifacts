@@ -33,7 +33,7 @@ from typing import Any, TypedDict, cast
 import decisions as dec
 import privacy as pv
 import reworded
-from llm import Client
+from llm import BudgetExceeded, Client
 
 Item = dict[str, Any]  # one group as the model sees it: plain JSON, optional fields left out
 
@@ -459,6 +459,52 @@ def parse_reply(text: str, items: Sequence[Item]) -> dict[int, tuple[str, str, s
     return out
 
 
+class Unanswered(Exception):
+    """The model gave no reply at all, twice: not found, a timeout, an error."""
+
+
+def _send(
+    conn: sqlite3.Connection,
+    client: Client,
+    tier: str,
+    keyed: Sequence[Keyed],
+    deny: Collection[str],
+    cut: str,
+) -> tuple[dict[str, tuple[str, str, str, int | None]], str]:
+    """One call, logged. -> ({key: (label, conf, reason, call)} of the valid items, why there is no
+    reply at all or "")."""
+    items = [payload(conn, i + 1, rows, deny, cut) for i, (_, rows) in enumerate(keyed)]
+    body = json.dumps(items, ensure_ascii=False)
+    pv.assert_clean(body, deny, " ".join(it.get("descriptor", "") for it in items))
+    prompt = "Items:\n" + body
+    fields = json.dumps(sorted({k for it in items for k in it}))
+    r = client.call(tier, SYSTEM, prompt)
+    call = conn.execute(
+        "INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, "
+        "error, tokens_in, tokens_out, cost_usd, ms, claude_ms, api_ms, tokens_new, "
+        "tokens_cache_write, tokens_cache_read) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            cut,
+            tier,
+            r["model_id"],
+            fields,
+            len(items),
+            prompt,
+            r["text"],
+            int(r["ok"]),
+            r["error"],
+            r["tokens_in"],
+            r["tokens_out"],
+            r["cost_usd"],
+        )
+        + dec.measured(r),
+    ).lastrowid
+    conn.commit()
+    parsed = (parse_reply(r["text"], items) if r["ok"] else None) or {}
+    got = {k: (*parsed[i + 1], call) for i, (k, _) in enumerate(keyed) if i + 1 in parsed}
+    return got, "" if r["ok"] else r["error"] or "no reply"
+
+
 def ask(
     conn: sqlite3.Connection,
     client: Client,
@@ -467,42 +513,16 @@ def ask(
     deny: Collection[str],
     cut: str,
 ) -> dict[str, tuple[str, str, str, int | None]]:
-    """One batch, at most two attempts (one retry on a failed or unusable reply). -> {key: (label,
-    conf, reason, call)}."""
-    items = [payload(conn, i + 1, rows, deny, cut) for i, (_, rows) in enumerate(keyed)]
-    body = json.dumps(items, ensure_ascii=False)
-    pv.assert_clean(body, deny, " ".join(it.get("descriptor", "") for it in items))
-    prompt = "Items:\n" + body
-    fields = json.dumps(sorted({k for it in items for k in it}))
-    parsed, call = None, None
-    for _ in range(2):
-        r = client.call(tier, SYSTEM, prompt)
-        call = conn.execute(
-            "INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, "
-            "error, tokens_in, tokens_out, cost_usd, ms, claude_ms, api_ms, tokens_new, "
-            "tokens_cache_write, tokens_cache_read) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                cut,
-                tier,
-                r["model_id"],
-                fields,
-                len(items),
-                prompt,
-                r["text"],
-                int(r["ok"]),
-                r["error"],
-                r["tokens_in"],
-                r["tokens_out"],
-                r["cost_usd"],
-            )
-            + dec.measured(r),
-        ).lastrowid
-        conn.commit()
-        parsed = parse_reply(r["text"], items) if r["ok"] else None
-        if parsed is not None:
-            break
-    bad = ("unknown", "low", "invalid model reply")
-    return {k: (parsed or {}).get(i + 1, bad) + (call,) for i, (k, _) in enumerate(keyed)}
+    """One batch, then once more for what had no valid answer. -> {key: (label, conf, reason,
+    call)}, without the items that are still invalid. Raises Unanswered if both calls failed."""
+    got, failed = _send(conn, client, tier, keyed, deny, cut)
+    left = [x for x in keyed if x[0] not in got]
+    if left:
+        more, again = _send(conn, client, tier, left, deny, cut)
+        if failed and again:
+            raise Unanswered(again)
+        got.update(more)
+    return got
 
 
 # --------------------------------------------------------------------------------- user corrections
@@ -670,8 +690,86 @@ def settle_user(conn: sqlite3.Connection, rows: Sequence[Row], cut: str) -> None
 
 
 # ---------------------------------------------------------------------------------- resolve one cut
-def resolve(conn: sqlite3.Connection, cut: str, client: Client | None = None) -> list[Row]:
-    """Decide every unseen key, replay the rest. -> rows with label, decision id and masked name."""
+INVALID = "invalid model reply"  # stored as a reason until 2026-12-16; such a key is asked again
+
+
+class Pending:
+    """What a run could not have judged: nothing is stored for these, so the next run asks again."""
+
+    def __init__(self) -> None:
+        self.keys: list[str] = []
+        self.why = ""  # the last error, or "" if the replies were unusable
+        self.limit: BudgetExceeded | None = None
+
+    def add(self, batch: Sequence[Keyed], why: str) -> None:
+        self.keys += [k for k, _ in batch]
+        self.why = why or self.why
+
+
+def invalid_decisions(conn: sqlite3.Connection, cut: str) -> list[dec.Decision]:
+    """The active decisions that only record an unusable reply, which should not exist."""
+    found = [d for d in dec.all_until(conn, cut) if d["reason"] == INVALID]
+    return [d for d in found if dec.chain(conn, d["key"])[-1]["id"] == d["id"]]
+
+
+def judge(
+    conn: sqlite3.Connection,
+    cut: str,
+    client: Client,
+    todo: list[Keyed],
+    deny: Collection[str],
+    pending: Pending,
+) -> None:
+    """Haiku, then Sonnet for what Haiku is unsure of or answers badly twice. A key without a valid
+    answer, or whose call failed, gets no decision and goes to pending."""
+    for tier, nxt in (("haiku", "sonnet"), ("sonnet", None)):
+        unsure: list[Keyed] = []
+        for b in range(0, len(todo), BATCH):
+            batch = todo[b : b + BATCH]
+            if pending.limit:
+                pending.add(batch, "")
+                continue
+            try:
+                res = ask(conn, client, tier, batch, deny, cut)
+            except BudgetExceeded as e:
+                pending.limit = e
+                pending.add(batch, str(e))
+                continue
+            except Unanswered as e:
+                pending.add(batch, str(e))
+                continue
+            for key, g in batch:
+                if key not in res:
+                    if nxt:
+                        unsure.append((key, g))
+                    else:
+                        pending.add([(key, g)], "")
+                    continue
+                label, conf, why, call = res[key]
+                if conf == "low" and nxt:
+                    unsure.append((key, g))
+                    continue
+                if conf == "low":
+                    label, why = "unknown", "both models unsure: " + why
+                model = conn.execute(
+                    "SELECT model_id FROM llm_calls WHERE id=?", (call,)
+                ).fetchone()[0]
+                old = dec.active(conn, key, cut)  # an unusable reply of an earlier run, or None
+                refs = [e["key"] for e in g]
+                dec.record(
+                    conn, key, label, conf, why, refs, model, cut, old["id"] if old else None, call
+                )
+        todo = unsure
+
+
+def resolve(
+    conn: sqlite3.Connection,
+    cut: str,
+    client: Client | None = None,
+    pending: Pending | None = None,
+) -> list[Row]:
+    """Decide every unseen key, replay the rest. -> rows with label, decision id and masked name.
+    pending: filled with what the model was asked and did not answer."""
     rows = counted_rows(conn)
     deny, holders = pv.deny_words(conn), holder_ids(conn)
     names = [display(conn, e, deny, cut) for e in rows]
@@ -684,6 +782,11 @@ def resolve(conn: sqlite3.Connection, cut: str, client: Client | None = None) ->
         g = groups[key]
         cur = dec.active(conn, key, cut)
         refs = [e["key"] for e in g]
+        if dec.chain(conn, key)[-1:] != ([cur] if cur else []):
+            continue  # decided at a later month: that one is not known here, and is not asked again
+        if cur and cur["reason"] == INVALID and client:
+            todo.append((key, g))
+            continue
         if cur:
             if (
                 cur["source"] != "user"
@@ -708,28 +811,11 @@ def resolve(conn: sqlite3.Connection, cut: str, client: Client | None = None) ->
             dec.record(conn, key, hit[0], hit[1], hit[2], refs, "rule", cut)
         else:
             todo.append((key, g))
-    if client:
-        for tier, nxt in (("haiku", "sonnet"), ("sonnet", None)):
-            unsure = []
-            for b in range(0, len(todo), BATCH):
-                batch = todo[b : b + BATCH]
-                res = ask(conn, client, tier, batch, deny, cut)
-                for key, g in batch:
-                    label, conf, why, call = res[key]
-                    if why == "invalid model reply" or conf != "low":
-                        pass
-                    elif nxt:
-                        unsure.append((key, g))
-                        continue
-                    else:
-                        label, why = "unknown", "both models unsure: " + why
-                    model = conn.execute(
-                        "SELECT model_id FROM llm_calls WHERE id=?", (call,)
-                    ).fetchone()[0]
-                    dec.record(
-                        conn, key, label, conf, why, [e["key"] for e in g], model, cut, None, call
-                    )
-            todo = unsure
+    if client and todo:
+        gaps = pending if pending is not None else Pending()
+        judge(conn, cut, client, todo, deny, gaps)
+        if pending is None and gaps.limit:
+            raise gaps.limit  # nobody here to say what was not judged
     settle_user(conn, rows, cut)
     conn.commit()
     by: dict[str, int | None] = {}

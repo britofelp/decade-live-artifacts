@@ -35,6 +35,8 @@ ATTEMPTS = 2  # judgment.ask and report.prose ask at most twice
 class Counting(Client):
     """Answers nothing and keeps each different question, so a second attempt is not counted."""
 
+    gives_up = False
+
     def __init__(self) -> None:
         super().__init__()
         self.asked: dict[str, str] = {}
@@ -103,7 +105,7 @@ def rebuild(root: str, user: int, source: list[str], client: Client) -> int:
     """Every cut, then the report of the last one. -> the exit code of run.py."""
     base = ["--user", str(user), "--runs-root", root, *source]
     code = int(run.main([*base, "--all-cuts"], client))
-    if code:
+    if code and not (code == 4 and not client.gives_up):  # 4: not judged, as when only counting
         return code
     with contextlib.closing(sqlite3.connect(os.path.join(root, "u%d" % user, "store.sqlite"))) as c:
         last = str(c.execute("SELECT MAX(cut) FROM sync_log").fetchone()[0])
