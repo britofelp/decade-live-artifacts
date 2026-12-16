@@ -38,6 +38,7 @@ import decisions as dec
 import judgment as jd
 import metrics
 import privacy as pv
+import unsure
 from analysis import Analysis, AnalysisRow, Category, CorrectionRef, _add_months, analyse
 from judgment import Row
 from ledger import Ledger, build
@@ -284,7 +285,7 @@ def cold_vs_report(
 ) -> list[tuple[int, int, int, int, int]]:
     """Each cold run against this report's labels, on the rows both have -> [(run, rows differing,
     rows shared, value differing, value shared)]; a run whose analysis.json is gone is left out."""
-    labels, out = {e["key"]: e["label"] for e in rows}, []
+    labels, out = {e["key"]: e.get("likely") or e["label"] for e in rows}, []
     for n in (1, 2):
         p = os.path.join(
             os.path.dirname(result_path), "run-%d" % n, "cut-%s" % cut, "analysis.json"
@@ -292,7 +293,7 @@ def cold_vs_report(
         if os.path.exists(p):
             with open(p, encoding="utf-8") as f:
                 both = [x for x in json.load(f)["rows"] if x["row"] in labels]
-            diff = [x for x in both if x["label"] != labels[x["row"]]]
+            diff = [x for x in both if (x.get("likely") or x["label"]) != labels[x["row"]]]
             out.append(
                 (
                     n,
@@ -731,13 +732,16 @@ def compute(
     internal = set(jd.INTERNAL)
     cm = cut[:7]
     total_v = sum(e["cents"] for e in rows) or 1
-    ext_v = sum(e["cents"] for e in rows if e["label"] not in internal) or 1
+    guess_v = sum(e["cents"] for e in rows if "likely" in e)
+    # a likely own move is in no total here, but it is not known to be one either
+    ext_v = (sum(e["cents"] for e in rows if e["label"] not in internal or "likely" in e)) or 1
     unk_v = sum(e["cents"] for e in rows if e["label"] == "unknown")
     ppl_v = sum(e["cents"] for e in rows if e["label"] == "transfer_person")
     ext = {
         "unknown": pct(unk_v / ext_v),
         "people": pct(ppl_v / ext_v),
-        "both": pct((unk_v + ppl_v) / ext_v),
+        "guessed": pct(guess_v / ext_v),
+        "both": pct((unk_v + ppl_v + guess_v) / ext_v),
     }
 
     # headline
@@ -853,7 +857,7 @@ def compute(
                 for c in an["categories"]
                 if c["direction"] == direction
                 and not c["internal_move"]
-                and c["label"] != "transfer_person"
+                and c["label"] not in ("transfer_person", jd.NOT_CONFIRMED)
             ),
             key=lambda c: (-Decimal(c["total"]), c["label"]),
         )
@@ -1143,6 +1147,11 @@ def compute(
         )
     )
 
+    guesses = unsure.section(rows, R, cut)
+    if guesses:
+        S["unsure"] = guesses[0]
+        R.blocks.append(guesses[1])
+
     # unknown share
     notes = []
     u, un = an["unknown"], an["unknown_never_asked"]
@@ -1226,9 +1235,10 @@ def compute(
                 ("table", ["Source", "Rows", "Value", "Share of value %", "Trace"], trows),
                 (
                     "p",
-                    "Leaving out internal moves, unknown is %s%% of the money and transfers to or "
-                    "from people with no stated purpose are %s%%: together, %s%% is not explained."
-                    % (ext["unknown"], ext["people"], ext["both"]),
+                    "Leaving out internal moves, unknown is %s%% of the money, transfers to or "
+                    "from people with no stated purpose are %s%%, and likely categories that "
+                    "nobody confirmed are %s%%: together, %s%% is not explained."
+                    % (ext["unknown"], ext["people"], ext["guessed"], ext["both"]),
                 ),
             ]
             + (
@@ -1647,9 +1657,9 @@ def compute(
         else "the cold re-run has not been measured for this cut"
     )
     not_explained = (
-        "leaving out internal moves, %s%% of the money is not explained: %s%% is labelled unknown "
-        "and %s%% moved to or from people with no stated purpose"
-        % (ext["both"], ext["unknown"], ext["people"])
+        "leaving out internal moves, %s%% of the money is not explained: %s%% is labelled unknown"
+        ", %s%% moved to or from people with no stated purpose and %s%% has a likely category that "
+        "nobody confirmed" % (ext["both"], ext["unknown"], ext["people"], ext["guessed"])
     )
     uncertain = (
         "How sure: %s. Counting every move, %s%% of value is labelled unknown, %s%% rests on "
@@ -1847,6 +1857,7 @@ ORDER = (
     "inflow",
     "recurring",
     "people",
+    "unsure",
     "unknown",
     "changes",
     "corrections",

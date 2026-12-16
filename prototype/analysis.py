@@ -88,7 +88,7 @@ class CorrectionRef(TypedDict):
     cut: str
 
 
-class AnalysisRow(TypedDict):
+class _AnalysisRow(TypedDict):
     row: str
     key: str
     label: str
@@ -99,6 +99,10 @@ class AnalysisRow(TypedDict):
     cents: int
     cancelled_by: int | None
     spread_by: int | None
+
+
+class AnalysisRow(_AnalysisRow, total=False):
+    likely: str  # only on a row shown as not confirmed
 
 
 class _Analysis(TypedDict):
@@ -113,6 +117,7 @@ class _Analysis(TypedDict):
     unknown: Share
     unknown_never_asked: Share
     purpose_not_stated: Share
+    not_confirmed: Share
     themes: list[Theme]
     corrections: list[CorrectionRef]
     rows: list[AnalysisRow]
@@ -409,6 +414,7 @@ def analyse(conn: sqlite3.Connection, rows: Sequence[Row], led: Ledger) -> Analy
         "unknown": share(lambda e: e["label"] == "unknown"),
         "unknown_never_asked": share(lambda e: e["decision"] is None),
         "purpose_not_stated": share(lambda e: e["label"] == "transfer_person"),
+        "not_confirmed": share(lambda e: "likely" in e),
         "themes": themes,
         "corrections": [{"id": c["id"], "kind": c["kind"], "cut": c["cut"]} for c in cors],
         "rows": [
@@ -427,6 +433,9 @@ def analyse(conn: sqlite3.Connection, rows: Sequence[Row], led: Ledger) -> Analy
             for e in rows
         ],
     }
+    for said, e in zip(out["rows"], rows):
+        if "likely" in e:
+            said["likely"] = e["likely"]
     if views:  # absent without views, so output that has none is byte-identical
         out["views"] = views
     return out
@@ -553,7 +562,12 @@ def trace(
                 e["direction"],
                 brl(e["cents"]),
                 e["name"],
-                "  [cancelled by correction %d]" % f["cancelled_by"] if f["cancelled_by"] else "",
+                ("  [likely %s, not confirmed]" % e["likely"] if "likely" in e else "")
+                + (
+                    "  [cancelled by correction %d]" % f["cancelled_by"]
+                    if f["cancelled_by"]
+                    else ""
+                ),
                 "  [spread by correction %d]" % f["spread_by"] if f["spread_by"] else "",
             )
         )

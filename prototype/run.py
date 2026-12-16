@@ -502,7 +502,15 @@ def cold_check(
                 r[0] for r in conn.execute("SELECT key FROM decisions WHERE llm_call IS NOT NULL")
             }
             labels.append(
-                {r["row"]: (r["key"], r["label"], r["cents"], r["key"] in by_model) for r in rows}
+                {
+                    r["row"]: (
+                        r["key"],
+                        r.get("likely") or r["label"],
+                        r["cents"],
+                        r["key"] in by_model,
+                    )
+                    for r in rows
+                }
             )
         finally:
             srv.shutdown()

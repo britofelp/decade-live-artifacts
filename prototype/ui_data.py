@@ -24,6 +24,7 @@ import privacy as pv
 import report
 import reworded
 import texts
+import unsure
 from analysis import _add_months, counted_in, placed, raw_id, spread_starts, view_period
 from analysis import view as run_view
 from ledger import build
@@ -406,7 +407,7 @@ def row_json(v, e, cents):
     kind = say("type.CARTAO") if e["kind"] == "card" else type_name(e["tx_type"])
     return {"ref": ref(e["key"]), "date": e["date"], "name": name_pt(e["name"]), "dir": e["direction"], "cents": cents,
             "row_cents": e["cents"], "type": say("type.part", type=kind, i=n[0], n=n[1]) if n else kind,
-            "label": v.label(e["label"]), "by": who(e["source"]), "bought": e["day"] if e["day"] != e["date"] else None}
+            "label": say("label.likely", label=v.label(e["likely"])) if "likely" in e else v.label(e["label"]), "by": who(e["source"]), "bought": e["day"] if e["day"] != e["date"] else None}
 
 
 # ------------------------------------------------------------------------------------------ detail and trace
@@ -475,10 +476,12 @@ def trace(v, r):
 def unexplained(v):
     """As in the report: every counted row, internal moves left out, over the whole period."""
     ext = sum(e["cents"] for e in v.rows if e["label"] not in jd.INTERNAL)
-    unk, ppl = (sum(e["cents"] for e in v.rows if e["label"] == k) for k in OPEN)
+    guess = sum(e["cents"] for e in v.rows if "likely" in e)  # a likely move too, which is in no total of the page
+    ext += sum(e["cents"] for e in v.rows if e["label"] == jd.MOVE_NOT_CONFIRMED)
+    unk, ppl = (sum(e["cents"] for e in v.rows if e["label"] == k) for k in ("unknown", "transfer_person"))
     inn, out, oin, oout = (v.series(k)[v.ref_month] for k in ("in", "out", "open_in", "open_out"))
-    return {"unknown": unk / (ext or 1), "people": ppl / (ext or 1), "both": (unk + ppl) / (ext or 1),
-            "cents": unk + ppl, "total": ext, "month": (oin + oout) / ((inn + out) or 1), "month_in": oin, "month_out": oout}
+    return {"unknown": unk / (ext or 1), "people": ppl / (ext or 1), "guessed": guess / (ext or 1), "both": (unk + ppl + guess) / (ext or 1),
+            "cents": unk + ppl + guess, "total": ext, "month": (oin + oout) / ((inn + out) or 1), "month_in": oin, "month_out": oout}
 
 
 def cards(v):
@@ -559,15 +562,16 @@ def shown_name(g):
 
 def asks(v):
     """Open rows, one group per payee and direction whatever the payment type -> (groups without a category, groups with a
-    person whose purpose is not stated), largest first. An answer covers these rows, and later ones that are open."""
+    person whose purpose is not stated, groups whose category is a guess), largest first. An answer covers these rows, and
+    later ones that are open."""
     by = {}
     for e in v.rows:
         if e["label"] in OPEN and "same_as" not in e:
             by.setdefault(e["party"], []).append(e)
-    out = ([], [])
+    out = ([], [], [])
     for k, g in by.items():
-        val = [sum(e["cents"] for e in g if e["label"] == lab) for lab in OPEN]
-        out[val[1] >= val[0]].append((-sum(val), k, g))
+        val = [sum(e["cents"] for e in g if e["label"] in labs) for labs in (OPEN[:1], OPEN[1:2], OPEN[2:])]
+        out[2 if val[2] > max(val[:2]) else 1 if val[1] >= val[0] else 0].append((-sum(val), k, g))
     return [[(k, g) for _, k, g in sorted(x, key=lambda x: x[:2])] for x in out]
 
 
@@ -602,12 +606,42 @@ def asked_again(v):
                "facts": texts.many("word.rows", len(g)), "generic": False, "person": False, "settled": "", "scope": "ask:" + ref(e["party"])}
 
 
+def likely_label(g):
+    """The category the model gave to most of the money of these rows."""
+    by = unsure.money_by_label([e for e in g if "likely" in e])
+    return min(by, key=lambda k: (-by[k], k))
+
+
+def both_ways(v, party):
+    """What the same bank id does in the other direction, as a sentence, or nothing. Found by code, from the id."""
+    g = [e for e in unsure.other_rows(v.rows, party)]
+    if not g:
+        return ""
+    by = unsure.money_by_label(g)
+    return say("ask.also." + g[0]["direction"], value=brl_pt(sum(by.values())), labels=texts.join(
+        [v.label(k) for k in sorted(by, key=lambda k: (-by[k], k))][:3], "word.and"))
+
+
+def guesses(v, groups):
+    """The large guesses as questions, the likely category first. All of them: the line keeps them few."""
+    total = unexplained(v)["total"] or 1
+    for k, g in groups:
+        cents, name = sum(e["cents"] for e in g), name_pt(shown_name(g), g[0]["dkey"])
+        lab, also = v.label(likely_label(g)), both_ways(v, k)
+        yield {"ref": ref(k), "title": say("ask.title.in" if g[0]["direction"] == "in" else "ask.title.out", total=brl_pt(cents), name=name),
+               "why": " ".join(x for x in (also, say("ask.why.guess", label=lab, share=pct_pt(cents / total))) if x), "dir": g[0]["direction"],
+               "facts": say("ask.facts", types=texts.join(sorted({row_json(v, x, 0)["type"].split(" ·")[0] for x in g}), "word.and"), rows=texts.many(
+                   "word.rows", len(g)), months=texts.many("word.months", len({x["month"] for x in g}))), "cents": cents, "rows": len(g),
+               "generic": g[0]["dkey"].startswith(("label:", "row:")), "person": False, "settled": settled(v, g), "scope": "ask:" + ref(k), "likely": lab}
+
+
 def questions(v):
-    """Open questions (the unknowns worth most, then the largest transfers with a person) and the answers in force."""
+    """Open questions (the large guesses, the unknowns worth most, then the largest transfers with a person) and the
+    answers in force."""
     unk_v = sum(e["cents"] for e in v.rows if e["label"] == "unknown") or 1
     ppl_v = sum(e["cents"] for e in v.rows if e["label"] == "transfer_person") or 1
-    unk, ppl = asks(v)
-    out = list(asked_again(v))
+    unk, ppl, guessed = asks(v)
+    out = list(asked_again(v)) + list(guesses(v, guessed))
     for k, g, person in [x + (False,) for x in unk[:5]] + [x + (True,) for x in ppl[:5]]:
         e, total = dict(g[0], name=shown_name(g)), sum(x["cents"] for x in g)
         generic = e["dkey"].startswith(("label:", "row:"))
@@ -647,6 +681,8 @@ def insights(v):
         top = asks(v)[0][:1]
         t = say("insight.open.between" if len(v.months) > 1 else "insight.open.one", first=month_pt(v.months[0]),
                 last=month_pt(v.months[-1]), unknown=pct_pt(u["unknown"]), people=pct_pt(u["people"]))
+        if u["guessed"]:
+            t += " " + say("insight.open.guessed", share=pct_pt(u["guessed"]))
         if top:
             total = sum(e["cents"] for e in v.rows if e["label"] == "unknown")
             t += " " + say("insight.open.top", name=name_pt(shown_name(top[0][1]), top[0][1][0]["dkey"]),
@@ -987,9 +1023,25 @@ def days_note(v, p, keys, given=None):
     return out
 
 
+def likely_rows(v, p):
+    """The rows not confirmed that a view of these categories would show if the model is right."""
+    if not p.get("labels"):
+        return []
+    keys = set(v.view(dict(p, labels=[jd.NOT_CONFIRMED, jd.MOVE_NOT_CONFIRMED]))["rows"])
+    return [e for e in v.live if e.get("likely") in p["labels"] and e["key"] in keys]
+
+
+def likely_note(v, p):
+    """What may belong to these categories but is not confirmed, as a sentence, or nothing."""
+    g = likely_rows(v, p)
+    return say("view.likely", value=brl_pt(sum(e["cents"] for e in g)), labels=texts.join(
+        [v.label(k) for k in sorted({e["likely"] for e in g})], "word.and")) if g else ""
+
+
 def notes(v, p, keys, given=None):
-    """The sentences a view needs beside its filter: on a range of days, or on one-off payments."""
-    return (days_note(v, p, keys, given) if "first_day" in p else []) + ([say("view.one_off")] if p.get("one_off") else [])
+    """The sentences a view needs beside its filter: on a range of days, on one-off payments, on guesses left out."""
+    guess = likely_note(v, p)
+    return ([guess] if guess else []) + (days_note(v, p, keys, given) if "first_day" in p else []) + ([say("view.one_off")] if p.get("one_off") else [])
 
 
 def which_facts(hit):

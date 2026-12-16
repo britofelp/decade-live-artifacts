@@ -65,6 +65,9 @@ class Row(_Ledger, total=False):
     source: str
     day: str  # when it was bought or paid, if the bank says; else the day it was posted
     by_posting: bool  # the day is the one it was posted
+    guess: bool  # the model said so at medium confidence
+    large: bool  # and its payee's money is large: see unsure
+    likely: str  # the label behind a "not confirmed" one
     same_as: Asked  # open until the person says if this is a payment corrected before (reworded)
 
 
@@ -113,12 +116,16 @@ CATEGORIES = {  # label: (meaning, directions allowed)
     "cash": ("cash withdrawal or deposit", "in out"),
     "unknown": ("not determinable from the evidence", "in out"),
 }
+# what a large guess is shown under, with its likely label beside it (unsure): never stored, and
+# never offered to the model
+NOT_CONFIRMED, MOVE_NOT_CONFIRMED = "not_confirmed", "move_not_confirmed"
 # moves, not income or spending
 INTERNAL = (
     "own_transfer",
     "investment_move",
     "card_bill",
     "fx_remittance",
+    MOVE_NOT_CONFIRMED,
 )
 TRANSFER_TYPES = ("PIX", "TED", "DOC", "TRANSFERENCIA_MESMA_INSTITUICAO", "DEPOSITO")
 VAGUE_CARD = {"", "outros", "comercio", "compra", "pagamento", "servico", "servicos"}
@@ -526,7 +533,8 @@ def ask(
 
 
 # --------------------------------------------------------------------------------- user corrections
-OPEN = ("unknown", "transfer_person")  # labels that do not say what the money was for
+# labels that do not say what the money was for
+OPEN = ("unknown", "transfer_person", NOT_CONFIRMED, MOVE_NOT_CONFIRMED)
 
 
 def scoped(params: dec.Params) -> bool:
@@ -570,6 +578,9 @@ def winners(
     win: dict[str, Relabel] = {}
     said: dict[tuple[str, str], str] = {}
     if any("open" in c["params"] for c in cors):
+        import unsure  # it uses this module
+
+        unsure.mark(rows, unsure.find(conn, rows, cut))
         holders, deny = holder_ids(conn), pv.deny_words(conn)
         for e in rows:
             groups.setdefault(e["dkey"], []).append(e)
@@ -580,10 +591,20 @@ def winners(
         k = (e["dkey"], c["cut"])
         if k not in said:
             said[k] = machine_label(conn, k[0], groups[k[0]], k[1], cut, holders, deny)
-        return said[k] in OPEN
+        if said[k] in OPEN:
+            return True
+        if c["id"] is None:  # being tried: every row shown as open
+            return bool(e.get("large"))
+        # stored: the guesses the person was asked about, with what comes later, and new ones
+        return bool(e.get("guess")) and (
+            e["dkey"] in asked
+            or bool(e.get("large"))
+            and dec.chain(conn, e["dkey"])[0]["cut"] > c["cut"]
+        )
 
     for c in cors:
         p = c["params"]
+        asked = {e["dkey"] for e in rows if is_one(e, p["rows"])} if p.get("rows") else set()
         for e in rows:
             if matches(p, e) and (
                 not scoped(p)
@@ -816,6 +837,9 @@ def resolve(
         judge(conn, cut, client, todo, deny, gaps)
         if pending is None and gaps.limit:
             raise gaps.limit  # nobody here to say what was not judged
+    import unsure  # it uses this module
+
+    unsure.mark(rows, unsure.find(conn, rows, cut))
     settle_user(conn, rows, cut)
     conn.commit()
     by: dict[str, int | None] = {}
@@ -826,9 +850,12 @@ def resolve(
             (d["label"], d["id"], d["source"]) if d else ("unknown", None, "none")
         )
         by[e["key"]] = d["correction"] if d else None
+        if e.get("large") and d and d["source"] != "user":
+            e["label"], e["likely"] = unsure.shown(d["label"]), d["label"]
     waiting = {a["party"]: a for a in reworded.find(rows, dec.corrections(conn, cut), by)}
     for e in rows:  # not settled until the person answers
         same = waiting.get(party_key(e["dkey"]))
         if same and not by[e["key"]]:
             e["label"], e["decision"], e["source"], e["same_as"] = "unknown", None, "none", same
+            e.pop("likely", None)
     return rows

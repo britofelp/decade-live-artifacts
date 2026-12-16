@@ -75,8 +75,8 @@ function vCash(d) {
   const u = d.unexplained, r = monthL(d.ref_month);
   return h("section", {id: "fluxo"}, S.msg && S.msg.sect === "fluxo" && okMsg(S.msg.text), d.notice && h("div", {class: "info", role: "status"}, d.notice), h("h1", {}, t("app.cash")), h("p", {class: "lead"}, d.lead),
     h("div", {class: "gap"}, h("div", {class: "t"}, h("span", {class: "big"}, pct(u.both)), h("span", {}, t("app.gap", {part: brl(u.cents), whole: brl(u.total)}))),
-      h("div", {class: "meter", "aria-hidden": "true"}, [["m-unk", u.unknown], ["m-ppl", u.people], ["m-ok", 1 - u.both]].map(([c, v]) => v > 0 && h("i", {class: c, css: {flexGrow: v, flexBasis: "0"}}))),
-      h("div", {class: "key"}, [["m-unk", "app.gap.none", u.unknown], ["m-ppl", "app.gap.people", u.people], ["m-ok", "app.gap.known", 1 - u.both]].map(([c, name, v]) => h("span", {}, h("i", {class: "sw " + c}), t(name), " ", pct(v)))),
+      h("div", {class: "meter", "aria-hidden": "true"}, [["m-unk", u.unknown], ["m-ppl", u.people], ["m-gue", u.guessed], ["m-ok", 1 - u.both]].map(([c, v]) => v > 0 && h("i", {class: c, css: {flexGrow: v, flexBasis: "0"}}))),
+      h("div", {class: "key"}, [["m-unk", "app.gap.none", u.unknown], ["m-ppl", "app.gap.people", u.people], ["m-gue", "app.gap.guessed", u.guessed], ["m-ok", "app.gap.known", 1 - u.both]].map(([c, name, v]) => h("span", {}, h("i", {class: "sw " + c}), t(name), " ", pct(v)))),
       h("p", {class: "note", css: {margin: "0 0 6px"}}, t("app.gap.note", {month: r, part: pct(u.month)})),
       src(t("app.see_these"), "open", d.ref_month), "  ", h("a", {class: "link", href: "#perguntas", css: {marginLeft: "14px"}}, t("app.to_questions"))),
     h("div", {class: "cards"}, d.cards.map((c, i) => {
@@ -225,7 +225,8 @@ function ansForm(q, id, d, label) {
   return flow(d, q.ref, b => post("/api/answer", {...b, ref: q.ref}), (F, go, typed) => {
     const inp = h("input", {type: "text", maxlength: 1000, list: "opt-" + q.dir, placeholder: t(d.model && d.model !== "none" ? "app.answer.any" : "app.answer.pick"), "aria-label": t("app.answer"), autocomplete: "off", disabled: F.wait, oninput: () => { F.text = inp.value; typed(); }});
     inp.value = F.text;
-    return [h("form", {class: "ans", onsubmit: e => { e.preventDefault(); F.text = inp.value; go(); }}, inp, h("button", {class: "btn", type: "submit", disabled: F.wait}, label))];
+    const yes = q.likely ? [h("div", {class: "acts"}, h("button", {class: "btn", type: "button", disabled: F.wait, onclick: () => { F.text = q.likely; go(); }}, t("app.questions.likely", {label: q.likely})))] : [];
+    return [...yes, h("form", {class: "ans", onsubmit: e => { e.preventDefault(); F.text = inp.value; go(); }}, inp, h("button", {class: "btn", type: "submit", disabled: F.wait}, label))];
   });
 }
 // ---------------------------------------------------------------- the conversation: one per person, kept by the server

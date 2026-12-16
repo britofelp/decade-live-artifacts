@@ -30,6 +30,11 @@ def money(obj: Json | None) -> tuple[int | None, str | None]:
     return cents(obj["amount"]), obj.get("currency")
 
 
+def amount(c: int) -> str:
+    """int cents -> '1,234.56', for a person to read."""
+    return "%s%s.%02d" % ("-" if c < 0 else "", format(abs(c) // 100, ","), abs(c) % 100)
+
+
 def brl(c: int) -> str:
     """int cents -> '1234.56' (no thousands separator, deterministic)."""
     s = "-" if c < 0 else ""

@@ -454,7 +454,7 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
         typ = typ if not about or typ in have else None
         target = dict(about or {"party": party}, **({"tx_type": typ} if typ else {}))
     if about:
-        _need(prop["label"] not in ("unknown", "transfer_person"), say("request.not_a_purpose"))
+        _need(prop["label"] not in jd.OPEN, say("request.not_a_purpose"))
         if "tx" in about and lim:  # an amount range is not read together with a list of transactions: apply it here
             lo, hi = cents(lim.pop("min_amount", "0")), cents(lim.pop("max_amount", "999999999"))
             target["tx"] = [e["key"] for e in rows if e["key"] in about["tx"] and lo <= e["cents"] <= hi]

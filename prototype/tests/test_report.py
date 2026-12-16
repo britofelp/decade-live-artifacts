@@ -268,7 +268,8 @@ def test_summary_ends_with_code_uncertainty_and_people_are_not_spending(world):
     md = md.decode()
     summ = section(md, "Summary")
     assert re.search(r"How sure: leaving out internal moves, [\d.]+% of the money is not explained: [\d.]+% is "
-                     r"labelled unknown and [\d.]+% moved to or from people with no stated purpose\. Counting "
+                     r"labelled unknown, [\d.]+% moved to or from people with no stated purpose and [\d.]+% has a "
+                     r"likely category that nobody confirmed\. Counting "
                      r"every move, [\d.]+% of value is labelled unknown, [\d.]+% rests on low-confidence "
                      r"decisions, and the cold re-run has not been measured for this cut\.", summ)
     out = section(md, "Outflow by category")

@@ -152,8 +152,9 @@ class Client:
 
 class FakeClient(Client):
     """Replies from a fixture: {"raw": [texts served first, in order], "low": [descriptors Haiku is
-    unsure of], "labels": {descriptor: label}, "default": label, "default_in": label of money in}.
-    Reads the items the prompt carries; keeps prompts for tests."""
+    unsure of], "medium": [descriptors with a medium answer], "labels": {descriptor: label},
+    "default": label, "default_in": label of money in}. Reads the items the prompt carries; keeps
+    prompts for tests."""
 
     def __init__(self, fixture: str | dict[str, Any]) -> None:
         super().__init__()
@@ -183,7 +184,11 @@ class FakeClient(Client):
                     {
                         "i": it["i"],
                         "label": self.fx.get("labels", {}).get(d, other),
-                        "confidence": "low" if low else "high",
+                        "confidence": "low"
+                        if low
+                        else "medium"
+                        if d in self.fx.get("medium", [])
+                        else "high",
                         "reason": "fixture",
                     }
                 )

@@ -92,11 +92,13 @@ Highest authority first:
 5. **Sonnet**, for what Haiku marked low.
 6. **`unknown`**, if Sonnet is unsure too, or if Claude is switched off.
 
-Two consequences:
+Three consequences:
 
 - `unknown` from a model is also stored and not asked again. Only the person, or the same-holder rule above, changes it.
 - A call that fails is not an answer. If `claude` is missing, times out or the limit is reached, nothing is stored, the run says what was not judged, and the next run asks again. An item with an invalid answer in a good reply is asked once more, then goes to Sonnet; if Sonnet's answer is invalid twice, it stays undecided. Until 2026-12-16 such items were stored as `unknown` with the reason "invalid model reply". A run lists any that are left and asks again, adding a record that replaces the old one.
 - With Claude switched off, nothing is stored for what the rules cannot settle, so a later run with Claude can still ask.
+
+**Large guesses are shown as guesses.** A label that Claude gave at medium confidence is provisional when its payee is large: all its money in one direction, up to the month, is at least 5% of the spending of an average complete month. That is the same line that makes a payment one-off; it was not chosen for these payees. Such money appears as "not confirmed" with the likely category beside it. It is in no category, counts as not explained, and raises an open question with the likely category as the first choice. If the same bank id also moves money the other way, the question says so; code finds that, not Claude. The stored decision and its confidence do not change, and neither do the totals of money in and out. The code is in [`prototype/unsure.py`](../prototype/unsure.py).
 
 ## 5. The database
 

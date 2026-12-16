@@ -292,6 +292,9 @@ def facts(v, plan, made):
     yours = sum(1 for k in keys if k in v.by)
     if yours:
         add("corrected_by_you", {"transactions": yours}, say("fact.yours"), many("word.rows", yours))
+    maybe = ud.likely_rows(v, p)
+    if maybe:
+        out["likely_but_not_confirmed"] = {"sum_of_period": amount(sum(e["cents"] for e in maybe))}
     gap = unexplained(v, p, ser)
     if gap:
         out["unexplained_money"] = {"sum_of_period": amount(gap[0]), "percent_of_all": report.pct(gap[1])}
@@ -317,6 +320,9 @@ def limits(v, plan, s, ser, projected):
     miss = [m for m in ser if m in v.partial]
     if miss:
         out.append(many("limit.days", len(miss), months="; ".join("%s (%s)" % (ud.month_pt(m), v.partial[m]) for m in miss)))
+    guess = ud.likely_note(v, p)
+    if guess:
+        out.append(guess)
     if projected:
         out.append(many("limit.projection", len(s["recent"])))
     gap = unexplained(v, p, ser)
@@ -606,7 +612,8 @@ def answer(store, v, text, r, client):
         plan["facts"]) <= corrections.WHOLE) else len({e["key"] for e, _, _ in v.parts_of(scope)})
     out.update(rows=rows, limits=lim, numbers=[], by="code")
     if not s["keys"] and not blocks:
-        return dict(out, text=" ".join(head + [say("said.no_rows", month=ud.month_pt(v.cm))] + tail), limits=[])
+        return dict(out, text=" ".join(head + [say("said.no_rows", month=ud.month_pt(v.cm))] + [x for x in [
+            ud.likely_note(v, p)] if x] + tail), limits=[])
     people = "transfer_person" in p.get("labels", ()) or '"purpose"' in json.dumps(known)
     if people or "unexplained" in blocks:
         out["open"] = sum(len(g) for g in ud.asks(v))
