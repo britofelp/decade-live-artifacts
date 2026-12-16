@@ -1,10 +1,6 @@
 # Evaluation: five engines on 42 cases with locked answers
-- Phase: verify
-- Date: 2026-12-15
-- Status: draft
-- Question / scope: What does each engine get right, wrong and leave open, and what does it cost?
-- Depends on: `build/2026-12-15-increment-6-benchmark.md` (protocol, written before the runs), `../benchmark/README.md`
-- Agents: executor (adapters, runs, this doc); the cases, answers and scoring are another agent's; review rounds: none yet
+
+What each of five engines gets right, gets wrong and leaves open, and what it costs. Measured on 2026-12-15. The [benchmark](../benchmark/README.md) says how it works; [its protocol](worklog/build/2026-12-15-increment-6-benchmark.md) was written before the runs. The cases, answers and scoring were written by a separate Claude Code agent that had not seen the engines; another one built the engines, ran them and wrote this page. Nobody else has reviewed it.
 
 ## What was measured
 42 cases: 16 on the three provided users, 13 on months of three invented users, and 13 that ask for a change or a figure. The answers were written and locked before any engine ran. Plain code scores them; no model judges anything. There is no overall score.
@@ -13,7 +9,7 @@ The invented months ran three times with each engine that uses a model, and ever
 
 **Not the same model for everyone.** The AI engines wrote their answers and code with Haiku, while ours could pass the labels Haiku was unsure of to Sonnet. Ours read the requests themselves with Haiku only. On Sonnet the AI engines ran only the invented months, not the requests. So the comparison leans towards ours on categories, and `ai_code` did more requests with the cheaper model alone.
 
-**The version measured.** These results are of an earlier version of our engine. The three bugs they showed are fixed (`921dea1`), and two features were added after the measurement: ranges of days, and asking back when a request is unclear (`build/2026-12-15-increment-10-chat.md`). On 2026-12-16 more was changed after a review: large guesses are set apart as not confirmed, failed calls store nothing, and questions already read are used again. The benchmark has not been run again, so nothing here says what those changes are worth.
+**The version measured.** These results are of an earlier version of our engine. The three bugs they showed are fixed (`921dea1`), and two features were added after the measurement: ranges of days, and asking back when a request is unclear ([how](worklog/build/2026-12-15-increment-10-chat.md)). On 2026-12-16 more was changed after a review: large guesses are set apart as not confirmed, failed calls store nothing, and questions already read are used again. The benchmark has not been run again, so nothing here says what those changes are worth.
 
 **In short**
 - **Requests: ours loses.** It carried out 7 of 17, and 8 after its name lookup was corrected. Code written by the model carried out 12, and the model redoing everything 10.
@@ -42,11 +38,11 @@ Done, by kind of case:
 | Edge (10) | 7 | 9 | 2 / 3 | 0 | 4 / 5 |
 
 ### Why two runs of ours and `resolve_once`
-Their shared name lookup took ordinary words for names and stopped 4 requests before any call. The owner had met the same fault in the product, and it was corrected for that reason, not because of these cases. All 17 requests were then run again for both engines, not only the refused ones (52 calls, US$0.06).
+Their shared name lookup took ordinary words for names and stopped 4 requests before any call. The same fault had been met in the product itself, and it was corrected for that reason, not because of these cases. All 17 requests were then run again for both engines, not only the refused ones (52 calls, US$0.06).
 
 - **What the correction changed for ours:** of the 4 requests it used to stop, 1 is now right, 2 are refused because no operation fits, and 1 is done wrongly.
 - **What it did not change:** the other 13 requests got the very same question, to the letter [script: `python3 docs/worklog/research/scripts/inc6_claims.py runs`]. One of them still came out better: the dog's spending now holds in later months, because the model chose another operation. **That is chance, not the correction.** Two of the four later checks that failed in the first run passed for that reason alone.
-- The merged branch also taught the product's chat to answer questions. The benchmark does not use that path, so it had no effect here.
+- The version with the correction also taught the product's chat to answer questions. The benchmark does not use that path, so it had no effect here.
 
 ### Why two runs of the AI engines
 **The table shows their second results.** In the first, `regenerate` did 3 and `ai_code` 6. The cause was ours: a sentence in the adapter told them that each request was "valid from the day it was given", so they left earlier months alone. The people asking never said that. The sentence was corrected, and every request case of both engines was run again, right or wrong. This correction makes ours look worse, not better.
@@ -110,7 +106,7 @@ Average per step, all runs. Dollars are list prices as Claude Code reports them.
 On Sonnet, `regenerate` cost US$0.0412 for a new month, about five times as much.
 
 ## Where ours loses
-- **Requests it cannot do.** In the second run, all 7 wrong refusals have one cause: we have no operation for it. Missing are weekends against weekdays, a range of days, leaving spending out, setting a refund against its purchase, asking back when something is unclear, and picking one payment by its amount or date (two requests). Every request is explained, with the function it comes from, in `build/2026-12-15-increment-6-benchmark.md`.
+- **Requests it cannot do.** In the second run, all 7 wrong refusals have one cause: we have no operation for it. Missing are weekends against weekdays, a range of days, leaving spending out, setting a refund against its purchase, asking back when something is unclear, and picking one payment by its amount or date (two requests). Every request is explained, with the function it comes from, in [the protocol and its results](worklog/build/2026-12-15-increment-6-benchmark.md).
 - **Three faults in our own code.** All three were corrected after these runs (`921dea1`). The results still show them.
   - A payment without an id is known only by the bank's words. When the bank reworded a mortgage payment, the correction no longer reached it, in both runs (`cashflow/decide/judgment.py`, `decision_key`).
   - A cost spread "from January" but paid in February starts in February. The preview says January (`cashflow/analyse/analysis.py`, `placed`).
@@ -121,7 +117,7 @@ On Sonnet, `regenerate` cost US$0.0412 for a new month, about five times as much
 - **A new month** costs more than with `ai_code`, which pays nothing until something is asked.
 
 ## What to know before using these figures
-- **The same team built ours and all five adapters.** The cases and scoring were written by another agent that had not seen the engines.
+- **The same team built ours and all five adapters.** The cases and scoring were written by a separate Claude Code agent that had not seen the engines.
 - **All engines read the same rows**, counted once by our ledger and with names masked. The AI engines did not get raw files.
 - **The AI engines did not get the purchase date**, only the day a card purchase was posted. Two requests need it (weekends, and a range of days), so neither could do them, and both asked for it. That is our feed. Both count as "asked when the request was clear".
 - **Our name lookup stopped 4 of the 17 requests in the first run.** The AI engines got such words as typed, decided after the request texts were read but before any answer was.
@@ -131,7 +127,7 @@ On Sonnet, `regenerate` cost US$0.0412 for a new month, about five times as much
 - **A category made up by an engine is reported as unknown.**
 - **The retry rule was the same for all**: one more try when a reply is missing or unusable. The AI engines are also told what was wrong.
 - **Three versions of the code.** Every step names its commit: `e9f9665` for the first pass, `440c83b` for the AI engines' second requests, `742c4b8` for ours and `resolve_once`. The code that counts and labels is the same in all three.
-- **The request results of increment 5 may be too low for the AI engines.** They were told the same thing there. Those results now carry a label; they were not run again.
+- **The requests on the [`/explore`](../README.md#see-it) page may be too low for the AI engines.** They were asked of the three provided users before this benchmark, and the engines were told the same thing there. Those results carry a label; they were not run again.
 
 ## What cannot be concluded
 - **That one engine is best.** They lose in different places, and nothing here says how much each place matters to a person.

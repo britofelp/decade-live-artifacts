@@ -17,7 +17,7 @@ The files moved on 2026-12-16. Commands in older notes are as they were run then
 | `prototype/engines.py`, `sandbox.py`, `live.py`, `engine_results.json` | `cashflow/engines/` |
 | `prototype/chat.py`, `questions.py` and the other modules of the conversation | `cashflow/chat/` |
 | `prototype/ui_data.py`, `explore.py`, `texts.py`, the pages | `cashflow/web/` |
-| `prototype/tests/` | `tests/` |
+| `prototype/tests/` | `tests/`, under [other names](test-names.md) |
 | `python3 benchmark/<name>.py` | `python3 -m benchmark.<name>` |
 | `docs/build/`, `research/`, `verification/`, `process/`, `spikes/` | `docs/worklog/` |
 | `runs/u<N>/store.sqlite` | `storage/main/u<N>.sqlite`, committed; normal runs use `storage/work/` |

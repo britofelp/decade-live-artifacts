@@ -2,7 +2,7 @@
 
 For a reviewer. We built five engines for the same job: take a month of bank data, label it, add it up, and carry out what the person asks. This page says when each one makes sense. There is no overall winner.
 
-**Where the numbers come from.** Every figure is from [evaluation.md](evaluation.md), in the section named in brackets. It is our own benchmark: 42 cases whose answers were locked before any engine ran, including 17 requests. We built all five engines; another agent wrote the cases and the scoring.
+**Where the numbers come from.** Every figure is from [evaluation.md](evaluation.md), in the section named in brackets. It is our own benchmark: 42 cases whose answers were locked before any engine ran, including 17 requests. We built all five engines; a separate Claude Code agent, which had not seen them, wrote the cases and the scoring.
 
 **The benchmark is older than the code.** The three bugs it found in ours are fixed, and two features were added after the measurement: a request can cover a range of days, and ours can ask back when a request is unclear. It has not been run again, so nothing here shows whether any of this helps.
 

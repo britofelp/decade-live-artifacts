@@ -1,22 +1,40 @@
-# Benchmark: five cashflow engines, the same 42 cases
+# Benchmark: five cashflow engines on the same cases
 
-The answers were fixed and locked before any engine ran, by an author who had not seen the engines.
-No model judges anything: scoring is plain code that compares counts and cents.
+Two benchmarks live here. Each has known right answers, locked before any engine ran, and plain code scores it: no
+model judges anything.
+
+| | What an engine is given | Cases and answers | Runner | Results |
+|---|---|---|---|---|
+| **Months and requests**, this page | months of bank data, then changes asked for | 42 in [`cases/`](cases/), answers in `keys/` | `benchmark.run` | [`results/`](results/), read in [docs/evaluation.md](../docs/evaluation.md) |
+| **Conversations** | a person's messages, turn by turn | 82 in [`conversations/`](conversations/README.md) | [`benchmark.talk.run`](talk/README.md) | none committed yet |
+
+| Folder | What is in it |
+|---|---|
+| `cases/`, `keys/`, `users/` | the 42 cases; three invented users' bank files, and the right answer for each of their rows |
+| `adapters/` | one file per engine, and made-up engines that test the scoring |
+| `results/` | what the engines did, one line per run and case: `main`; `sonnet`, the AI engines on a larger model; `replaced`, requests run before their wording was corrected; `second`, requests run again after a fix to the name lookup |
+| `conversations/` | the 82 conversations, their answers, scoring and two more invented users |
+| `talk/` | plays those conversations on the five engines |
+| `authoring/` | writes the cases and checks the answers against the raw files |
+| `tests/` | tests of all of this, with no real model |
 
 ## Run it
+From the repo root. Only `--model claude` spends money.
 ```
 export BENCHMARK_DATA=/path/to/openfinance   # holds openfinance-1, -2, -3; default: data/openfinance
-python3 -m benchmark.run --engine perfect --case all --runs 3 --model none
+python3 -m benchmark.run --engine perfect --case all --runs 3 --model none      # a made-up engine that is always right
 python3 -m benchmark.run --engine <name> --case c03-spread-a-yearly-tax --model claude --max-calls 50 --max-cost 2
-uv run --offline pytest benchmark/tests
-python3 -m benchmark.authoring.check_key     # the key against the raw files and the ledger
 python3 -m benchmark.lock                    # has any answer changed?
+python3 -m benchmark.authoring.check_key     # the answers against the raw files and the ledger
 python3 -m benchmark.estimate                # calls and tokens for a full run, guessed before the engines existed
 python3 -m benchmark.forecast                # the same from the engines' real prompts and recorded costs
+python3 -m benchmark.conversations.lock      # the same check for the conversations
+python3 -m benchmark.talk.run estimate       # plays the conversations on made-up engines, then says what a real run costs
+uv run --offline pytest benchmark
 ```
 Results go to `outputs/benchmark/` (git-ignored). The same command continues where it stopped; `--redo`
 works every step out again, which you must do after changing an engine: a question that did not change gets its paid
-reply again, and only new questions are asked. Without the provided exports, cases on U1 to U3 are
+reply again, and only new questions are asked. Without the provided exports, cases on U1 to U3 (the three provided users) are
 reported as "not run" and their tests say so.
 
 ## What is measured
@@ -83,7 +101,7 @@ that fits several payees is sent as all of them. Every step says which ledger an
 
 ### Real runs
 `--model claude` spends. Calls and dollars also count in the project's shared limit (`llm.py`), in the file
-`storage/model_budget.json` or the one named by `BENCHMARK_BUDGET`; only the owner raises it. `--max-calls` and `--max-cost`
+`storage/model_budget.json` or the one named by `BENCHMARK_BUDGET`; raising it is a person's decision. `--max-calls` and `--max-cost`
 hold for one command. A call starts only if its likely cost still fits.
 
 Every reply is written to `steps/<step>/calls/` as it arrives, also when the step then stops or fails, and is never paid
@@ -125,7 +143,7 @@ account row for all three users up to August 2026.
 - What was wrong: the key counted an overdraft charge of R$ 0.78 twice, once from the overdraft contract (1 December) and
   once as the account debit (2 December). The ledger does the same, so the two routes agreed on a shared mistake.
 - Who found it: the key's author reported it for January's rows only and wrongly called it outside the benchmark's
-  months; another agent found the December one; the author then confirmed it from the raw rows.
+  months; a second check found the December one; the author then confirmed it from the raw rows.
 - Evidence: all five charges on that contract (December 2025 to March 2026) have a debit the next day, equal to the cent,
   that the bank names as overdraft interest or IOF.
 - Changed: that total in `a01` and `a05`, the matching in `second_route.py`, and counting rule 7 in `contract.py`, which now
@@ -144,7 +162,7 @@ account row for all three users up to August 2026.
 ## Limits
 - The invented data was written by one person, with few rows and few surprises. It is easier than real life.
 - U1 to U3 stop at December 2025, to keep model costs down.
-- Card rows belong to the month of `billPostDate` (decision D-003). Every engine is told so in writing.
+- Card rows belong to the month of `billPostDate` ([decision D-003](../docs/decisions.md)). Every engine is told so in writing.
 - Accuracy says nothing about the provided users: no one has labelled them.
 - One wording per request. An engine may do better or worse with another.
 - Cost relies on what the adapter reports; a number it leaves out shows as "not reported".

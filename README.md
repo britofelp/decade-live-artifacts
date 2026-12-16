@@ -162,6 +162,6 @@ Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-jud
 |---|---|
 | [`analyses/`](analyses/) | The three generated analyses |
 | [`cashflow/`](cashflow/), [`tests/`](tests/) | The code and its tests |
-| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/) |
+| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/). 82 conversations with locked answers, not scored yet |
 | [`data/openfinance/`](data/openfinance/), [`storage/main/`](storage/main/) | The exports and one finished store per person |
 | [`docs/README.md`](docs/README.md) | Index of the documents, with [every path taken or rejected](docs/worklog/video-log.md) |
