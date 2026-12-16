@@ -404,7 +404,7 @@ def above_average(v: ud.View, label: Label) -> Block:
     return Block(dated(known, v.earlier), line, [brl(top[1]), brl(top[1] - top[2])], show)
 
 
-def charge(e: Facts, descriptor: str) -> str | None:
+def charge(e: jd.Row, descriptor: str) -> str | None:
     """Which bank cost a row is, or None: a tax such as IPTU is not one."""
     words, kind = set(pv.tokens(descriptor)), e["tx_type"] or ""
     if "iof" in words:

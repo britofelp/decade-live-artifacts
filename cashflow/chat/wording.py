@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from decimal import Decimal
 from typing import Any
 
@@ -123,7 +123,7 @@ if out between with saber possivel consigo dizer ultimos primeiros dias
 FILLER = set(WORDS.split())
 
 
-def plain(text: str, names: list[str]) -> str:
+def plain(text: str, names: Sequence[str]) -> str:
     """The text as the report's check reads numbers: names out, amounts with a point, YYYY-MM."""
 
     lang = texts.now()
@@ -301,7 +301,7 @@ def amounts(facts: Any, key: str = "") -> tuple[set[Decimal], set[Decimal]]:
     return mean, total
 
 
-def wrong_unit(text: str, known: dict[str, Any], names: list[str]) -> str | None:
+def wrong_unit(text: str, known: dict[str, Any], names: Sequence[str]) -> str | None:
     """A monthly average called a total, or a total called an average: the figure, or None."""
     mean, total = amounts(known)
     for sentence in re.split(r"(?<=[^\d])[.!?](?:\s|$)|(?<=\d)[.!?](?:\s|$)", plain(text, names)):
@@ -351,7 +351,7 @@ def of_everything(facts: Any, inside: bool = False) -> set[Decimal]:
     return out
 
 
-def called_usual(text: str, known: dict[str, Any], names: list[str]) -> str | None:
+def called_usual(text: str, known: dict[str, Any], names: Sequence[str]) -> str | None:
     """An average of all spending called recurring, fixed or typical: the figure, or None."""
     means = of_everything(known)
     for sentence in re.split(r"(?<=[^\d])[.!?](?:\s|$)|(?<=\d)[.!?](?:\s|$)", plain(text, names)):
@@ -415,7 +415,7 @@ def periods(facts: Any, own: Span | None = None, whole: Span | None = None) -> d
     return out
 
 
-def wrong_period(text: str, known: dict[str, Any], names: list[str]) -> str | None:
+def wrong_period(text: str, known: dict[str, Any], names: Sequence[str]) -> str | None:
     """A figure said of months it is not the figure of, or None.
 
     The months of a figure are those named last before it in the sentence, or first after it and
@@ -461,7 +461,7 @@ def wrong_period(text: str, known: dict[str, Any], names: list[str]) -> str | No
 LANGUAGES = {"pt": "Brazilian Portuguese", "en": "English"}
 
 
-def foreign(text: str, names: list[str]) -> bool:
+def foreign(text: str, names: Sequence[str]) -> bool:
     """Whether a sentence is in the other language. Names of payees are left out of the count."""
     for n in sorted(set(names), key=len, reverse=True):
         text = text.replace(n, " ")
@@ -489,7 +489,7 @@ OTHER_WAY = {
 def rejected(
     text: str,
     known: dict[str, Any],
-    names: list[str],
+    names: Sequence[str],
     full: Any = (),
     most: int = 4,
     lead: Any = (),
@@ -556,11 +556,11 @@ def strange(text: str, known: dict[str, Any]) -> str:
     return ", ".join(dict.fromkeys(x for x in found if not report.numbers_ok(x, known)))[:80]
 
 
-def said_ok(text: str, known: dict[str, Any], names: list[str]) -> bool:
+def said_ok(text: str, known: dict[str, Any], names: Sequence[str]) -> bool:
     return rejected(text, known, names) is None
 
 
-def carries(text: str, main: list[str], names: list[str]) -> bool:
+def carries(text: str, main: list[str], names: Sequence[str]) -> bool:
     """Whether the text has at least one of the main figures of a part of the answer."""
     got = {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", plain(text, names))}
     return not main or any(abs(Decimal(x)) in got for x in main)

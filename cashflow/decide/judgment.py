@@ -69,6 +69,7 @@ class Row(_Ledger, total=False):
     large: bool  # and its payee's money is large: see unsure
     likely: str  # the label behind a "not confirmed" one
     beyond: stretched.Far  # far from what the rule that covers it has settled: see stretched
+    party: str  # the payee as the page groups it, set by its View
     same_as: Asked  # open until the person says if this is a payment corrected before (reworded)
 
 

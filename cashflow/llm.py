@@ -15,7 +15,7 @@ import os
 import subprocess
 import tempfile
 from collections.abc import Iterator
-from typing import Any, TypedDict, cast
+from typing import Any, Protocol, TypedDict, cast
 
 from cashflow.telemetry import CallRecord, now_ms
 
@@ -80,6 +80,12 @@ class Budget(TypedDict):
 
 class BudgetExceeded(Exception):
     """Raised before a call that could cross the cap. Stops the run; nothing is decided."""
+
+
+class Caller(Protocol):
+    """Whatever answers a call the way a Client does."""
+
+    def call(self, model: str, system: str, prompt: str) -> Reply: ...
 
 
 class Client:

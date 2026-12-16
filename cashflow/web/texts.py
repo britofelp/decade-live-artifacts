@@ -14,6 +14,7 @@ import os
 import re
 from collections.abc import Iterator, Sequence
 from contextvars import ContextVar
+from decimal import Decimal
 from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +37,7 @@ def t(lang: str, key: str, **values: Any) -> str:
     return re.sub(r"\{(\w+)\}", lambda m: str(values[m.group(1)]), TEXTS[lang][key])
 
 
-def number(lang: str, v: float, digits: int = 0) -> str:
+def number(lang: str, v: float | Decimal, digits: int = 0) -> str:
     """Half up, with the minus sign and the separators of the language."""
     units = int(round(abs(float(v)) * 10**digits, 6) + 0.5)
     s = "{:,.{}f}".format(units / 10**digits, digits)
@@ -72,7 +73,7 @@ def axis(lang: str, cents: int) -> str:
     return ("−" if cents < 0 else "") + coin(lang, "R$") + number(lang, v, digits) + unit
 
 
-def pct(lang: str, share: float) -> str:
+def pct(lang: str, share: float | Decimal) -> str:
     return number(lang, 100 * share, 1) + "%"
 
 

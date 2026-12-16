@@ -37,7 +37,13 @@ from collections.abc import Callable, Mapping, Sequence, Set
 from typing import Any
 
 from cashflow import llm
-from cashflow.analyse.analysis import Analysis, View, analyse, spread_starts, view_period
+from cashflow.analyse.analysis import (
+    Analysis,
+    View,
+    analyse,
+    spread_starts,
+    view_period,
+)
 from cashflow.chat import asking, chat, dates, intent, reuse
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
@@ -910,7 +916,7 @@ def propose(
     conn: sqlite3.Connection,
     cut: str,
     text: str,
-    client: llm.Client | None,
+    client: llm.Caller | None,
     choices: Sequence[str] = (),
     about: Json | None = None,
     labels: Sequence[str] = (),
@@ -980,7 +986,7 @@ def _propose(
     last: str,
     cut: str,
     text: str,
-    client: llm.Client | None,
+    client: llm.Caller | None,
     choices: Sequence[str],
     about: Json | None,
     labels: Sequence[str],

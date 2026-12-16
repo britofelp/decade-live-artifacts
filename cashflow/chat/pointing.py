@@ -152,7 +152,7 @@ def label_in(v: ud.View, words: str) -> str | None:
     """The one category that these words name, or None."""
     ws = [w for w in re.findall(r"[a-z]+", intent.fold(words)) if w not in FILLER and w not in INTO]
     labels = set(jd.CATEGORIES) | {e["label"] for e in v.rows}
-    known = {x: questions.called(v, x) for x in labels - set(jd.OPEN)}  # type: ignore[no-untyped-call]
+    known = {x: questions.called(v, x) for x in labels - set(jd.OPEN)}
     got = intent.categories(words, [ws], known) if ws else []
     return got[0] if len(got) == 1 else None
 

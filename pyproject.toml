@@ -26,11 +26,6 @@ extend-exclude = [
     "*.md",  # prose, and the generated analyses
     # Scripts behind the numbers in docs/: kept as they were run.
     "docs",
-    # Not yet formatted or linted. Remove each file as it is cleaned up; new files are checked from the start.
-    "cashflow/engines/engines.py",
-    "cashflow/chat/questions.py",
-    "cashflow/web/server.py",
-    "cashflow/web/ui_data.py",
     "tests",
 ]
 
@@ -57,25 +52,10 @@ ignore = ["UP031"]  # this code formats with %; S608 still flags SQL built that 
 python_version = "3.9"
 strict = true
 files = ["cashflow"]
-untyped_calls_exclude = ["cashflow.web.ui_data"]  # goes away once it is typed
 
 [[tool.mypy.overrides]]
 module = ["benchmark", "benchmark.*"]  # checked on its own; live.py only calls it
 follow_imports = "skip"
-
-# Not yet typed: only what can be checked without annotations. Remove each module as it is typed.
-[[tool.mypy.overrides]]
-module = [
-    "cashflow.engines.engines",
-    "cashflow.chat.questions",
-    "cashflow.web.server",
-    "cashflow.web.ui_data",
-]
-allow_untyped_calls = true
-allow_untyped_defs = true
-allow_incomplete_defs = true
-check_untyped_defs = false
-allow_any_generics = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"

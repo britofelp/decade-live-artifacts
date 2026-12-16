@@ -50,7 +50,7 @@ def view_of(v: ud.View, args: dict[str, Any]) -> tuple[dict[str, Any] | None, st
     want = set(args["facts"])
     spending = in_general()
     if not want <= corrections.WHOLE:
-        p = questions.view_for(v, dict(args, also=None))  # type: ignore[no-untyped-call]
+        p = questions.view_for(v, dict(args, also=None))
         return (dict(p) if p else None), "both" if args.get("also") else None
     if "one_offs" in want:
         out = {"direction": "out", "one_off": True, "group_by": "payee"}
@@ -130,7 +130,7 @@ def reply(
     if p["group_by"] == "month" and "first_day" not in p:
         p["display"] = "trend"
         p.setdefault("ahead", 6)
-    same = questions.kept(v, p)  # type: ignore[no-untyped-call]
+    same = questions.kept(v, p)
     if same:
         return {"status": "no_answer", "reason": say("follow.same", title=ud.scrub(same))}
     before = store.execute(
