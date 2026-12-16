@@ -94,7 +94,7 @@ disable_error_code = ["misc"]  # MODULES is rebuilt from strings into lists unde
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-testpaths = ["tests", "benchmark/tests"]
+testpaths = ["tests", "benchmark/tests", "benchmark/conversations/tests"]
 pythonpath = ["."]
 addopts = ["--strict-markers", "--strict-config"]
 

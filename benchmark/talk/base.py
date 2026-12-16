@@ -26,6 +26,7 @@ from benchmark.conversations.contract import Turn
 from benchmark.paid import PaidCalls, total
 
 Json = dict[str, Any]
+NOTHING: Json = {"all": [], "new": []}
 OWN = ("chat_messages", "correction_proposals", *reuse.TABLES)
 
 
@@ -51,8 +52,7 @@ class Person:
             self.new_session()
         if turn.do == "month":
             self.today = turn.today
-            self.move(turn)
-            return made("done")
+            return made("done", on_arrival=self.move(turn) or NOTHING)
         if turn.do == "confirm":
             return self.confirm()
         return self.say(turn.text)
@@ -60,7 +60,9 @@ class Person:
     def new_session(self) -> None:
         raise NotImplementedError
 
-    def move(self, turn: Turn) -> None:
+    def move(self, turn: Turn) -> Json | None:
+        """The month arrives -> what the engine says then, unasked: {"all": [...], "new": [...]}.
+        It is kept to be read. The contract has no text for a month, so it is never scored."""
         raise NotImplementedError
 
     def confirm(self) -> Json:
@@ -106,6 +108,7 @@ class Engine:
         """This person's prepared store with only what existed on that day."""
         folder = os.path.join(self.stores, user)
         path = os.path.join(folder, "until-%s.sqlite" % today)
+        part_path = "%s.%d.tmp" % (path, os.getpid())  # two processes may need the same person
         if not os.path.exists(path):
             with contextlib.closing(sqlite3.connect(os.path.join(folder, "store.sqlite"))) as whole:
                 shown = report.without(
@@ -121,12 +124,12 @@ class Engine:
             part.commit()
             with (
                 contextlib.closing(part),
-                contextlib.closing(sqlite3.connect(path + ".tmp")) as out,
+                contextlib.closing(sqlite3.connect(part_path)) as out,
             ):
                 part.backup(out)
                 decisions.init(out)  # the log is append-only again
                 out.commit()
-            os.replace(path + ".tmp", path)
+            os.replace(part_path, path)
         return path
 
     def close(self, workdir: str) -> None:

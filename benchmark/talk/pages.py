@@ -17,7 +17,7 @@ import os
 from typing import Any
 
 from benchmark.conversations import scoring
-from benchmark.conversations.cases import KINDS, PROPERTIES
+from benchmark.conversations.cases import HERE, KINDS, PROPERTIES
 from benchmark.conversations.contract import NO_REPLY, NOT_SUPPORTED
 
 Json = dict[str, Any]
@@ -51,6 +51,15 @@ def expects_figure(turn: Any, reply: Json) -> bool:
     """Whether a figure was due. It was not if the engine rightly said it cannot know."""
     other = reply["outcome"] in turn.outcomes and reply["outcome"] not in scoring.GIVES
     return bool(turn.figures) and not other
+
+
+def added() -> set[str]:
+    """The cases added after the first lock: the author keeps their answers in files of their own."""
+    out: set[str] = set()
+    for path in glob.glob(os.path.join(HERE, "answers-*.json")):
+        with open(path, encoding="utf-8") as f:
+            out |= set(json.load(f))
+    return out
 
 
 class Campaign:
@@ -145,7 +154,24 @@ def table(head: list[str], rows: list[list[str]]) -> list[str]:
     return [lines[0], "|" + " --- |" * len(head), *lines[1:]]
 
 
-def summary(c: Campaign) -> str:
+def counts(c: Campaign, prop: str) -> list[list[str]]:
+    rows = [
+        ["Leads with the right figure, " + k, *(c.leads(e, prop, k) for e in ENGINES)]
+        for k in KINDS
+    ]
+    rows += [["Whole reply right, " + k, *(c.right(e, prop, k) for e in ENGINES)] for k in KINDS]
+    for name, measure in (
+        ("Wordings agree", "wordings_agree"),
+        ("Wordings all right", "wordings_right"),
+        ("Same answer when asked again inside a case, reuse allowed", "repeats"),
+        ("Same answer in every run, each started cold", "runs_agree"),
+    ):
+        rows.append([name, *(c.tally(e, prop, measure) for e in ENGINES)])
+    rows.append(["Cost, first → later ask", *(c.cost(e, prop) for e in ENGINES)])
+    return rows
+
+
+def summary(c: Campaign, first_lock: Campaign | None = None) -> str:
     out = [
         "# Conversation benchmark: summary",
         "",
@@ -173,24 +199,24 @@ def summary(c: Campaign) -> str:
         "passed the author's check against the raw files, since its purchases come up under several "
         "ids. So nothing here says how an engine does on U3.",
     ]
+    later = {i for i in c.cases if i in added()}
+    if later:
+        names = ", ".join(sorted(later))
+        out += [
+            "",
+            "**%d cases were added after the first lock** (%s), before any run with a "
+            % (len(later), names)
+            + "model. An outside review of what the benchmark covers found them missing, above all a "
+            "rule that was right when it was taught and no longer fits a later payment. Our own "
+            "engine was known to fail f18 when it was written. The reasons are in "
+            "`benchmark/conversations/LOCK-HISTORY.md`. Each table is given with and without them.",
+        ]
     for prop in PROPERTIES:
-        rows = [
-            ["Leads with the right figure, " + k, *(c.leads(e, prop, k) for e in ENGINES)]
-            for k in KINDS
-        ]
-        rows += [
-            ["Whole reply right, " + k, *(c.right(e, prop, k) for e in ENGINES)] for k in KINDS
-        ]
-        for name, measure in (
-            ("Wordings agree", "wordings_agree"),
-            ("Wordings all right", "wordings_right"),
-            ("Same answer when asked again inside a case, reuse allowed", "repeats"),
-            ("Same answer in every run, each started cold", "runs_agree"),
-        ):
-            rows.append([name, *(c.tally(e, prop, measure) for e in ENGINES)])
-        rows.append(["Cost, first → later ask", *(c.cost(e, prop) for e in ENGINES)])
         title = prop.replace("_", " ").capitalize()
-        out += ["", "## [%s](%s.md)" % (title, prop), "", *table(["", *ENGINES], rows)]
+        out += ["", "## [%s](%s.md)" % (title, prop), "", *table(["", *ENGINES], counts(c, prop))]
+        if any(c.cases[i].property == prop for i in later):
+            first = first_lock or c
+            out += ["", "Without the added cases:", "", *table(["", *ENGINES], counts(first, prop))]
     return "\n".join(out) + "\n"
 
 
@@ -235,18 +261,42 @@ def all_right(c: Campaign, engine: str, run: int, case: str, numbers: list[int])
     return "%d of %d" % (sum(d.get("correct") is True for d in found), len(numbers))
 
 
+def arrivals(c: Campaign, run: int, case: Any) -> list[str]:
+    """What each engine said by itself when a month arrived. To be read: no case scores it."""
+    out = []
+    for n, t in enumerate(case.turns):
+        for e in ENGINES:
+            played = c.played[e].get((case.id, run)) or []
+            said = (
+                played[n].get("on_arrival", {}).get("new") if played and t.do == "month" else None
+            )
+            if said:
+                out += [
+                    "",
+                    "When %s arrived, %s said by itself, new that month (not scored):"
+                    % (t.today, e),
+                    "",
+                ]
+                out += ["- " + " ".join(x.split()) for x in said]
+    if out or not any(t.do == "month" for t in case.turns):
+        return out
+    return ["", "No engine said anything new by itself when a month arrived."]
+
+
 def of_property(c: Campaign, prop: str) -> str:
     out = ["# %s" % prop.replace("_", " ").capitalize()]
     relations = sorted({p["relation"] for e in ENGINES for p in c.scores[e][prop]["cost"]})
     if relations:
         rows = [[r, *(c.cost(e, prop, r) for e in ENGINES)] for r in relations]
         out += ["", "## Cost, first → later ask", "", *table(["The later ask is", *ENGINES], rows)]
+    later = added()
     for case in c.cases.values():
         if case.property != prop:
             continue
+        mark = " (added after the first lock)" if case.id in later else ""
         out += [
             "",
-            "## %s: %s" % (case.id, case.title),
+            "## %s: %s%s" % (case.id, case.title, mark),
             "",
             "%s. %s" % (case.kind.capitalize(), case.why),
         ]
@@ -269,12 +319,14 @@ def of_property(c: Campaign, prop: str) -> str:
                         ]
                     )
             out += ["", "Run %d" % run, "", *table(["", "The person", *ENGINES], rows)]
+            out += arrivals(c, run, case)
     return "\n".join(out) + "\n"
 
 
 def write_all(folder: str, cases: list[Any]) -> list[str]:
     c = Campaign(folder, cases)
-    texts = {"summary": summary(c), **{p: of_property(c, p) for p in PROPERTIES}}
+    first = Campaign(folder, [x for x in cases if x.id not in added()])
+    texts = {"summary": summary(c, first), **{p: of_property(c, p) for p in PROPERTIES}}
     paths = []
     os.makedirs(os.path.join(folder, "pages"), exist_ok=True)
     for name, text in texts.items():

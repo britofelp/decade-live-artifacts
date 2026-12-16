@@ -1,9 +1,12 @@
 """Runs the conversations on the five engines.
 
     python3 -m benchmark.talk.run prepare  --stores DIR                 # copy or build the stores
-    python3 -m benchmark.talk.run estimate --stores DIR --runs 3        # dry run on fakes, then US$
+    python3 -m benchmark.talk.run estimate --stores DIR                 # dry run on fakes, then US$
+    python3 -m benchmark.talk.run pilot --stores DIR --name NAME --max-calls N --max-cost US$
     python3 -m benchmark.talk.run run --stores DIR --name NAME --runs 1 --max-calls N --max-cost US$
     python3 -m benchmark.talk.run pages --name NAME                     # the readable pages
+
+`pilot` plays four cases of a campaign first. The same campaign's `run` finds them done.
 
 A campaign is one name: its code version, its limits and its cases are fixed when it starts. The
 same command goes on where it stopped: finished cases are kept, and the calls of an unfinished one
@@ -42,6 +45,13 @@ ENGINES: dict[str, Any] = {
     for e in (ours.ENGINE, ai.Regenerate, ai.AiCode, pipeline.ResolveOnce, pipeline.RulesOnly)
 }
 OUT = os.path.join(paths.HERE.outputs, "benchmark-conversations")
+# one case per property, with every kind, both invented people and a given one
+PILOT = (
+    "d12-wordings-one-payee",  # edge: four wordings
+    "c14-stale-after-correction",  # sad: a question, a correction, the question again
+    "f19-rent-then-a-yearly-rise",  # happy: a correction and two months
+    "v04-real-history-bookshop",  # happy: real history
+)
 RESERVE = 0.05  # US$ kept for each person's call under way when the limit is near
 
 
@@ -62,8 +72,8 @@ def blind() -> list[Blind]:
     ]
 
 
-def fingerprint(some: list[Blind]) -> str:
-    return hashlib.sha256(json.dumps(some, sort_keys=True).encode()).hexdigest()
+def fingerprint() -> str:
+    return hashlib.sha256(json.dumps(blind(), sort_keys=True).encode()).hexdigest()
 
 
 def write(path: str, value: Any) -> None:
@@ -128,19 +138,16 @@ def of_one_person(job: Json) -> Json:
 
 def campaign(a: argparse.Namespace, some: list[Blind], folder: str, code: str) -> list[Json]:
     """Start or go on with a campaign -> what each person's process did."""
-    fixed = {
-        "code": code,
-        "cases": fingerprint(some),
-        "model": a.model,
-        "max_calls": a.max_calls,
-        "max_cost": a.max_cost,
-    }
+    fixed = {"code": code, "cases": fingerprint(), "model": a.model}
+    if a.do != "pilot":  # a pilot has its own, lower limit; its calls count in the campaign's
+        fixed.update(max_calls=a.max_calls, max_cost=a.max_cost)
     path = os.path.join(folder, "campaign.json")
     if os.path.exists(path):
         was = read(path)
-        changed = [k for k, v in fixed.items() if was[k] != v]
+        changed = [k for k, v in fixed.items() if was.get(k, v) != v]
         if changed:
             raise SystemExit("this campaign was started with another %s" % ", ".join(changed))
+        fixed = {**was, **fixed}
     write(path, fixed)
     again = {c.id for c in cases.load_all() if c.property == a.more}
     people: dict[str, list[str]] = {}
@@ -171,8 +178,8 @@ def number(user: str) -> int:
     return int(user[1:]) if user[1:].isdigit() else 1
 
 
-def prepare(a: argparse.Namespace, some: list[Blind]) -> dict[str, int]:
-    """One store per person, with every month read and every payee decided -> calls needed for the
+def prepare(a: argparse.Namespace, some: list[Blind]) -> dict[str, tuple[int, float]]:
+    """One store per person, with every month read and every payee decided -> calls and US$ of the
     stores that had to be built. The three given people are copied from the project's own runs."""
     need = {}
     for user in sorted({t["user"] for c in some for t in c.turns}):
@@ -195,46 +202,63 @@ def prepare(a: argparse.Namespace, some: list[Blind]) -> dict[str, int]:
         if failed:
             raise SystemExit("the store of %s stopped: %s" % (user, told.getvalue()[-500:]))
         lay(paths.under(root).main(1), target)
-        need[user] = sum(asked.stats["calls"].values())
+        need[user] = sum(asked.stats["calls"].values()), round(asked.stats["cost_usd"], 4)
     return need
 
 
-def dry(a: argparse.Namespace, some: list[Blind]) -> tuple[int, float]:
-    """Play every case once on fakes and print what the real one would need -> (calls, US$)."""
-    once = {"runs": 1, "more_runs": 0}  # a run starts cold, so each one needs the same calls
-    fake = argparse.Namespace(
-        **{**vars(a), **once, "model": "fake", "max_calls": 10**6, "max_cost": 10.0**6}
-    )
-    prop = {c.id: c.property for c in cases.load_all()}
-    need: dict[tuple[str, str], list[float]] = {}
+Need = dict[tuple[str, str], tuple[int, float]]  # (engine, case) -> calls and US$ of one run
+
+
+def dry(a: argparse.Namespace, some: list[Blind]) -> Need:
+    """Play every case once on fakes -> what the real one would need. A run starts cold, so each run
+    needs the same."""
+    once = {"do": "dry", "runs": 1, "more_runs": 0, "model": "fake"}
+    fake = argparse.Namespace(**{**vars(a), **once, "max_calls": 10**6, "max_cost": 10.0**6})
+    need = {}
     with tempfile.TemporaryDirectory(prefix="conversation-dry-") as folder:
         for did in campaign(fake, some, folder, "dry"):
             if did["stopped"]:
                 raise SystemExit(did["stopped"])
         for name in a.engines:
             for _, case, replies in pages.results(folder, name):
-                cell = need.setdefault((name, prop[case]), [0, 0.0])
-                times = a.runs + a.more_runs * (prop[case] == a.more)
-                cell[0] += times * sum(r["usage"]["calls"] for r in replies)
-                cell[1] += times * sum(r["usage"]["cost_usd"] for r in replies)
-    extra = " and %d more of %s" % (a.more_runs, a.more) if a.more_runs else ""
-    print("Estimate for %d run(s) of %d cases%s, without retries:" % (a.runs, len(some), extra))
+                use = [r["usage"] for r in replies]
+                need[name, case] = sum(u["calls"] for u in use), sum(u["cost_usd"] for u in use)
+    return need
+
+
+def show(title: str, need: Need, times: dict[str, int]) -> tuple[int, float]:
+    """Print an estimate; times: how often each case is run -> (calls, US$)."""
+    prop = {c.id: c.property for c in cases.load_all()}
+    print("%s, without retries:" % title)
     print("%-13s" % "" + "".join("%20s" % p for p in (*cases.PROPERTIES, "all", "hours")))
     total = [0, 0.0]
-    for name in a.engines:
-        mine = [need.get((name, p), [0, 0.0]) for p in cases.PROPERTIES]
-        whole = [sum(c[0] for c in mine), sum(c[1] for c in mine)]
+    for name in dict.fromkeys(e for e, _ in need):
+        cells = []
+        for wanted in (*((p,) for p in cases.PROPERTIES), cases.PROPERTIES):
+            some = [
+                (x, times.get(c, 0))
+                for (e, c), x in need.items()
+                if e == name and prop[c] in wanted
+            ]
+            cells.append((sum(x[0] * n for x, n in some), sum(x[1] * n for x, n in some)))
+        whole = cells[-1]
         total = [total[0] + whole[0], total[1] + whole[1]]
-        hours = whole[0] * costs.EACH[name] / 3600
-        cells = "".join("%20s" % ("%d, US$%.2f" % (c[0], c[1])) for c in (*mine, whole))
-        print("%-13s%s%20.1f" % (name, cells, hours))
-    print("Together: %d calls, US$%.2f" % (total[0], total[1]))
+        said = "".join("%20s" % ("%d, US$%.2f" % c) for c in cells)
+        print("%-13s%s%20.1f" % (name, said, whole[0] * costs.EACH[name] / 3600))
+    print("Together: %d calls, US$%.2f\n" % (total[0], total[1]))
     return int(total[0]), total[1]
+
+
+def often(
+    some: list[Blind], runs: int, more: str | None = None, more_runs: int = 0
+) -> dict[str, int]:
+    prop = {c.id: c.property for c in cases.load_all()}
+    return {c.id: runs + more_runs * (prop[c.id] == more) for c in some}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="The conversation benchmark")
-    ap.add_argument("do", choices=("prepare", "estimate", "run", "pages"))
+    ap.add_argument("do", choices=("prepare", "estimate", "pilot", "run", "pages"))
     ap.add_argument("--stores", default=os.path.join(OUT, "stores"))
     ap.add_argument(
         "--main", default=paths.HERE.storage, help="where the given people's stores are"
@@ -257,11 +281,17 @@ def main(argv: list[str] | None = None) -> int:
     if a.do == "prepare":
         if a.model == "fake":
             print("On fakes: stores for a dry run only, never for a campaign.")
-        print("Calls made: %s" % (prepare(a, some) or 0))
+        print("Calls and US$ of the stores built: %s" % (prepare(a, some) or 0))
         return 0
     if a.do == "estimate":
-        dry(a, some)
+        need = dry(a, some)
+        show("Pilot, %d cases" % len(PILOT), need, {c: 1 for c in PILOT})
+        show("One run, %d cases" % len(some), need, often(some, 1))
+        show("One run and two more of determinism", need, often(some, 1, "determinism", 2))
+        show("Three runs", need, often(some, 3))
         return 0
+    if a.do == "pilot":
+        some, a.runs, a.more, a.more_runs = [c for c in some if c.id in PILOT], 1, None, 0
     folder = os.path.join(a.out, a.name)
     if a.do == "pages":
         print("\n".join(pages.write_all(folder, cases.load_all())))
@@ -269,13 +299,15 @@ def main(argv: list[str] | None = None) -> int:
     if a.max_calls <= 0 or a.max_cost <= 0:
         ap.error("a run needs --max-calls and --max-cost")
     if a.model == "claude" and any(
-        not os.path.exists(os.path.join(a.stores, c.user, "store.sqlite")) for c in some
+        not os.path.exists(os.path.join(a.stores, t["user"], "store.sqlite"))
+        for c in some
+        for t in c.turns
     ):
         ap.error("prepare the stores first")
     code = "fake"
     if a.model == "claude":
         code = frozen_code()
-        calls, dollars = dry(a, some)
+        calls, dollars = show("Estimate", dry(a, some), often(some, a.runs, a.more, a.more_runs))
         if calls > a.max_calls or dollars > a.max_cost:
             print("STOPPED before any call: the estimate is above the limit of this campaign.")
             return 3
