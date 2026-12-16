@@ -7,8 +7,9 @@
 
 A campaign is one name: its code version, its limits and its cases are fixed when it starts. The
 same command goes on where it stopped: finished cases are kept, and the calls of an unfinished one
-are replayed. `run` asks the model only with --model claude. Everything goes under
-runs/benchmark-conversations/, which git ignores.
+are replayed. A run starts cold: nothing an engine keeps goes from one run, case or person to another.
+`run` asks the model only with --model claude. Everything goes under
+outputs/benchmark-conversations/, which git ignores.
 """
 
 from __future__ import annotations
@@ -40,7 +41,7 @@ ENGINES: dict[str, Any] = {
     e.name: e
     for e in (ours.ENGINE, ai.Regenerate, ai.AiCode, pipeline.ResolveOnce, pipeline.RulesOnly)
 }
-OUT = os.path.join(paths.RUNS.outputs, "benchmark-conversations")
+OUT = os.path.join(paths.HERE.outputs, "benchmark-conversations")
 RESERVE = 0.05  # US$ kept for each person's call under way when the limit is near
 
 
@@ -100,7 +101,7 @@ def play(engine: Any, case: Blind, folder: str, run: int) -> list[Json]:
 def of_one_person(job: Json) -> Json:
     """All cases of one person, in rounds: one case on every engine, in a drawn order, then the
     next. It runs in a process of its own, since what may never be sent is kept per process."""
-    some = [c for c in blind() if c.id in job["cases"]]
+    known = {c.id: c for c in blind()}
     transport = FakeTalk() if job["model"] == "fake" else client("claude")
     capped = Capped(job["budget"], job["max_calls"], job["max_cost"], transport)
     engines = {
@@ -108,8 +109,8 @@ def of_one_person(job: Json) -> Json:
         for name in job["engines"]
     }
     done = 0
-    for run in range(1, job["runs"] + 1):
-        for case in some:
+    for run, mine in enumerate(job["runs"], 1):  # a later run only after the whole one before it
+        for case in (known[i] for i in mine):
             order = sorted(engines)
             random.Random("%s/%d" % (case.id, run)).shuffle(order)  # noqa: S311 - a fair order
             for name in order:
@@ -141,15 +142,15 @@ def campaign(a: argparse.Namespace, some: list[Blind], folder: str, code: str) -
         if changed:
             raise SystemExit("this campaign was started with another %s" % ", ".join(changed))
     write(path, fixed)
+    again = {c.id for c in cases.load_all() if c.property == a.more}
     people: dict[str, list[str]] = {}
     for c in some:
         people.setdefault(c.user, []).append(c.id)
     jobs = [
         {
-            "cases": mine,
             "stores": os.path.abspath(a.stores),
             "engines": a.engines,
-            "runs": a.runs,
+            "runs": [mine] * a.runs + [[i for i in mine if i in again]] * a.more_runs,
             "model": a.model,
             "folder": folder,
             "budget": os.path.join(folder, "budget.json"),
@@ -179,16 +180,18 @@ def prepare(a: argparse.Namespace, some: list[Blind]) -> dict[str, int]:
         if os.path.exists(target):
             continue
         if user[1:].isdigit():
-            lay(paths.under(a.main).main(number(user)), target)
+            lay(paths.Folders(a.main, "").main(number(user)), target)
             continue
         # kept, so a build that stopped goes on from the payees already decided
         root = os.path.join(a.stores, user, "build-" + a.model)
-        os.makedirs(os.path.join(root, "u1"), exist_ok=True)
+        os.makedirs(os.path.join(root, "storage", "main"), exist_ok=True)
         asked = client("claude") if a.model == "claude" else FakeTalk()
         limited = rebuild.Limited(asked, a.max_calls)
         told = io.StringIO()
         with contextlib.redirect_stdout(told):
-            failed = rebuild.rebuild(root, 1, ["--export-dir", cases.export_dir(user)], limited)
+            failed = rebuild.rebuild(
+                paths.under(root), 1, ["--export-dir", cases.export_dir(user)], limited
+            )
         if failed:
             raise SystemExit("the store of %s stopped: %s" % (user, told.getvalue()[-500:]))
         lay(paths.under(root).main(1), target)
@@ -198,8 +201,9 @@ def prepare(a: argparse.Namespace, some: list[Blind]) -> dict[str, int]:
 
 def dry(a: argparse.Namespace, some: list[Blind]) -> tuple[int, float]:
     """Play every case once on fakes and print what the real one would need -> (calls, US$)."""
+    once = {"runs": 1, "more_runs": 0}  # a run starts cold, so each one needs the same calls
     fake = argparse.Namespace(
-        **{**vars(a), "model": "fake", "max_calls": 10**6, "max_cost": 10.0**6, "runs": 1}
+        **{**vars(a), **once, "model": "fake", "max_calls": 10**6, "max_cost": 10.0**6}
     )
     prop = {c.id: c.property for c in cases.load_all()}
     need: dict[tuple[str, str], list[float]] = {}
@@ -210,9 +214,11 @@ def dry(a: argparse.Namespace, some: list[Blind]) -> tuple[int, float]:
         for name in a.engines:
             for _, case, replies in pages.results(folder, name):
                 cell = need.setdefault((name, prop[case]), [0, 0.0])
-                cell[0] += a.runs * sum(r["usage"]["calls"] for r in replies)
-                cell[1] += a.runs * sum(r["usage"]["cost_usd"] for r in replies)
-    print("Estimate for %d run(s) of %d cases, without retries:" % (a.runs, len(some)))
+                times = a.runs + a.more_runs * (prop[case] == a.more)
+                cell[0] += times * sum(r["usage"]["calls"] for r in replies)
+                cell[1] += times * sum(r["usage"]["cost_usd"] for r in replies)
+    extra = " and %d more of %s" % (a.more_runs, a.more) if a.more_runs else ""
+    print("Estimate for %d run(s) of %d cases%s, without retries:" % (a.runs, len(some), extra))
     print("%-13s" % "" + "".join("%20s" % p for p in (*cases.PROPERTIES, "all", "hours")))
     total = [0, 0.0]
     for name in a.engines:
@@ -231,18 +237,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("do", choices=("prepare", "estimate", "run", "pages"))
     ap.add_argument("--stores", default=os.path.join(OUT, "stores"))
     ap.add_argument(
-        "--main", default=paths.RUNS.storage, help="where the given people's stores are"
+        "--main", default=paths.HERE.storage, help="where the given people's stores are"
     )
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--name", default="dry")
     ap.add_argument("--engines", nargs="+", choices=list(ENGINES), default=list(ENGINES))
     ap.add_argument("--cases", nargs="+", help="only these, by id")
     ap.add_argument("--runs", type=int, default=1)
+    ap.add_argument("--more", choices=cases.PROPERTIES, help="a property to run more often")
+    ap.add_argument("--more-runs", type=int, default=0, help="how many runs more, after --runs")
     ap.add_argument("--workers", type=int, default=4, help="people side by side")
     ap.add_argument("--model", choices=("fake", "claude"), default="fake")
     ap.add_argument("--max-calls", type=int, default=0)
     ap.add_argument("--max-cost", type=float, default=0.0)
     a = ap.parse_args(argv)
+    if bool(a.more) != bool(a.more_runs):
+        ap.error("--more and --more-runs go together")
     some = [c for c in blind() if not a.cases or c.id in a.cases]
     if a.do == "prepare":
         if a.model == "fake":

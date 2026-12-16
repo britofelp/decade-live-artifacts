@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
+import sqlite3
 from pathlib import Path
 from typing import Any
 
 import pytest
 from benchmark import data
 from benchmark.conversations import cases, fakes
-from benchmark.conversations.contract import NO_REPLY, NOT_SUPPORTED, problems
+from benchmark.conversations.contract import NO_REPLY, NOT_SUPPORTED, Turn, problems
 from benchmark.paid import LimitReached
 from benchmark.talk import ai, ours, pages, pipeline, run
 from benchmark.talk.base import Capped
@@ -37,7 +39,14 @@ class Scripted(FakeTalk):
 
 
 def settings(**more: Any) -> argparse.Namespace:
-    base = {"engines": list(run.ENGINES), "runs": 1, "workers": 1, "model": "fake"}
+    base = {
+        "engines": list(run.ENGINES),
+        "runs": 1,
+        "more": None,
+        "more_runs": 0,
+        "workers": 1,
+        "model": "fake",
+    }
     return argparse.Namespace(**{**base, "max_calls": 10**4, "max_cost": 100.0, "main": "", **more})
 
 
@@ -143,10 +152,18 @@ def test_a_function_is_used_again_for_the_same_question_only(stores: str, tmp_pa
     assert got[4]["figures"][0]["cents"] > got[0]["figures"][0]["cents"]  # run on the new rows
 
 
-def test_a_function_that_leans_on_the_conversation_is_not_kept(stores: str, tmp_path: Path) -> None:
-    model = Scripted(CODE.replace("alone: yes", "alone: no"))
-    turns = [("say", "E em abril?", JUNE, 1)] * 2
-    assert [r["usage"]["calls"] for r in talk(ai.AiCode(stores, model), tmp_path, *turns)] == [1, 1]
+def test_a_function_that_leans_on_the_conversation_needs_the_same_one(
+    stores: str, tmp_path: Path
+) -> None:
+    leaning = CODE.replace("alone: yes", "alone: no")
+    turns = [
+        ("say", "E em abril?", JUNE, 1),
+        ("say", "E em abril?", JUNE, 1),  # twice in a row: the same context
+        ("say", "Quanto gastei?", JUNE, 1),
+        ("say", "E em abril?", JUNE, 1),
+    ]
+    got = talk(ai.AiCode(stores, Scripted(leaning)), tmp_path, *turns)
+    assert [r["usage"]["calls"] for r in got] == [1, 0, 1, 1]
 
 
 def test_generated_code_cannot_leave_the_sandbox(stores: str, tmp_path: Path) -> None:
@@ -192,6 +209,79 @@ def test_an_outage_is_never_scored_and_the_case_goes_on_later(stores: str, tmp_p
     got = talk(ai.Regenerate(stores, model), tmp_path, *turns)
     assert model.made == 1  # the first answer is replayed
     assert [r["usage"]["calls"] for r in got] == [1, 1]
+
+
+ASKED = [
+    ("say", "Quanto gastei em maio?", JUNE, 1),
+    ("say", "quanto gastei em maio", JUNE, 2),
+    ("say", "Qual foi o meu gasto com mercado?", JUNE, 2),
+    ("month", "", JULY, 2),
+    ("say", "Qual foi o meu gasto com mercado?", JULY, 2),
+]
+
+
+def test_ours_reuses_in_a_new_session_but_not_in_another_case(stores: str, tmp_path: Path) -> None:
+    engine = ours.ENGINE(stores, FakeTalk())
+    for folder in ("run-1/one", "run-1/two", "run-2/one"):  # each starts cold, in one process
+        got = talk(engine, tmp_path / folder, *ASKED)
+        assert [r["usage"]["calls"] for r in got[:3]] == [2, 0, 2], folder
+        assert got[1]["page"]["reused"]
+        assert got[1]["figures"] == got[0]["figures"]
+        assert got[4]["usage"]["calls"] == 1, folder  # read before; new figures need new words
+
+
+@pytest.mark.parametrize("make", [ours.ENGINE, ai.AiCode])
+def test_two_people_in_one_case_share_nothing(make: Any, stores: str, tmp_path: Path) -> None:
+    engine = make(stores, FakeTalk())
+    told = {"today": JUNE, "conversation": 1, "workdir": str(tmp_path)}
+    both = []
+    for user in ("casa", "other"):
+        here = Path(stores) / user
+        if user == "other":
+            here.symlink_to(Path(stores) / "casa")
+        try:
+            export = cases.export_dir("casa")
+            engine.reply(Turn(do="start", user=user, export_dir=export, **told))
+            both.append(
+                engine.reply(Turn(do="say", text=ASKED[0][1], user=user, export_dir=export, **told))
+            )
+        finally:
+            if user == "other":
+                here.unlink()
+    assert both[0]["usage"]["calls"] == both[1]["usage"]["calls"] > 0
+
+
+def test_nothing_said_before_is_in_a_prepared_store(stores: str) -> None:
+    path = ours.ENGINE(stores).store("casa", JUNE)
+    with contextlib.closing(sqlite3.connect(path)) as store:
+        there = {n for (n,) in store.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert not there & {"chat_messages", "readings", "wordings", "reused"}
+
+
+@pytest.mark.parametrize("make", [ours.ENGINE, ai.Regenerate, ai.AiCode])
+def test_wherever_it_stops_no_paid_call_is_made_twice(
+    make: Any, stores: str, tmp_path: Path
+) -> None:
+    whole = FakeTalk()
+    want = talk(make(stores, whole), tmp_path / "whole", *ASKED)
+    for at in range(1, whole.made + 1):
+        folder = tmp_path / str(at)
+        with pytest.raises(LimitReached):
+            talk(make(stores, FakeTalk({"outage_at": at})), folder, *ASKED)
+        rest = FakeTalk()
+        got = talk(make(stores, rest), folder, *ASKED)
+        assert rest.made == whole.made - (at - 1)
+        assert [(r["text"], r["figures"]) for r in got] == [(r["text"], r["figures"]) for r in want]
+
+
+def test_more_runs_of_one_property_only(stores: str, tmp_path: Path) -> None:
+    some = [
+        c for c in run.blind() if c.id in ("c01-repeat-straight-away", "d01-same-question-twice")
+    ]
+    a = settings(stores=stores, engines=["rules_only"], more="determinism", more_runs=2)
+    run.campaign(a, some, str(tmp_path), "fake")
+    found = sorted((r, c[:3]) for r, c, _ in pages.results(str(tmp_path), "rules_only"))
+    assert found == [(1, "c01"), (1, "d01"), (2, "d01"), (3, "d01")]
 
 
 def test_a_campaign_stops_at_its_limit_and_goes_on(stores: str, tmp_path: Path) -> None:

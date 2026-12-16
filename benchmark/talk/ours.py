@@ -1,11 +1,13 @@
 """This project's conversation, through the functions behind the page's own API: /api/chat,
 /api/confirm, /api/clear-chat, and /api/page when a month arrives. A reply is recorded as the page
-gets it. There is no second try that the page does not make."""
+gets it. There is no second try that the page does not make.
+
+What the page reuses (cashflow/chat/reuse.py) it keeps in the person's own copy of the store. Here
+that copy is made new for each person, case and run, and outlives a new session, as on the page."""
 
 from __future__ import annotations
 
 import contextlib
-import os
 import sqlite3
 from typing import Any
 
@@ -57,6 +59,8 @@ def words(m: Json) -> list[str]:
         some.append(" · ".join(str(c[k]) for k in ("name", "facts") if c.get(k)))
     if m["status"] == "answer":
         some += [m["filter"], *m["limits"]]
+        if m.get("reused"):
+            some.append(m["reused"])
         if m.get("suggest"):
             some += view_lines(m["suggest"]["block"])
     some += m.get("examples") or []
@@ -112,8 +116,7 @@ class Page(Person):
     def touched(self, proposal: int) -> list[str]:
         """Every row a preview is about: the page lists the first 30. Worked out again by the
         product's own code on a copy, so the page's store is not touched."""
-        path = os.path.join(self.folders.page, "u" + ONE, "store.sqlite")
-        with contextlib.closing(sqlite3.connect(path)) as store:
+        with contextlib.closing(sqlite3.connect(self.app._path(int(ONE)))) as store:
             copy = ui_data.as_of(store, self.today)
         with contextlib.closing(copy):
             return list(corrections.refresh(copy, proposal).get("keys") or ())

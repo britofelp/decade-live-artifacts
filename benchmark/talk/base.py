@@ -15,6 +15,8 @@ import time
 from typing import Any
 
 from cashflow import llm
+from cashflow.analyse import report
+from cashflow.chat import reuse
 from cashflow.decide import decisions
 from cashflow.rebuild import copy_store
 from cashflow.web import texts, ui_data
@@ -24,6 +26,7 @@ from benchmark.conversations.contract import Turn
 from benchmark.paid import PaidCalls, total
 
 Json = dict[str, Any]
+OWN = ("chat_messages", "correction_proposals", *reuse.TABLES)
 
 
 class Calls(PaidCalls):
@@ -105,7 +108,17 @@ class Engine:
         path = os.path.join(folder, "until-%s.sqlite" % today)
         if not os.path.exists(path):
             with contextlib.closing(sqlite3.connect(os.path.join(folder, "store.sqlite"))) as whole:
-                part = ui_data.as_of(whole, today)
+                shown = report.without(
+                    whole, report.demo_ids(whole)
+                )  # no demonstration corrections
+            with contextlib.closing(shown):
+                part = ui_data.as_of(shown, today)
+            for (name,) in part.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall():
+                if name in OWN:  # what somebody said or had answered before is not part of a case
+                    part.execute("DROP TABLE %s" % name)
+            part.commit()
             with (
                 contextlib.closing(part),
                 contextlib.closing(sqlite3.connect(path + ".tmp")) as out,

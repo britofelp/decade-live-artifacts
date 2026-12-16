@@ -16,6 +16,7 @@ import re
 from typing import Any
 
 from cashflow.analyse import oneoff, report
+from cashflow.chat import reuse
 from cashflow.decide import judgment, names, privacy
 from cashflow.engines import engines, sandbox
 from cashflow.ingest import ledger
@@ -87,11 +88,6 @@ def definitions(rules: str) -> Json:
         "window": oneoff.WINDOW,
         "oneoff": 100 * oneoff.ONE_OFF,
     }
-
-
-def same(text: str) -> str:
-    """A question without what does not change it: case, spacing and the marks around it."""
-    return " ".join(re.sub(r"[^\w\s%$.,/-]", " ", text.lower()).split()).strip(" .,")
 
 
 def last_object(text: str) -> Json:
@@ -324,7 +320,9 @@ class EveryRow(FromModel):
 
 class Functions(FromModel):
     def __init__(self, engine: Engine, turn: Turn) -> None:
-        self.functions: dict[Any, str] = {}  # kept from one conversation to the next
+        # this person's, in this case and run only; kept from one session to the next
+        self.functions: dict[Any, str] = {}
+        self.told: list[str] = []
         super().__init__(engine, turn)
 
     def run(self, code: str) -> Json:
@@ -335,12 +333,20 @@ class Functions(FromModel):
         return self.read(raw)
 
     def think(self, text: str) -> Json:
-        question = same(text), tuple(self.changes)
-        if question in self.functions:
+        """A function is found under the words as our page compares them, the changes in force and,
+        if it leans on the conversation, what the person had said before."""
+        asked, changes = reuse.same(text), tuple(self.changes)
+        before = [reuse.same(x) for x in self.told]
+        while before and before[-1] == asked:
+            before.pop()  # asked twice in a row: the first time it had the same context
+        self.told.append(text)
+        alone, leaning = (asked, changes, ()), (asked, changes, (None, *before))
+        kept = self.functions.get(alone) or self.functions.get(leaning)
+        if kept:
             try:
-                return dict(self.run(self.functions[question]), reused=True)
-            except (ValueError, TypeError, KeyError, AttributeError) as bad:
-                return made(NO_REPLY, error=str(bad)[:300], reused=True)
+                return dict(self.run(kept), reused=True)
+            except (ValueError, TypeError, KeyError, AttributeError):
+                pass  # it no longer fits the rows: written again, as our page asks again
 
         def read(reply: str) -> tuple[str, Json]:
             code = engines.code_block(reply)
@@ -350,9 +356,13 @@ class Functions(FromModel):
         if got is None:
             return made(NO_REPLY, error=why)
         code, answer = got
-        if re.match(r"\s*#\s*alone:\s*yes", code, re.I):
-            self.functions[question] = code
+        stands = re.match(r"\s*#\s*alone:\s*yes", code, re.I)
+        self.functions[alone if stands else leaning] = code
         return dict(answer, code=code)
+
+    def new_session(self) -> None:
+        super().new_session()
+        self.told = []
 
 
 class Regenerate(Engine):
