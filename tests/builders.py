@@ -1,11 +1,14 @@
 """Shared by the test files: where the synthetic export lives, and how to run the command line quietly."""
 import contextlib
+import hashlib
 import io
 import os
 
 from cashflow import cli as run
 
-FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)  # the repository
+FIX = os.path.join(HERE, "fixtures")
 
 
 def quiet_main(argv):
@@ -14,3 +17,14 @@ def quiet_main(argv):
     with contextlib.redirect_stdout(out):
         rc = run.main(argv)
     return rc, out.getvalue()
+
+
+def files(root):
+    out = {}
+    for d, _, names in os.walk(root):
+        for n in names:
+            with open(os.path.join(d, n), "rb") as f:
+                out[os.path.relpath(os.path.join(d, n), root)] = hashlib.sha256(
+                    f.read()
+                ).hexdigest()
+    return out

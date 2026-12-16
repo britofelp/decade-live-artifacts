@@ -20,7 +20,8 @@ function s(tag, at, ...kids) {
 }
 // ---------------------------------------------------------------- language: the sentences, the formats and the selector
 // TEXTS comes from /texts.js, which the server makes from texts/pt.json and texts/en.json. A missing key is an error, not a
-// blank. texts.py has the same formats for text built in Python; tests/test_texts.py runs both and compares them.
+// blank. texts.py has the same formats for text built in Python; tests/integration/test_pages_in_two_languages.py
+// runs both and compares them.
 let LANG = "en";  // until language() runs
 const NBSP = " ";
 function T(key, values) {  // the sentence in pieces, so that a {name} can be an element

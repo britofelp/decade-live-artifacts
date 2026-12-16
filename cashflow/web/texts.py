@@ -1,8 +1,9 @@
 """What the pages say, in two languages, and how they write money, shares and dates.
 
 Every sentence is in texts/pt.json and texts/en.json, under the same keys. A {name} in a sentence is
-filled in by the caller. page.js has the same t() and the same formats; tests/test_texts.py runs
-both and compares them. Only the wording and the formats change with the language, never a figure.
+filled in by the caller. page.js has the same t() and the same formats;
+tests/integration/test_pages_in_two_languages.py runs both and compares them. Only the
+wording and the formats change with the language, never a figure.
 """
 
 from __future__ import annotations

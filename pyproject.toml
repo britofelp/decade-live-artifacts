@@ -27,12 +27,8 @@ extend-exclude = [
     # Scripts behind the numbers in docs/: kept as they were run.
     "docs",
     # Not yet formatted or linted. Remove each file as it is cleaned up; new files are checked from the start.
-    "cashflow/chat/chat.py",
-    "cashflow/decide/corrections.py",
     "cashflow/engines/engines.py",
-    "cashflow/decide/names.py",
     "cashflow/chat/questions.py",
-    "cashflow/engines/sandbox.py",
     "cashflow/web/server.py",
     "cashflow/web/ui_data.py",
     "tests",
@@ -53,14 +49,15 @@ select = [
 ignore = ["UP031"]  # this code formats with %; S608 still flags SQL built that way
 
 [tool.ruff.lint.per-file-ignores]
-"cashflow/decide/privacy.py" = ["SIM905"]  # word lists stay readable as text
+# word lists stay readable as text
+"cashflow/{decide/names,decide/privacy,engines/sandbox}.py" = ["SIM905"]
 "tests/*" = ["S101"]  # assert is how pytest tests
 
 [tool.mypy]
 python_version = "3.9"
 strict = true
 files = ["cashflow"]
-untyped_calls_exclude = ["cashflow.decide.corrections", "cashflow.web.ui_data"]  # called by run, picture and wording; goes away once they are typed
+untyped_calls_exclude = ["cashflow.web.ui_data"]  # goes away once it is typed
 
 [[tool.mypy.overrides]]
 module = ["benchmark", "benchmark.*"]  # checked on its own; live.py only calls it
@@ -69,12 +66,8 @@ follow_imports = "skip"
 # Not yet typed: only what can be checked without annotations. Remove each module as it is typed.
 [[tool.mypy.overrides]]
 module = [
-    "cashflow.chat.chat",
-    "cashflow.decide.corrections",
     "cashflow.engines.engines",
-    "cashflow.decide.names",
     "cashflow.chat.questions",
-    "cashflow.engines.sandbox",
     "cashflow.web.server",
     "cashflow.web.ui_data",
 ]
@@ -83,14 +76,6 @@ allow_untyped_defs = true
 allow_incomplete_defs = true
 check_untyped_defs = false
 allow_any_generics = true
-
-[[tool.mypy.overrides]]
-module = ["cashflow.decide.corrections"]
-disable_error_code = ["misc"]  # `e` is both an exception and a loop variable in propose()
-
-[[tool.mypy.overrides]]
-module = ["cashflow.engines.sandbox"]
-disable_error_code = ["misc"]  # MODULES is rebuilt from strings into lists under the same name
 
 [tool.pytest.ini_options]
 minversion = "8.0"
