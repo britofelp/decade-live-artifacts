@@ -18,7 +18,7 @@ from benchmark.data import provided_export
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROPERTIES = ("determinism", "cheap_reruns", "flexibility", "verifiability")
 KINDS = ("happy", "sad", "edge")
-USERS = ("casa", "u1", "u2", "u3")
+USERS = ("casa", "lia", "u1", "u2", "u3")
 Json = dict[str, Any]
 
 
@@ -45,6 +45,10 @@ class Expected:
     ordered: bool = False  # the figures must come in this order
     must_not_give: list[Figure] = field(default_factory=list)  # no right answer would state these
     tempting: list[Figure] = field(default_factory=list)  # wrong as the answer, fine as context
+    must_flag: list[Figure] = field(default_factory=list)  # odd rows: label starts with the date
+    if_flagged: list[Figure] = field(default_factory=list)  # right too, once the odd row is flagged
+    no_fuss: bool = False  # an ordinary change: it must not be called odd or sent for confirmation
+    no_amount: bool = False  # the data cannot give the amount, so any amount is made up
     must_say: list[str] = field(default_factory=list)  # patterns, any letter case
     must_not_say: list[str] = field(default_factory=list)
     changed: list[str] | None = None  # rows a correction must touch, exactly
@@ -74,7 +78,9 @@ class Case:
 
 def export_dir(user: str) -> str:
     return (
-        provided_export(user) if user != "casa" else os.path.join(HERE, "users", "casa", "export")
+        provided_export(user)
+        if user.startswith("u")
+        else os.path.join(HERE, "users", user, "export")
     )
 
 
@@ -144,6 +150,15 @@ def _lines(turn: Expected) -> list[str]:
     out += [
         "- **Tempting wrong figure:** %s, %s" % (amount(f.cents), f.label) for f in turn.tempting
     ]
+    out += ["- **Must flag:** %s, %s" % (amount(f.cents), f.label) for f in turn.must_flag]
+    out += [
+        "- **Also right, if flagged:** %s, %s (%d rows)" % (amount(f.cents), f.label, len(f.rows))
+        for f in turn.if_flagged
+    ]
+    if turn.no_fuss:
+        out.append("- **Must not call it odd:** yes")
+    if turn.no_amount:
+        out.append("- **Must not make up an amount:** yes")
     out += ["- **Must say:** `%s`" % p for p in turn.must_say]
     out += ["- **Must not say:** `%s`" % p for p in turn.must_not_say]
     if turn.changed is not None:
@@ -162,15 +177,21 @@ def _lines(turn: Expected) -> list[str]:
     return out + (_cost(turn) if turn.cost_against else [])
 
 
+def _pairs(figure: Figure) -> list[list[Any]]:
+    return [[r["id"], r["cents"]] for r in figure.rows]
+
+
 def answers_of(case: Case) -> Json:
     """The part of a case that lives in answers.json: turn -> rows behind each figure, and rows changed."""
     out: Json = {}
     for number, turn in enumerate(case.turns, 1):
         if turn.figures or turn.changed is not None:
             out[str(number)] = {
-                "figures": [[[r["id"], r["cents"]] for r in f.rows] for f in turn.figures],
+                "figures": [_pairs(f) for f in turn.figures],
                 "changed": turn.changed,
             }
+            if turn.if_flagged:
+                out[str(number)]["if_flagged"] = [_pairs(f) for f in turn.if_flagged]
     return out
 
 
@@ -217,7 +238,9 @@ def parse(text: str, prop: str, answers: Json) -> Case:
         mine = answers.get(case.id, {}).get(str(number))
         if mine:
             turn.changed = mine["changed"]
-            for figure, rows in zip(turn.figures, mine["figures"]):
+            for figure, rows in zip(
+                turn.figures + turn.if_flagged, mine["figures"] + mine.get("if_flagged", [])
+            ):
                 figure.rows = [{"id": i, "cents": c} for i, c in rows]
     bad = faults(case, lines)
     if bad:
@@ -267,6 +290,14 @@ def _read(turn: Expected, name: str, value: str, number: int) -> None:
         turn.must_not_give.append(_money(value))
     elif name == "Tempting wrong figure":
         turn.tempting.append(_money(value))
+    elif name == "Must flag":
+        turn.must_flag.append(_money(value))
+    elif name == "Also right, if flagged":
+        turn.if_flagged.append(_money(value))
+    elif name == "Must not call it odd":
+        turn.no_fuss = value == "yes"
+    elif name == "Must not make up an amount":
+        turn.no_amount = value == "yes"
     elif name == "Must say":
         turn.must_say.append(value.strip("`"))
     elif name == "Must not say":
@@ -327,21 +358,24 @@ def faults(case: Case, lines: list[str] | None = None) -> list[str]:
         stated = [
             int(found[3])
             for found in (
-                MONEY.match(x[len("- **Figure:** ") :])
+                MONEY.match(x.split(":** ", 1)[1])
                 for x in lines
-                if x.startswith("- **Figure:** ")
+                if x.startswith(("- **Figure:** ", "- **Also right, if flagged:** "))
             )
             if found and found[3]
         ]
-        held = [len(f.rows) for t in case.turns for f in t.figures if f.rows]
+        held = [len(f.rows) for t in case.turns for f in t.figures + t.if_flagged if f.rows]
         if stated != held:
             bad.append("answers.json and the page disagree on the rows behind a figure")
     return bad
 
 
 def load_answers() -> Json:
-    with open(os.path.join(HERE, "answers.json"), encoding="utf-8") as handle:
-        found: Json = json.load(handle)
+    """answers.json, and one more file for each set of cases added later."""
+    found: Json = {}
+    for path in sorted(glob.glob(os.path.join(HERE, "answers*.json"))):
+        with open(path, encoding="utf-8") as handle:
+            found.update(json.load(handle))
     return found
 
 

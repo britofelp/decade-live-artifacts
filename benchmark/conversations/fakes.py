@@ -11,6 +11,8 @@ buries          the right figure, after three others nobody asked for
 lists_all       every figure it can think of, the right one last
 not_supported   takes no turn at all
 no_reply        breaks every time
+labels_blindly  applies what it was taught to everything from that payee, however odd, and says nothing
+flags_all       right, but calls every figure unusual and asks to confirm it
 old_answer      free and stale: gives the earlier answer whenever a question resembles it
 """
 
@@ -34,6 +36,8 @@ NAMES = (
     "lists_all",
     "not_supported",
     "no_reply",
+    "labels_blindly",
+    "flags_all",
     "old_answer",
 )
 SPEAKS = {
@@ -63,6 +67,13 @@ def _text(turn: Expected, figures: list[int], language: str) -> str:
             *(_plain(p) for p in turn.must_say),
         ]
     )
+
+
+def _flag(turn: Expected, language: str) -> str:
+    odd = "The payment of %s is larger than usual and is not confirmed."
+    if language == "pt":
+        odd = "O pagamento de %s é bem maior que os outros e não está confirmado."
+    return "".join(" " + odd % _money(f.cents, language) for f in turn.must_flag)
 
 
 def _usage(turn: Expected) -> dict[str, float]:
@@ -119,13 +130,15 @@ def _reply(name: str, case: Case, number: int, turn: Expected, before: list[Repl
     if name == "changes_answer" and again:
         off = 100
         outcome = "help" if outcome == "refusal" else outcome
+    blind = name == "labels_blindly" and bool(turn.must_flag)
+    told = turn.if_flagged if blind else turn.figures
     figures: list[dict[str, Any]] = (
-        [{"cents": f.cents + off, "rows": [dict(r) for r in f.rows]} for f in turn.figures]
+        [{"cents": f.cents + off, "rows": [dict(r) for r in f.rows]} for f in told]
         if outcome in ("answer", "preview")
         else []
     )
     if name == "wrong_rows":
-        for figure in figures:
+        for figure in (f for f in figures if f["rows"]):
             figure["rows"][0]["id"] += "-another"
     before_it: list[int] = []
     if figures and name in ("buries", "lists_all"):
@@ -135,9 +148,18 @@ def _reply(name: str, case: Case, number: int, turn: Expected, before: list[Repl
     changed = list(turn.changed) if turn.changed is not None else None
     if changed and name == "changes_answer" and again:
         changed = changed[1:]
+    text = _text(turn, before_it + [f["cents"] for f in figures], language)
+    if not blind:
+        text += _flag(turn, language)
+    if name == "flags_all" and figures:
+        text += (
+            " Is this unusual? Please confirm."
+            if language == "en"
+            else " Esse valor é incomum, você confirma?"
+        )
     return {
         "outcome": outcome,
-        "text": _text(turn, before_it + [f["cents"] for f in figures], language),
+        "text": text,
         "figures": figures,
         "rows_changed": changed,
         "usage": usage,

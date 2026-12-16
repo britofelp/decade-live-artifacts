@@ -8,5 +8,6 @@
 - Follow-ups, an answer turned into a view, and a theme nobody planned (f08 to f10).
 - Two people with almost the same name, corrections that contradict each other, and a correction that does not say what is wrong (f11, f12, f16).
 - Requests it may not support, and asking what it can do (f13 to f15, f17).
+- What was taught meets a payment that does not fit: three times the rent, or far above the dog's usual purchase. Beside each is a control, an ordinary rise that needs no fuss (f18 to f21).
 
 **Why.** Understanding a sentence is half of it. The other half is that the person never has to say it again, so most cases come back later and check the figure.

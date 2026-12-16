@@ -1,0 +1,2783 @@
+[
+ {
+  "id": "lia-card",
+  "list_metadata": {
+   "creditCardNetwork": "VISA",
+   "productType": "GOLD",
+   "name": "CARTAO"
+  },
+  "transactions": [
+   {
+    "transactionId": "c0005",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "172.98",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "172.98",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-06T15:00:00.000Z",
+    "billPostDate": "2026-01-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0009",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "90.87",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "90.87",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T15:00:00.000Z",
+    "billPostDate": "2026-01-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0011",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP PATA FELIZ",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "106.53",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "106.53",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-11T15:00:00.000Z",
+    "billPostDate": "2026-01-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0006",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "153.17",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "153.17",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-13T15:00:00.000Z",
+    "billPostDate": "2026-01-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0007",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "200.95",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "200.95",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-20T15:00:00.000Z",
+    "billPostDate": "2026-01-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0010",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "83.79",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "83.79",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-22T15:00:00.000Z",
+    "billPostDate": "2026-01-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0008",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "159.43",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "159.43",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-27T15:00:00.000Z",
+    "billPostDate": "2026-01-28",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0016",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "217.41",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "217.41",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-06T15:00:00.000Z",
+    "billPostDate": "2026-02-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0020",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "74.53",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "74.53",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T15:00:00.000Z",
+    "billPostDate": "2026-02-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0096",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "OFICINA DO MARCENEIRO",
+    "payeeMCC": 1750,
+    "amount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:00:00.000Z",
+    "billPostDate": "2026-03-11",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 1,
+    "chargeNumber": 6
+   },
+   {
+    "transactionId": "c0097",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "OFICINA DO MARCENEIRO",
+    "payeeMCC": 1750,
+    "amount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:00:00.000Z",
+    "billPostDate": "2026-04-11",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 2,
+    "chargeNumber": 6
+   },
+   {
+    "transactionId": "c0098",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "OFICINA DO MARCENEIRO",
+    "payeeMCC": 1750,
+    "amount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:00:00.000Z",
+    "billPostDate": "2026-05-11",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 3,
+    "chargeNumber": 6
+   },
+   {
+    "transactionId": "c0099",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "OFICINA DO MARCENEIRO",
+    "payeeMCC": 1750,
+    "amount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:00:00.000Z",
+    "billPostDate": "2026-06-11",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 4,
+    "chargeNumber": 6
+   },
+   {
+    "transactionId": "c0100",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "OFICINA DO MARCENEIRO",
+    "payeeMCC": 1750,
+    "amount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:00:00.000Z",
+    "billPostDate": "2026-07-11",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 5,
+    "chargeNumber": 6
+   },
+   {
+    "transactionId": "c0101",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_PRAZO",
+    "transactionName": "OFICINA DO MARCENEIRO",
+    "payeeMCC": 1750,
+    "amount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "210.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:00:00.000Z",
+    "billPostDate": "2026-08-11",
+    "identificationNumber": "0000",
+    "chargeIdentificator": 6,
+    "chargeNumber": 6
+   },
+   {
+    "transactionId": "c0022",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP PATA FELIZ",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "144.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "144.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-11T15:00:00.000Z",
+    "billPostDate": "2026-02-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0017",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "216.31",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "216.31",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-13T15:00:00.000Z",
+    "billPostDate": "2026-02-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0018",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "209.22",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "209.22",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-20T15:00:00.000Z",
+    "billPostDate": "2026-02-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0021",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "59.65",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "59.65",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-22T15:00:00.000Z",
+    "billPostDate": "2026-02-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0019",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "197.47",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "197.47",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-27T15:00:00.000Z",
+    "billPostDate": "2026-02-28",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0027",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "209.62",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "209.62",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-06T15:00:00.000Z",
+    "billPostDate": "2026-03-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0031",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "64.47",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "64.47",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T15:00:00.000Z",
+    "billPostDate": "2026-03-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0033",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP PATA FELIZ",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "92.55",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "92.55",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-11T15:00:00.000Z",
+    "billPostDate": "2026-03-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0094",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CASA DOS TECIDOS",
+    "payeeMCC": 5949,
+    "amount": {
+     "amount": "480.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "480.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-12T15:00:00.000Z",
+    "billPostDate": "2026-03-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0028",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "177.55",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "177.55",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-13T15:00:00.000Z",
+    "billPostDate": "2026-03-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0029",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "183.09",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "183.09",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-20T15:00:00.000Z",
+    "billPostDate": "2026-03-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0032",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "58.17",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "58.17",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-22T15:00:00.000Z",
+    "billPostDate": "2026-03-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0030",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "207.36",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "207.36",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-27T15:00:00.000Z",
+    "billPostDate": "2026-03-28",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0038",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "195.14",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "195.14",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-06T15:00:00.000Z",
+    "billPostDate": "2026-04-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0042",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "82.49",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "82.49",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T15:00:00.000Z",
+    "billPostDate": "2026-04-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0044",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP PATA FELIZ",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "96.63",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "96.63",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-11T15:00:00.000Z",
+    "billPostDate": "2026-04-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0039",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "227.23",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "227.23",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-13T15:00:00.000Z",
+    "billPostDate": "2026-04-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0102",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFETERIA GRAO NOBRE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "14.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "14.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-17T08:10:00.000Z",
+    "billPostDate": "2026-04-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0103",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CAFETERIA GRAO NOBRE",
+    "payeeMCC": 5814,
+    "amount": {
+     "amount": "14.50",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "14.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-17T16:40:00.000Z",
+    "billPostDate": "2026-04-18",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0040",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "185.01",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "185.01",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-20T15:00:00.000Z",
+    "billPostDate": "2026-04-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0043",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "87.96",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "87.96",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-22T15:00:00.000Z",
+    "billPostDate": "2026-04-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0104",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LIVRARIA ENTRE LINHAS",
+    "payeeMCC": 5942,
+    "amount": {
+     "amount": "132.40",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "132.40",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-22T15:00:00.000Z",
+    "billPostDate": "2026-04-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0041",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "202.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "202.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-27T15:00:00.000Z",
+    "billPostDate": "2026-04-28",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0049",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "187.44",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "187.44",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-06T15:00:00.000Z",
+    "billPostDate": "2026-05-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0095",
+    "creditDebitType": "CREDITO",
+    "transactionType": "ESTORNO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CASA DOS TECIDOS",
+    "payeeMCC": 5949,
+    "amount": {
+     "amount": "180.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "180.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-06T15:00:00.000Z",
+    "billPostDate": "2026-05-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0053",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "45.44",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "45.44",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-08T15:00:00.000Z",
+    "billPostDate": "2026-05-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0055",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP PATA FELIZ",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "122.54",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "122.54",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-11T15:00:00.000Z",
+    "billPostDate": "2026-05-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0050",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "229.08",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "229.08",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-13T15:00:00.000Z",
+    "billPostDate": "2026-05-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0051",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "151.45",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "151.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-20T15:00:00.000Z",
+    "billPostDate": "2026-05-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0054",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "58.62",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "58.62",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-22T15:00:00.000Z",
+    "billPostDate": "2026-05-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0052",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "160.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "160.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-27T15:00:00.000Z",
+    "billPostDate": "2026-05-28",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0060",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "214.83",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "214.83",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-06T15:00:00.000Z",
+    "billPostDate": "2026-06-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0064",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "61.76",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "61.76",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-08T15:00:00.000Z",
+    "billPostDate": "2026-06-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0066",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP PATA FELIZ",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "189.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "189.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-11T15:00:00.000Z",
+    "billPostDate": "2026-06-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0061",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "207.40",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "207.40",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-13T15:00:00.000Z",
+    "billPostDate": "2026-06-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0062",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "187.57",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "187.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-20T15:00:00.000Z",
+    "billPostDate": "2026-06-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0065",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "90.92",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "90.92",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-22T15:00:00.000Z",
+    "billPostDate": "2026-06-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0063",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "224.93",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "224.93",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-27T15:00:00.000Z",
+    "billPostDate": "2026-06-28",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0071",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "218.71",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "218.71",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-06T15:00:00.000Z",
+    "billPostDate": "2026-07-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0075",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "74.19",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "74.19",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-08T15:00:00.000Z",
+    "billPostDate": "2026-07-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0077",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP PATA FELIZ",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "121.45",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "121.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-11T15:00:00.000Z",
+    "billPostDate": "2026-07-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0105",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "ATACADO BOM PRECO",
+    "payeeMCC": 5300,
+    "amount": {
+     "amount": "260.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "260.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-12T15:00:00.000Z",
+    "billPostDate": "2026-07-13",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0072",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "208.72",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "208.72",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-13T15:00:00.000Z",
+    "billPostDate": "2026-07-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0073",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "188.82",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "188.82",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-20T15:00:00.000Z",
+    "billPostDate": "2026-07-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0076",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "54.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "54.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-22T15:00:00.000Z",
+    "billPostDate": "2026-07-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0090",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP PATA FELIZ",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "3890.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "3890.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-23T15:00:00.000Z",
+    "billPostDate": "2026-07-24",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0074",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "151.42",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "151.42",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-27T15:00:00.000Z",
+    "billPostDate": "2026-07-28",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0082",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "226.61",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "226.61",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-06T15:00:00.000Z",
+    "billPostDate": "2026-08-07",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0086",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "45.09",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "45.09",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-08T15:00:00.000Z",
+    "billPostDate": "2026-08-09",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0088",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP PATA FELIZ",
+    "payeeMCC": 5995,
+    "amount": {
+     "amount": "149.88",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "149.88",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-11T15:00:00.000Z",
+    "billPostDate": "2026-08-12",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0083",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "208.43",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "208.43",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-13T15:00:00.000Z",
+    "billPostDate": "2026-08-14",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0084",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "221.25",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "221.25",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-20T15:00:00.000Z",
+    "billPostDate": "2026-08-21",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0087",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CANTINHO MINEIRO",
+    "payeeMCC": 5812,
+    "amount": {
+     "amount": "76.10",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "76.10",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-22T15:00:00.000Z",
+    "billPostDate": "2026-08-23",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0085",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "MERCADO BOA SAFRA",
+    "payeeMCC": 5411,
+    "amount": {
+     "amount": "197.46",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "197.46",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-27T15:00:00.000Z",
+    "billPostDate": "2026-08-28",
+    "identificationNumber": "0000"
+   }
+  ],
+  "transactions_current": [],
+  "bills": [
+   {
+    "bill": {
+     "billId": "lia-bill-2025-12",
+     "dueDate": "2026-01-08",
+     "billClosingDate": "2025-12-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "980.00",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "98.00",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-01-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "980.00",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": []
+   },
+   {
+    "bill": {
+     "billId": "lia-bill-2026-01",
+     "dueDate": "2026-02-08",
+     "billClosingDate": "2026-01-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "967.72",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "96.77",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-02-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "967.72",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0005",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "172.98",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "172.98",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-06T15:00:00.000Z",
+      "billPostDate": "2026-01-07",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-01"
+     },
+     {
+      "transactionId": "c0006",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "153.17",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "153.17",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-13T15:00:00.000Z",
+      "billPostDate": "2026-01-14",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-01"
+     },
+     {
+      "transactionId": "c0007",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "200.95",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "200.95",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-20T15:00:00.000Z",
+      "billPostDate": "2026-01-21",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-01"
+     },
+     {
+      "transactionId": "c0008",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "159.43",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "159.43",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-27T15:00:00.000Z",
+      "billPostDate": "2026-01-28",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-01"
+     },
+     {
+      "transactionId": "c0009",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "90.87",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "90.87",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-08T15:00:00.000Z",
+      "billPostDate": "2026-01-09",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-01"
+     },
+     {
+      "transactionId": "c0010",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "83.79",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "83.79",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-22T15:00:00.000Z",
+      "billPostDate": "2026-01-23",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-01"
+     },
+     {
+      "transactionId": "c0011",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP PATA FELIZ",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "106.53",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "106.53",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-11T15:00:00.000Z",
+      "billPostDate": "2026-01-12",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-01"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "lia-bill-2026-02",
+     "dueDate": "2026-03-08",
+     "billClosingDate": "2026-02-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "1118.62",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "111.86",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-03-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "1118.62",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0016",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "217.41",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "217.41",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-06T15:00:00.000Z",
+      "billPostDate": "2026-02-07",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-02"
+     },
+     {
+      "transactionId": "c0017",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "216.31",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "216.31",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-13T15:00:00.000Z",
+      "billPostDate": "2026-02-14",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-02"
+     },
+     {
+      "transactionId": "c0018",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "209.22",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "209.22",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-20T15:00:00.000Z",
+      "billPostDate": "2026-02-21",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-02"
+     },
+     {
+      "transactionId": "c0019",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "197.47",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "197.47",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-27T15:00:00.000Z",
+      "billPostDate": "2026-02-28",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-02"
+     },
+     {
+      "transactionId": "c0020",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "74.53",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "74.53",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-08T15:00:00.000Z",
+      "billPostDate": "2026-02-09",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-02"
+     },
+     {
+      "transactionId": "c0021",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "59.65",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "59.65",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-22T15:00:00.000Z",
+      "billPostDate": "2026-02-23",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-02"
+     },
+     {
+      "transactionId": "c0022",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP PATA FELIZ",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "144.03",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "144.03",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-11T15:00:00.000Z",
+      "billPostDate": "2026-02-12",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-02"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "lia-bill-2026-03",
+     "dueDate": "2026-04-08",
+     "billClosingDate": "2026-03-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "1682.81",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "168.28",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-04-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "1682.81",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0027",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "209.62",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "209.62",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-06T15:00:00.000Z",
+      "billPostDate": "2026-03-07",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-03"
+     },
+     {
+      "transactionId": "c0028",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "177.55",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "177.55",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-13T15:00:00.000Z",
+      "billPostDate": "2026-03-14",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-03"
+     },
+     {
+      "transactionId": "c0029",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "183.09",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "183.09",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-20T15:00:00.000Z",
+      "billPostDate": "2026-03-21",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-03"
+     },
+     {
+      "transactionId": "c0030",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "207.36",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "207.36",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-27T15:00:00.000Z",
+      "billPostDate": "2026-03-28",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-03"
+     },
+     {
+      "transactionId": "c0031",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "64.47",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "64.47",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-08T15:00:00.000Z",
+      "billPostDate": "2026-03-09",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-03"
+     },
+     {
+      "transactionId": "c0032",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "58.17",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "58.17",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-22T15:00:00.000Z",
+      "billPostDate": "2026-03-23",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-03"
+     },
+     {
+      "transactionId": "c0033",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP PATA FELIZ",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "92.55",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "92.55",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-11T15:00:00.000Z",
+      "billPostDate": "2026-03-12",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-03"
+     },
+     {
+      "transactionId": "c0094",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CASA DOS TECIDOS",
+      "payeeMCC": 5949,
+      "amount": {
+       "amount": "480.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "480.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-12T15:00:00.000Z",
+      "billPostDate": "2026-03-13",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-03"
+     },
+     {
+      "transactionId": "c0096",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "OFICINA DO MARCENEIRO",
+      "payeeMCC": 1750,
+      "amount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-10T15:00:00.000Z",
+      "billPostDate": "2026-03-11",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 1,
+      "chargeNumber": 6,
+      "billId": "lia-bill-2026-03"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "lia-bill-2026-04",
+     "dueDate": "2026-05-08",
+     "billClosingDate": "2026-04-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "1448.23",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "144.82",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-05-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "1448.23",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0038",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "195.14",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "195.14",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-06T15:00:00.000Z",
+      "billPostDate": "2026-04-07",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c0039",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "227.23",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "227.23",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-13T15:00:00.000Z",
+      "billPostDate": "2026-04-14",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c0040",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "185.01",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "185.01",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-20T15:00:00.000Z",
+      "billPostDate": "2026-04-21",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c0041",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "202.37",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "202.37",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-27T15:00:00.000Z",
+      "billPostDate": "2026-04-28",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c0042",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "82.49",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "82.49",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-08T15:00:00.000Z",
+      "billPostDate": "2026-04-09",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c0043",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "87.96",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "87.96",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-22T15:00:00.000Z",
+      "billPostDate": "2026-04-23",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c0044",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP PATA FELIZ",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "96.63",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "96.63",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-11T15:00:00.000Z",
+      "billPostDate": "2026-04-12",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c0097",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "OFICINA DO MARCENEIRO",
+      "payeeMCC": 1750,
+      "amount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-10T15:00:00.000Z",
+      "billPostDate": "2026-04-11",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 2,
+      "chargeNumber": 6,
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c0102",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CAFETERIA GRAO NOBRE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "14.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "14.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-17T08:10:00.000Z",
+      "billPostDate": "2026-04-18",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c0103",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CAFETERIA GRAO NOBRE",
+      "payeeMCC": 5814,
+      "amount": {
+       "amount": "14.50",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "14.50",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-17T16:40:00.000Z",
+      "billPostDate": "2026-04-18",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     },
+     {
+      "transactionId": "c9001",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LIVRARIA ENTRE LINHAS SP",
+      "payeeMCC": 5942,
+      "amount": {
+       "amount": "132.40",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "132.40",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-04-22T15:00:00.000Z",
+      "billPostDate": "2026-04-23",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-04"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "lia-bill-2026-05",
+     "dueDate": "2026-06-08",
+     "billClosingDate": "2026-05-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "984.94",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "98.49",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-06-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "984.94",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0049",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "187.44",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "187.44",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-06T15:00:00.000Z",
+      "billPostDate": "2026-05-07",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-05"
+     },
+     {
+      "transactionId": "c0050",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "229.08",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "229.08",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-13T15:00:00.000Z",
+      "billPostDate": "2026-05-14",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-05"
+     },
+     {
+      "transactionId": "c0051",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "151.45",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "151.45",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-20T15:00:00.000Z",
+      "billPostDate": "2026-05-21",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-05"
+     },
+     {
+      "transactionId": "c0052",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "160.37",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "160.37",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-27T15:00:00.000Z",
+      "billPostDate": "2026-05-28",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-05"
+     },
+     {
+      "transactionId": "c0053",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "45.44",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "45.44",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-08T15:00:00.000Z",
+      "billPostDate": "2026-05-09",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-05"
+     },
+     {
+      "transactionId": "c0054",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "58.62",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "58.62",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-22T15:00:00.000Z",
+      "billPostDate": "2026-05-23",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-05"
+     },
+     {
+      "transactionId": "c0055",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP PATA FELIZ",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "122.54",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "122.54",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-11T15:00:00.000Z",
+      "billPostDate": "2026-05-12",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-05"
+     },
+     {
+      "transactionId": "c0095",
+      "creditDebitType": "CREDITO",
+      "transactionType": "ESTORNO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CASA DOS TECIDOS",
+      "payeeMCC": 5949,
+      "amount": {
+       "amount": "180.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "180.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-05-06T15:00:00.000Z",
+      "billPostDate": "2026-05-07",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-05"
+     },
+     {
+      "transactionId": "c0098",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "OFICINA DO MARCENEIRO",
+      "payeeMCC": 1750,
+      "amount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-10T15:00:00.000Z",
+      "billPostDate": "2026-05-11",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 3,
+      "chargeNumber": 6,
+      "billId": "lia-bill-2026-05"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "lia-bill-2026-06",
+     "dueDate": "2026-07-08",
+     "billClosingDate": "2026-06-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "1386.41",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "138.64",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-07-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "1386.41",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0060",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "214.83",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "214.83",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-06T15:00:00.000Z",
+      "billPostDate": "2026-06-07",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-06"
+     },
+     {
+      "transactionId": "c0061",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "207.40",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "207.40",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-13T15:00:00.000Z",
+      "billPostDate": "2026-06-14",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-06"
+     },
+     {
+      "transactionId": "c0062",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "187.57",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "187.57",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-20T15:00:00.000Z",
+      "billPostDate": "2026-06-21",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-06"
+     },
+     {
+      "transactionId": "c0063",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "224.93",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "224.93",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-27T15:00:00.000Z",
+      "billPostDate": "2026-06-28",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-06"
+     },
+     {
+      "transactionId": "c0064",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "61.76",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "61.76",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-08T15:00:00.000Z",
+      "billPostDate": "2026-06-09",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-06"
+     },
+     {
+      "transactionId": "c0065",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "90.92",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "90.92",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-22T15:00:00.000Z",
+      "billPostDate": "2026-06-23",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-06"
+     },
+     {
+      "transactionId": "c0066",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP PATA FELIZ",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "189.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "189.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-06-11T15:00:00.000Z",
+      "billPostDate": "2026-06-12",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-06"
+     },
+     {
+      "transactionId": "c0099",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "OFICINA DO MARCENEIRO",
+      "payeeMCC": 1750,
+      "amount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-10T15:00:00.000Z",
+      "billPostDate": "2026-06-11",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 4,
+      "chargeNumber": 6,
+      "billId": "lia-bill-2026-06"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "lia-bill-2026-07",
+     "dueDate": "2026-08-08",
+     "billClosingDate": "2026-07-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "5378.21",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "537.82",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-08-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "5378.21",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0071",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "218.71",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "218.71",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-06T15:00:00.000Z",
+      "billPostDate": "2026-07-07",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-07"
+     },
+     {
+      "transactionId": "c0072",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "208.72",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "208.72",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-13T15:00:00.000Z",
+      "billPostDate": "2026-07-14",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-07"
+     },
+     {
+      "transactionId": "c0073",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "188.82",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "188.82",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-20T15:00:00.000Z",
+      "billPostDate": "2026-07-21",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-07"
+     },
+     {
+      "transactionId": "c0074",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "MERCADO BOA SAFRA",
+      "payeeMCC": 5411,
+      "amount": {
+       "amount": "151.42",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "151.42",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-27T15:00:00.000Z",
+      "billPostDate": "2026-07-28",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-07"
+     },
+     {
+      "transactionId": "c0075",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "74.19",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "74.19",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-08T15:00:00.000Z",
+      "billPostDate": "2026-07-09",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-07"
+     },
+     {
+      "transactionId": "c0076",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CANTINHO MINEIRO",
+      "payeeMCC": 5812,
+      "amount": {
+       "amount": "54.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "54.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-22T15:00:00.000Z",
+      "billPostDate": "2026-07-23",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-07"
+     },
+     {
+      "transactionId": "c0077",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP PATA FELIZ",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "121.45",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "121.45",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-11T15:00:00.000Z",
+      "billPostDate": "2026-07-12",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-07"
+     },
+     {
+      "transactionId": "c0090",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP PATA FELIZ",
+      "payeeMCC": 5995,
+      "amount": {
+       "amount": "3890.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "3890.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-23T15:00:00.000Z",
+      "billPostDate": "2026-07-24",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-07"
+     },
+     {
+      "transactionId": "c0100",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_PRAZO",
+      "transactionName": "OFICINA DO MARCENEIRO",
+      "payeeMCC": 1750,
+      "amount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "210.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-10T15:00:00.000Z",
+      "billPostDate": "2026-07-11",
+      "identificationNumber": "0000",
+      "chargeIdentificator": 5,
+      "chargeNumber": 6,
+      "billId": "lia-bill-2026-07"
+     },
+     {
+      "transactionId": "c0105",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "ATACADO BOM PRECO",
+      "payeeMCC": 5300,
+      "amount": {
+       "amount": "260.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "260.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-07-12T15:00:00.000Z",
+      "billPostDate": "2026-07-13",
+      "identificationNumber": "0000",
+      "billId": "lia-bill-2026-07"
+     }
+    ]
+   }
+  ]
+ }
+]

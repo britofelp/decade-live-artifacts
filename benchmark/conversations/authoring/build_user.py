@@ -27,8 +27,9 @@ def month_end(day: dt.date) -> dt.date:
 
 
 class House:
-    def __init__(self) -> None:
-        self.dice = random.Random("conversations-casa")
+    def __init__(self, name: str = "casa") -> None:
+        self.name = name
+        self.dice = random.Random("conversations-" + name)
         self.account: list[Row] = []
         self.card: list[Row] = []
         self.billed: dict[str, list[Row]] = {}
@@ -89,7 +90,7 @@ class House:
                 partiePersonType="PESSOA_NATURAL" if len(party) == 11 else "PESSOA_JURIDICA",
             )
         self.account.append(row)
-        self.tag("acc|casa-account|" + number, day, day, way, cents, name, group, day)
+        self.tag("acc|%s-account|%s" % (self.name, number), day, day, way, cents, name, group, day)
 
     def buy(
         self,
@@ -126,7 +127,9 @@ class House:
         if post <= LAST:
             self.billed.setdefault(post.isoformat()[:7], []).append(row)
         seen = self.due(post.isoformat()[:7]) if late else max(bought, post)
-        self.tag("card|casa-card|" + number, post, bought, way, cents, name, group, seen)
+        self.tag(
+            "card|%s-card|%s" % (self.name, number), post, bought, way, cents, name, group, seen
+        )
 
     @staticmethod
     def due(month: str) -> dt.date:
@@ -141,7 +144,7 @@ class House:
                 * (1 if r["creditDebitType"] == "DEBITO" else -1)
                 for r in rows
             )
-        paid, bill_id = self.due(month).isoformat(), "casa-bill-" + month
+        paid, bill_id = self.due(month).isoformat(), self.name + "-bill-" + month
         self.pay(paid, "PAGAMENTO FATURA CARTAO", "CARTAO", total, "bill")
         self.bills.append(
             {
@@ -172,7 +175,7 @@ class House:
         files = {
             "export/accounts": [
                 {
-                    "id": "casa-account",
+                    "id": self.name + "-account",
                     "detail": detail,
                     "transactions": sorted(
                         self.account, key=lambda r: (r["transactionDateTime"], r["transactionId"])
@@ -182,7 +185,7 @@ class House:
             ],
             "export/credit_cards": [
                 {
-                    "id": "casa-card",
+                    "id": self.name + "-card",
                     "list_metadata": {
                         "creditCardNetwork": "VISA",
                         "productType": "GOLD",
@@ -201,7 +204,7 @@ class House:
         }
         for name, value in files.items():
             with open(
-                os.path.join(HERE, "users", "casa", name + ".json"), "w", encoding="utf-8"
+                os.path.join(HERE, "users", self.name, name + ".json"), "w", encoding="utf-8"
             ) as handle:
                 json.dump(value, handle, ensure_ascii=False, indent=1)
                 handle.write("\n")

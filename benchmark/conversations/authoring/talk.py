@@ -30,7 +30,11 @@ class Talk:
         Talk.made.append(self.case)
 
     def _add(self, do: str, **more: Any) -> Talk:
-        for warned in ("must_not_give", "tempting"):  # only the amount matters, not its rows
+        for warned in (
+            "must_not_give",
+            "tempting",
+            "must_flag",
+        ):  # only the amount matters, not its rows
             more[warned] = [Figure(f.cents, f.label) for f in more.get(warned, [])]
         self.case.turns.append(Expected(do, self.user, self.today, self.number, **more))
         return self
