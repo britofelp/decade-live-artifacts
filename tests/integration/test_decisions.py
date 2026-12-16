@@ -217,6 +217,15 @@ def test_spread_cancel_track(two_cuts):
         assert [(t["theme"], t["rows"]) for t in an["themes"]] == [("dog", n + 2)]
 
 
+def test_an_earlier_month_run_again_does_not_know_a_later_correction(two_cuts):
+    env = two_cuts
+    before = env.analysis(CUTS[0])
+    env.cut(CUTS[1])
+    fix(env, "spread", "--tx", "acc|A|tax-0", "--months", "12")
+    assert env.cut(CUTS[0]) == before
+    assert env.cut(CUTS[2])["spread_into_later_months"]["out"] != "0.00"
+
+
 def test_spread_later_rows_anchor_at_their_own_month(two_cuts):
     fix(
         two_cuts,
