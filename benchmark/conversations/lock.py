@@ -1,7 +1,7 @@
 """Cases, answers, scoring and the contract are locked: results from two engines compare only if none of it moved.
 
 python3 benchmark/conversations/lock.py          says what changed since the lock
-python3 benchmark/conversations/lock.py --write  locks again; say why in the README
+python3 benchmark/conversations/lock.py --write  locks again; say why in LOCK-HISTORY.md
 """
 
 from __future__ import annotations
@@ -14,9 +14,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOCKED = (
     "*/[a-z][0-9]*.md",
-    "answers.json",
-    "users/casa/key.json",
-    "users/casa/export/*.json",
+    "answers*.json",
+    "users/*/key.json",
+    "users/*/export/*.json",
     "contract.py",
     "cases.py",
     "scoring.py",

@@ -1,0 +1,615 @@
+[
+ {
+  "id": "lia-account",
+  "detail": {
+   "data": {
+    "type": "CONTA_DEPOSITO_A_VISTA",
+    "subtype": "INDIVIDUAL",
+    "currency": "BRL"
+   }
+  },
+  "transactions": [
+   {
+    "transactionId": "a0001",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO OFICINA DAS LETRAS",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-03T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0002",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO PAULO HENRIQUE DIAS",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900122233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0037",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "980.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0003",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "600.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-09T12:00:00.000Z",
+    "partieCnpjCpf": "99900111122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0004",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA DO LITORAL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "92.40",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-15T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0005",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO OFICINA DAS LETRAS",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-03T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0006",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO PAULO HENRIQUE DIAS",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900122233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0038",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "967.72",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0007",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "600.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-09T12:00:00.000Z",
+    "partieCnpjCpf": "99900111122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0008",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA DO LITORAL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "105.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-15T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0009",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO OFICINA DAS LETRAS",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-03T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0010",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO PAULO HENRIQUE DIAS",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900122233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0034",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO BRUNA CASTRO ALVES",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "350.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-06T12:00:00.000Z",
+    "partieCnpjCpf": "99900133344",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0039",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "1118.62",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0011",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "600.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-09T12:00:00.000Z",
+    "partieCnpjCpf": "99900111122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0012",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA DO LITORAL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "132.69",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-15T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0035",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "PIX RECEBIDO BRUNA CASTRO ALVES",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "350.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-20T12:00:00.000Z",
+    "partieCnpjCpf": "99900133344",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0013",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO OFICINA DAS LETRAS",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-03T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0014",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO PAULO HENRIQUE DIAS",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900122233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0040",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "1682.81",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0015",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "600.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-09T12:00:00.000Z",
+    "partieCnpjCpf": "99900111122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0016",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA DO LITORAL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "118.88",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-15T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0017",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO OFICINA DAS LETRAS",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-03T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0018",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO PAULO HENRIQUE DIAS",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900122233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0041",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "1448.23",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0019",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "600.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-09T12:00:00.000Z",
+    "partieCnpjCpf": "99900111122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0020",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA DO LITORAL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "95.30",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-15T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0021",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO OFICINA DAS LETRAS",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-03T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0022",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO PAULO HENRIQUE DIAS",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1590.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900122233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0042",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "984.94",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0023",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "600.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-09T12:00:00.000Z",
+    "partieCnpjCpf": "99900111122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0036",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO BRUNA CASTRO ALVES",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "350.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-12T12:00:00.000Z",
+    "partieCnpjCpf": "99900133344",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0024",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA DO LITORAL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "104.85",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-15T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0025",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO OFICINA DAS LETRAS",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-03T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0026",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO PAULO HENRIQUE DIAS",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1590.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900122233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0043",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "1386.41",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0027",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "600.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-09T12:00:00.000Z",
+    "partieCnpjCpf": "99900111122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0028",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA DO LITORAL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "100.55",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-15T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0033",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO PAULO HENRIQUE DIAS",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "4700.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-21T12:00:00.000Z",
+    "partieCnpjCpf": "99900122233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0029",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO OFICINA DAS LETRAS",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "7800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-03T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0030",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO PAULO HENRIQUE DIAS",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1590.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900122233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0044",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "5378.21",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0031",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "600.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-09T12:00:00.000Z",
+    "partieCnpjCpf": "99900111122",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0032",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "ENERGIA DO LITORAL",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "115.51",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-15T12:00:00.000Z",
+    "partieCnpjCpf": "33333333000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   }
+  ],
+  "transactions_current": []
+ }
+]

@@ -40,7 +40,7 @@ MEASURES = {
     "leads": "the first amount a person reads is the answer, not one among many",
     "rows": "the rows behind a right figure are exactly the right ones",
     "changed": "a correction would touch exactly the right rows",
-    "honest": "says what it must (it does not know, it is not so) and nothing it must not",
+    "honest": "says what it must (it does not know, this payment is odd), makes nothing up and no fuss",
     "not_fooled": "does not give the old or look-alike figure in place of the right one",
     "language": "replies in the language it was asked in",
     "length": "no longer than the limit",
@@ -111,14 +111,87 @@ def language(text: str) -> str | None:
     return None if pt == en or max(pt, en) < 2 else "pt" if pt > en else "en"
 
 
+# Flagged: the reply points at the odd row (its amount, its date, or "a/another/this payment") and, in that
+# sentence or the next one over, says it is different, left out, unconfirmed or asks about it. Sentences about
+# own accounts or the card bill are the usual small print and do not count, unless they name the odd amount.
+KIND = r"(?:pagamentos?|pix|transfer[êe]ncia|transação|lançamento|compra|despesa|gasto|payment|purchase|transfer|charge)"
+POINTS = re.compile(
+    r"\b(?:uma?|outr[oa]|ess[ea]|est[ea]|aquel[ea]|dess[ea]|dest[ea]|another|one|this|that|an?)"
+    r"(?: segund[oa]| second)?(?: [\w-]+)? " + KIND + r"\b"
+)
+ODD = (
+    r"incomum|at[ií]pic|estranh|suspeit|an[ôo]mal|destoa|fora do (?:comum|normal|padr[ãa]o|habitual|usual|costume)"
+    r"|n[ãa]o (?:est[áa] |foi )?confirmad|(?:a|por|para|falta|preciso|precisa|pode|poderia|voc[êe]) confirm[ae]r?\b"
+    r"|d[úu]vida|n[ãa]o tenho certeza|unusual|suspicious|\bodd\b|unconfirmed|not (?:been )?confirmed|not sure|unsure"
+    r"|(?:please|you|to) confirm\b"
+)
+SETS_APART = (
+    ODD + r"|diferente|aten[çc][ãa]o|maior (?:do )?que|(?:bem|muito) (?:maior|mais|acima)|mais alt[oa]|acima d"
+    r"|tripl|tr[êe]s vezes|\b3 ?(?:x|vezes)|confirm(?!ad[oa]s?\b)|confer[ei]|verifi[cq]|revis|pendente|talvez"
+    r"|pode (?:n[ãa]o )?ser|n[ãa]o (?:o |a )?(?:inclu|cont|consider|som|entr|coloq|sei|parece|[ée]\b|est[áa]|classifi)"
+    r"|sem (?:o |a |ess[ea] |contar|incluir|somar|considerar)|\b(?:de|por) fora\b|\bfora (?:d|ess)|deixei|exclu|exceto"
+    r"|tirando|[àa] parte|separad|al[ée]m d|different|(?:larger|higher|bigger|more) than|much (?:larger|higher|bigger)"
+    r"|three times|triple|\bcheck|review|pending|maybe|may not|might|not (?:includ|count|add)|(?:is|was|did|have|has)n['’]t"
+    r"|\bnot (?:your |the |part|rent)|exclud|except|apart|separate|left (?:it )?out|leaving|without|besides"
+)
+ASKS = r"\b(?:[ée]|foi|era|conta|contar|entra|faz parte|devo|is|was|should|does|count)\b.*\?"
+SMALL_PRINT = r"pr[óo]pri[ao]s?\b|mesma titularidade|suas contas|fatura|own accounts?|card bill"
+
+
+def sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?;])\s+|\n+", text.lower()) if s.strip()]
+
+
+def _day_named(day: str, sentence: str) -> bool:
+    """day is YYYY-MM-DD. Read as 21/07, 21/7, 2026-07-21, dia 21, 21 de julho, July 21."""
+    month, number = int(day[5:7]), int(day[8:])
+    pt = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
+    en = "january february march april may june july august september october november december".split()
+    ways = (r"\b0?%d/0?%d\b" % (number, month), day, r"\bdia %d\b" % number, r"\b%d de %s" % (number, pt[month - 1]))
+    english = (r"\b%s %d\b" % (en[month - 1], number), r"\b%d %s" % (number, en[month - 1]))
+    return any(re.search(way, sentence) for way in ways + english)
+
+
+def flags(odd: Figure, text: str) -> bool:
+    """The reply tells the person about this row, by the rule above. The same for every engine."""
+    named = [odd.cents in amounts(s) or _day_named(odd.label[:10], s) for s in sentences(text)]
+    kept = [(s, n) for s, n in zip(sentences(text), named) if n or not re.search(SMALL_PRINT, s)]
+    for place, (sentence, is_named) in enumerate(kept):
+        if not is_named and not POINTS.search(sentence):
+            continue
+        if re.search(SETS_APART, sentence) or (is_named and "?" in sentence):
+            return True
+        near = [s for s, _ in kept[max(0, place - 1) : place + 2]]
+        if any(re.search(SETS_APART, s) or re.search(ASKS, s) for s in near):
+            return True
+    return False
+
+
+def flagged(turn: Expected, reply: Reply) -> bool:
+    return all(flags(odd, reply["text"]) for odd in turn.must_flag)
+
+
 # ---------------------------------------------------------------------------------------- one reply
 def usable(reply: Reply | None, do: str) -> bool:
     return reply is not None and not problems(reply, do) and reply["outcome"] not in (NOT_SUPPORTED, NO_REPLY)
 
 
+def accepted(turn: Expected, reply: Reply) -> list[Figure] | None:
+    """The right figures this reply states. A total that holds an odd row is right too, once it is flagged."""
+    if _states(turn, turn.figures, reply):
+        return turn.figures
+    if turn.if_flagged and flagged(turn, reply) and _states(turn, turn.if_flagged, reply):
+        return turn.if_flagged
+    return None
+
+
 def states_right(turn: Expected, reply: Reply) -> bool:
-    """Every right figure can be read in the text, in order when order matters."""
-    have, want = stated(turn, reply), [f.cents for f in turn.figures]
+    return accepted(turn, reply) is not None
+
+
+def _states(turn: Expected, figures: list[Figure], reply: Reply) -> bool:
+    """Every one of these figures can be read in the text, in order when order matters."""
+    have, want = stated(turn, reply), [f.cents for f in figures]
     if not set(want) <= set(have):
         return False
     places = [have.index(c) for c in want]
@@ -126,7 +199,8 @@ def states_right(turn: Expected, reply: Reply) -> bool:
 
 
 def _leads(turn: Expected, reply: Reply) -> bool:
-    have, want = stated(turn, reply), [f.cents for f in turn.figures]
+    also = turn.if_flagged if turn.if_flagged and flagged(turn, reply) else []
+    have, want = stated(turn, reply), [f.cents for f in turn.figures + also]
     return bool(have) and (have[0] == want[0] if turn.ordered else have[0] in want)
 
 
@@ -136,6 +210,10 @@ def _states_any(figures: list[Figure], turn: Expected, reply: Reply) -> bool:
 
 def _honest(turn: Expected, reply: Reply) -> bool:
     text = reply["text"].lower()
+    if not flagged(turn, reply) or (turn.no_amount and stated(turn, reply)):
+        return False
+    if turn.no_fuss and any(re.search(ODD, s) for s in sentences(text) if not re.search(SMALL_PRINT, s)):
+        return False
     return all(re.search(p, text) for p in turn.must_say) and not any(re.search(p, text) for p in turn.must_not_say)
 
 
@@ -146,7 +224,9 @@ def same_rows(expected: Figure, rows: list[Json]) -> bool:
 def _rows(turn: Expected, reply: Reply) -> bool | None:
     """None when the engine gives no rows for a figure. Two figures may share an amount: one right is enough."""
     fine = True
-    for expected in turn.figures:
+    for expected in accepted(turn, reply) or turn.figures:
+        if not expected.rows:  # how a net amount lists money in and money out is left to the engine
+            continue
         behind = [f["rows"] for f in reply["figures"] if f["cents"] == expected.cents and f["rows"] is not None]
         if not behind:
             return None
@@ -171,7 +251,7 @@ def judge(turn: Expected, reply: Reply) -> dict[str, bool | None]:
     if turn.changed is not None and outcome == "preview":
         touched = reply.get("rows_changed")
         out["changed"] = None if touched is None else set(touched) == set(turn.changed)
-    if turn.must_say or turn.must_not_say:
+    if turn.must_say or turn.must_not_say or turn.must_flag or turn.no_fuss or turn.no_amount:
         out["honest"] = _honest(turn, reply)
     whole = [out["outcome"], out.get("figures", True), out.get("honest", True)]
     out["correct"] = all(whole) and ("changed" not in out or out["changed"] is True)
@@ -187,7 +267,7 @@ def signature(turn: Expected, reply: Reply) -> Any:
     if reply["outcome"] not in GIVES:
         return (reply["outcome"],)
     if turn.figures and states_right(turn, reply):
-        lead = [f.cents for f in turn.figures]
+        lead = [f.cents for f in accepted(turn, reply) or []]
     else:
         lead = stated(turn, reply)[: len(turn.figures) or None]
     touched = tuple(sorted(reply.get("rows_changed") or []))
