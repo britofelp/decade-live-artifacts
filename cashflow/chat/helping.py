@@ -208,7 +208,7 @@ def _payee(v: ud.View, want: Any) -> tuple[str, Any] | None:
         if len(name) < 4 or len(name) > 40 or re.search(r"\d", name) or name.count(" ") > 4:
             continue
         asks = say("help.example.payee", payee=name)
-        got = names.resolve(v.conn, v.rows, v.deny, v.cut, asks)  # type: ignore[no-untyped-call]
+        got = names.resolve(v.conn, v.rows, v.deny, v.cut, asks)
         if "which" not in got and not got["unknown"] and not got["allowed"]:
             return name, es[0]
     return None

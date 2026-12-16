@@ -112,7 +112,7 @@ def reply(
         return {"status": "no_answer", "reason": say("follow.waiting")}
     if last["status"] != "question" or not last["args"].get("facts"):
         return None
-    got = names.resolve(v.conn, v.rows, v.deny, cut, text)  # type: ignore[no-untyped-call]
+    got = names.resolve(v.conn, v.rows, v.deny, cut, text)
     if "which" in got or got["allowed"] is not None or any(m for _, m in got["unknown"]):
         return None  # it names somebody: an ordinary request
     args = last["args"]

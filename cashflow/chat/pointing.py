@@ -325,7 +325,7 @@ def asked(
 
 
 def _masked(v: ud.View, text: str, picks: list[str]) -> dict[str, Any]:
-    return dict(names.resolve(v.conn, v.rows, v.deny, v.cut, text, picks))  # type: ignore[no-untyped-call]
+    return dict(names.resolve(v.conn, v.rows, v.deny, v.cut, text, picks))
 
 
 def change(
