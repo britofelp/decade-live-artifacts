@@ -29,7 +29,8 @@ python3 -m benchmark.authoring.check_key     # the answers against the raw files
 python3 -m benchmark.estimate                # calls and tokens for a full run, guessed before the engines existed
 python3 -m benchmark.forecast                # the same from the engines' real prompts and recorded costs
 python3 -m benchmark.conversations.lock      # the same check for the conversations
-python3 -m benchmark.talk.run estimate       # plays the conversations on made-up engines, then says what a real run costs
+python3 -m benchmark.talk.run prepare --max-calls 1000    # stores for the next line, with a fake model: free
+python3 -m benchmark.talk.run estimate       # plays the conversations with a fake model, then says what a real run costs
 uv run --offline pytest benchmark
 ```
 Results go to `outputs/benchmark/` (git-ignored). The same command continues where it stopped; `--redo`
