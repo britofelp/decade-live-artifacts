@@ -2,7 +2,7 @@
 
 Every command starts with  python3 -m cashflow --user 1
   --cut 2026-01-31
-  --all-cuts                       monthly cuts across the export window (D-003)
+  --all-cuts                       monthly cuts across the export window
   --all-cuts --model claude        real calls; the default, none, never spends
   --warm-check --cut 2026-02-28 [--model claude]
   --cold-check --cut 2026-08-31 --model claude
@@ -12,12 +12,12 @@ Every command starts with  python3 -m cashflow --user 1
   --trace --view 5                 the rows behind the view of correction 5
   --trace --label groceries --month 2026-03                (or --tx <ledger key>)
   --cut 2026-08-31 --trace --label rent --no-demo          as the report: no demo corrections
-  --report --cut 2026-08-31 [--model claude]               D2 analysis, prose cached (report.py)
+  --report --cut 2026-08-31 [--model claude]               the analysis, prose cached (report.py)
 
 The store of person N is storage/work/u<N>.sqlite, copied from storage/main/ the first time: raw
 landing store, sync_log, decisions, derived ledger tables. Where everything is kept: paths.py.
 
-Outputs (git-ignored, D-008), under outputs/u<N>/:
+Outputs (git-ignored), under outputs/u<N>/:
   cut-<date>/ledger.json      canonical JSON (sorted keys); no timestamps
   cut-<date>/analysis.json    category x month, unknown share, and the decision behind every row
   cut-<date>/index.html       static view (views.py)
@@ -248,7 +248,10 @@ def run_cut(
     with open(os.path.join(d, "ledger_meta.json"), "w", encoding="utf-8") as f:
         json.dump(
             {
-                "built_at_utc": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+                "built_at_utc": datetime.datetime.now(datetime.timezone.utc)
+                .replace(microsecond=0, tzinfo=None)
+                .isoformat()
+                + "Z",
                 "wall_time_s": wall,
                 "mode": mode,
                 "sync": summary,

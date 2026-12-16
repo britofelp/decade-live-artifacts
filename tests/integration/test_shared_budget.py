@@ -1,4 +1,4 @@
-"""Several processes share one budget file: the owner's page and a benchmark run, for example."""
+"""Several processes share one budget file: an open page and a benchmark run, for example."""
 
 from __future__ import annotations
 

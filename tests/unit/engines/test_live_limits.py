@@ -9,7 +9,7 @@ import threading
 import pytest
 
 from cashflow import llm
-from cashflow.engines import engines, live
+from cashflow.engines import compare, live
 from cashflow.paths import under
 from cashflow.web import explore
 from cashflow.web import server as ui
@@ -39,7 +39,7 @@ def test_only_small_invented_cases_are_listed():
     assert all(len(c["steps"]) <= 5 for c in every if c["id"] in ids)
 
 
-@pytest.mark.parametrize("engine", engines.ENGINES)
+@pytest.mark.parametrize("engine", compare.ENGINES)
 def test_every_listed_case_has_an_estimate(engine):
     cases = live.BenchmarkCases("fake:good")
     for c in cases.listing():

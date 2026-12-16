@@ -1,14 +1,10 @@
 """How much one run and three runs take. It calls nothing.
 
-python3 benchmark/conversations/estimate.py
+python3 -m benchmark.conversations.estimate
 """
 
 from __future__ import annotations
 
-import os
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from benchmark.conversations.cases import PROPERTIES, Case, load_all
 
 

@@ -11,7 +11,7 @@ import world as tj
 from conversation import ASK, GOOD, Chat
 from world import CUTS, PERSON
 
-from cashflow.chat import chat
+from cashflow.chat import conversation
 from cashflow.paths import under
 from cashflow.web import server as ui
 from cashflow.web import ui_data as ud
@@ -193,10 +193,10 @@ class TestConversation(Chat):
         assert {listed[r] for r in e[0]["filter"]["refs"]} == {e[0]["request"][len("quanto mandei para "):-1]}
         assert e[1]["filter"] == {"direction": "out", "labels": ["education"]}
         assert e[0]["facts"] == ASK["facts"]
-        assert len(e[1]["request"]) <= chat.TURN_CHARS
+        assert len(e[1]["request"]) <= conversation.TURN_CHARS
         for n in range(6):
             self.say("e mais %s?" % ("isso" * 1))
-        assert len(self.claude.bodies[-1]["earlier"]) == chat.TURNS
+        assert len(self.claude.bodies[-1]["earlier"]) == conversation.TURNS
         sent = json.dumps(self.claude.bodies + self.claude.facts, ensure_ascii=False).upper()
         for w in PERSON.split():
             assert w not in sent
@@ -205,7 +205,7 @@ class TestConversation(Chat):
 
     def test_a_turn_holding_a_name_learned_since_is_left_out(self):
         self.say("quanto foi vroomka?")
-        with mock.patch.object(chat.names, "holds_name", lambda *a: "vroomka" in a[-1]):
+        with mock.patch.object(conversation.names, "holds_name", lambda *a: "vroomka" in a[-1]):
             self.say("e agora?")
         assert "earlier" not in self.claude.bodies[-1]
 

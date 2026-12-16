@@ -88,7 +88,7 @@ CREATE TRIGGER IF NOT EXISTS prose_cache_no_delete BEFORE DELETE ON prose_cache 
 -- [proposals] Requests waiting for a yes or no. decide/corrections.py
 CREATE TABLE IF NOT EXISTS correction_proposals (id INTEGER PRIMARY KEY, cut TEXT, text TEXT, proposal TEXT, args TEXT, status TEXT, llm_call INTEGER);
 
--- [chat] The conversation, in the page's copy only. chat/chat.py
+-- [chat] The conversation, in the page's copy only. chat/conversation.py
 CREATE TABLE IF NOT EXISTS chat_messages (id INTEGER PRIMARY KEY, cut TEXT NOT NULL, who TEXT NOT NULL, body TEXT NOT NULL, raw TEXT, shown TEXT, proposal INTEGER, suggested INTEGER);
 
 -- [reuse] Questions already read and answers already worded, in the page's copy only, and how often they were used again. chat/reuse.py

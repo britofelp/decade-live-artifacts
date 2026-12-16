@@ -1,4 +1,5 @@
-"""One model client interface, two implementations (D-001, D-004, D-013).
+"""One model client interface, two implementations (decisions D-004 and D-013 in
+docs/decisions.md).
 
 Every call, including a failed one or a retry, goes through Client.call and is counted there, so "0
 calls" is a measurement. tokens_in = input + cache creation + cache read tokens. cost_usd =
@@ -212,7 +213,7 @@ class FakeClient(Client):
 
 
 class ClaudeCodeClient(Client):
-    """Headless Claude Code on the user's login (D-013). budget_path keeps a running total across
+    """Headless Claude Code on the user's login. budget_path keeps a running total across
     users and runs."""
 
     def __init__(

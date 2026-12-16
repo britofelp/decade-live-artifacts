@@ -1,5 +1,5 @@
-"""Judgment layer: decision keys, rules, the Haiku -> Sonnet cascade, replay. Follows D-001
-(accepted 2026-12-14).
+"""Judgment layer: decision keys, rules, the Haiku -> Sonnet cascade, replay (decision D-001
+in docs/decisions.md).
 
 Key, from the row alone (never from order or other rows), for every counted (posted, non-mirror)
 row:
@@ -264,7 +264,7 @@ def counted_rows(conn: sqlite3.Connection) -> list[Row]:
 
 
 def display(conn: sqlite3.Connection, e: Row, deny: Collection[str], cut: str) -> str:
-    """Masked counterparty name for outputs (D-008)."""
+    """Masked counterparty name for outputs."""
     if e["kind"] == "fx_op":
         return "Currency exchange"
     if e["kind"] == "loan_release":

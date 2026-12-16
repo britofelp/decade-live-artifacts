@@ -353,10 +353,10 @@ def test_every_paid_result_names_the_commit_it_ran_on(
 
 
 def test_the_ai_engines_are_not_told_that_a_request_starts_on_the_day_it_was_given() -> None:
-    from cashflow.engines import engines
+    from cashflow.engines import compare
 
     asked = [{"id": "1", "given": "2026-02-28", "text": "Mude isto"}]
-    assert engines.request_text(asked) == (
+    assert compare.request_text(asked) == (
         "\n\nRequests from the person, in the order given, all still in force:\n"
         "1. (given on 2026-02-28) Mude isto"
     )

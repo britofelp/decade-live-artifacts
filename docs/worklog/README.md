@@ -10,7 +10,7 @@ The files moved on 2026-12-16. Commands in older notes are as they were run then
 |---|---|
 | `python3 prototype/run.py` | `python3 -m cashflow` |
 | `python3 prototype/ui.py` | `python3 -m cashflow.web.server` |
-| `python3 prototype/rebuild.py`, `engines.py` | `python3 -m cashflow.rebuild`, `python3 -m cashflow.engines.engines` |
+| `python3 prototype/rebuild.py`, `engines.py` | `python3 -m cashflow.rebuild`, `python3 -m cashflow.engines.compare` |
 | `prototype/sync.py`, `ledger.py`, `ofb_mock/` | `cashflow/ingest/` |
 | `prototype/judgment.py`, `decisions.py`, `corrections.py`, `names.py`, `privacy.py`, `reworded.py` | `cashflow/decide/` |
 | `prototype/analysis.py`, `report.py`, `metrics.py`, `views.py`, `oneoff.py` | `cashflow/analyse/` |
@@ -18,6 +18,7 @@ The files moved on 2026-12-16. Commands in older notes are as they were run then
 | `prototype/chat.py`, `questions.py` and the other modules of the conversation | `cashflow/chat/` |
 | `prototype/ui_data.py`, `explore.py`, `texts.py`, the pages | `cashflow/web/` |
 | `prototype/tests/` | `tests/` |
+| `python3 benchmark/<name>.py` | `python3 -m benchmark.<name>` |
 | `docs/build/`, `research/`, `verification/`, `process/`, `spikes/` | `docs/worklog/` |
 | `runs/u<N>/store.sqlite` | `storage/main/u<N>.sqlite`, committed; normal runs use `storage/work/` |
 | `runs/ui/` | `storage/page/` |

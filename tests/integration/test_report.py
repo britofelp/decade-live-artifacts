@@ -1,4 +1,4 @@
-"""Report (D2): prose number check, prose cache (0 calls on re-run), stable masking, no descriptor in a prompt.
+"""Report: prose number check, prose cache (0 calls on re-run), stable masking, no descriptor in a prompt.
 Synthetic export and fake model only (the person of world.py)."""
 import json
 import os

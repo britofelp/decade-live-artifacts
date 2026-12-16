@@ -102,4 +102,4 @@ uv run pytest -n auto -m unit   # one level, in seconds; tests/README.md lists t
 uv run pytest -n auto --cov     # tests with coverage
 ```
 
-GitHub runs the same checks on every pull request, on Python 3.9 and 3.13. They need no bank data and no Claude. Files not yet formatted, linted or typed are listed by name in `pyproject.toml`; take a file off the list when you clean it up.
+GitHub runs the same checks on every pull request, on Python 3.9 and 3.13. They need no bank data and no Claude.

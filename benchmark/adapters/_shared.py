@@ -17,7 +17,7 @@ from cashflow import llm, paths
 from cashflow.analyse.analysis import placed
 from cashflow.cli import set_as_of
 from cashflow.decide import decisions, judgment, privacy
-from cashflow.engines import engines
+from cashflow.engines import compare
 from cashflow.ingest import ledger
 from cashflow.ingest.ofb_mock.server import Transmitter, start
 from cashflow.ingest.sync import open_store, sync_cut
@@ -78,7 +78,7 @@ class Adapter:
         finally:
             conn.close()
         output["usage"] = calls.usage(time.monotonic() - started)
-        output["ledger"] = engines.LEDGER
+        output["ledger"] = compare.LEDGER
         output["model_ids"] = sorted({c["model_id"] for c in calls.used})
         return output
 

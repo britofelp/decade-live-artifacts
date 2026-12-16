@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from cashflow.engines import engines as en
+from cashflow.engines import compare as en
 from cashflow.engines import sandbox
 
 

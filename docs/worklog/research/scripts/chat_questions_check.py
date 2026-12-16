@@ -26,7 +26,7 @@ for _ in range(5):
     ROOT = os.path.dirname(ROOT)
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tests")]
 
-from cashflow.chat import chat
+from cashflow.chat import conversation
 from cashflow.chat import intent
 from cashflow import llm
 from cashflow.chat import picture
@@ -143,7 +143,7 @@ def run(app: Any, client: PlansOnly, items: list[Item], a: argparse.Namespace) -
             app.chat(a.user, a.cut, item["after"])
         m = app.chat(a.user, a.cut, item["text"])["chat"][-1]
         store, _ = app._view(app._user(a.user), a.cut)
-        last = chat.turns(store)
+        last = conversation.turns(store)
         refused = store.execute(
             "SELECT error, reply FROM llm_calls WHERE error LIKE 'rejected: %'"
         ).fetchall()

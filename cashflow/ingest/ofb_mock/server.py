@@ -1,4 +1,4 @@
-"""Mock Open Finance Brasil transmitter (D-009): one user's export as visible at a cut date.
+"""Mock Open Finance Brasil transmitter: one user's export as visible at a cut date.
 
 Run standalone: python3 -m cashflow.ingest.ofb_mock.server <export> --as-of 2026-01-31 [--port 0]
 In-process:     t = Transmitter(export_dir); srv, base = start(t)   (cli.py and the tests do this)
@@ -15,7 +15,7 @@ Rules (assumptions are marked [A]):
 - Envelope: {data, links{self,first,prev,next,last}, meta{totalRecords,totalPages,requestDateTime}}.
   page (1-based), page-size default 25, max 1000 (above -> 422). requestDateTime = C at 23:59:59Z (a
   simulated clock, so served bodies are reproducible).
-- Visibility at C (D-003, D-012):
+- Visibility at C (decisions D-003 and D-012 in docs/decisions.md):
   * account transactions: date(transactionDateTime) <= C, any status (TRANSACAO_PROCESSANDO rows
     included, as-is); window fromBookingDate/toBookingDate on the same date; toBookingDate is
     clamped to C.
@@ -23,7 +23,7 @@ Rules (assumptions are marked [A]):
     in [C-7, C] (OFB: "last 7 days") [A].
   * card transactions: date(transactionDateTime) <= C. Rows whose billPostDate is after C, or is the
     0001-01-01 placeholder, are served from their transaction date and flagged only by their own
-    fields (future instalments, D-012). Window params fromTransactionDate/toTransactionDate
+    fields (future instalments). Window params fromTransactionDate/toTransactionDate
     (fromBookingDate/ toBookingDate accepted as aliases).
   * bills: visible when max(dueDate, every payments[].paymentDate) <= C [A], so a bill is never
     served with a payment from the future; fromDueDate/toDueDate filter on dueDate, and a bill
@@ -35,12 +35,13 @@ Rules (assumptions are marked [A]):
     the snapshot's values [A]).
   * exchanges: operation visible when date(operationDate) <= C; /events filtered to date(eventDate)
     <= C.
-- Monthly call caps (Manual v7.0 §5.2 minimums, Q-016 doc): counted per (endpoint, resource, month
-  of C); only 2XX, non-pagination (page absent or 1) calls count; over cap -> HTTP 423. Class
-  mapping [A]: transactions with a window longer than 7 days or no fromDate: 8 ("full history");
-  transactions with a window of 7 days or less and transactions-current: 240; balances: 420 (not
-  served: the export holds only a snapshot balance, which would leak the future); every other
-  endpoint: 30. Responses carry X-Mock-Call-Cap and X-Mock-Calls-Used headers for the sync log.
+- Monthly call caps (the minimums of the Open Finance Brasil API manual v7.0, section 5.2): counted
+  per (endpoint, resource, month of C); only 2XX, non-pagination (page absent or 1) calls count;
+  over cap -> HTTP 423. Class mapping [A]: transactions with a window longer than 7 days or no
+  fromDate: 8 ("full history"); transactions with a window of 7 days or less and
+  transactions-current: 240; balances: 420 (not served: the export holds only a snapshot balance,
+  which would leak the future); every other endpoint: 30. Responses
+  carry X-Mock-Call-Cap and X-Mock-Calls-Used headers for the sync log.
 """
 
 from __future__ import annotations

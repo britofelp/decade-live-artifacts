@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from cashflow.engines import engines, sandbox
+from cashflow.engines import compare, sandbox
 
 from benchmark.adapters._ai import BY_ROW, FORMAT, AiEngine, Answer, months_of
 from benchmark.adapters._shared import Json, counted, recall, remember
@@ -16,7 +16,7 @@ from benchmark.paid import PaidCalls
 
 
 def run(code: str, rows: list[Json], deny: set[str]) -> Answer:
-    raw, why = sandbox.run(code, engines.code_rows(rows, deny))
+    raw, why = sandbox.run(code, compare.code_rows(rows, deny))
     if why:
         raise ValueError("the code stopped: " + why)
     if not isinstance(raw, dict) or not isinstance(raw.get("labels"), dict):
@@ -25,7 +25,7 @@ def run(code: str, rows: list[Json], deny: set[str]) -> Answer:
     changed = raw.get("row_changes") or {}
     if not isinstance(changed, dict) or set(changed) - set(keys):
         raise ValueError("row_changes needs {row id: {month: cents}}")
-    shown = engines.normal(
+    shown = compare.normal(
         raw, {key: str(raw["labels"].get(i, "(no label)")) for i, key in keys.items()}, 1
     )
     return Answer(shown, raw, {keys[i]: months_of(parts, 1) for i, parts in changed.items()})
@@ -40,21 +40,21 @@ class ENGINE(AiEngine):
         requests = self.requests(step, conn, rows, deny)
         if code is not None and step.do != "request":
             return self.translate(step, rows, run(code, rows, deny), requests)
-        prompt, names = engines.code_prompt(rows, step.cut, deny)
+        prompt, names = compare.code_prompt(rows, step.cut, deny)
         if code is not None:
             asked = self.as_text(requests)
             if not asked:  # nothing could be sent
                 return self.translate(step, rows, run(code, rows, deny), requests)
-            prompt += engines.rewrite_text(code, asked)
+            prompt += compare.rewrite_text(code, asked)
 
         def usable(text: str) -> tuple[str, Answer]:
-            written = engines.code_block(text)
+            written = compare.code_block(text)
             return written, run(written, rows, deny)
 
         code, got = self.ask(
             step,
             calls,
-            engines.AI_CODE + FORMAT % (step.rules, BY_ROW),
+            compare.AI_CODE + FORMAT % (step.rules, BY_ROW),
             prompt,
             names + [r["text"] for r in requests if r["text"]],
             deny,

@@ -1,7 +1,7 @@
 """Writes cases/*.json. Expected numbers come from the hand-tagged keys (invented users) and from second_route.py
 (provided users), never from the ledger or an engine. check_key.py recomputes them another way.
 
-    BENCHMARK_DATA=/path/to/data/openfinance python3 benchmark/authoring/build_cases.py
+    BENCHMARK_DATA=/path/to/data/openfinance python3 -m benchmark.authoring.build_cases
 """
 
 from __future__ import annotations
@@ -11,13 +11,12 @@ import glob
 import json
 import os
 import re
-import sys
 from typing import Any, Callable
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.dirname(HERE))
 from benchmark.authoring.second_route import Book, load
 from benchmark.data import provided_export
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 Json = dict[str, Any]
 M = ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30"]

@@ -1,6 +1,6 @@
 """Checks the answer key against two other routes: second_route.py (raw files) and the project's ledger.
 
-    BENCHMARK_DATA=... python3 benchmark/authoring/check_key.py
+    BENCHMARK_DATA=... python3 -m benchmark.authoring.check_key
 
 Prints every difference and exits 1 if there is one. It never changes the key.
 """
@@ -8,11 +8,9 @@ Prints every difference and exits 1 if there is one. It never changes the key.
 from __future__ import annotations
 
 import datetime as dt
-import os
 import sys
 from typing import Any
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from benchmark.authoring.ledger_route import ledgers
 from benchmark.authoring.second_route import Book, load
 from benchmark.cases import load_all, load_key

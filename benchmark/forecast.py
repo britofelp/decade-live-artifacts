@@ -1,6 +1,6 @@
 """What a real run would take: every engine goes through all the cases with a stand-in model.
 
-    BENCHMARK_DATA=... python3 benchmark/forecast.py
+    BENCHMARK_DATA=... python3 -m benchmark.forecast
 
 The prompts are the real ones, so the number of calls and the size of each question are counted.
 Tokens out and dollars come from recorded calls (costs.py). No model is called. Two figures each:
@@ -22,11 +22,9 @@ import sys
 import tempfile
 from typing import Any
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
-from benchmark import costs, paid, run  # noqa: E402
-from benchmark.cases import load_all  # noqa: E402
-from benchmark.data import provided_export  # noqa: E402
+from benchmark import costs, paid, run
+from benchmark.cases import load_all
+from benchmark.data import provided_export
 
 AI = {"regenerate": "regenerate", "ai_code": "code"}
 ENGINES = (

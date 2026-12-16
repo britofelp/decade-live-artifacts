@@ -1,4 +1,4 @@
-"""The two AI directions of the brief (cashflow/engines/engines.py), translated to the contract.
+"""The two AI directions of the brief (cashflow/engines/compare.py), translated to the contract.
 
 Added to both prompts, word for word the same: the contract's counting rules, and an output
 format that lets the engine say what the contract asks for (an outcome per request, rows that
@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from cashflow.engines import engines, sandbox
+from cashflow.engines import compare, sandbox
 
 from benchmark import costs
 from benchmark.adapters._shared import Adapter, Json, category, line, recall, remember, view, wanted
@@ -96,7 +96,7 @@ class AiEngine(Adapter):
         size: int = 0,
     ) -> Any:
         """One question, one more try if the reply cannot be used, as engines.Calls.ask."""
-        engines.pv.assert_clean(prompt, deny, " ".join(values))
+        compare.pv.assert_clean(prompt, deny, " ".join(values))
         model, kind = self.tier(step), "regenerate" if self.name == "regenerate" else "code"
         expected = costs.dollars(kind, model, *costs.tokens(kind, len(system) + len(prompt), size))
         calls.reserve = 2 * expected  # the longest recorded reply was 1.8 times the expected one
@@ -167,7 +167,7 @@ def masked(step: Step, conn: Any, rows: list[Json], deny: set[str]) -> str | Non
     business that has it in its name. Both are our engine's own limits, so they are not passed on:
     such a word stays as typed, unless it stands where a name would or the privacy gate refuses it.
     A name that fits several payees becomes all of them, and the model may ask which one is meant."""
-    names, held, text = engines.names, [], step.text or ""
+    names, held, text = compare.names, [], step.text or ""
 
     def hold(word: str, instead: str) -> None:  # out of the lookup's sight until the end
         nonlocal text
@@ -197,8 +197,8 @@ def masked(step: Step, conn: Any, rows: list[Json], deny: set[str]) -> str | Non
 
 def passes(text: str, deny: set[str]) -> bool:
     try:
-        engines.pv.assert_clean(text, deny, text)
-    except engines.pv.PrivacyError:
+        compare.pv.assert_clean(text, deny, text)
+    except compare.pv.PrivacyError:
         return False
     return True
 
@@ -239,4 +239,4 @@ def figure(request: Json, table: Json) -> Json | None:
 def months_of(parts: Any, scale: int) -> dict[str, int]:
     if not isinstance(parts, dict) or not all(re.fullmatch(r"\d{4}-\d{2}", str(m)) for m in parts):
         raise ValueError("row_changes needs {YYYY-MM: amount} for each transaction")
-    return {str(m): engines._int(v, scale) for m, v in parts.items()}
+    return {str(m): compare._int(v, scale) for m, v in parts.items()}

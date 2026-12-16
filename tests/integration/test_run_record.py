@@ -1,4 +1,4 @@
-"""Contract items for the walking skeleton: ledger.jsonl record, warm-check that can fail, customer_data never opened.
+"""What every run promises: ledger.jsonl record, warm-check that can fail, customer_data never opened.
 Synthetic fixtures only; localhost only; no model calls."""
 import json
 import shutil

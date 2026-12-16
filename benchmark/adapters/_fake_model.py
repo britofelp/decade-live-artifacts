@@ -15,7 +15,7 @@ from typing import Any
 
 from cashflow import llm
 from cashflow.decide import corrections, judgment
-from cashflow.engines import engines
+from cashflow.engines import compare
 
 from benchmark import costs
 
@@ -105,10 +105,10 @@ class FakeModel(llm.Client):
         if self.made >= self.plan.get("outage_at", 10**9):
             return {"error": "is_error"}
         size = 0
-        if system.startswith(engines.REGENERATE[:60]):
+        if system.startswith(compare.REGENERATE[:60]):
             kind = "regenerate"
             text, size = whole_analysis(prompt)
-        elif system.startswith(engines.AI_CODE[:60]):
+        elif system.startswith(compare.AI_CODE[:60]):
             kind, text = (
                 "code",
                 "```python" + CODE.replace("OUTCOMES", repr(outcomes(prompt))) + "```",

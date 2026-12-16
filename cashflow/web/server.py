@@ -47,7 +47,7 @@ from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from cashflow import llm, paths
 from cashflow.analyse import report
-from cashflow.chat import asking, chat, followup, helping, pointing, questions, reuse
+from cashflow.chat import asking, conversation, followup, helping, pointing, questions, reuse
 from cashflow.cli import find_export
 from cashflow.decide import corrections
 from cashflow.decide import decisions as dec
@@ -178,7 +178,7 @@ class App:
                 path, kept = self._path(n), self._snapshots(n)
                 store = self._store(n)
                 try:
-                    changes, talk = self._changes(n, store), bool(chat.thread(store))
+                    changes, talk = self._changes(n, store), bool(conversation.thread(store))
                 finally:
                     store.close()
                 if undo and changes:
@@ -361,8 +361,8 @@ class App:
         try:
             changes, talk, cost = (
                 self._changes(n, store),
-                chat.thread(store),
-                chat.cost(store, v.cut),
+                conversation.thread(store),
+                conversation.cost(store, v.cut),
             )
         finally:
             store.close()
@@ -453,19 +453,19 @@ class App:
                         r = (
                             helping.reply(v, topic)
                             if topic
-                            else followup.reply(store, v, cut, text, chat.turns(store))
+                            else followup.reply(store, v, cut, text, conversation.turns(store))
                         )
                         if r:
                             return r
                     # the engine cuts it, after dropping repeats (reuse.context)
-                    turns = [] if ref else chat.turns(store, chat.SHOWN)
-                    before, by_model = chat.asked_before(store)
+                    turns = [] if ref else conversation.turns(store, conversation.SHOWN)
+                    before, by_model = conversation.asked_before(store)
                     # "fix that transfer": which one?
                     fix = (
                         None
                         if ref
                         else pointing.reply(
-                            store, v, text, choices, chosen, turns[-chat.TURNS :], before
+                            store, v, text, choices, chosen, turns[-conversation.TURNS :], before
                         )
                     )
                     if fix and fix["status"] != "chosen":
@@ -510,7 +510,7 @@ class App:
                             text,
                             choices,
                             chosen,
-                            turns[-chat.TURNS :],
+                            turns[-conversation.TURNS :],
                             before,
                             sure=False,
                         )
@@ -539,16 +539,20 @@ class App:
         n, chosen, typed = self._user(u), None, text
         asked, pick = after or 0, choice or ""  # the question, and what was picked
         if after is not None:
-            cut, text, choices, offered = self._with(u, cut, lambda s, v: chat.waiting(s, asked))
+            cut, text, choices, offered = self._with(
+                u, cut, lambda s, v: conversation.waiting(s, asked)
+            )
             if choice not in offered:
                 raise ud.Refused(texts.say("which.pick"))
             choices = choices + [pick]
-            chosen = self._with(u, cut, lambda s, v: chat.picked(s, asked, pick))
+            chosen = self._with(u, cut, lambda s, v: conversation.picked(s, asked, pick))
         text = " ".join(str(text or "").split())
         # typed under "which one?" or "what should it be?" instead of picking
         if after is None and text:
             said = text
-            cut, text, choices, chosen = self._with(u, cut, lambda s, v: chat.goes_on(s, v, said))
+            cut, text, choices, chosen = self._with(
+                u, cut, lambda s, v: conversation.goes_on(s, v, said)
+            )
         if not text:
             raise ud.Refused(texts.say("chat.empty"))
         if len(text) > 1000:
@@ -565,7 +569,7 @@ class App:
                     r = {
                         "status": "no_answer",
                         "reason": texts.say(
-                            self._with(u, cut, lambda s, v: chat.in_own_words(s, asked))
+                            self._with(u, cut, lambda s, v: conversation.in_own_words(s, asked))
                         ),
                         "reworded": True,
                     }
@@ -586,8 +590,8 @@ class App:
         with self.lock:
             store, v = self._view(n, cut)
             try:
-                chat.add(store, v, text, r, choices, after, typed)
-                return {"chat": chat.thread(store)}
+                conversation.add(store, v, text, r, choices, after, typed)
+                return {"chat": conversation.thread(store)}
             finally:
                 store.close()
 
@@ -596,7 +600,7 @@ class App:
         if not self.asking.acquire(blocking=False):
             raise ud.Refused(texts.say("busy.wait"))
         try:
-            self._with(u, None, lambda s, v: chat.clear(s))
+            self._with(u, None, lambda s, v: conversation.clear(s))
             return {"chat": []}
         finally:
             self.asking.release()
@@ -616,9 +620,9 @@ class App:
                 if again:
                     s, v = self._view(n, cut)
                     s.close()
-                    with texts.use(chat.lang_of(store, pid)):
+                    with texts.use(conversation.lang_of(store, pid)):
                         again = ud.reply_json(v, again, store)
-                    chat.renew(store, pid, again)
+                    conversation.renew(store, pid, again)
                     return again
             finally:
                 store.close()

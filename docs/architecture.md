@@ -36,7 +36,7 @@ flowchart TD
 File names are under `cashflow/`, one folder per step: `ingest`, `decide`, `analyse`, `chat`, `web`, and `engines` for the comparison. Two details the diagram leaves out:
 
 - The page works on its own copy of each person's store, in `storage/page/`. A normal run works on `storage/work/`, copied from the committed store in `storage/main/`. Only `rebuild.py` changes the committed ones.
-- `engines.py` compares this design with others. Its prompts are an experiment, not part of the product ([increment 5](worklog/build/2026-12-15-increment-5-engines.md)).
+- `engines/compare.py` compares this design with others. Its prompts are an experiment, not part of the product ([how it was built](worklog/build/2026-12-15-increment-5-engines.md)).
 
 ## 3. What happens on each kind of run
 

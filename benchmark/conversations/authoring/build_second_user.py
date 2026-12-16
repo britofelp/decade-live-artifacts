@@ -1,16 +1,10 @@
 """Writes the invented person "lia": rows that put a rule to the test months after it was taught.
 
-Every name is invented. Run from the repo root: python3 benchmark/conversations/authoring/build_second_user.py
+Every name is invented. Run from the repo root: python3 -m benchmark.conversations.authoring.build_second_user
 """
 
 from __future__ import annotations
 
-import os
-import sys
-
-sys.path.insert(
-    0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-)
 from benchmark.conversations.authoring.build_user import House
 
 HOLDER, PAULO, BRUNA = "99900111122", "99900122233", "99900133344"

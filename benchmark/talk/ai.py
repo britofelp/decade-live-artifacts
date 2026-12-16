@@ -18,7 +18,7 @@ from typing import Any
 from cashflow.analyse import oneoff, report
 from cashflow.chat import reuse
 from cashflow.decide import judgment, names, privacy
-from cashflow.engines import engines, sandbox
+from cashflow.engines import compare, sandbox
 from cashflow.ingest import ledger
 
 from benchmark.adapters._shared import counted, row_id
@@ -115,7 +115,7 @@ class Rows:
         self.rows, self.deny = counted(conn, cut)
         plans = report._instalments(conn, self.rows)
         self.data: list[Json] = []
-        for n, (e, d) in enumerate(zip(self.rows, engines.code_rows(self.rows, self.deny)), 1):
+        for n, (e, d) in enumerate(zip(self.rows, compare.code_rows(self.rows, self.deny)), 1):
             part = plans.get(e["key"])
             self.data.append(
                 {
@@ -152,7 +152,7 @@ class Rows:
                 "id": "later%d" % n,
                 "instalment": "%d/%d" % plans[e["key"]][:2] if e["key"] in plans else None,
             }
-            for n, (d, e) in enumerate(zip(engines.code_rows(rows, self.deny), rows), 1)
+            for n, (d, e) in enumerate(zip(compare.code_rows(rows, self.deny), rows), 1)
         ]
 
     def masked(self, text: str) -> str:
@@ -231,7 +231,7 @@ class FromModel(Person):
         self.move(turn)
 
     def move(self, turn: Turn) -> None:
-        self.rows = Rows(engines.open_copy(self.engine.store(self.user, self.today)), self.today)
+        self.rows = Rows(compare.open_copy(self.engine.store(self.user, self.today)), self.today)
         if self.said:
             self.said.append("(Today is now %s.)" % self.today)
 
@@ -349,7 +349,7 @@ class Functions(FromModel):
                 pass  # it no longer fits the rows: written again, as our page asks again
 
         def read(reply: str) -> tuple[str, Json]:
-            code = engines.code_block(reply)
+            code = compare.code_block(reply)
             return code, self.run(code)
 
         got, why = self.ask(CODE, self.prompt(text, self.rows.outline()), read)

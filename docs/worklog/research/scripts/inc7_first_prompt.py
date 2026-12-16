@@ -24,7 +24,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, ROOT)
 
 from cashflow import paths  # noqa: E402
-from cashflow.engines import engines
+from cashflow.engines import compare
 
 COMMIT = "3c6a6de"  # the last commit with the first wording
 OUT = os.path.join(ROOT, "cashflow", "engines", "engine_first_prompt.json")
@@ -41,7 +41,7 @@ def first_wording() -> str:
         if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "REGENERATE":
             text = ast.get_source_segment(source, node.value)
             assert text is not None
-            return str(eval(text, {"MEANING": engines.MEANING}))  # noqa: S307  our own commit: strings added together
+            return str(eval(text, {"MEANING": compare.MEANING}))  # noqa: S307  our own commit: strings added together
     raise SystemExit("the commit has no such prompt")
 
 
@@ -66,12 +66,12 @@ def main() -> None:
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--write", default=OUT)
     a = ap.parse_args()
-    engines.REGENERATE = first_wording()
+    compare.REGENERATE = first_wording()
     cuts: dict[str, Any] = {}
     with tempfile.TemporaryDirectory() as tmp:
         found = replies(a.engine_runs, os.path.join(tmp, "out"))
         stores = shutil.copytree(os.path.join(a.engine_runs, "stores"), os.path.join(tmp, "stores"))
-        ctx = engines.context(
+        ctx = compare.context(
             argparse.Namespace(
                 export_dir=None,
                 data_root=a.data_root,
@@ -79,12 +79,12 @@ def main() -> None:
                 stores=stores,
                 out=os.path.join(tmp, "out"),
                 tier=None,
-                first=engines.FIRST,
+                first=compare.FIRST,
             ),
             1,
         )
-        for cut in engines.CUTS:
-            cuts[cut], _ = engines.entry(ctx, "regenerate", cut, None)
+        for cut in compare.CUTS:
+            cuts[cut], _ = compare.entry(ctx, "regenerate", cut, None)
             if cuts[cut].get("reason", "").startswith("no complete analysis"):
                 cuts[cut]["status"] = "no complete analysis"  # asked and paid for, unlike "not run"
     data = {
@@ -95,7 +95,7 @@ def main() -> None:
             "stored_replies": found,
             "ground_truth": "none: no figure here is an accuracy",
         },
-        "prompt": engines.REGENERATE,
+        "prompt": compare.REGENERATE,
         "cuts": cuts,
     }
     with open(a.write, "w", encoding="utf-8") as f:

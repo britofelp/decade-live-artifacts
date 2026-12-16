@@ -1,6 +1,6 @@
 """How many model calls and tokens a full run needs, by type of engine, before any engine exists.
 
-    BENCHMARK_DATA=... python3 benchmark/estimate.py
+    BENCHMARK_DATA=... python3 -m benchmark.estimate
 
 The number of steps, rows and payees is counted. Tokens per row and calls per request are assumptions, below.
 """
@@ -8,10 +8,7 @@ The number of steps, rows and payees is counted. Tokens per row and calls per re
 from __future__ import annotations
 
 import math
-import os
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from benchmark.authoring.second_route import Book, load
 from benchmark.cases import load_all
 from benchmark.data import export_for

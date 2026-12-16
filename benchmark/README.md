@@ -6,13 +6,13 @@ No model judges anything: scoring is plain code that compares counts and cents.
 ## Run it
 ```
 export BENCHMARK_DATA=/path/to/openfinance   # holds openfinance-1, -2, -3; default: data/openfinance
-python3 benchmark/run.py --engine perfect --case all --runs 3 --model none
-python3 benchmark/run.py --engine <name> --case c03-spread-a-yearly-tax --model claude --max-calls 50 --max-cost 2
+python3 -m benchmark.run --engine perfect --case all --runs 3 --model none
+python3 -m benchmark.run --engine <name> --case c03-spread-a-yearly-tax --model claude --max-calls 50 --max-cost 2
 uv run --offline pytest benchmark/tests
-python3 benchmark/authoring/check_key.py     # the key against the raw files and the ledger
-python3 benchmark/lock.py                    # has any answer changed?
-python3 benchmark/estimate.py                # calls and tokens for a full run, guessed before the engines existed
-python3 benchmark/forecast.py                # the same from the engines' real prompts and recorded costs
+python3 -m benchmark.authoring.check_key     # the key against the raw files and the ledger
+python3 -m benchmark.lock                    # has any answer changed?
+python3 -m benchmark.estimate                # calls and tokens for a full run, guessed before the engines existed
+python3 -m benchmark.forecast                # the same from the engines' real prompts and recorded costs
 ```
 Results go to `outputs/benchmark/` (git-ignored). The same command continues where it stopped; `--redo`
 works every step out again, which you must do after changing an engine: a question that did not change gets its paid

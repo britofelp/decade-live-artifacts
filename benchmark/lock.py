@@ -1,8 +1,8 @@
 """Locks the answers. LOCK holds a sha256 of every case, invented export, key and the schema, and of the provided
 exports the key was computed from.
 
-    python3 benchmark/lock.py          check, and print what changed
-    python3 benchmark/lock.py --write  lock again after a deliberate change (say why in the commit)
+    python3 -m benchmark.lock          check, and print what changed
+    python3 -m benchmark.lock --write  lock again after a deliberate change (say why in the commit)
 """
 
 from __future__ import annotations
@@ -12,10 +12,9 @@ import hashlib
 import os
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
 from benchmark.data import DataMissing, provided_export
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 LOCK = os.path.join(HERE, "LOCK")
 EXPORTS = ("accounts", "credit_cards", "credit_operations", "exchanges")
 

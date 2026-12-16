@@ -1,13 +1,8 @@
-"""Puts the repo root on the path, and gives tests of the provided users a clear message without their data."""
+"""Gives tests of the provided users a clear message without their data."""
 
 from __future__ import annotations
 
-import os
-import sys
-
 import pytest
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 
 @pytest.fixture

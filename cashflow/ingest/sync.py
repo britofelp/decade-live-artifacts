@@ -1,4 +1,4 @@
-"""Incremental sync from the (mock) transmitter into the raw landing store (D-009).
+"""Incremental sync from the (mock) transmitter into the raw landing store.
 
 Store: storage/work/<user>.sqlite (paths.py)
 - raw_responses: every HTTP response body byte-for-byte, append-only (UPDATE/DELETE abort via

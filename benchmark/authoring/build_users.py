@@ -1,7 +1,7 @@
 """Writes the three invented users (users/<name>/export) and their answer keys (keys/<name>.json).
 
 Every label here is typed by hand next to the row it belongs to. Nothing in this file reads the ledger or any engine.
-Run from the repo root: python3 benchmark/authoring/build_users.py
+Run from the repo root: python3 -m benchmark.authoring.build_users
 After a deliberate change, check the key (check_key.py) and lock again (lock.py --write).
 """
 

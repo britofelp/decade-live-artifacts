@@ -34,7 +34,7 @@ from cashflow.analyse.analysis import (
     view_period,
 )
 from cashflow.analyse.analysis import view as run_view
-from cashflow.chat import chat, reuse
+from cashflow.chat import conversation, reuse
 from cashflow.decide import corrections, names, reworded, stretched
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
@@ -260,7 +260,7 @@ def append(
     their numbers unless the other store already used them; then every mention of a number moves
     with it. kept: see keep_rows."""
     corrections._proposals(new)
-    chat.init(new)
+    conversation.init(new)
     reuse.carry(ui, new)
     kept = kept or {}
     moved: dict[str, dict[int, int]] = {}

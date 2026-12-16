@@ -4,7 +4,7 @@
 //   python3 -m cashflow.web.server --port 8790 &
 //   node docs/worklog/research/scripts/inc7_explore_check.mjs http://127.0.0.1:8790 [folder with the results: benchmark/results, or runs] [path to Chrome]
 //
-// It shares no code with the page or with cashflow/engines/engines.py: it reads the JSON files by itself and formats them again.
+// It shares no code with the page or with cashflow/engines/compare.py: it reads the JSON files by itself and formats them again.
 // Each figure carries the address it was read from. Checked: (1) the text equals the value in the file; (2) bars are in
 // proportion to their values; (3) no digit on the page is without an address, apart from the names U1, U2, U3;
 // (4) a cell says "Not run" exactly when the file has no measurement; (5) both languages show the same addresses, and the

@@ -1,6 +1,7 @@
-"""Derived ledger, dropped and rebuilt from raw_responses only, every run (D-009).
+"""Derived ledger, dropped and rebuilt from raw_responses only, every run.
 
-Rules (Q-008 count-once, D-003 / D-012 pending):
+Rules, so that one event counts once (decisions D-003 and D-012 in docs/decisions.md; measured in
+docs/worklog/research/2026-12-11-q008-count-once.md):
 - Units. Account tx: one per (account, transactionId). Card tx: one per (card, transactionId) over
   CC (card transactions) U BT (bill transactions) U CUR (transactions-current); the CC copy wins,
   then BT, then CUR. Bill payments: bills[].payments[] entries, one per (card, billId, index). FX:
@@ -25,7 +26,7 @@ Rules (Q-008 count-once, D-003 / D-012 pending):
      that direction not yet a mirror: account row `mirror_fx`, excluded; the operation is counted
      once.
   4. loan release <-> posted account DEBITO of type OPERACAO_CREDITO not yet a mirror (the type
-     restriction keeps tiny amount coincidences out, Q-008 section 7): release
+     restriction keeps tiny amount coincidences out): release
      `mirror_loan_release`, excluded (the account debit carries it); an unmatched release is counted
      as an outflow.
   5. release of an overdraft contract (CHEQUE_ESPECIAL) <-> the account's own interest or IOF debit:

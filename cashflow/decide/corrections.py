@@ -1,5 +1,5 @@
-"""Corrections (R4) as typed operations, appended once and honoured by every later cut. Follows
-D-001 (accepted 2026-12-14).
+"""Corrections as typed operations, appended once and honoured by every later cut (decision D-001 in
+docs/decisions.md).
 
 reclassify  rows of a payee (name words), key, MCC or transaction -> a label; a new label is allowed
             (say, rent). With --min-amount/--max-amount it applies row by row, so other transfers to
@@ -44,7 +44,7 @@ from cashflow.analyse.analysis import (
     spread_starts,
     view_period,
 )
-from cashflow.chat import asking, chat, dates, intent, reuse
+from cashflow.chat import asking, conversation, dates, intent, reuse
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import names
@@ -1086,9 +1086,11 @@ def _propose(
     ranked = sorted(groups, key=lambda k: (-groups[k]["value"], k))
     listed = set(ranked[:TEXT_LIMIT]) | got["keys"]
     listed |= set([k for k in ranked if said & set(pv.tokens(groups[k]["e"]["name"]))][:50])
-    turns = reuse.context(got["text"], turns, chat.TURNS)
+    turns = reuse.context(got["text"], turns, conversation.TURNS)
     turns = [
-        t for t in turns if questions and not about and chat.safe(mem, rows, deny, last, t["shown"])
+        t
+        for t in turns
+        if questions and not about and conversation.safe(mem, rows, deny, last, t["shown"])
     ]
     was = " ".join(t["shown"] for t in turns)
     listed |= {

@@ -61,7 +61,7 @@ def main(out):
         jobs = []
         for case, run, engines in chosen:
             for e, m in engines:
-                command = [sys.executable, os.path.join(c.HERE, "run.py"), "--only-run", str(run)]
+                command = [sys.executable, "-m", "benchmark.run", "--only-run", str(run)]
                 command += ["--out", out, "--case", case, "--engine", e, "--model", m]
                 command += ["--max-calls", str(calls // paying), "--max-cost", "%.4f" % (cost / paying)]
                 log = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)

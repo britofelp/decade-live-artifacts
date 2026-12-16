@@ -1,6 +1,6 @@
 """The paid benchmark: every engine over the approved design, in rounds.
 
-    BENCHMARK_DATA=... BENCHMARK_BUDGET=... python3 benchmark/campaign.py --out <outputs/benchmark> [--pilot]
+    BENCHMARK_DATA=... BENCHMARK_BUDGET=... python3 -m benchmark.campaign --out <outputs/benchmark> [--pilot]
 
 A round is one case in one run, for every engine at once. The next round starts when all have
 finished, so if a limit is reached every engine has been asked the same cases. The order of the
@@ -22,12 +22,10 @@ import subprocess
 import sys
 from typing import Any
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
-from benchmark import paid  # noqa: E402
-from benchmark.cases import load_all  # noqa: E402
+from benchmark import paid
+from benchmark.cases import load_all
 
-MAX_CALLS, MAX_COST = 480, 8.0  # approved by the owner on 2026-12-15, for the whole benchmark
+MAX_CALLS, MAX_COST = 480, 8.0  # the limit set on 2026-12-15, for the whole benchmark
 PILOT = ("a11-u2-correction-holds", "b02-easy-same-input")  # every kind of step, both kinds of user
 MAIN = (
     ("regenerate", "claude"),
@@ -95,7 +93,7 @@ def main() -> int:
         paying = sum(m != "none" for _, m in todo) or 1
         calls, cost = MAX_CALLS - so_far["calls"], MAX_COST - so_far["cost_usd"]
         limits = ["--max-calls", str(calls // paying), "--max-cost", "%.4f" % (cost / paying)]
-        command = [sys.executable, os.path.join(HERE, "run.py"), "--only-run", str(run)]
+        command = [sys.executable, "-m", "benchmark.run", "--only-run", str(run)]
         command += ["--out", args.out, "--case", case, *limits]
         working = [
             subprocess.Popen(  # noqa: S603 - fixed arguments

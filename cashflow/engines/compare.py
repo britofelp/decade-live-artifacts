@@ -1,11 +1,11 @@
-"""The brief's three directions and ours, side by side on the same rows. Follows D-001; explores its
-rejected paths.
+"""The brief's three directions and ours, side by side on the same rows. Decision D-001 in
+docs/decisions.md chose ours; the others are the paths it rejected.
 
-  python3 -m cashflow.engines.engines --user 1 --engine regenerate --cut 2026-04-30 --model claude
+  python3 -m cashflow.engines.compare --user 1 --engine regenerate --cut 2026-04-30 --model claude
       # one real call; add --variant repeat for the same input once more
-  python3 -m cashflow.engines.engines --user 1 --engine ai_code --cut 2026-05-31 --variant corrected
+  python3 -m cashflow.engines.compare --user 1 --engine ai_code --cut 2026-05-31 --variant corrected
       # replays, no call
-  python3 -m cashflow.engines.engines --collect
+  python3 -m cashflow.engines.compare --collect
       # rewrites engine_results.json
 
 Engines (the case brief, section 6):
@@ -1542,7 +1542,7 @@ def collect(a: argparse.Namespace, users: tuple[int, int, int]) -> Json:
     data: Json = {
         "about": {
             "date": datetime.date.today().isoformat(),
-            "command": "python3 -m cashflow.engines.engines --collect",
+            "command": "python3 -m cashflow.engines.compare --collect",
             "models": sorted(models),
             "real_calls": total,
             "same_rows": "all engines read our count-once ledger",

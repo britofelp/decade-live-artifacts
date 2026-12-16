@@ -1,7 +1,7 @@
 """Runs cases against an engine and writes what happened.
 
-    python3 benchmark/run.py --engine perfect --case all --runs 3 --model none
-    python3 benchmark/run.py --engine <name> --case b04-messy-four-months --model claude --max-calls 50 --max-cost 2
+    python3 -m benchmark.run --engine perfect --case all --runs 3 --model none
+    python3 -m benchmark.run --engine <name> --case b04-messy-four-months --model claude --max-calls 50 --max-cost 2
 
 Results go to outputs/benchmark/<engine>/<model>/run-<n>/ (git-ignored). Each finished step is kept, so the same
 command continues where it stopped. Each model reply is kept too (paid.py), also in a step that did not finish: it is
@@ -24,12 +24,12 @@ import time
 import traceback
 from typing import Any
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
 from benchmark import adapters, paid, report, scoring
 from benchmark.cases import Json, load_all, load_key
 from benchmark.contract import VERSION, LimitReached, Step, problems
 from benchmark.data import DataMissing, export_for
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def write(path: str, value: Any) -> None:

@@ -3,7 +3,7 @@
 The brief: "Plain-language corrections that don't fit an up-front schema (reclassify, restructure, ask for something new) are
 absorbed and carried forward without being re-stated." (docs/00-case-brief.md, P3)
 
-The four corrections are the brief's own examples (R4). Each is typed once on the page, in March, and must still hold three
+The four corrections are the brief's own examples. Each is typed once on the page, in March, and must still hold three
 months later, when four more payments have arrived.
 """
 import pytest

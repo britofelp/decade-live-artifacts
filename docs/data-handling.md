@@ -14,7 +14,7 @@ The exports are mocked. Masking names is a feature of the product, so it is buil
 - **Withheld:** names of people, anything that might be one, the account holder's details, account numbers, transaction ids and the bank's raw replies. Those payees appear as "Person A" or "Business A". Names the filter recognises as companies are sent.
 - **Digits:** any word with a digit is dropped from a bank description. In your own text, a number that looks like a CPF stops the request, and other numbers, such as an amount, are sent.
 - **A last check** runs on the text before every label, request and answer call, and stops the call if a listed name or a CPF-like number is still there.
-- **The comparison of approaches** (`cashflow/engines/engines.py`, not part of the product) sends more, because some approaches need it: transactions with their amounts and dates, with people masked the same way.
+- **The comparison of approaches** (`cashflow/engines/compare.py`, not part of the product) sends more, because some approaches need it: transactions with their amounts and dates, with people masked the same way.
 
 **Asked before.** The plan of a question and the text of an answer are kept in the page's own copy and used again, so the same question sends nothing if it is repeated right away or names its subject. Otherwise it is read again, with the messages before it (see "A question on the page" in [architecture.md](architecture.md)).
 

@@ -1,7 +1,7 @@
 """Cases, answers, scoring and the contract are locked: results from two engines compare only if none of it moved.
 
-python3 benchmark/conversations/lock.py          says what changed since the lock
-python3 benchmark/conversations/lock.py --write  locks again; say why in LOCK-HISTORY.md
+python3 -m benchmark.conversations.lock          says what changed since the lock
+python3 -m benchmark.conversations.lock --write  locks again; say why in LOCK-HISTORY.md
 """
 
 from __future__ import annotations

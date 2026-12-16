@@ -1,4 +1,4 @@
-"""Names in a plain-language request, resolved on this machine before any prompt is built (D-006).
+"""Names in a plain-language request, resolved on this machine before any prompt is built.
 
 The person writes "o PIX mensal pra Maria é meu aluguel". Each run of name words is a mention. It is
 matched, accents and case ignored, against the raw descriptors of the payees whose name we withhold;

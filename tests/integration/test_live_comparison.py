@@ -9,7 +9,7 @@ import time
 import pytest
 
 from cashflow import llm
-from cashflow.engines import engines, live
+from cashflow.engines import compare, live
 from cashflow.paths import under
 from cashflow.web import explore
 from cashflow.web import server as ui
@@ -33,7 +33,7 @@ def made(tmp_path, cases):
     return explore.LiveTest(client, "claude", threading.Lock(), folder, cases)
 
 
-@pytest.mark.parametrize("engine", engines.ENGINES)
+@pytest.mark.parametrize("engine", compare.ENGINES)
 def test_one_case_is_run_scored_and_kept_apart(tmp_path, engine):
     before = {p: os.path.getmtime(p) for p in files(live.RESULTS)}
     test = made(tmp_path, live.BenchmarkCases("fake:good"))

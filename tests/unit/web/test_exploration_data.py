@@ -7,7 +7,7 @@ import threading
 import pytest
 
 from cashflow import llm
-from cashflow.engines import engines
+from cashflow.engines import compare
 from cashflow.web import explore
 
 
@@ -43,7 +43,7 @@ def test_where_ours_loses_is_listed():
 
 def test_both_prompts_are_there_and_differ():
     page = explore.page()
-    assert page["prompt"] == engines.REGENERATE != page["first"]["prompt"]
+    assert page["prompt"] == compare.REGENERATE != page["first"]["prompt"]
     tried = page["first"]["cuts"]["2026-05-31"]
     assert tried["status"] == "no complete analysis"  # asked and paid for: not the same as not run
 
@@ -193,12 +193,12 @@ def test_only_listed_cases_and_engines(live, case, engine):
 
 
 def test_the_result_is_saved_apart_from_the_official_ones(live):
-    before = os.stat(engines.RESULTS).st_mtime_ns
+    before = os.stat(compare.RESULTS).st_mtime_ns
     live.run(live.estimate("c1", "ours")["token"])
     (saved,) = live.folder.iterdir()
     record = json.loads(saved.read_text(encoding="utf-8"))
     assert (record["case"], record["official"]) == ("c1", False)
-    assert os.stat(engines.RESULTS).st_mtime_ns == before
+    assert os.stat(compare.RESULTS).st_mtime_ns == before
 
 
 def test_a_second_run_is_refused_while_one_is_out(live):
@@ -261,7 +261,7 @@ def test_the_cost_of_a_new_month_counts_a_shared_step_once_and_is_never_a_guess(
 def test_a_checkout_without_runs_shows_every_result():
     """Read from benchmark/results/, never from runs/."""
     b = explore.page()["benchmark"]
-    assert set(b["engines"]) == set(engines.ENGINES)
+    assert set(b["engines"]) == set(compare.ENGINES)
     assert {(e, k) for e, x in b["beside"].items() for k in x} == {
         ("regenerate", "sonnet"),
         ("ai_code", "sonnet"),

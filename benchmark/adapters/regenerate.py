@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from cashflow.engines import engines
+from cashflow.engines import compare
 
 from benchmark.adapters._ai import BY_PAYEE, FORMAT, AiEngine, Answer, months_of
 from benchmark.adapters._shared import Json, counted
@@ -24,7 +24,7 @@ def changes(raw: Json, refs: dict[str, str], rows: list[Json]) -> dict[str, dict
         same = [
             r["key"]
             for r in rows
-            if (r["dkey"], r["date"], r["cents"]) == (refs.get(ref), day, engines._int(amount, 100))
+            if (r["dkey"], r["date"], r["cents"]) == (refs.get(ref), day, compare._int(amount, 100))
             and r["key"] not in out
         ]
         if not same:
@@ -41,18 +41,18 @@ class ENGINE(AiEngine):
     def answer(self, step: Step, conn: Any, led: Json, calls: PaidCalls) -> Output:
         rows, deny = counted(conn, step.cut)
         requests = self.requests(step, conn, rows, deny)
-        prompt, refs, names = engines.regenerate_prompt(
+        prompt, refs, names = compare.regenerate_prompt(
             rows, step.cut, deny, self.as_text(requests)
         )
 
         def usable(text: str) -> Answer:
-            raw = engines.last_json(text)
-            return Answer(engines.read_regenerated(text, refs, rows), raw, changes(raw, refs, rows))
+            raw = compare.last_json(text)
+            return Answer(compare.read_regenerated(text, refs, rows), raw, changes(raw, refs, rows))
 
         got = self.ask(
             step,
             calls,
-            engines.REGENERATE + FORMAT % (step.rules, BY_PAYEE),
+            compare.REGENERATE + FORMAT % (step.rules, BY_PAYEE),
             prompt,
             names + [r["text"] for r in requests if r["text"]],
             deny,

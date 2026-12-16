@@ -8,13 +8,13 @@ import pytest
 from page_world import ask  # noqa: E402, F401 - the server fixture
 from sentences import CASES, EN, PT, read
 
-from cashflow.engines import engines
+from cashflow.engines import compare
 from cashflow.web import explore, texts
 from cashflow.web import server as ui
 from cashflow.web import ui_data as ud
 
 PAGES = {name: read(name) for name in ("home.html", "ui.html", "explore.html")}
-SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "server.py", "ui_data.py", "corrections.py", "unsure.py", "leftout.py", "far.py", "reuse.py", "chat.py", "questions.py", "picture.py", "dates.py", "oneoff.py", "asking.py", "helping.py", "followup.py", "pointing.py")}}
+SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "server.py", "ui_data.py", "corrections.py", "unsure.py", "leftout.py", "far.py", "reuse.py", "conversation.py", "questions.py", "picture.py", "dates.py", "oneoff.py", "asking.py", "helping.py", "followup.py", "pointing.py")}}
 
 
 # ---------------------------------------------------------------- the two files
@@ -89,7 +89,7 @@ def test_every_code_in_the_saved_results_has_a_name():
     def all_have(prefix, codes):
         assert codes and not [c for c in codes if prefix + c not in PT]
 
-    results = engines.load()["engines"]
+    results = compare.load()["engines"]
     runs = [r for users in results.values() for cuts in users.values() for r in cuts.values()]
     requests = [q for r in runs for q in (r.get("corrections") or {}).get("requests") or []]
     all_have("engine.", set(results))

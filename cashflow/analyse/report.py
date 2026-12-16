@@ -1,4 +1,4 @@
-"""The generated analysis of one cut (D2): outputs/u<N>/report/analysis.md and analysis.html.
+"""The generated analysis of one cut: outputs/u<N>/report/analysis.md and analysis.html.
 
 Every number is computed here, in plain code, from the ledger, the decision log and the analysis of
 the cut; each table row carries a trace id (T1, T2..) whose footnote gives the trace command or the
@@ -15,9 +15,9 @@ sentence is used. A template is cached only if the model replied; with no reply 
 Demonstration corrections (text "demo:", chosen by a script, not by the person) are left out of
 every number: the report is computed from an in-memory copy of the store without them (the store's
 append-only log is not touched), and an appendix shows each one's effect on the totals it moves.
-Names follow D-008: people are "Person A".. (stable pseudonyms from the store), merchants keep their
-names, the holder is "Holder"; a possible person behind a company id is "Business A (name
-withheld)".
+Names are masked (decision D-008 in docs/decisions.md): people are "Person A".. (stable pseudonyms
+from the store), merchants keep their names, the holder is "Holder"; a possible person behind a
+company id is "Business A (name withheld)".
 """
 
 from __future__ import annotations

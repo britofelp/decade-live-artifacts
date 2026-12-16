@@ -36,10 +36,10 @@ Some cases ask for things the product is known not to support, such as weekend s
 [contract.py](contract.py) says what an engine is told and what it must reply. It suits both a product with screens and an engine that only gets the rows and the question.
 
 ```
-python3 benchmark/conversations/estimate.py    # how many messages a run takes; calls nothing
-python3 benchmark/conversations/lock.py        # has anything moved since the lock?
+python3 -m benchmark.conversations.estimate    # how many messages a run takes; calls nothing
+python3 -m benchmark.conversations.lock        # has anything moved since the lock?
 uv run pytest benchmark/tests/test_conversations.py benchmark/conversations/tests
-BENCHMARK_DATA=... python3 benchmark/conversations/authoring/build_cases.py    # writes the cases again
+BENCHMARK_DATA=... python3 -m benchmark.conversations.authoring.build_cases    # writes the cases again
 ```
 
 One run is 197 messages, 20 confirmations and 41 month arrivals, from 7 different starting points. Three runs are 591 messages. An engine that makes one or two model calls per message makes 197 to 394 calls a run, and 591 to 1,182 in three. Reading each history for the first time and each new month come on top, and depend on the engine.

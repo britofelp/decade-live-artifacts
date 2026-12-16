@@ -1,7 +1,7 @@
 """The exploration page's data: saved results, the benchmark if it has run, and one small live test.
 
 Nothing here opens a person's copy of the store. Every figure is read from a saved file:
-  engine_results.json       the five engines on the owner's data (engines.load)
+  engine_results.json       the five engines on the provided people (compare.load)
   engine_first_prompt.json  the first wording of the "AI redoes everything" prompt
                             (written by docs/worklog/research/scripts/inc7_first_prompt.py)
   benchmark/cases           cases with known answers, and benchmark/results for what each
@@ -27,9 +27,9 @@ import unicodedata
 from typing import Any, Callable, Protocol
 
 from cashflow import paths
-from cashflow.engines import engines
+from cashflow.engines import compare
 
-FIRST_PROMPT = os.path.join(os.path.dirname(engines.RESULTS), "engine_first_prompt.json")
+FIRST_PROMPT = os.path.join(os.path.dirname(compare.RESULTS), "engine_first_prompt.json")
 BENCH = os.path.join(paths.ROOT, "benchmark")
 # packed from outputs/ by docs/worklog/research/scripts/inc9_commit_results.py: <set>/<engine>.jsonl
 BENCH_RESULTS = os.path.join(BENCH, "results")
@@ -40,7 +40,7 @@ BESIDE = {"sonnet": "sonnet", "before_wording_fix": "replaced", "after_names_fix
 OURS = "ours"
 
 Json = dict[str, Any]
-_saved: Callable[[str], Json] = engines.load  # typed here: engines.py has no annotations
+_saved: Callable[[str], Json] = compare.load
 
 
 class Refused(Exception):
@@ -90,7 +90,7 @@ def against_ours(data: Json) -> Json:
             for measure, path, lower in MEASURES:
                 ours = figure(mine, measure, path)
                 line: Json = {"measure": measure, "better": [], "worse": [], "same": []}
-                for engine in engines.ENGINES:
+                for engine in compare.ENGINES:
                     theirs = figure(data["engines"][engine][user][cut], measure, path)
                     if engine == OURS or ours is None or theirs is None:
                         continue
@@ -206,7 +206,7 @@ def benchmark(bench: str = BENCH, results: str = BENCH_RESULTS) -> Json:
     for path in sorted(glob.glob(os.path.join(results, "main", "*.jsonl"))):
         file = os.path.basename(path)
         engine, made = file[: -len(".jsonl")], engine_results(path, by_id)
-        if engine not in engines.ENGINES or (made and made["model"] not in ("claude", "none")):
+        if engine not in compare.ENGINES or (made and made["model"] not in ("claude", "none")):
             out["other"].append(engine)
             continue
         if made:
@@ -220,7 +220,7 @@ def benchmark(bench: str = BENCH, results: str = BENCH_RESULTS) -> Json:
     return out
 
 
-def page(results: str = engines.RESULTS, first_prompt: str = FIRST_PROMPT) -> Json:
+def page(results: str = compare.RESULTS, first_prompt: str = FIRST_PROMPT) -> Json:
     data = _saved(results)
     first = None
     if os.path.exists(first_prompt):
@@ -228,9 +228,9 @@ def page(results: str = engines.RESULTS, first_prompt: str = FIRST_PROMPT) -> Js
     return {
         "results": data,
         "first": first,
-        "prompt": engines.REGENERATE,
+        "prompt": compare.REGENERATE,
         "against": against_ours(data),
-        "cuts": engines.CUTS,
+        "cuts": compare.CUTS,
         "benchmark": benchmark(),
     }
 
@@ -371,7 +371,7 @@ class LiveTest:
         base: Json = {
             "on": False,
             "cases": [],
-            "engines": list(engines.ENGINES),
+            "engines": list(compare.ENGINES),
             "left": self.left(),
             "model": self.model,
         }
@@ -388,7 +388,7 @@ class LiveTest:
 
     def estimate(self, case: str, engine: str) -> Json:
         cases = self._check()
-        if case not in {c["id"] for c in cases.listing()} or engine not in engines.ENGINES:
+        if case not in {c["id"] for c in cases.listing()} or engine not in compare.ENGINES:
             raise Refused("live.error.lists")
         try:
             cost, left = cases.estimate(case, engine), self.left()

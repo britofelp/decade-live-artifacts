@@ -1,7 +1,7 @@
 """Writes the invented household "casa": eight months of raw Open Finance files and a hand-tagged key.
 
 Every name is invented. Each row is tagged where it is written, and no ledger or engine is read.
-Run from the repo root: python3 benchmark/conversations/authoring/build_user.py
+Run from the repo root: python3 -m benchmark.conversations.authoring.build_user
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Static read-only HTML view of one cut (D-011), generated from the store's derived tables and
+"""Static read-only HTML view of one cut, generated from the store's derived tables and
 sync_log.
 
 People are masked ("Person A"), as is any name that may be a person's; account numbers and ids are
@@ -45,8 +45,7 @@ def _table(
 
 
 def _judgment(conn: sqlite3.Connection, cut: str, an: Analysis, rows: Sequence[Row]) -> list[str]:
-    """Category tables, corrections, themes and the decision log. People appear as 'Person A'
-    (D-008)."""
+    """Category tables, corrections, themes and the decision log. People appear as 'Person A'."""
     months = an["months"]
     out: list[str] = []
     for d, title in (("in", "Inflow by category"), ("out", "Outflow by category")):

@@ -1,6 +1,6 @@
 """Writes every case page and the answers files.
 
-BENCHMARK_DATA=... python3 benchmark/conversations/authoring/build_cases.py
+BENCHMARK_DATA=... python3 -m benchmark.conversations.authoring.build_cases
 """
 
 from __future__ import annotations
@@ -8,12 +8,8 @@ from __future__ import annotations
 import glob
 import json
 import os
-import sys
 from typing import Any
 
-sys.path.insert(
-    0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-)
 from benchmark.conversations.authoring import cheap, determined, flexible, later, verified
 from benchmark.conversations.authoring.talk import Talk
 from benchmark.conversations.cases import HERE, PROPERTIES, Case, answers_of, page, parse
