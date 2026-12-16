@@ -17,7 +17,7 @@ It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31)
 ## See it
 
 ```sh
-python3 prototype/ui.py     # then open http://127.0.0.1:8765
+python3 -m cashflow.web.server     # then open http://127.0.0.1:8765
 ```
 
 One page per person and month, in Portuguese: cashflow, income against spending, subscriptions, insights, open questions, recurring spending and transfers to people. Switch person and month at the top. Every figure opens to its transactions, and every transaction shows who decided its category (a rule, the model or you) and the bank response it came from.
@@ -27,7 +27,7 @@ Answer an open question and the page recomputes. The answer covers the transacti
 To talk to the page or answer in a sentence, turn Claude on:
 
 ```sh
-python3 prototype/ui.py --model claude     # needs the Claude Code command line, signed in
+python3 -m cashflow.web.server --model claude     # needs the Claude Code command line, signed in
 ```
 
 Ask a question and you get an answer in words, with the numbers used, the filter, a link to the transactions and what could change it. Code computes every number; Claude picks which ones and writes the sentences, and a sentence with a digit that is not in those numbers is thrown away. A projection is only the recent average carried on, and is withheld when the months vary too much. Ask for a change or a view and you get a proposal: the transactions and totals before and after, then confirm or discard. There is one conversation per person; it is kept, and follow-ups like "and in June?" work.
@@ -53,7 +53,7 @@ analysis                   code computes every number; a model only writes the p
 - **A decision covers a payee or a kind of transaction**, not a single row. The next payment to the same place costs nothing.
 - **The model never writes a number of its own.** A paragraph is accepted only if every digit in it is one of the numbers the code computed.
 
-[docs/architecture.md](docs/architecture.md) explains the parts, the database and how a figure is traced, in ten minutes. [docs/engines.md](docs/engines.md) compares this design with four others, from fixed rules to pure AI, and says where ours loses. The code is in [`prototype/`](prototype/). The decisions behind it are in [docs/decisions.md](docs/decisions.md).
+[docs/architecture.md](docs/architecture.md) explains the parts, the database and how a figure is traced, in ten minutes. [docs/engines.md](docs/engines.md) compares this design with four others, from fixed rules to pure AI, and says where ours loses. The code is in [`cashflow/`](cashflow/). The decisions behind it are in [docs/decisions.md](docs/decisions.md).
 
 ## Run it
 
@@ -62,8 +62,8 @@ You need Python 3.9 or later. There is nothing to install. Run everything from t
 **1. Try it without any data.** This small demo uses invented transactions and a fake model, so it is free.
 
 ```sh
-python3 prototype/run.py --user 1 --export-dir prototype/tests/fixtures --runs-root runs/synthetic \
-  --all-cuts --model fake:prototype/tests/fixtures/model_replies.json
+python3 -m cashflow --user 1 --export-dir tests/fixtures --runs-root runs/synthetic \
+  --all-cuts --model fake:tests/fixtures/model_replies.json
 ```
 
 Run it twice. The fake model is called in the first run and not in the second.
@@ -88,8 +88,8 @@ The folder names contain `:`, as delivered, which Windows does not allow: use WS
 **3. First run, then re-run.**
 
 ```sh
-python3 prototype/run.py --user 1 --all-cuts --model claude   # first run: about US$0.10
-python3 prototype/run.py --user 1 --all-cuts --model claude   # re-run: 0 calls
+python3 -m cashflow --user 1 --all-cuts --model claude   # first run: about US$0.10
+python3 -m cashflow --user 1 --all-cuts --model claude   # re-run: 0 calls
 ```
 
 `--model claude` calls Claude through a logged-in [Claude Code](https://claude.com/claude-code) command line, not an API key. It stops at 1,200 calls or US$12. `--model none` is the default and is free: rules and stored decisions still apply, and everything else stays `unknown`. On a fresh clone that leaves 18.8% of U1's money unknown, against 2.1% with the model.
@@ -99,7 +99,7 @@ Start with `--all-cuts`. A first sync reaches back only 12 months, so starting a
 **4. Write the report.** The month must already have been run.
 
 ```sh
-python3 prototype/run.py --user 1 --report --cut 2026-08-31 --model claude   # or leave --model out: template sentences
+python3 -m cashflow --user 1 --report --cut 2026-08-31 --model claude   # or leave --model out: template sentences
 ```
 
 Output goes to `runs/u1/report/analysis.md` and `.html`. `runs/` is git-ignored and created on the first run. Each month also gets a page with its ledger and decisions, such as `runs/u1/cut-2026-08-31/index.html`.
@@ -107,8 +107,8 @@ Output goes to `runs/u1/report/analysis.md` and `.html`. `runs/` is git-ignored 
 After a change to the ledger code, rebuild all three people at once. It counts the model calls first, on a throwaway copy, and stops if they are more than `--limit`:
 
 ```bash
-uv run prototype/rebuild.py --limit 8                  # count only: no call, nothing changed
-uv run prototype/rebuild.py --limit 8 --model claude   # back up to runs/backup-<time>/, count, rebuild
+python3 -m cashflow.rebuild --limit 8                  # count only: no call, nothing changed
+python3 -m cashflow.rebuild --limit 8 --model claude   # back up to runs/backup-<time>/, count, rebuild
 ```
 
 Stored decisions and cached paragraphs are reused. If it stops halfway, run it again: it keeps what was already answered. To undo it, copy the folders in the backup over the ones in `runs/`. The committed analyses are copies: after a rebuild, copy each `runs/u<N>/report/analysis.md` to `analyses/u<N>.md`.
@@ -116,13 +116,13 @@ Stored decisions and cached paragraphs are reused. If it stops halfway, run it a
 **5. Correct it, then move time forward.** This uses its own folder, so it does not touch the runs above.
 
 ```sh
-python3 prototype/run.py --user 1 --runs-root runs/correction-demo --cut 2026-04-30
-python3 prototype/run.py --user 1 --runs-root runs/correction-demo --cut 2026-04-30 \
+python3 -m cashflow --user 1 --runs-root runs/correction-demo --cut 2026-04-30
+python3 -m cashflow --user 1 --runs-root runs/correction-demo --cut 2026-04-30 \
   --correct reclassify --mcc 5812 --label eating_out
 for cut in 2026-04-30 2026-05-31 2026-06-30 2026-07-31; do
-  python3 prototype/run.py --user 1 --runs-root runs/correction-demo --cut $cut
+  python3 -m cashflow --user 1 --runs-root runs/correction-demo --cut $cut
 done
-python3 prototype/run.py --user 1 --runs-root runs/correction-demo --trace --label eating_out --month 2026-07
+python3 -m cashflow --user 1 --runs-root runs/correction-demo --trace --label eating_out --month 2026-07
 ```
 
 The last command traces a July total to its rows, the bank response each row came from, and the correction given in April.
@@ -145,7 +145,7 @@ In plain language, with a model: `--correct-text "<your words>" --model claude` 
 **6. Check determinism.**
 
 ```sh
-python3 prototype/run.py --user 1 --warm-check --cut 2026-08-31    # runs the month twice and compares every byte
+python3 -m cashflow --user 1 --warm-check --cut 2026-08-31    # runs the month twice and compares every byte
 ```
 
 ## How each property was approached
@@ -197,7 +197,7 @@ How to read it:
 - **Most of U2 and U3 is unexplained.** Unknown alone is 3.6%, 42.3% and 17.1% of the money that is not an internal move. Transfers to or from people are 18.1%, 54.3% and 69.2%. The bank names the person but not the reason.
 - **Warm checks on all three users used a fake model** that counts calls: one in the first run, none in the second. The check with Claude, on U1, had nothing new to ask.
 
-Sources: [increment 2](docs/build/2026-12-14-increment-2-judgment.md) (labels, cost, stability), [increment 3](docs/build/2026-12-14-increment-3-analyses.md) (report). The per-run records are in `runs/`, which is not committed.
+Sources: [increment 2](docs/worklog/build/2026-12-14-increment-2-judgment.md) (labels, cost, stability), [increment 3](docs/worklog/build/2026-12-14-increment-3-analyses.md) (report). The per-run records are in `runs/`, which is not committed.
 
 The benchmark measured an earlier version. The three bugs it found are fixed, and two features came after it: ranges of days, and asking back. It has not been run again (`docs/evaluation.md`).
 
@@ -252,9 +252,9 @@ The exports are mocked. Masking names is a feature of the product, so it is buil
 - **Withheld:** names of people, anything that might be one, the account holder's details, account numbers, transaction ids and the bank's raw replies. Those payees appear as "Person A" or "Business A". Names the filter recognises as companies are sent.
 - **Digits:** any word with a digit is dropped from a bank description. In your own text, a number that looks like a CPF stops the request, and other numbers, such as an amount, are sent.
 - **A last check** runs on the text before every label, request and answer call, and stops the call if a listed name or a CPF-like number is still there.
-- **The comparison of approaches** (`prototype/engines.py`, not part of the product) sends more, because some approaches need it: transactions with their amounts and dates, with people masked the same way.
+- **The comparison of approaches** (`cashflow/engines/engines.py`, not part of the product) sends more, because some approaches need it: transactions with their amounts and dates, with people masked the same way.
 
-**While building this**, Claude Code agents read the exports. Any other provider or web tool gets a text only if it first passes a [privacy check](docs/process/scripts/privacy_gate.py). `data/` and `runs/` are not in this repo.
+**While building this**, Claude Code agents read the exports. Any other provider or web tool gets a text only if it first passes a [privacy check](docs/worklog/process/scripts/privacy_gate.py). `data/` and `runs/` are not in this repo.
 
 **One incident.** The mocked account holder's name for U1 got past the filter, because it was part of a company-style description. It was in 3 distinct prompts, sent 5 times in all, only to Anthropic. The holder's details are now masked before any prompt is built, and the stored copies of those prompts were blanked. A later scan found no holder values in the prompts or pages of the main runs.
 
@@ -269,7 +269,7 @@ The exports are mocked. Masking names is a feature of the product, so it is buil
 - **No accuracy figure.** Nobody has labelled a sample to compare against.
 - **The cold check is one sample per user.** It starts at the last cut, and a first sync reaches back only 12 months, so it misses some rows from the first month (27 for U1, 108 for U2, 39 for U3). U1's and U3's checks also ran before later fixes to duplicate counting.
 - **Totals of past months can move.** The largest change at one cut was R$202,111.76 (U3). The report lists these changes, but does not mark recent months as provisional.
-- **The last fixes were not reviewed again.** They answer the [final review](docs/verification/2026-12-15-submission.md): the list of answers, the shares above, the cold-check wording, instalment plans whose date moves each month, and traces for loan and exchange rows. The tests pass, and they changed no total in the three analyses. A later fix did: five overdraft charges were counted twice, so U1's spending fell by R$10.12 when its analysis was rebuilt on 2026-12-16.
+- **The last fixes were not reviewed again.** They answer the [final review](docs/worklog/verification/2026-12-15-submission.md): the list of answers, the shares above, the cold-check wording, instalment plans whose date moves each month, and traces for loan and exchange rows. The tests pass, and they changed no total in the three analyses. A later fix did: five overdraft charges were counted twice, so U1's spending fell by R$10.12 when its analysis was rebuilt on 2026-12-16.
 - **Paragraph checks cover digits, not meaning.** A correct number described wrongly would pass.
 - **Updates come only from dates inside one export**, such as pending rows that post later. No bank edit or deletion was simulated.
 - **The trace commands printed in `analyses/` need the original `runs/` folder**, which is not committed. Your own run prints its own, and a few labels may differ, as in the cold check.
@@ -294,7 +294,8 @@ GitHub runs the same checks on every pull request, on Python 3.9 and 3.13. They 
 | Path | What |
 |---|---|
 | [`analyses/`](analyses/) | The three generated analyses |
-| [`prototype/`](prototype/) | The code and its tests |
-| [`docs/video-log.md`](docs/video-log.md) | Every path taken or rejected, with the reason |
-| [`docs/build/`](docs/build/) | What was built and measured, with open problems |
+| [`cashflow/`](cashflow/) | The code |
+| [`tests/`](tests/) | Its tests, on invented data |
+| [`docs/worklog/video-log.md`](docs/worklog/video-log.md) | Every path taken or rejected, with the reason |
+| [`docs/worklog/build/`](docs/worklog/build/) | What was built and measured, with open problems |
 | [`docs/README.md`](docs/README.md) | Index of all the documents |

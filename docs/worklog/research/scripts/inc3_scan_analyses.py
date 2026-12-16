@@ -2,7 +2,7 @@
 """Increment 3: scan the committed analyses (analyses/u<N>.md) and the generated HTML (runs/u<N>/report/) for every
 value of every user's customer_data.json and for CPF / CNPJ shapes. Prints counts only, never a value.
 
-  python3 docs/research/scripts/inc3_scan_analyses.py
+  python3 docs/worklog/research/scripts/inc3_scan_analyses.py
 
 Checks, per file, against all three users' customer_data (a value of another user counts too):
   values   every string leaf of 3+ characters, folded (case and accents), as a substring of the folded file

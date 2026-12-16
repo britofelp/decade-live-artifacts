@@ -5,7 +5,7 @@ matching is across windows/tolerances.
 Spec version: 2026-12-11 (scratchpad q008/spec.md, condensed by the main loop from the scientist's spec).
 
 Run (from the project root):
-    python3 -I "docs/research/scripts/q008_measures.py" "data/openfinance"
+    python3 -I "docs/worklog/research/scripts/q008_measures.py" "data/openfinance"
 
 Inputs : <root>/openfinance-{1,2,3}/connection_raw_snapshot/<type>/<uuid>/<uuid>/{accounts,credit_cards,
          credit_operations,exchanges}.json  -> U1, U2, U3. customer_data.json is never opened.

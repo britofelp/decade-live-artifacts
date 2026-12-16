@@ -234,7 +234,7 @@ NOT_SAID = {
         "app.pane.",
         "label:in:transfer_person",
         "label:out:transfer_person",
-        "python3 prototype/ui.py --model claude",
+        "python3 -m cashflow.web.server --model claude",
     },
     "explore.html": {
         "use strict",

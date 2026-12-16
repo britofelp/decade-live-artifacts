@@ -1,6 +1,6 @@
 """CLI: sync one user's cut(s) from the in-process mock bank, rebuild the ledger, write outputs.
 
-Every command starts with  python3 prototype/run.py --user 1
+Every command starts with  python3 -m cashflow --user 1
   --cut 2026-01-31
   --all-cuts                       monthly cuts across the export window (D-003)
   --all-cuts --model claude        real calls; the default, none, never spends

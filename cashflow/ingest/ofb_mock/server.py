@@ -1,7 +1,7 @@
 """Mock Open Finance Brasil transmitter (D-009): one user's export as visible at a cut date.
 
-Run standalone:  python3 prototype/ofb_mock/server.py <export_dir> --as-of 2026-01-31 [--port 0]
-In-process:      t = Transmitter(export_dir); srv, base = start(t)   (run.py and the tests do this)
+Run standalone: python3 -m cashflow.ingest.ofb_mock.server <export> --as-of 2026-01-31 [--port 0]
+In-process:     t = Transmitter(export_dir); srv, base = start(t)   (cli.py and the tests do this)
 
 Rules (assumptions are marked [A]):
 - Data: accounts.json, credit_cards.json, credit_operations.json, exchanges.json. customer_data.json

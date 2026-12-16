@@ -1,4 +1,4 @@
-"""The three engines that decide each payee once and let code do the rest (prototype/judgment.py,
+"""The three engines that decide each payee once and let code do the rest (cashflow/decide/judgment.py,
 analysis.py).
 
 They differ in two things only: whether a model may decide what the rules cannot, and which

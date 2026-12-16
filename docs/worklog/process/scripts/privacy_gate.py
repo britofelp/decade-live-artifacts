@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Privacy gate: decide whether a text may be sent to a non-Anthropic model (D-006).
 
-Usage:  python3 -I docs/process/scripts/privacy_gate.py <file> [<file> ...]
+Usage:  python3 -I docs/worklog/process/scripts/privacy_gate.py <file> [<file> ...]
 Exit 0 = PASS (may be sent), 1 = FAIL (send nothing), 2 = usage error, unreadable file, or no exports
 found under data/openfinance (the denylist would be empty; pass --no-data to run without it).
 

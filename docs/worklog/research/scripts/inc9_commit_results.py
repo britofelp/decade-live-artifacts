@@ -1,7 +1,7 @@
 """Packs the benchmark's results from runs/ (git-ignored) into benchmark/results/ (committed).
 
-    python3 docs/research/scripts/inc9_commit_results.py <runs folder>           # pack, then check
-    python3 docs/research/scripts/inc9_commit_results.py <runs folder> --check   # only check
+    python3 docs/worklog/research/scripts/inc9_commit_results.py <runs folder>           # pack, then check
+    python3 docs/worklog/research/scripts/inc9_commit_results.py <runs folder> --check   # only check
 
 The source is only read. One file per engine and set of runs: main, sonnet, replaced, second. Its
 first line says the engine, the model and what each run paid in all. Then comes one line per run and

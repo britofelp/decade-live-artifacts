@@ -1,6 +1,6 @@
 """The tables of docs/evaluation.md, from the saved results. No model, no judgment.
 
-    python3 docs/research/scripts/inc6_benchmark_tables.py benchmark/results/main
+    python3 docs/worklog/research/scripts/inc6_benchmark_tables.py benchmark/results/main
 
 It reads the packed results (inc9_commit_results.py) or a folder benchmark/run.py wrote.
 Counts are added over cases and runs; each percentage shows them, and the lowest and highest run

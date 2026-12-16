@@ -1,7 +1,7 @@
 """Increment 2: cross-id CC/BT duplicate counts and restatements per user and cut (aggregates only).
 
-  python3 docs/research/scripts/inc2_dedupe_restatements.py dedupe        # pure read of runs/u<N>/store.sqlite
-  python3 docs/research/scripts/inc2_dedupe_restatements.py restatements  # reads runs/u<N>/cut-*/ledger.json
+  python3 docs/worklog/research/scripts/inc2_dedupe_restatements.py dedupe        # pure read of runs/u<N>/store.sqlite
+  python3 docs/worklog/research/scripts/inc2_dedupe_restatements.py restatements  # reads runs/u<N>/cut-*/ledger.json
 
 `dedupe` recomputes each cut's ledger from the raw store (ledger.compute, no writes) and prints the pairs the
 cross-id rule finds, the posted value it removes and the rows with more than one candidate. Run it before the

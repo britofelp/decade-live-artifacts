@@ -1,6 +1,6 @@
-"""What the first wording of the "AI redoes everything" prompt gave, as aggregates in prototype/engine_first_prompt.json.
+"""What the first wording of the "AI redoes everything" prompt gave, as aggregates in cashflow/engines/engine_first_prompt.json.
 
-  python3 docs/research/scripts/inc7_first_prompt.py            # no model call: only replays stored replies
+  python3 docs/worklog/research/scripts/inc7_first_prompt.py            # no model call: only replays stored replies
 
 The wording is read from the commit that used it. Its replies were set aside in runs/engines as "superseded" files when the
 prompt changed. Each is replayed only if its stored hash matches that wording and the rows sent, so a reply to anything
@@ -89,7 +89,7 @@ def main() -> None:
                 cuts[cut]["status"] = "no complete analysis"  # asked and paid for, unlike "not run"
     data = {
         "about": {
-            "command": "python3 docs/research/scripts/inc7_first_prompt.py",
+            "command": "python3 docs/worklog/research/scripts/inc7_first_prompt.py",
             "commit": COMMIT,
             "user": "U1",
             "stored_replies": found,

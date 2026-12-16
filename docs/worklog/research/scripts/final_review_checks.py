@@ -1,6 +1,6 @@
 """Final submission review: recompute, from the stores and run outputs, every number the review cites.
 
-  python3 docs/research/scripts/final_review_checks.py
+  python3 docs/worklog/research/scripts/final_review_checks.py
 
 Reads runs/u<N>/ only. The stores are opened read-only and copied in memory (report.without), so nothing is written
 and no model is called. Prints counts, shares, labels and months: never a name, an id or a key.

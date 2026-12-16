@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The question set of the conversation, with the real model, on a throwaway copy of one person.
 
-  python3 docs/research/scripts/chat_questions_check.py [--user 1]    # only counts the calls
-  python3 docs/research/scripts/chat_questions_check.py --talk [pt|en] [--yes] [--words]  # help, views, days
-  python3 docs/research/scripts/chat_questions_check.py --yes [--words] [--twins] [--only 1 24 42]
+  python3 docs/worklog/research/scripts/chat_questions_check.py [--user 1]    # only counts the calls
+  python3 docs/worklog/research/scripts/chat_questions_check.py --talk [pt|en] [--yes] [--words]  # help, views, days
+  python3 docs/worklog/research/scripts/chat_questions_check.py --yes [--words] [--twins] [--only 1 24 42]
 
 It prints how many model calls the run needs and stops there unless --yes is given. One call plans
 each question. --twins asks each question in the other language. --words also makes the calls that word each answer (one more, two at worst).

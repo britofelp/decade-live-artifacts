@@ -1,6 +1,6 @@
 {
  "about": {
-  "command": "python3 docs/research/scripts/inc7_first_prompt.py",
+  "command": "python3 docs/worklog/research/scripts/inc7_first_prompt.py",
   "commit": "3c6a6de",
   "user": "U1",
   "stored_replies": 6,

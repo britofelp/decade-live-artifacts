@@ -16,7 +16,7 @@ runs/
 # Prototype test fixtures are synthetic (never copied from data/) and committed
 !tests/fixtures/*.json
 .venv/
-# Aggregates only, read by the page on a fresh clone (docs/build/2026-12-15-increment-5-engines.md)
+# Aggregates only, read by the page on a fresh clone (docs/worklog/build/2026-12-15-increment-5-engines.md)
 !cashflow/engines/engine_results.json
 # Benchmark answers: invented users, and cases that hold row ids and totals but no names or personal ids
 !benchmark/case.schema.json

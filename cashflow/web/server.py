@@ -1,10 +1,10 @@
 """Web UI, served on this machine only: / the opening, /app one person at one month, /explore the engines compared.
 Standard library; opening a page never calls a model.
 
-  python3 prototype/ui.py                 # http://127.0.0.1:8765
-  python3 prototype/ui.py --port 9000
-  python3 prototype/ui.py --model claude  # the two boxes that take free text may call Claude, only on submit
-  python3 prototype/ui.py --reset         # throw the UI's copies (and the answers in them) away and start again
+  python3 -m cashflow.web.server                 # http://127.0.0.1:8765
+  python3 -m cashflow.web.server --port 9000
+  python3 -m cashflow.web.server --model claude  # the two boxes that take free text may call Claude, only on submit
+  python3 -m cashflow.web.server --reset         # throw the UI's copies (and the answers in them) away and start again
 
 On first use runs/u<N>/store.sqlite is copied to runs/ui/u<N>/store.sqlite without the demonstration corrections
 (report.without). Only that copy is ever written to: an answer typed on the page never reaches the main store.
@@ -20,7 +20,7 @@ explore.html, and reads saved results only, never a person's copy. page.css and 
 Addresses from before the opening existed (/?u=1&m=2026-04) forward to /app.
 
 Safety: bound to 127.0.0.1; every request needs a localhost Host header (DNS rebinding); a POST also needs the page's own
-Origin and a JSON body. The holder's details are read from the export into memory, as in run.py, so names are masked the
+Origin and a JSON body. The holder's details are read from the export into memory, as in cli.py, so names are masked the
 same way; without the export the page is refused rather than shown unmasked.
 """
 import argparse
@@ -175,7 +175,7 @@ class App:
     def _store(self, n):
         """Connection to the UI's own copy for user n, made on first use from the main store (opened read-only)."""
         main, path = self.folders.main(n), self._path(n)
-        cmd = "python3 prototype/run.py --user %d --all-cuts" % n
+        cmd = "python3 -m cashflow --user %d --all-cuts" % n
         if not os.path.exists(path):
             if not os.path.exists(main):
                 raise Missing(texts.say("missing.user", user=n), cmd)

@@ -97,7 +97,7 @@ class Data(Ui):
     def test_missing_run_says_which_command(self):
         with self.assertRaises(ui.Missing) as e:
             ui.App(under(self.tmp.name), "/nonexistent")._store(1)
-        self.assertIn("run.py --user 1 --all-cuts", e.exception.args[1])
+        self.assertIn("cashflow --user 1 --all-cuts", e.exception.args[1])
 
     def test_without_the_export_nothing_is_shown(self):
         with self.assertRaises(ui.Missing):
@@ -482,7 +482,7 @@ class Server(Ui):
     def test_errors_do_not_leak(self):
         self.assertEqual(self.req("GET", "/api/trace?u=7&row=nope")[0], 404)
         self.assertEqual(self.req("GET", "/api/page?u=99")[0], 404)
-        self.assertEqual(self.req("GET", "/../run.py")[0], 404)
+        self.assertEqual(self.req("GET", "/../server.py")[0], 404)
 
 
 if __name__ == "__main__":

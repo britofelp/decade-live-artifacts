@@ -5,7 +5,7 @@ and runs one in a process of its own. That process loads an invented person's ho
 benchmark's engines, and neither may reach the page, which may be showing somebody else. It never
 starts the full benchmark: one case, once, with a ceiling on calls and cost.
 
-    python3 prototype/live.py <case> <engine> <model> <folder> <max calls> <max US$>
+    python3 -m cashflow.engines.live <case> <engine> <model> <folder> <max calls> <max US$>
 
 is the child. It writes <folder>/answer.json and nothing else that is kept. Code written by a model
 runs where the benchmark's adapter runs it: sandbox.run.

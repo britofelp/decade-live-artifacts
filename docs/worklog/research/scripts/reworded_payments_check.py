@@ -3,7 +3,7 @@
 The stores hold few corrections, so this pretends that the person had corrected every payee without
 an id, which is the most it could ever ask. Run every month of the three users. Prints counts only.
 
-  python3 docs/research/scripts/reworded_payments_check.py --runs-root runs
+  python3 docs/worklog/research/scripts/reworded_payments_check.py --runs-root runs
 """
 
 import argparse

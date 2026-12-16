@@ -1,6 +1,6 @@
 """benchmark/campaign.py's rounds, several at a time. Only the waiting is shorter.
 
-    BENCHMARK_DATA=... BENCHMARK_BUDGET=... python3 docs/research/scripts/inc6_campaign_waves.py <runs/benchmark>
+    BENCHMARK_DATA=... BENCHMARK_BUDGET=... python3 docs/worklog/research/scripts/inc6_campaign_waves.py <runs/benchmark>
 
 It lives outside benchmark/ because that folder is frozen. A wave takes the next rounds in the
 drawn order, one per user, because cases of the same user share steps on disk. All engines of a

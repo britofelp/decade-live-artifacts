@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Increment 4: the conversation on one real person, with the real model, on a throwaway copy.
 
-  python3 docs/research/scripts/inc4_chat_check.py [--runs-root runs] [--data-root data/openfinance] [--max-calls 15]
+  python3 docs/worklog/research/scripts/inc4_chat_check.py [--runs-root runs] [--data-root data/openfinance] [--max-calls 15]
 
 Seven messages about U1 at August 2026, two of them follow-ups. At most --max-calls model calls, counted in the shared
 budget of the runs root; it does not start with fewer than 20 + --max-calls left. Each reply is printed with masked names

@@ -2,12 +2,12 @@
 """Increment 4: the brief's four example requests and two view requests, typed in Portuguese, on a copy of U1 at
 2026-04-30, then later cuts with the model off. Payees are chosen here from the data; no name is printed.
 
-  python3 docs/research/scripts/inc4_real_requests.py prepare --src <runs/u1> --work <dir>   # copy, trimmed to the cut
-  python3 prototype/run.py --user 1 --cut 2026-04-30 --runs-root <dir> --export-dir <export>
-  python3 docs/research/scripts/inc4_real_requests.py ask --work <dir> --export-dir <export> --budget <model_budget.json>
-  python3 prototype/run.py --user 1 --cut 2026-05-31 (then 06-30, 07-31) ... --model none
-  python3 docs/research/scripts/inc4_real_requests.py check --work <dir> --export-dir <export>    # holding, and the scan
-  python3 docs/research/scripts/inc4_real_requests.py sweep --src <copy of a store.sqlite> --export-dir <export>  # no call
+  python3 docs/worklog/research/scripts/inc4_real_requests.py prepare --src <runs/u1> --work <dir>   # copy, trimmed to the cut
+  python3 -m cashflow --user 1 --cut 2026-04-30 --runs-root <dir> --export-dir <export>
+  python3 docs/worklog/research/scripts/inc4_real_requests.py ask --work <dir> --export-dir <export> --budget <model_budget.json>
+  python3 -m cashflow --user 1 --cut 2026-05-31 (then 06-30, 07-31) ... --model none
+  python3 docs/worklog/research/scripts/inc4_real_requests.py check --work <dir> --export-dir <export>    # holding, and the scan
+  python3 docs/worklog/research/scripts/inc4_real_requests.py sweep --src <copy of a store.sqlite> --export-dir <export>  # no call
 """
 import argparse
 import json

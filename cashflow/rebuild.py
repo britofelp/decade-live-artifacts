@@ -1,11 +1,11 @@
 """Rebuild every cut and report of the main stores after a change to the ledger.
 
-    uv run prototype/rebuild.py --limit 4                  count the calls, change nothing
-    uv run prototype/rebuild.py --limit 4 --model claude   back up, count, then rebuild
+    python3 -m cashflow.rebuild --limit 4                  count the calls, change nothing
+    python3 -m cashflow.rebuild --limit 4 --model claude   back up, count, then rebuild
 
 The count comes first, always: the whole rebuild runs on a throwaway copy with a client that
 answers nothing and notes what it is asked. Stored decisions and cached paragraphs are reused,
-because run.py asks only for what the store does not have. If the count is over --limit, it stops
+because cli.py asks only for what the store does not have. If the count is over --limit, it stops
 there. The limit also holds during the rebuild: a paragraph that fails its number check is asked
 again once, and that second call counts too.
 """
@@ -99,7 +99,7 @@ def counts(root: str, user: int) -> dict[str, int]:
 
 
 def rebuild(root: str, user: int, source: list[str], client: Client) -> int:
-    """Every cut, then the report of the last one. -> the exit code of run.py."""
+    """Every cut, then the report of the last one. -> the exit code of cli.py."""
     base = ["--user", str(user), "--runs-root", root, *source]
     code = int(run.main([*base, "--all-cuts"], client))
     if code:
@@ -137,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--users", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--runs-root", default=paths.RUNS.storage)
     ap.add_argument("--data-root", default=paths.DATA)
-    ap.add_argument("--export-dir", help="as in run.py, for one user")
+    ap.add_argument("--export-dir", help="as in cli.py, for one user")
     args = ap.parse_args(argv)
     if args.model and args.model != "claude" and not args.model.startswith("fake:"):
         ap.error("--model is claude or fake:<fixture>")

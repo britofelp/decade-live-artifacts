@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Increment 4: the checks on real data behind the page's build doc. Works on a copy; prints counts and amounts, never a name.
 
-  python3 docs/research/scripts/inc4_ui_check.py --ui-root <empty dir> [--runs-root runs] [--data-root data/openfinance]
+  python3 docs/worklog/research/scripts/inc4_ui_check.py --ui-root <empty dir> [--runs-root runs] [--data-root data/openfinance]
       [--model claude]
 
 requests  U1 at 2026-04-30: a correction that names a person, a view and a sentence answer, confirmed; then the rows each

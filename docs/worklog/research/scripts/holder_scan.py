@@ -1,6 +1,6 @@
 """Scan every stored prompt (llm_calls in every store under runs/u<N>) and every HTML / JSON output for values from
 that user's customer_data.json (name tokens and ids, built in memory by privacy.load_holder). Prints counts only.
-Usage: python3 docs/research/scripts/holder_scan.py"""
+Usage: python3 docs/worklog/research/scripts/holder_scan.py"""
 import glob
 import os
 import re

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that every URL cited in a doc resolves. Resolution only: no quote matching.
 
-Usage:  python3 -I docs/process/scripts/check_citations.py <doc.md> [<doc.md> ...]
+Usage:  python3 -I docs/worklog/process/scripts/check_citations.py <doc.md> [<doc.md> ...]
 Each URL gets one status:
   ok            2xx/3xx after redirects (final URL shown if it changed)
   dead          404 / 410 / DNS failure / connection refused

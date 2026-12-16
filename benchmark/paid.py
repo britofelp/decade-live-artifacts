@@ -5,7 +5,7 @@ Ctrl-C loses its work folder, never these files: when it runs again, the same qu
 stored reply, in the same order, for free. Only this step's own replies are used, so a repeated
 step ("same_again", another run) is always asked anew.
 
-Every call goes through prototype/llm.py's Client, which also keeps the project's shared budget.
+Every call goes through cashflow/llm.py's Client, which also keeps the project's shared budget.
 """
 
 from __future__ import annotations

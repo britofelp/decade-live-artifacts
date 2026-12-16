@@ -2,7 +2,7 @@
 """Increment 3: copy the four demonstration corrections of increment 2 (runs/corrections-check/u<N>, given at
 2026-04-30 and chosen there by a script from the data) into the main store runs/u<N>, given at the store's latest cut.
 
-  python3 docs/research/scripts/inc3_apply_corrections.py
+  python3 docs/worklog/research/scripts/inc3_apply_corrections.py
 
 Idempotent: a correction whose kind and params are already in the main store is skipped. The params are decision
 keys (hashes), MCCs and ledger keys; no name is read or printed. Each copy is stored with text "demo: ..." so the

@@ -3,7 +3,7 @@ U1's customer_data.json (three distinct prompts sent before the holder mask, wit
 ids, token counts and costs stay. The append-only triggers are dropped and restored in the same transaction.
 A store counts as U1's if its absolute path has a folder named u1, so an extra folder may itself be a u1 folder.
 Dry run unless --apply. Prints counts and row ids only, and how many stores were scanned.
-Usage: python3 docs/research/scripts/purge_holder_prompts.py [--apply] [extra folder ...]"""
+Usage: python3 docs/worklog/research/scripts/purge_holder_prompts.py [--apply] [extra folder ...]"""
 import glob
 import os
 import re

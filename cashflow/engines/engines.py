@@ -1,9 +1,9 @@
 """The brief's three directions and ours, side by side on the same rows. Follows D-001; explores its rejected paths.
 
-  python3 prototype/engines.py --user 1 --engine regenerate --cut 2026-04-30 --model claude      # one real call
-  python3 prototype/engines.py --user 1 --engine regenerate --cut 2026-04-30 --variant repeat --model claude
-  python3 prototype/engines.py --user 1 --engine ai_code --cut 2026-05-31 --variant corrected    # replays, no call
-  python3 prototype/engines.py --collect                                        # rewrites engine_results.json
+  python3 -m cashflow.engines.engines --user 1 --engine regenerate --cut 2026-04-30 --model claude      # one real call
+  python3 -m cashflow.engines.engines --user 1 --engine regenerate --cut 2026-04-30 --variant repeat --model claude
+  python3 -m cashflow.engines.engines --user 1 --engine ai_code --cut 2026-05-31 --variant corrected    # replays, no call
+  python3 -m cashflow.engines.engines --collect                                        # rewrites engine_results.json
 
 Engines (the case brief, section 6):
   regenerate    the model gets every counted row of the period at every run and returns the whole analysis, its own sums
@@ -955,7 +955,7 @@ def collect(a, users):
                 models |= set(e.get("model_ids", ()))
     total["calls"], total["cost_usd"] = Calls(os.path.join(a.out, "u0")).spent()
     total["cost_usd"] = round(total["cost_usd"], 6)
-    data = {"about": {"date": datetime.date.today().isoformat(), "command": "python3 prototype/engines.py --collect",
+    data = {"about": {"date": datetime.date.today().isoformat(), "command": "python3 -m cashflow.engines.engines --collect",
                       "models": sorted(models), "real_calls": total, "same_rows": "all engines read our count-once ledger", "ledger": LEDGER,
                       "request_wording": REQUEST_WORDING,
                       "ground_truth": "none: no figure here is an accuracy"}, "engines": engines_}
@@ -966,7 +966,7 @@ def collect(a, users):
 
 def context(a, n, client=None):
     export = a.export_dir or find_export(a.data_root, n)
-    pv.load_holder(os.path.join(export, "customer_data.json"))  # memory only, as in run.py
+    pv.load_holder(os.path.join(export, "customer_data.json"))  # memory only, as in cli.py
     ctx = Context(n, a.store or os.path.join(a.stores, "u%d.sqlite" % n), a.out, client, a.tier, a.first)
     ctx.today = datetime.date.today().isoformat()
     return ctx

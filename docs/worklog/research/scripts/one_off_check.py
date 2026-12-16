@@ -1,6 +1,6 @@
 """One-off payments of each user at every month, with months counted by payment type (before) and by payee (now).
 
-    python3 docs/research/scripts/one_off_check.py [--runs-root runs]
+    python3 docs/worklog/research/scripts/one_off_check.py [--runs-root runs]
 
 It reads copies in memory, changes nothing and calls no model.
 """

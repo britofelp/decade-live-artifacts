@@ -1,6 +1,6 @@
 """Two claims of docs/evaluation.md, worked out again from the saved files. No model, no scoring.
 
-    python3 docs/research/scripts/inc6_claims.py <runs>
+    python3 docs/worklog/research/scripts/inc6_claims.py <runs>
 
 <runs> holds benchmark/ (first results) and benchmark-second/ (ours and resolve_once with the
 corrected name lookup).

@@ -310,7 +310,7 @@ function vChat(d) {
     const inp = h("textarea", {rows: 2, maxlength: 1000, "aria-label": t("app.chat.message"), placeholder: t("app.chat.placeholder"), oninput: () => { C.text = inp.value; },
       onkeydown: e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(inp.value); } }});
     foot.append(h("form", {class: "say", onsubmit: e => { e.preventDefault(); send(inp.value); }}, inp, h("button", {class: "btn", type: "submit"}, t("home.send"))));
-  } else foot.append(h("div", {class: "info"}, t("app.chat.off"), " ", h("code", {css: {marginTop: "8px", background: "#fff"}}, "python3 prototype/ui.py --model claude")));
+  } else foot.append(h("div", {class: "info"}, t("app.chat.off"), " ", h("code", {css: {marginTop: "8px", background: "#fff"}}, "python3 -m cashflow.web.server --model claude")));
   C.draw();
   return h("section", {id: "conversa"}, h("div", {class: "head"}, h("h2", {}, t("app.chat")), tools),
     h("p", {class: "sub"}, t("app.chat.sub")), past, log, foot,

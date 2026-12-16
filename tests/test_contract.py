@@ -17,7 +17,7 @@ C1, C2 = "2026-01-31", "2026-02-28"
 
 
 class Cli:
-    """run.py for synthetic user 9, writing under one temporary folder."""
+    """The command line for synthetic user 9, writing under one temporary folder."""
 
     def __init__(self, runs_root, export=FIX):
         self.args = ["--user", "9", "--export-dir", str(export), "--runs-root", str(runs_root)]

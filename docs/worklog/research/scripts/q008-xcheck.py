@@ -2,7 +2,7 @@
 # Cross-model recompute for Q-008 (2026-12-11). Written by openai/gpt-5-mini via the Vercel AI Gateway
 # (gpt-5.5 timed out twice) from measure definitions and field names only, no data values (privacy gate PASS).
 # Saved verbatim; read by the main loop before running: no network, no subprocess, no file writes.
-# Run: python3 -I docs/research/scripts/q008-xcheck.py data/openfinance
+# Run: python3 -I docs/worklog/research/scripts/q008-xcheck.py data/openfinance
 # Computes two measures per user (U1,U2,U3) from local export files.
 
 import sys, os, glob, json

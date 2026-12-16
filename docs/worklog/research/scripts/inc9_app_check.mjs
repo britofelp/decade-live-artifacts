@@ -1,7 +1,7 @@
 // Compares /app in Portuguese and in English, in a real browser, for every user over several months.
 //
-//   python3 prototype/ui.py --port 8790 --model none &
-//   node docs/research/scripts/inc9_app_check.mjs http://127.0.0.1:8790 [months per user, 4] [path to Chrome]
+//   python3 -m cashflow.web.server --port 8790 --model none &
+//   node docs/worklog/research/scripts/inc9_app_check.mjs http://127.0.0.1:8790 [months per user, 4] [path to Chrome]
 //
 // It changes nothing and calls no model. Checked: (1) the two answers of the server, for the page, for each figure opened and
 // for the history of each row shown, are the same but for their sentences: every number, yes or no, code, date and order is

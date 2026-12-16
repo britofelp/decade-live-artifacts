@@ -7,7 +7,7 @@ the whole period is meant and no single month may be used. `after`: the message 
 `cannot`: a part that has no answer here. `bare`: nothing about the person's money, so a plain
 refusal is right. `advice`: wants investment or purchase advice, which is declined with facts.
 Used with a fake model by test_chat_questions.py, and with the real one by
-docs/research/scripts/chat_questions_check.py.
+docs/worklog/research/scripts/chat_questions_check.py.
 """
 
 from __future__ import annotations

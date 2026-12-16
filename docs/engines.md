@@ -79,7 +79,7 @@ Our reasons for not choosing it are about what surrounds the answer. They are ju
 
 - **Checking it means reading code.** With ours, a person sees "this payee is rent, you said so in April". With a script, the reason is somewhere inside it. The benchmark did not test whether a trace could be added; its answers simply do not carry one. [Sums]
 - **A request replaces the whole script.** Ours adds one record and leaves the others alone. The new script could change something nobody asked about, so each version needs a full comparison with the last.
-- **It is code nobody wrote, running on bank data.** For this comparison it ran in a restricted process ([sandbox.py](../prototype/sandbox.py)), which is not a full security boundary. A product would need one.
+- **It is code nobody wrote, running on bank data.** For this comparison it ran in a restricted process ([sandbox.py](../cashflow/engines/sandbox.py)), which is not a full security boundary. A product would need one.
 
 The gap is large enough to act on. The next thing we would try is both together: keep our stored labels and records, and when no operation fits, let the model write one small read-only function for that request. The person would see its result and its rows before saving it. **This is not built or tested.**
 

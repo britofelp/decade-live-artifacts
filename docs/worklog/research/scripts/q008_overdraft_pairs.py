@@ -1,6 +1,6 @@
 """Overdraft releases against the account's own interest and IOF debits (Q-008 section 7, corrected 2026-12-15).
 
-  python3 docs/research/scripts/q008_overdraft_pairs.py <store.sqlite> [<store.sqlite> ...]
+  python3 docs/worklog/research/scripts/q008_overdraft_pairs.py <store.sqlite> [<store.sqlite> ...]
 
 Recomputes the ledger at the last cut in memory; the store is opened read-only. Prints no id and no name.
 """

@@ -1,5 +1,5 @@
 """Direction 3: the model writes one function at the first step. It runs unchanged on every later
-month, in the project's sandbox (prototype/sandbox.py), and is rewritten only when the person
+month, in the project's sandbox (cashflow/engines/sandbox.py), and is rewritten only when the person
 makes a request.
 """
 

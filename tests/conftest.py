@@ -11,7 +11,7 @@ def pytest_configure(config):
 
 @pytest.fixture(scope="session", autouse=True)
 def quick_server_stop():
-    """BaseServer.shutdown() waits for the next poll, 0.5 s by default, and every run of run.py stops one server.
+    """BaseServer.shutdown() waits for the next poll, 0.5 s by default, and every run of cli.py stops one server.
     Poll every 5 ms in tests: the waiting was most of the suite's time. Nothing else about the server changes."""
     real = socketserver.BaseServer.serve_forever
     with pytest.MonkeyPatch.context() as m:
