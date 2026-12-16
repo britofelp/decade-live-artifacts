@@ -9,11 +9,11 @@ Topic: **$ARGUMENTS**
 
 If empty, ask with AskUserQuestion, offering the proposed decisions in `docs/decisions.md` that have the least evidence.
 
-Follow `docs/process/review-protocol.md` end to end. What is specific to this phase:
+Follow `docs/worklog/process/review-protocol.md` end to end. What is specific to this phase:
 
 ## Precondition
 
-Analysis stands on research. List the research docs it uses. If a claim the analysis needs has no research behind it, either run a small scoped check via `oh-my-claudecode:executor` (script saved in `docs/research/scripts/` and run, as in `/decade-research`) or stop and recommend the `/decade-research` question to run first. Never fill the gap with a guess dressed as a finding.
+Analysis stands on research. List the research docs it uses. If a claim the analysis needs has no research behind it, either run a small scoped check via `oh-my-claudecode:executor` (script saved in `docs/worklog/research/scripts/` and run, as in `/decade-research`) or stop and recommend the `/decade-research` question to run first. Never fill the gap with a guess dressed as a finding.
 
 ## Specialists (one message, in parallel)
 
@@ -27,7 +27,7 @@ Analysis stands on research. List the research docs it uses. If a claim the anal
 
 - Reviewed **Claude-only** (critic + verifier, D-007); the mixed-model panel is kept for plan docs and the final submission.
 - `oh-my-claudecode:critic` (opus) attacks the recommended option: the strongest case **for a rejected option**, hidden assumptions, and whether the scoring was rigged by the framing. A recommendation that doesn't survive this is downgraded to "leaning".
-- Each design is also checked against the data traps in `docs/03-data-reality.md` (unstable counterparty IDs, card-bill payments counted 2–3 times, category-label merchants, a single snapshot). Each design is checked against all four R4 example corrections; a table of handles / partially / defeats is required (it feeds D1 "which corrections would defeat it").
+- Each design is also checked against the data traps in `docs/worklog/03-data-reality.md` (unstable counterparty IDs, card-bill payments counted 2–3 times, category-label merchants, a single snapshot). Each design is checked against all four R4 example corrections; a table of handles / partially / defeats is required (it feeds D1 "which corrections would defeat it").
 
 ## Inconsistency focus
 
@@ -35,4 +35,4 @@ Same term, same meaning across docs (e.g. "rule", "decision", "settled", "key").
 
 ## Output
 
-`docs/analysis/YYYY-MM-DD-<slug>.md`. It may propose decisions (`proposed`) in `docs/decisions.md` with the rejected alternatives and why: the rejected paths are a deliverable (D3). Append each one to `docs/video-log.md`.
+`docs/worklog/analysis/YYYY-MM-DD-<slug>.md`. It may propose decisions (`proposed`) in `docs/decisions.md` with the rejected alternatives and why: the rejected paths are a deliverable (D3). Append each one to `docs/worklog/video-log.md`.

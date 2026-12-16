@@ -1,5 +1,5 @@
 # Case brief (condensed)
-- Source: `../Decade Case/Decade AI Case | Live AI Artifacts.pdf` (8 pages). The PDF wins over this file.
+- Source: `case/decade-ai-case.pdf` (8 pages). The PDF wins over this file.
 - Date condensed: 2026-12-09
 
 ## The problem [brief: §1]
