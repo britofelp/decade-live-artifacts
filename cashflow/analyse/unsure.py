@@ -22,6 +22,7 @@ from cashflow.analyse import oneoff
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
+from cashflow.decide import stretched
 from cashflow.util import amount
 
 if TYPE_CHECKING:
@@ -190,21 +191,50 @@ def review_blocks(
     ]
 
 
+def far(f: stretched.Far) -> str:
+    return "the %s of the %d settled by correction #%d is R$%s" % (
+        "largest" if f["up"] else "smallest",
+        f["settled"],
+        f["correction"],
+        amount(f["usual"]),
+    )
+
+
+def how_to_confirm(g: Sequence[Row], R: Report, cut: str) -> str:
+    """The commands that show these payments and settle them, one by one."""
+    find_ = R.cmd("--cut", cut, "--trace --label", g[0]["label"], "--month", g[0]["month"])
+    args = "--correct reclassify --tx 'LEDGER KEY' --label %s" % g[0]["likely"]
+    return "decision #%s; answer it on the page, or find its ledger key with %s and run %s" % (
+        g[0]["decision"],
+        find_,
+        R.cmd("--cut", cut, args, flag=False),
+    )
+
+
 def section(
     rows: Sequence[Row], R: Report, cut: str
 ) -> tuple[Section, tuple[str, Any, Any]] | None:
     """The report's section on the large guesses, with the command that confirms each one."""
-    groups: dict[str, list[Row]] = {}
+    groups: dict[tuple[str, str], list[Row]] = {}
     for e in rows:
         if "likely" in e:
-            groups.setdefault(e["dkey"], []).append(e)
+            first = e["beyond"]["first"] if "beyond" in e else ""
+            groups.setdefault((e["dkey"], first), []).append(e)
     if not groups:
         return None
     notes: list[tuple[str, str]] = []
     table, total = [], 0
-    for key, g in sorted(groups.items(), key=lambda x: (-sum(e["cents"] for e in x[1]), x[0])):
+    for (key, first), g in sorted(
+        groups.items(), key=lambda x: (-sum(e["cents"] for e in x[1]), x[0])
+    ):
         cents = sum(e["cents"] for e in g)
         total += cents
+        if first:
+            table.append(
+                [g[0]["name"], g[0]["likely"], g[0]["direction"], len(g), amount(cents)]
+                + [far(g[0]["beyond"]), R.t(notes, how_to_confirm(g, R, cut))]
+            )
+            continue
         other = other_rows(rows, jd.party_key(key))
         also = ""
         if other:
@@ -222,17 +252,31 @@ def section(
             [g[0]["name"], g[0]["likely"], g[0]["direction"], len(g), amount(cents), also]
             + [R.t(notes, note)]
         )
-    n = "%d payee%s" % (len(groups), "" if len(groups) == 1 else "s")
+    payees = len({key for key, _ in groups})
+    n = "%d payee%s" % (payees, "" if payees == 1 else "s")
     text = (
         "R$%s with %s has a likely category that nobody confirmed. It is in no category above and "
         "counts as not explained." % (amount(total), n)
     )
-    how = (
+    guessed = (
         "The model was only fairly sure (medium confidence), and each payee holds at least %d%% of "
         "the spending of an average complete month. The stored decision is unchanged; an answer "
         "from the person settles it." % round(100 * LARGE)
     )
-    head = ["Payee", "Likely category", "Direction", "Rows", "Value", "By bank id", "Trace"]
+    by_rule = (
+        "A correction of the person covers the payee, but these payments are more than %d times "
+        "the largest one it had settled, or less than 1/%d of the smallest. They wait for "
+        "an answer." % (stretched.TIMES, stretched.TIMES)
+    )
+    how = " ".join(
+        x
+        for x, said in (
+            (guessed, any(not f for _, f in groups)),
+            (by_rule, any(f for _, f in groups)),
+        )
+        if said
+    )
+    head = ["Payee", "Likely category", "Direction", "Rows", "Value", "What else is known", "Trace"]
     return ("Not confirmed", {}, text, None), (
         "unsure",
         [("p", how), ("table", head, table)],

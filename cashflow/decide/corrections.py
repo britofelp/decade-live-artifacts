@@ -76,6 +76,9 @@ def _target(a):
         p["min_cents"] = cents(a.min_amount)
     if a.max_amount:
         p["max_cents"] = cents(a.max_amount)
+    for k in ("min_cents", "max_cents"):  # of an answer about payments of one size (stretched.target)
+        if getattr(a, k, None):
+            p[k] = getattr(a, k)
     return p
 
 

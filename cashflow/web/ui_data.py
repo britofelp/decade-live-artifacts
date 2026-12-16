@@ -25,13 +25,13 @@ from cashflow.analyse.analysis import (
 )
 from cashflow.analyse.analysis import view as run_view
 from cashflow.chat import chat, reuse
-from cashflow.decide import corrections, reworded
+from cashflow.decide import corrections, reworded, stretched
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
 from cashflow.ingest.ledger import build
 from cashflow.util import month_end, parse_day
-from cashflow.web import texts
+from cashflow.web import far, texts
 from cashflow.web.texts import say
 
 KINDS = {"streaming", "utilidades"}  # words of the bank's names for kinds of shop that pv's list lacks; added there, keys would change
@@ -193,6 +193,9 @@ def append(ui, new, own, kept=()):
             if p.get("over"):
                 p["over"] = sorted(moved["corrections"].get(i, i) for i in p["over"])
                 r[at] = json.dumps(p, sort_keys=True)
+            if t == "corrections" and r[2] == "theme_part":  # it names its theme
+                p["of"] = moved["corrections"].get(p["of"], p["of"])
+                r[at] = json.dumps(p, sort_keys=True)
             if t == "corrections" and old in kept:
                 r[at] = json.dumps(dict(p, rows=kept[old]), sort_keys=True)
             if t == "correction_proposals":
@@ -265,8 +268,10 @@ class View:
         sent = {(t, c): json.loads(a or "{}").get("shown") or (json.loads(p)["request"] if p else t) for t, c, a, p in self.conn.execute(
             "SELECT p.text, p.cut, p.args, l.prompt FROM correction_proposals p LEFT JOIN llm_calls l ON l.id=p.llm_call")}
         self._typed = {i: sent.get((t, c), t) for i, t, c in self.conn.execute("SELECT id, text, cut FROM corrections")}
+        self.themes = far.themes(self)
         self.by_ref = {ref(e["key"]): e for e in self.rows}
-        self.by = decided(self.conn, self.rows)  # {ledger key: the correction that decides it}
+        by, waits = decided(self.conn, self.rows), {e["key"] for e in self.rows if "beyond" in e}
+        self.by = {k: i for k, i in by.items() if k not in waits}  # {ledger key: the correction that settles it}
         gone = {r["row"] for r in self.an["rows"] if r["cancelled_by"]}
         self.gone = {k: 1 for k in gone}
         self.spreads = spreads = [c for c in self.cors if c["kind"] == "spread"]
@@ -318,8 +323,7 @@ class View:
         p = c["params"]
         if kind == "view":
             return p["title"], set(self.view(p)["rows"]), p
-        return theme_pt(p["theme"]), {e["key"] for e in self.live if e["direction"] == "out" and any(
-            jd.matches(q, e) for q in p["any"])}, {}
+        return theme_pt(p["theme"]), self.themes[c["id"]][0], {}
 
     def parts_of(self, s):
         """(row, month, cents) behind a scope. Views and themes may hold moves between own accounts; nothing else does.
@@ -366,9 +370,13 @@ class View:
             d, _, lab = rest.partition(":")
             if d in one and any(e["label"] == lab and e["direction"] == d for e in self.rows):
                 return self.label(lab), one, lambda e: e["label"] == lab and e["direction"] == d
+        waits = far.groups(self).get(rest) if kind == "ask" else None
+        if waits:
+            keys = {e["key"] for e in waits[1]}
+            return name_pt(shown_name(waits[1]), waits[1][0]["dkey"]), one, lambda e: e["key"] in keys
         if kind in ("key", "ask", "answer"):  # a payee by one means of payment; the rows of a question; of an answer
             g = [e for e in self.rows if (ref(e["dkey"]) == rest if kind == "key" else str(self.by.get(e["key"])) == rest
-                                          if kind == "answer" else e["label"] in OPEN and ref(e["party"]) == rest)]
+                                          if kind == "answer" else e["label"] in OPEN and "beyond" not in e and ref(e["party"]) == rest)]
             if g:
                 keys = {e["key"] for e in g}
                 return name_pt(shown_name(g), g[0]["dkey"]), one, lambda e: e["key"] in keys
@@ -564,7 +572,7 @@ def asks(v):
     later ones that are open."""
     by = {}
     for e in v.rows:
-        if e["label"] in OPEN and "same_as" not in e:
+        if e["label"] in OPEN and "same_as" not in e and "beyond" not in e:
             by.setdefault(e["party"], []).append(e)
     out = ([], [], [])
     for k, g in by.items():
@@ -652,7 +660,7 @@ def questions(v):
     unk_v = sum(e["cents"] for e in v.rows if e["label"] == "unknown") or 1
     ppl_v = sum(e["cents"] for e in v.rows if e["label"] == "transfer_person") or 1
     unk, ppl, guessed = asks(v)
-    out = list(asked_again(v)) + list(guesses(v, guessed)) + list(reviews(v))
+    out = list(asked_again(v)) + list(far.questions(v)) + list(guesses(v, guessed)) + list(reviews(v))
     for k, g, person in [x + (False,) for x in unk[:5]] + [x + (True,) for x in ppl[:5]]:
         e, total = dict(g[0], name=shown_name(g)), sum(x["cents"] for x in g)
         generic = e["dkey"].startswith(("label:", "row:"))
@@ -840,7 +848,10 @@ def target(store, v, r):
     again = [e for e in v.rows if ref("review:" + e["dkey"]) == r]
     if again:  # a label to look at again: the answer takes its place for the whole payee, kept or changed
         return again[0], {"key": again[0]["dkey"]}
-    g = [e for e in v.rows if ref(e["party"]) == r and e["label"] in OPEN]
+    waits = far.groups(v).get(r)
+    if waits:
+        return waits[1][0], stretched.target(waits[1])
+    g = [e for e in v.rows if ref(e["party"]) == r and e["label"] in OPEN and "beyond" not in e]
     old = None
     if not g:
         mine = {i for e in v.rows for i in [v.by.get(e["key"])] if i and r in (ref(e["party"]), ref("answer:%d" % i))}
@@ -867,6 +878,12 @@ def answer(store, v, r, text, create=False):
             raise Refused(say("ask.same.only"))
         dec.add_correction(store, v.cut, *reworded.reply(ask, text == "yes", v.cors), None)
         return ask["label" if text == "yes" else "now"], False
+    f, g = far.groups(v).get(r, (None, ()))
+    if f and f["correction"] in v.themes:
+        if text not in ("yes", "no"):
+            raise Refused(say("ask.same.only"))
+        dec.add_correction(store, v.cut, "theme_part", stretched.part(g, f, text == "yes"), None)
+        return far.title(v, f["correction"]), False
     e, about = target(store, v, r)
     lab = known_label(v, text, e["direction"])
     if not lab and not create:
@@ -1188,11 +1205,11 @@ def trend(v, p, s=None):
             "ahead": [] if s["why"] else [_add_months(v.cm, i) for i in range(1, min(p.get("ahead", 6), 12) + 1)]}
 
 
-def block(v, kind, p):
+def block(v, kind, p, cid=None):
     """Values by group of a view, or by month of a theme. Money in cents; a count is a plain number."""
     if kind == "track":
         by = {}
-        rows = [e for e in v.live if e["direction"] == "out" and any(jd.matches(q, e) for q in p["any"])]
+        rows = [e for e in v.live if (e["key"] in v.themes[cid][0] if cid else e["direction"] == "out" and any(jd.matches(q, e) for q in p["any"]))]
         for e in rows:
             by[e["month"]] = by.get(e["month"], 0) + e["cents"]
         return {"title": theme_pt(p["theme"]), "filter": filter_pt(v, kind, p), "about": say("view.theme"), "money": True, "share": None, "left": None,
@@ -1288,8 +1305,8 @@ def requests(v):
     for c in v.cors:
         p, text = c["params"], v.texts.get(c["id"]) or ""
         if c["kind"] in ("view", "track"):
-            notes_ = notes(v, p, set(v.view(p)["rows"]), c["cut"]) if c["kind"] == "view" else []
-            blocks.append(dict(block(v, c["kind"], p), text=text, cut=c["cut"], notes=" ".join(notes_),
+            notes_ = notes(v, p, set(v.view(p)["rows"]), c["cut"]) if c["kind"] == "view" else [far.note(v, c["id"])]
+            blocks.append(dict(block(v, c["kind"], p, c["id"]), text=text, cut=c["cut"], notes=" ".join(notes_),
                                scope="%s:%d" % ("view" if c["kind"] == "view" else "theme", c["id"])))
         elif c["kind"] in ("spread", "cancel"):
             hit = [by_key[k] for k in p["tx"] if k in by_key] if c["kind"] == "cancel" else [e for e in v.rows if jd.matches(p, e)]

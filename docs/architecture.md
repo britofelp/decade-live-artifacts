@@ -120,6 +120,16 @@ Three consequences:
 
 **A label is never judged again by itself.** Claude sees a payee once, and its answer then covers every later payment. Code flags such a label for the person, without changing it, if the payee is large now and one of these is true: it was not large when it was judged; its usual amount is now at least 5 times larger or smaller, over 3 or more new payments; or the same bank id has started to move large sums the other way. Nothing else starts a second look. A small payee whose meaning changes, or a wrong label that was large from the start and marked high confidence, stays as it is until the person corrects it.
 
+**A rule the person taught is not stretched.** "The monthly PIX to this payee is rent" was said of the payments seen then. A later payment is far from the rule when it is more than twice the largest one the rule has settled, or less than half of the smallest: up to twice the usual can still be two usual payments in one, and beyond that most of the money is of a size the rule never covered. The line was chosen before any data was tried. A far payment still counts in the month's totals, but it is "not confirmed", with the taught category as the likely one, and the page asks about it. A followed theme leaves it out and says how much. Code finds it, with no call to Claude.
+
+- The rule stays in force. What was there when it was given does not move, and each later payment is compared once, in order of date, with those settled before it, so the result is the same at every later month.
+- The answer covers that payment and later ones to the same payee between half and twice its size. It is stored as one more correction, or as a `theme_part` record for a theme.
+- Amounts the person stated ("above 1000", a range, "any amount") are kept exactly. A limit that Claude chose while reading the message is not one the person stated.
+- It does not ask when the rule has settled fewer than 3 payments, or when the payment is under 5% of the spending of an average month before it. Such a payment follows the rule.
+- It does not see a payment of the usual size that had another purpose, sizes that grow in small steps, or a payment the bank delivers late with a date before the rule.
+
+On the stores of 2026-12-16 it changes nothing, because every correction in them was given at the newest month. As a trial, the category of every payee with 3 or more payments was taught at November 2025: of 1,309 later payments it would ask about 3, all of U1, in 2 questions (R$477,973.22). The code is in [`cashflow/decide/stretched.py`](../cashflow/decide/stretched.py), the trial in [`rule_stretch_trial.py`](worklog/research/scripts/rule_stretch_trial.py).
+
 ## 5. The database
 
 One SQLite file per person: `storage/main/u<N>.sqlite`, as committed. "Locked" means that database triggers reject every UPDATE and DELETE.

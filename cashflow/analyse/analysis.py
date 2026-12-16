@@ -18,6 +18,7 @@ from typing import Any, Callable, TypedDict, cast
 from cashflow.analyse import oneoff
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
+from cashflow.decide import stretched
 from cashflow.decide.judgment import Row
 from cashflow.ingest.ledger import Ledger
 from cashflow.util import brl
@@ -73,13 +74,22 @@ class View(_View, total=False):
     since_cut: str
 
 
-class Theme(TypedDict):
+class _Theme(TypedDict):
     theme: str
     correction: int
     since_cut: str
     rows: int
     total: str
     months: dict[str, str]
+
+
+class Apart(TypedDict):
+    rows: int
+    total: str
+
+
+class Theme(_Theme, total=False):
+    not_confirmed: Apart  # what it leaves out until the person answers (stretched)
 
 
 class CorrectionRef(TypedDict):
@@ -344,13 +354,7 @@ def analyse(conn: sqlite3.Connection, rows: Sequence[Row], led: Ledger) -> Analy
     themes: list[Theme] = []
     for cor in cors:
         if cor["kind"] == "track":
-            hit = [
-                e
-                for e in rows
-                if e["key"] not in cancelled
-                and e["direction"] == "out"
-                and any(jd.matches(p, e) for p in cor["params"]["any"])
-            ]
+            hit, apart = stretched.theme(conn, rows, cut, cor)
             monthly: dict[str, int] = {}
             for e in hit:
                 monthly[e["month"]] = monthly.get(e["month"], 0) + e["cents"]
@@ -364,6 +368,9 @@ def analyse(conn: sqlite3.Connection, rows: Sequence[Row], led: Ledger) -> Analy
                     "months": {m: brl(v) for m, v in sorted(monthly.items())},
                 }
             )
+            if apart:  # far from the rest, and left out until the person answers
+                out_of_it = sum(e["cents"] for e in rows if e["key"] in apart)
+                themes[-1]["not_confirmed"] = {"rows": len(apart), "total": brl(out_of_it)}
     views = [
         cast(
             "View",
