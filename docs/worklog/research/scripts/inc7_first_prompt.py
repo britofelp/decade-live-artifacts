@@ -62,7 +62,7 @@ def replies(source: str, out: str) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
-    ap.add_argument("--engine-runs", default=os.path.join(paths.RUNS.outputs, "engines"))
+    ap.add_argument("--engine-runs", default=os.path.join(paths.HERE.outputs, "engines"))
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--write", default=OUT)
     a = ap.parse_args()

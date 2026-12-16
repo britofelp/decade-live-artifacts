@@ -6,6 +6,8 @@ import re
 from contextlib import redirect_stdout
 
 import pytest
+
+from cashflow.paths import under
 from test_judgment import CPF, MEI, PERSON, REPLIES
 
 from cashflow import llm
@@ -74,7 +76,7 @@ class Lab:
     """Three cuts of the synthetic world, and contexts that read its store."""
 
     def __init__(self, env, out):
-        self.dir, self.store, self.out = env.dir, os.path.join(env.root, "u7", "store.sqlite"), str(out)
+        self.dir, self.store, self.out = env.dir, under(env.root).work(7), str(out)
 
     def ctx(self, client=None):
         c = en.Context(7, self.store, self.out, client, first=CUTS[0])

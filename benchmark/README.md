@@ -14,7 +14,7 @@ python3 benchmark/lock.py                    # has any answer changed?
 python3 benchmark/estimate.py                # calls and tokens for a full run, guessed before the engines existed
 python3 benchmark/forecast.py                # the same from the engines' real prompts and recorded costs
 ```
-Results go to `runs/benchmark/` (git-ignored). The same command continues where it stopped; `--redo`
+Results go to `outputs/benchmark/` (git-ignored). The same command continues where it stopped; `--redo`
 works every step out again, which you must do after changing an engine: a question that did not change gets its paid
 reply again, and only new questions are asked. Without the provided exports, cases on U1 to U3 are
 reported as "not run" and their tests say so.
@@ -83,7 +83,7 @@ that fits several payees is sent as all of them. Every step says which ledger an
 
 ### Real runs
 `--model claude` spends. Calls and dollars also count in the project's shared limit (`llm.py`), in the file
-`runs/model_budget.json` or the one named by `BENCHMARK_BUDGET`; only the owner raises it. `--max-calls` and `--max-cost`
+`storage/model_budget.json` or the one named by `BENCHMARK_BUDGET`; only the owner raises it. `--max-calls` and `--max-cost`
 hold for one command. A call starts only if its likely cost still fits.
 
 Every reply is written to `steps/<step>/calls/` as it arrives, also when the step then stops or fails, and is never paid

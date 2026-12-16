@@ -3,7 +3,7 @@
 The stores hold few corrections, so this pretends that the person had corrected every payee without
 an id, which is the most it could ever ask. Run every month of the three users. Prints counts only.
 
-  python3 docs/worklog/research/scripts/reworded_payments_check.py --runs-root runs
+  python3 docs/worklog/research/scripts/reworded_payments_check.py --runs-root .
 """
 
 import argparse
@@ -24,7 +24,7 @@ from cashflow.web import ui_data as ud
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--runs-root", default=paths.RUNS.storage)
+    ap.add_argument("--runs-root", default=paths.ROOT, help="the folder that holds storage/ and outputs/")
     a = ap.parse_args()
     for user in (1, 2, 3):
         path = paths.under(a.runs_root).main(user)

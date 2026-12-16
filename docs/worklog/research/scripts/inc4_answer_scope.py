@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Increment 4: does answering a question move only the rows the question lists? Every open question, on copies, no model.
 
-  python3 docs/worklog/research/scripts/inc4_answer_scope.py [--runs-root runs] [--data-root data/openfinance] [--months 2026-04 2026-08] [--users 1 2 3]
+  python3 docs/worklog/research/scripts/inc4_answer_scope.py [--runs-root .] [--data-root data/openfinance] [--months 2026-04 2026-08] [--users 1 2 3]
 
 For U1 to U3 at each month, every payee and direction with open rows (the page asks about the ten largest) is answered on
 its own fresh copy. Then every row is compared with the copy before the answer, at that month and at the latest one.
@@ -54,7 +54,7 @@ def later_model_run(store, v, listed):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--runs-root", default=paths.RUNS.storage)
+    ap.add_argument("--runs-root", default=paths.ROOT, help="the folder that holds storage/ and outputs/")
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--months", nargs="+", default=["2026-04", "2026-08"])
     ap.add_argument("--users", nargs="+", type=int, default=[1, 2, 3])

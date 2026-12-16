@@ -7,6 +7,7 @@ from unittest import mock
 import test_judgment as tj
 from test_judgment import CUTS, acc, card
 
+from cashflow.paths import under
 from cashflow import llm
 from cashflow.decide import corrections, names
 from cashflow.decide import decisions as dec
@@ -284,7 +285,7 @@ class Views(Text):
         self.assertEqual((rc, out.count("\nROW ")), (0, 5), out)
         self.assertIn("raw response", out)
         self.assertEqual(self.main("--report", "--cut", CUTS[4], model="none")[0], 0)
-        with open(os.path.join(self.tmp.name, "u7", "report", "analysis.md"), encoding="utf-8") as f:
+        with open(os.path.join(under(self.tmp.name).output(7), "report", "analysis.md"), encoding="utf-8") as f:
             md = f.read()
         self.assertIn("## Views the person asked for", md)
         self.assertIn("| total | 1250.00 | 5 |", md)

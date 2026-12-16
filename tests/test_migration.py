@@ -10,6 +10,8 @@ from contextlib import closing
 from unittest import mock
 
 import pytest
+
+from cashflow.paths import under
 import test_ui_review
 from builders import FIX, quiet_main
 from test_judgment import CUTS
@@ -51,7 +53,7 @@ def cli(tmp_path):
     def call(*args):
         base = ["--user", "9", "--export-dir", FIX, "--runs-root", str(tmp_path), "--model", MODEL]
         assert quiet_main([*base, *args])[0] == 0
-        return str(tmp_path / "u9" / "store.sqlite")
+        return under(str(tmp_path)).work(9)
 
     return call
 
@@ -180,14 +182,14 @@ class TestNewMonthsReachThePage(test_ui_review.Review):
 def test_stage_times_are_in_the_run_log_only(cli, tmp_path):
     cli("--cut", CUTS[0])
     cli("--report", "--cut", CUTS[0], "--model", "none")
-    line = json.loads((tmp_path / "u9" / "ledger.jsonl").read_text().splitlines()[-1])
+    line = json.loads((tmp_path / "outputs" / "u9" / "ledger.jsonl").read_text().splitlines()[-1])
     stages = line["telemetry"]["stages"]
     assert [s["stage"] for s in stages] == ["sync", "ledger", "decisions", "analysis"]
     assert all(s["ok"] and s["rows"] > 0 for s in stages)
     assert len(line["telemetry"]["calls"]) == sum(line["model_calls"].values()) > 0
     assert stages[2]["calls"] == line["telemetry"]["calls"]
-    report = json.loads((tmp_path / "u9" / "telemetry.jsonl").read_text())
+    report = json.loads((tmp_path / "outputs" / "u9" / "telemetry.jsonl").read_text())
     assert [s["stage"] for s in report["stages"]] == ["report"]
-    for path in (tmp_path / "u9").rglob("*"):
+    for path in (tmp_path / "outputs" / "u9").rglob("*"):
         if path.suffix in (".json", ".html", ".md") or path.name == "runs.jsonl":
             assert "telemetry" not in path.read_text(encoding="utf-8"), path.name

@@ -21,7 +21,7 @@ def hits(text, h):
 
 for n in (1, 2, 3):
     h = pv.load_holder(os.path.join(run.find_export(os.path.join(ROOT, "data", "openfinance"), n), "customer_data.json"))
-    base = paths.RUNS.output(n)
+    base = paths.HERE.output(n)
     prompts = [0, 0, 0]  # prompts scanned, prompts with a hit, of which written before the holder list
     for db in glob.glob(os.path.join(base, "**", "store.sqlite"), recursive=True):
         c = sqlite3.connect(db)

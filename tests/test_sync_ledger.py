@@ -177,7 +177,7 @@ def test_warm_rerun_byte_identical(tmp_path):
     args = ["--user", "9", "--export-dir", FIX, "--runs-root", str(tmp_path)]
     assert run.main(args + ["--cut", C1]) == 0
     assert run.main(args + ["--warm-check", "--cut", C2]) == 0
-    w = tmp_path / "u9" / "warm-check" / ("cut-%s" % C2)
+    w = tmp_path / "outputs" / "u9" / "warm-check" / ("cut-%s" % C2)
     for name in ("ledger.json", "index.html"):
         a = (w / "run-1" / ("cut-%s" % C2) / name).read_bytes()
         b = (w / "run-2" / ("cut-%s" % C2) / name).read_bytes()

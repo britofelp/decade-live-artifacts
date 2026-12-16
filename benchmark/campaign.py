@@ -1,6 +1,6 @@
 """The paid benchmark: every engine over the approved design, in rounds.
 
-    BENCHMARK_DATA=... BENCHMARK_BUDGET=... python3 benchmark/campaign.py --out <runs/benchmark> [--pilot]
+    BENCHMARK_DATA=... BENCHMARK_BUDGET=... python3 benchmark/campaign.py --out <outputs/benchmark> [--pilot]
 
 A round is one case in one run, for every engine at once. The next round starts when all have
 finished, so if a limit is reached every engine has been asked the same cases. The order of the

@@ -6,6 +6,8 @@ import re
 import sqlite3
 
 import pytest
+
+from cashflow.paths import under
 from test_judgment import CNPJ, CPF, CUTS, MEI, PERSON
 
 from cashflow.analyse import report
@@ -203,7 +205,7 @@ class World:
         n = len(self.env.prompts)
         rc, out = self.env.main("--report", "--cut", CUTS[-1], model=model)
         assert rc == 0, out
-        d = os.path.join(self.runs, "u7", "report")
+        d = os.path.join(under(self.runs).output(7), "report")
         with open(os.path.join(d, "analysis.md"), "rb") as f:
             md = f.read()
         with open(os.path.join(d, "analysis.html"), "rb") as f:

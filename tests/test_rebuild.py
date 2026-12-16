@@ -8,6 +8,7 @@ import pytest
 from test_judgment import CUTS
 
 from cashflow import rebuild
+from cashflow.paths import under
 
 OK = "The table below gives the figures for this section."
 BAD = "Net was R$987654.32."  # not one of the facts: the number check refuses it
@@ -18,6 +19,9 @@ NEED = 7  # paragraphs the model writes about the synthetic person, as in test_r
 def world(env):
     for c in CUTS:
         env.cut(c)
+    folders = under(env.root)
+    os.makedirs(os.path.dirname(folders.main(7)))
+    os.replace(folders.work(7), folders.main(7))
     env.prompts.clear()
     return env
 
@@ -50,8 +54,15 @@ def files(root):
     return out
 
 
+def world_files(folders):
+    """The main store, the bank's counters and the outputs, without the backups."""
+    out = {d: files(os.path.join(folders.storage, d)) for d in ("main", "mock")}
+    out["outputs"] = files(folders.outputs)
+    return {(d, n): h for d, found in out.items() for n, h in found.items()}
+
+
 def backups(world):
-    return [d for d in os.listdir(world.root) if d.startswith("backup-")]
+    return [d for d in os.listdir(under(world.root).storage) if d.startswith("backup-")]
 
 
 def test_counting_makes_no_call_and_changes_no_file(world, go):
@@ -64,23 +75,23 @@ def test_counting_makes_no_call_and_changes_no_file(world, go):
 
 
 def test_over_the_limit_stops_before_any_call_with_the_backup_made(world, go):
-    before = files(os.path.join(world.root, "u7"))
+    before = world_files(under(world.root))
     rc, out = go(NEED - 1, [OK] * 20)
     assert rc == 3
     assert "STOPPED before any call" in out
     assert world.prompts == []
-    assert files(os.path.join(world.root, "u7")) == before
+    assert world_files(under(world.root)) == before
     (b,) = backups(world)
-    assert set(files(os.path.join(world.root, b, "u7"))) == set(before)
+    assert set(world_files(under(os.path.join(world.root, "storage", b)))) == set(before)
 
 
 def test_the_rebuild_makes_the_calls_it_counted_and_a_second_one_needs_none(world, go):
-    decisions = rebuild.counts(world.root, 7)
+    decisions = rebuild.counts(under(world.root), 7)
     rc, out = go(NEED, [OK] * NEED)
     assert rc == 0, out
     assert len(world.prompts) == NEED
     assert "Done: %d model calls" % NEED in out
-    assert rebuild.counts(world.root, 7) == decisions  # every stored decision reused
+    assert rebuild.counts(under(world.root), 7) == decisions  # every stored decision reused
     rc, out = go(0, [])
     assert rc == 0, out
     assert "Model calls needed: 0" in out

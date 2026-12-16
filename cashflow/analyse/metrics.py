@@ -1,4 +1,4 @@
-"""Measurements written to runs/<user>/metrics.json (contract: .claude/commands/decade-build.md)."""
+"""Measurements, in outputs/<user>/metrics.json (contract: .claude/commands/decade-build.md)."""
 
 from __future__ import annotations
 

@@ -93,7 +93,7 @@ def parsed(text: str) -> Item:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--runs-root", default=paths.RUNS.storage)
+    ap.add_argument("--runs-root", default=paths.ROOT, help="the folder that holds storage/ and outputs/")
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--user", type=int, default=1)
     ap.add_argument("--cut", default="2026-08")

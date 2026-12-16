@@ -9,11 +9,20 @@ docs/worklog/spikes/**/out*
 .DS_Store
 .omc/
 __pycache__/
-# Prototype run outputs (ledgers, analyses) until Q-013 decides what gets committed
+# What runs write (paths.py). outputs/engines/ and outputs/benchmark/ hold model replies that were paid for.
+outputs/
+# The stores: only the main ones are committed
+storage/*
+!storage/main/
+storage/main/*
+!storage/main/u1.sqlite
+!storage/main/u2.sqlite
+!storage/main/u3.sqlite
+# The folder before 2026-12-16: cashflow/migrate.py copies it
 runs/
 # Keep shared Claude Code settings committable; local settings stay ignored
 !.claude/settings.json
-# Prototype test fixtures are synthetic (never copied from data/) and committed
+# Test fixtures are synthetic (never copied from data/) and committed
 !tests/fixtures/*.json
 .venv/
 # Aggregates only, read by the page on a fresh clone (docs/worklog/build/2026-12-15-increment-5-engines.md)

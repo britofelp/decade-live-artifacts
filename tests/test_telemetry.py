@@ -12,6 +12,8 @@ from unittest import mock
 
 import pytest
 
+from cashflow.paths import under
+
 from cashflow import cli as run
 from cashflow import llm, telemetry
 from cashflow.telemetry import Rate, Recorder, summary
@@ -231,7 +233,7 @@ def compared_outputs(root, step_ms):
         report = ["--report", "--cut", CUTS[-1], "--model", "fake:" + str(prose)]
         assert run.main([*base, *report]) == 0
     assert next(ticks) > 2  # the clock was really used
-    user = root / "u9"
+    user = root / "outputs" / "u9"
     files = {}
     for cut in sorted(user.glob("cut-*")):
         for name in ("ledger.json", "analysis.json", "index.html"):
@@ -243,7 +245,7 @@ def compared_outputs(root, step_ms):
         [json.loads(line)[k] for k in ("ledger_sha256", "analysis_sha256", "html_sha256")]
         for line in lines
     ]
-    store = sqlite3.connect(str(user / "store.sqlite"))
+    store = sqlite3.connect(under(str(root)).work(9))
     files["prose"] = store.execute("SELECT * FROM prose_cache ORDER BY key").fetchall()
     store.close()
     return files

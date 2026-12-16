@@ -7,6 +7,8 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+
+from cashflow.paths import under
 from builders import FIX, quiet_main
 
 from cashflow import cli as run
@@ -21,7 +23,8 @@ class Cli:
 
     def __init__(self, runs_root, export=FIX):
         self.args = ["--user", "9", "--export-dir", str(export), "--runs-root", str(runs_root)]
-        self.root = Path(str(runs_root)) / "u9"
+        self.root = Path(under(str(runs_root)).output(9))
+        self.store = under(str(runs_root)).work(9)
 
     def __call__(self, *argv):
         return quiet_main(self.args + list(argv))
@@ -30,7 +33,7 @@ class Cli:
         return [json.loads(x) for x in (self.root / "ledger.jsonl").read_text(encoding="utf-8").splitlines()]
 
     def query(self, sql):
-        conn = sqlite3.connect(str(self.root / "store.sqlite"))
+        conn = sqlite3.connect(self.store)
         rows = conn.execute(sql).fetchall()
         conn.close()
         return rows

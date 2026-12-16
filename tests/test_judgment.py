@@ -8,6 +8,8 @@ import unittest
 from unittest import mock
 
 import pytest
+
+from cashflow.paths import under
 from builders import FIX, quiet_main
 
 from cashflow import cli as run
@@ -89,18 +91,18 @@ class World:
         return self.analysis(c)
 
     def analysis(self, c):
-        with open(os.path.join(self.root, "u7", "cut-" + c, "analysis.json"), encoding="utf-8") as f:
+        with open(os.path.join(under(self.root).output(7), "cut-" + c, "analysis.json"), encoding="utf-8") as f:
             return json.load(f)
 
     def label(self, an, tid):
         return [r for r in an["rows"] if r["row"].endswith("|" + tid)][0]["label"]
 
     def html(self, c):
-        with open(os.path.join(self.root, "u7", "cut-" + c, "index.html"), encoding="utf-8") as f:
+        with open(os.path.join(under(self.root).output(7), "cut-" + c, "index.html"), encoding="utf-8") as f:
             return f.read()
 
     def db(self):
-        c = sqlite3.connect(os.path.join(self.root, "u7", "store.sqlite"))
+        c = sqlite3.connect(under(self.root).work(7))
         self.opened.append(c)
         return c
 

@@ -1,6 +1,6 @@
 """Incremental sync from the (mock) transmitter into the raw landing store (D-009).
 
-Store: runs/<user>/store.sqlite
+Store: storage/work/<user>.sqlite (paths.py)
 - raw_responses: every HTTP response body byte-for-byte, append-only (UPDATE/DELETE abort via
   triggers).
 - sync_log: one row per fetched (endpoint, resource) per sync run: calls (counted, non-pagination

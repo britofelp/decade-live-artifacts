@@ -31,7 +31,7 @@ from cashflow.engines import engines
 
 FIRST_PROMPT = os.path.join(os.path.dirname(engines.RESULTS), "engine_first_prompt.json")
 BENCH = os.path.join(paths.ROOT, "benchmark")
-# packed from runs/ by docs/worklog/research/scripts/inc9_commit_results.py: <set>/<engine>.jsonl
+# packed from outputs/ by docs/worklog/research/scripts/inc9_commit_results.py: <set>/<engine>.jsonl
 BENCH_RESULTS = os.path.join(BENCH, "results")
 # results kept beside the main ones, one folder each: the AI engines on a larger model, their
 # request cases before the adapter's wording was corrected, and our two engines' with the corrected

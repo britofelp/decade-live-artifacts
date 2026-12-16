@@ -1,6 +1,6 @@
 """One-off payments of each user at every month, with months counted by payment type (before) and by payee (now).
 
-    python3 docs/worklog/research/scripts/one_off_check.py [--runs-root runs]
+    python3 docs/worklog/research/scripts/one_off_check.py [--runs-root .]
 
 It reads copies in memory, changes nothing and calls no model.
 """
@@ -27,7 +27,7 @@ from cashflow.util import brl
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--runs-root", default=paths.RUNS.storage)
+    ap.add_argument("--runs-root", default=paths.ROOT, help="the folder that holds storage/ and outputs/")
     a = ap.parse_args()
     for n in (1, 2, 3):
         path = paths.under(a.runs_root).main(n)

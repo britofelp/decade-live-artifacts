@@ -27,6 +27,7 @@ from typing import cast
 from cashflow import cli as run
 from cashflow import paths
 from cashflow.llm import BudgetExceeded, ClaudeCodeClient, Client, FakeClient, PartialReply
+from cashflow.paths import Folders
 
 CHECKS = "corrections-check"  # the reports quote it, so a copy without it would count wrong
 ATTEMPTS = 2  # judgment.ask and report.prose ask at most twice
@@ -61,23 +62,24 @@ class Limited(Client):
         return cast(PartialReply, reply)
 
 
-def copy_runs(src: str, dst: str, users: list[int]) -> None:
-    """Copy the users' folders and what their reports read. Stores go through SQLite's own backup,
+def copy_runs(src: Folders, dst: Folders, users: list[int]) -> None:
+    """Copy the users' files and what their reports read. Stores go through SQLite's own backup,
     which is safe while a page has them open."""
-    names = ["u%d" % n for n in users] + [CHECKS, os.path.basename(paths.RUNS.budget)]
-    for name in names:
-        path = os.path.join(src, name)
-        if os.path.isdir(path):
-            shutil.copytree(
-                path, os.path.join(dst, name), ignore=shutil.ignore_patterns("*.sqlite*")
-            )
-        elif os.path.exists(path):
-            shutil.copy2(path, os.path.join(dst, name))
-        for folder, _, files in os.walk(path):
-            for f in files:
-                if f.endswith(".sqlite"):
-                    store = os.path.join(folder, f)
-                    copy_store(store, os.path.join(dst, os.path.relpath(store, src)))
+    files = [(src.budget, dst.budget)]
+    for n in users:
+        files += [(src.main(n), dst.main(n)), (src.mock(n), dst.mock(n))]
+    for name in [os.path.basename(src.output(n)) for n in users] + [CHECKS]:
+        for folder, _, names in os.walk(os.path.join(src.outputs, name)):
+            to = os.path.join(dst.outputs, os.path.relpath(folder, src.outputs))
+            files += [(os.path.join(folder, f), os.path.join(to, f)) for f in names]
+    for a, b in files:
+        if not os.path.exists(a):
+            continue
+        os.makedirs(os.path.dirname(b), exist_ok=True)
+        if a.endswith(".sqlite"):
+            copy_store(a, b)
+        else:
+            shutil.copy2(a, b)
 
 
 def copy_store(src: str, dst: str) -> None:
@@ -89,35 +91,45 @@ def copy_store(src: str, dst: str) -> None:
         a.backup(b)
 
 
-def counts(root: str, user: int) -> dict[str, int]:
+def counts(folders: Folders, user: int) -> dict[str, int]:
     """Rows of the tables a rebuild must not grow unless the model was asked."""
-    with contextlib.closing(sqlite3.connect(paths.under(root).main(user))) as c:
+    with contextlib.closing(sqlite3.connect(folders.main(user))) as c:
         return {
             t: int(c.execute("SELECT COUNT(*) FROM " + t).fetchone()[0])  # noqa: S608 - fixed names
             for t in ("decisions", "llm_calls")
         }
 
 
-def rebuild(root: str, user: int, source: list[str], client: Client) -> int:
+def rebuild(folders: Folders, user: int, source: list[str], client: Client) -> int:
     """Every cut, then the report of the last one. -> the exit code of cli.py."""
-    base = ["--user", str(user), "--runs-root", root, *source]
-    code = int(run.main([*base, "--all-cuts"], client))
+    base = [
+        "--user",
+        str(user),
+        "--storage",
+        folders.storage,
+        "--outputs",
+        folders.outputs,
+        *source,
+    ]
+    store = folders.main(user)
+    code = int(run.main([*base, "--all-cuts"], client, store))
     if code:
         return code
-    with contextlib.closing(sqlite3.connect(paths.under(root).main(user))) as c:
+    with contextlib.closing(sqlite3.connect(store)) as c:
         last = str(c.execute("SELECT MAX(cut) FROM sync_log").fetchone()[0])
-    return int(run.main([*base, "--report", "--cut", last], client))
+    return int(run.main([*base, "--report", "--cut", last], client, store))
 
 
-def count_calls(runs: str, users: list[int], source: list[str]) -> dict[int, dict[str, int]]:
+def count_calls(folders: Folders, users: list[int], source: list[str]) -> dict[int, dict[str, int]]:
     """{user: {model: calls needed}}, from a full rebuild of a throwaway copy."""
     out: dict[int, dict[str, int]] = {}
     with tempfile.TemporaryDirectory(prefix="decade-rebuild-") as tmp:
-        copy_runs(runs, tmp, users)
+        copy = paths.under(tmp)
+        copy_runs(folders, copy, users)
         for n in users:
             client, quiet = Counting(), io.StringIO()
             with contextlib.redirect_stdout(quiet):
-                code = rebuild(tmp, n, source, client)
+                code = rebuild(copy, n, source, client)
             if code:
                 raise SystemExit("the trial run of U%d failed:\n%s" % (n, quiet.getvalue()[-2000:]))
             models = list(client.asked.values())
@@ -135,29 +147,28 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, required=True, help="the most model calls allowed")
     ap.add_argument("--model", help="claude or fake:<fixture.json>; leave out to only count")
     ap.add_argument("--users", type=int, nargs="+", default=[1, 2, 3])
-    ap.add_argument("--runs-root", default=paths.RUNS.storage)
+    paths.add_options(ap)
     ap.add_argument("--data-root", default=paths.DATA)
     ap.add_argument("--export-dir", help="as in cli.py, for one user")
     args = ap.parse_args(argv)
     if args.model and args.model != "claude" and not args.model.startswith("fake:"):
         ap.error("--model is claude or fake:<fixture>")
-    runs, users = os.path.abspath(args.runs_root), list(args.users)
-    folders = paths.under(runs)
+    folders, users = paths.chosen(args), list(args.users)
     for n in users:
         if not os.path.exists(folders.main(n)):
-            ap.error("no store for user %d under %s" % (n, runs))
+            ap.error("no store for user %d: %s" % (n, folders.main(n)))
     source = ["--data-root", args.data_root]
     source += ["--export-dir", args.export_dir] if args.export_dir else []
 
     if args.model:
         backup = os.path.join(
-            runs, "backup-" + datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S-%f")
+            folders.storage, "backup-" + datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S-%f")
         )
         os.makedirs(backup)
-        copy_runs(runs, backup, users)
+        copy_runs(folders, paths.under(backup), users)
         print("Backup: %s" % backup)
 
-    need = count_calls(runs, users, source)
+    need = count_calls(folders, users, source)
     for n, by in need.items():
         each = ", ".join("%s %d" % kv for kv in by.items())
         print("U%d needs %d model calls%s" % (n, sum(by.values()), " (%s)" % each if by else ""))
@@ -193,12 +204,12 @@ def main(argv: list[str] | None = None) -> int:
         inner = FakeClient(args.model[5:])
     client = Limited(inner, args.limit)
     for n in users:
-        old, made = counts(runs, n), client.made
-        code = rebuild(runs, n, source, client)
+        old, made = counts(folders, n), client.made
+        code = rebuild(folders, n, source, client)
         if code:
             print("U%d stopped after %d calls; run it again to go on." % (n, client.made))
             return code
-        new = counts(runs, n)
+        new = counts(folders, n)
         with open(os.path.join(folders.output(n), "report", "runs.jsonl"), encoding="utf-8") as f:
             paragraphs = json.loads(f.readlines()[-1])["paragraphs"]
         print(
@@ -212,6 +223,9 @@ def main(argv: list[str] | None = None) -> int:
                 or "none",
             )
         )
+    for n in users:
+        if os.path.exists(folders.work(n)):
+            print("%s comes from the store before this rebuild: move it away." % folders.work(n))
     print("Done: %d model calls, US$%.4f" % (client.made, client.stats["cost_usd"]))
     return 0
 

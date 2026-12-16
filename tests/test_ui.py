@@ -27,7 +27,7 @@ class Ui(Env):
         super().setUp()
         for c in self.ran:
             self.cut(c)
-        self.store = os.path.join(self.tmp.name, "u7", "store.sqlite")
+        self.store = under(self.tmp.name).work(7)
         with closing(sqlite3.connect(self.store)) as c:
             self.assertFalse(c.execute("SELECT COUNT(*) FROM corrections").fetchone()[0])
         self.before = self.sha()

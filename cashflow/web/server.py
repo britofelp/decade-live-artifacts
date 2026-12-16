@@ -6,7 +6,7 @@ Standard library; opening a page never calls a model.
   python3 -m cashflow.web.server --model claude  # the two boxes that take free text may call Claude, only on submit
   python3 -m cashflow.web.server --reset         # throw the UI's copies (and the answers in them) away and start again
 
-On first use runs/u<N>/store.sqlite is copied to runs/ui/u<N>/store.sqlite without the demonstration corrections
+On first use the store in storage/ (work/ if a run made one, else main/) is copied to storage/page/u<N>/store.sqlite without the demonstration corrections
 (report.without). Only that copy is ever written to: an answer typed on the page never reaches the main store.
 Requests in free text go through corrections.propose on a copy of that store that stops at the month shown; the call, the
 prompt and the proposal are then kept in the UI's store with that month. They apply only after Confirmar, and only as
@@ -116,7 +116,7 @@ class App:
         return len(self._own(n, store, tables=("corrections",))["corrections"])
 
     def _own(self, n, store, *others, **kw):
-        main = self.folders.main(n)
+        main = self.folders.newest(n)
         src = sqlite3.connect("file:%s?mode=ro" % quote(main), uri=True) if os.path.exists(main) else sqlite3.connect(":memory:")
         try:
             return ud.own_ids(store, src, *others, **kw)
@@ -174,7 +174,7 @@ class App:
 
     def _store(self, n):
         """Connection to the UI's own copy for user n, made on first use from the main store (opened read-only)."""
-        main, path = self.folders.main(n), self._path(n)
+        main, path = self.folders.newest(n), self._path(n)
         cmd = "python3 -m cashflow --user %d --all-cuts" % n
         if not os.path.exists(path):
             if not os.path.exists(main):
@@ -196,7 +196,7 @@ class App:
         """Bring months the main store gained since the copy was made. The copy is built again from the main store and the
         person's own corrections, model calls and proposals are appended to it, in order and with their months. Only if
         all the copy took from the main store is still there as it was; otherwise the copy stays and the page says so."""
-        main, path = self.folders.main(n), self._path(n)
+        main, path = self.folders.newest(n), self._path(n)
         if not os.path.exists(main) or not os.path.exists(path):
             return
         stamp = [(s.st_mtime_ns, s.st_size) for s in (os.stat(main + x) for x in ("", "-wal") if os.path.exists(main + x))]
@@ -592,17 +592,17 @@ def serve(app, port):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Web UI over the stores in runs/ (a copy is used)")
+    ap = argparse.ArgumentParser(description="Web UI over the stores in storage/ (a copy is used)")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--reset", action="store_true", help="recreate the UI's copies; answers given on the page are lost")
-    ap.add_argument("--runs-root", default=paths.RUNS.storage)
+    paths.add_options(ap)
     ap.add_argument("--data-root", default=paths.DATA)
     ap.add_argument("--export-dir", help="override the export directory (synthetic fixtures)")
-    ap.add_argument("--ui-root", help="where the page keeps its copies and answers (default: ui/ in the runs root)")
+    ap.add_argument("--ui-root", help="where the page keeps its copies and answers (default: page/ in the storage folder)")
     ap.add_argument("--model", default="none", help="none (default, free), claude, or fake:<fixture.json>; used only by the two "
                     "boxes that take free text, on submit")
     a = ap.parse_args(argv)
-    folders, client = paths.under(a.runs_root), None
+    folders, client = paths.chosen(a), None
     if a.model == "claude":
         client = ClaudeCodeClient(folders.budget)  # shared limit: see llm.py
     elif a.model.startswith("fake:"):

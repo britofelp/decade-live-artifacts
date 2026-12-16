@@ -23,11 +23,11 @@ from cashflow.util import brl, cents
 
 
 def cuts(u):
-    return sorted(os.path.basename(p)[4:] for p in glob.glob(os.path.join(paths.RUNS.output(u), "cut-*")))
+    return sorted(os.path.basename(p)[4:] for p in glob.glob(os.path.join(paths.HERE.output(u), "cut-*")))
 
 
 def dedupe(u):
-    conn = sqlite3.connect(paths.RUNS.main(u))
+    conn = sqlite3.connect(paths.HERE.main(u))
     for c in cuts(u):
         led = compute(conn, c)[0]
         d = led["counts"]["card_cross_id_duplicates"]
@@ -38,7 +38,7 @@ def dedupe(u):
 def restatements(u):
     grand = 0
     for c in cuts(u):
-        led = json.load(open(os.path.join(paths.RUNS.output(u), "cut-" + c, "ledger.json")))
+        led = json.load(open(os.path.join(paths.HERE.output(u), "cut-" + c, "ledger.json")))
         rm = led.get("restated_closed_months", [])
         ch = [abs(cents(m["outflow_change"])) for m in rm]
         ci = [abs(cents(m["inflow_change"])) for m in rm]

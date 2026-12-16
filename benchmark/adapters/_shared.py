@@ -27,7 +27,7 @@ from benchmark.contract import CATEGORIES, Output, Step
 from benchmark.paid import PaidCalls, folder_of
 
 Json = dict[str, Any]
-# the project's shared budget file, when it is not under this checkout's runs/
+# the project's shared budget file, when it is not under this checkout's storage/
 BUDGET = "BENCHMARK_BUDGET"
 TIMEOUT_S = 900
 
@@ -39,7 +39,7 @@ def client(model: str) -> Any:
         return None
     if model.startswith("fake:"):
         return FakeModel(model[5:])
-    budget = os.environ.get(BUDGET) or paths.RUNS.budget
+    budget = os.environ.get(BUDGET) or paths.HERE.budget
     if not os.path.exists(budget):  # an absent file would read as "nothing spent yet"
         raise SystemExit(
             "no shared budget file at %s: set %s to the project's model_budget.json"

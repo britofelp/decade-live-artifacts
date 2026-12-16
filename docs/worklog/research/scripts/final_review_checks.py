@@ -36,7 +36,7 @@ def load(path):
 
 
 for u in (1, 2, 3):
-    root = paths.RUNS.output(u)
+    root = paths.HERE.output(u)
     pv.load_holder(os.path.join(run.find_export(os.path.join(ROOT, "data", "openfinance"), u), "customer_data.json"))
     src = sqlite3.connect("file:%s?mode=ro" % os.path.join(root, "store.sqlite").replace(" ", "%20"), uri=True)
     base = rp.without(src, rp.demo_ids(src))

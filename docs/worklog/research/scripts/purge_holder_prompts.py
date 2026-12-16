@@ -25,7 +25,7 @@ def hit(text):
 
 
 apply = "--apply" in sys.argv
-bases = [os.path.join(ROOT, "runs")] + [a for a in sys.argv[1:] if a != "--apply"]
+bases = [paths.HERE.storage, paths.HERE.outputs] + [a for a in sys.argv[1:] if a != "--apply"]
 scanned = hits = 0
 for base in bases:
     for db in sorted(glob.glob(os.path.join(base, "**", "*.sqlite"), recursive=True)):

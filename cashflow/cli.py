@@ -14,22 +14,23 @@ Every command starts with  python3 -m cashflow --user 1
   --cut 2026-08-31 --trace --label rent --no-demo          as the report: no demo corrections
   --report --cut 2026-08-31 [--model claude]               D2 analysis, prose cached (report.py)
 
-Outputs (git-ignored, D-008), under runs/u<N>/ unless the path says otherwise:
-  store.sqlite                raw landing store + sync_log + derived ledger tables
-  mock_counters.json          the mock transmitter's monthly call counters (its own state)
+The store of person N is storage/work/u<N>.sqlite, copied from storage/main/ the first time: raw
+landing store, sync_log, decisions, derived ledger tables. Where everything is kept: paths.py.
+
+Outputs (git-ignored, D-008), under outputs/u<N>/:
   cut-<date>/ledger.json      canonical JSON (sorted keys); no timestamps
   cut-<date>/analysis.json    category x month, unknown share, and the decision behind every row
   cut-<date>/index.html       static view (views.py)
   cut-<date>/ledger_meta.json build time and wall time (the only timestamps)
   metrics.json                flips, cost vs change, unknown share, warm and cold determinism
   ledger.jsonl                one record per run: totals, new rows, model calls, tokens, cost, times
-  runs/model_budget.json      running total of real calls and their cost
-                              (hard stop: 1,200 calls, US$12)
+
+Real calls stop at 1,200 or US$12 in all, as counted in storage/model_budget.json.
 
 Warm check: copies the raw rows and sync log of cuts < k from the main store into
-runs/u<N>/warm-check/cut-<k>/store.sqlite (a scratch copy, rebuilt each check), runs cut k twice on
-it (run-1, run-2) against a fresh mock, and compares ledger.json, analysis.json and index.html
-byte-for-byte. Run-1 may call the model for keys new at k; run-2 must make 0 calls, as counted by
+outputs/u<N>/warm-check/cut-<k>/store.sqlite (a scratch copy, rebuilt each check), runs cut k
+twice on it (run-1, run-2) against a fresh mock, and compares ledger.json, analysis.json and
+index.html byte-for-byte. Run-1 may call the model for keys new at k; run-2 must make 0 calls, as counted by
 the model client. Cold check: runs cut k twice from an empty store and reports how many labels
 differ.
 """
@@ -514,9 +515,21 @@ def check_order(conn: sqlite3.Connection, cut: str) -> None:
         )
 
 
-def main(argv: list[str] | None = None, client: Client | None = None) -> int:
-    """client: use this one instead of the one --model names (rebuild.py counts and limits calls
-    this way)."""
+def working(folders: paths.Folders, n: int) -> str:
+    """The store normal runs use. It is made from the main one, so that one never changes."""
+    path, main = folders.work(n), folders.main(n)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(main) and not os.path.exists(path):
+        shutil.copyfile(main, path + ".tmp")
+        os.replace(path + ".tmp", path)
+    return path
+
+
+def main(
+    argv: list[str] | None = None, client: Client | None = None, store: str | None = None
+) -> int:
+    """client: use this one instead of the one --model names. store: run on this file instead of the
+    working one. rebuild.py uses both, to count and limit calls and to change the main stores."""
     ap = argparse.ArgumentParser(
         description="Mock transmitter -> raw store -> ledger -> decisions -> analysis"
     )
@@ -528,7 +541,7 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
     ap.add_argument(
         "--export-dir", help="override the export directory (tests use synthetic fixtures)"
     )
-    ap.add_argument("--runs-root", default=paths.RUNS.storage)
+    paths.add_options(ap)
     ap.add_argument(
         "--model",
         default="none",
@@ -545,7 +558,7 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
     ap.add_argument(
         "--report",
         action="store_true",
-        help="write runs/u<N>/report/analysis.md and .html for --cut",
+        help="write outputs/u<N>/report/analysis.md and .html for --cut",
     )
     ap.add_argument("--correct", choices=("reclassify", "spread", "cancel", "track"))
     ap.add_argument("--month")
@@ -595,10 +608,10 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
     export = args.export_dir or find_export(args.data_root, args.user)
     # memory only: never stored, served or sent
     pv.load_holder(os.path.join(export, "customer_data.json"))
-    folders = paths.under(args.runs_root)
+    folders = paths.chosen(args)
     out_root = folders.output(args.user)
     os.makedirs(out_root, exist_ok=True)
-    conn = open_store(folders.main(args.user))
+    conn = open_store(store or working(folders, args.user))
     dec.init(conn)
     if client:
         pass
@@ -672,7 +685,9 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
         except BudgetExceeded as e:
             print("STOPPED: %s" % e)
             return 3
-    srv, base = start(Transmitter(export, counters_path=folders.mock(args.user)))
+    counters = folders.mock(args.user)
+    os.makedirs(os.path.dirname(counters), exist_ok=True)
+    srv, base = start(Transmitter(export, counters_path=counters))
     try:
         if args.warm_check:
             rc = warm_check(args, export, out_root, user, conn, base, client)

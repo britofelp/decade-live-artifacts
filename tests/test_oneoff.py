@@ -7,6 +7,8 @@ from contextlib import closing
 from unittest import mock
 
 import pytest
+
+from cashflow.paths import under
 import test_chat as tc
 import test_chat_questions as tq
 from builders import quiet_main
@@ -123,7 +125,7 @@ def test_no_wrong_one_off_in_any_month_of_the_provided_users(user, tmp_path):
         pytest.skip("NOT CHECKED, the provided exports are missing: set BENCHMARK_DATA")
     args = ["--user", str(user), "--all-cuts", "--data-root", DATA, "--runs-root", str(tmp_path)]
     assert quiet_main(args)[0] == 0
-    with closing(sqlite3.connect(str(tmp_path / ("u%d" % user) / "store.sqlite"))) as store:
+    with closing(sqlite3.connect(under(str(tmp_path)).work(user))) as store:
         cuts = ud.cuts_of(store)
         assert len(cuts) >= 12
         for cut in cuts:

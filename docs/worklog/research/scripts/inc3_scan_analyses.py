@@ -53,7 +53,7 @@ for n in (1, 2, 3):
 
 persons = set()
 for n in (1, 2, 3):
-    conn = sqlite3.connect(paths.RUNS.main(n))
+    conn = sqlite3.connect(paths.HERE.main(n))
     deny = pv.deny_words(conn)
     for kind, desc, cp_id, cp_person in conn.execute(
             "SELECT kind, descriptor, cp_id, cp_person FROM ledger_entries WHERE counted=1"):
@@ -66,7 +66,7 @@ for n in (1, 2, 3):
 values = {v for v in values if re.search(r"[a-z]{4,}|\d{6,}", v)}
 print("customer_data: %d distinct values, %d name-like tokens, %d ids (11 or 14 digits); %d person-name tokens from "
       "the rows" % (len(values), len(toks), len(ids), len(persons)))
-files = sorted(glob.glob(os.path.join(ROOT, "analyses", "u*.md")) + glob.glob(os.path.join(paths.RUNS.outputs, "u[123]",
+files = sorted(glob.glob(os.path.join(ROOT, "analyses", "u*.md")) + glob.glob(os.path.join(paths.HERE.outputs, "u[123]",
                                                                                           "report", "analysis.*")))
 for p in files:
     with open(p, encoding="utf-8") as f:

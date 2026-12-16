@@ -3,7 +3,7 @@
     python3 benchmark/run.py --engine perfect --case all --runs 3 --model none
     python3 benchmark/run.py --engine <name> --case b04-messy-four-months --model claude --max-calls 50 --max-cost 2
 
-Results go to runs/benchmark/<engine>/<model>/run-<n>/ (git-ignored). Each finished step is kept, so the same
+Results go to outputs/benchmark/<engine>/<model>/run-<n>/ (git-ignored). Each finished step is kept, so the same
 command continues where it stopped. Each model reply is kept too (paid.py), also in a step that did not finish: it is
 never paid twice. After changing an engine, --redo works every step out again and asks only the questions that changed. Cases that open with the same steps share them: every step has its own copy of
 the engine's folder, and a later step starts from a copy of the one before, so nothing said in one case can reach
@@ -252,7 +252,9 @@ def main(argv: list[str] | None = None) -> int:
         "--max-cost", type=float, help="stop when this command has spent this many US dollars"
     )
     parser.add_argument("--only-run", type=int, help="this run alone, instead of 1 to --runs")
-    parser.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "runs", "benchmark"))
+    parser.add_argument(
+        "--out", default=os.path.join(os.path.dirname(HERE), "outputs", "benchmark")
+    )
     args = parser.parse_args(argv)
     if args.model not in ("none", "claude") and not args.model.startswith(("fake:", "claude:")):
         parser.error("--model is none, claude, claude:<model> or fake:<fixture>")
