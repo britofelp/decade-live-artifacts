@@ -169,12 +169,12 @@ def thread(conn):
     return out[::-1]
 
 
-def turns(conn):
+def turns(conn, most=TURNS):
     """The last requests that reached the model, oldest first: [{"shown", "cut", "status", "args"}]."""
     init(conn)
     corrections._proposals(conn)
     rows = conn.execute("SELECT m.shown, m.cut, p.status, p.args, p.id FROM chat_messages m JOIN correction_proposals p ON p.id=m.proposal "
-                        "WHERE m.who='me' AND m.shown IS NOT NULL AND p.status NOT IN ('unclear', 'help') ORDER BY m.id DESC LIMIT ?", (TURNS,)).fetchall()
+                        "WHERE m.who='me' AND m.shown IS NOT NULL AND p.status NOT IN ('unclear', 'help') ORDER BY m.id DESC LIMIT ?", (most,)).fetchall()
     return [{"shown": s[:TURN_CHARS], "cut": c, "status": st, "args": json.loads(a or "{}"), "id": i} for s, c, st, a, i in reversed(rows)]
 
 

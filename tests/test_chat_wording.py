@@ -3,6 +3,7 @@
 import pytest
 
 from cashflow.chat import intent, wording
+from cashflow.web import texts
 from cashflow.web import ui_data as ud
 
 AVERAGE = "average_of_all_spending_one_offs_included_per_month_from_2025-09_to_2026-07"
@@ -150,3 +151,48 @@ def test_a_ranking_needs_every_entry():
 )
 def test_a_word_that_names_a_category_means_the_category(text, words, want):
     assert intent.categories(text, [[words]], ud.LABELS) == want
+
+
+# ---------------------------------------------------------------- what a total leaves out
+
+EVERY = {"left_out": "x", "sum_of_period": "10.00"}
+
+
+@pytest.mark.parametrize(
+    "lang, text",
+    [
+        ("pt", "Esse total é de todo o dinheiro que saiu da sua conta."),
+        ("pt", "Foi tudo o que saiu em julho de 2026."),
+        ("pt", "É todo o dinheiro que entrou no período."),
+        ("en", "This is all the money that left your account."),
+        ("en", "It covers everything that went out."),
+        ("en", "That is all of the money that came in."),
+    ],
+)
+def test_a_total_is_not_all_the_money(lang, text):
+    with texts.use(lang):
+        assert wording.not_all(text, EVERY)
+        assert "own accounts" in wording.rejected(text, EVERY, [])
+        assert wording.not_all(text, {"figures_are_only_of_categories": [1]})
+        assert not wording.not_all(text, {})  # all that went to one payee can be true
+
+
+@pytest.mark.parametrize(
+    "lang, text",
+    [
+        ("pt", "Isso não é todo o dinheiro que saiu da sua conta."),
+        ("pt", "Ficam de fora movimentos entre contas próprias, investimentos e câmbio."),
+        ("pt", "O valor não inclui movimentos entre contas próprias, aplicações e câmbio."),
+        ("en", "Not all the money that left your account is counted."),
+        ("en", "This does not include moves between own accounts, investments and currency exchange."),
+        ("en", "Moves between your own accounts, investments and currency exchange are not included."),
+    ],
+)
+def test_what_it_leaves_out_can_be_said(lang, text):
+    with texts.use(lang):
+        assert wording.rejected(text, EVERY, []) is None
+
+
+def test_the_data_has_currency_exchange_so_it_cannot_be_called_missing():
+    with texts.use("en"):
+        assert wording.rejected("The data does not include currency exchange.", EVERY, [])

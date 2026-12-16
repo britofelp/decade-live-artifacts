@@ -40,7 +40,7 @@ python3 -m cashflow.web.server --model claude     # needs the Claude Code comman
 
 Ask a question and you get an answer in words, with the numbers used, the filter, a link to the transactions and what could change it. Code computes every number; Claude picks which ones and writes the sentences. A sentence with a digit that is not in those numbers is thrown away. Ask for a change or a view and you get a proposal: the transactions and totals before and after, then confirm or discard.
 
-A first question takes two calls. The same question again takes none, and code computes its figures again. Other words for the same figures take one, and so does the same question in a new month.
+A first question takes two calls. The same one takes none if repeated right away or naming its subject, else one. Code always computes figures. Other words for them take one, as does a new month.
 
 [docs/data-handling.md](docs/data-handling.md) lists what Claude is sent.
 

@@ -84,13 +84,13 @@ The log records the kind of run but not the `--model` setting. The proof with Cl
 | Asked with Claude, U1, 2026-12-16 | Calls | Cost |
 |---|---|---|
 | A question for the first time | 2 | US$0.0010 |
-| The same again, in capitals and with no question mark | 0 | US$0 |
+| The same again right away, in capitals and with no question mark | 0 | US$0 |
 | Other words, same plan and figures | 1 | US$0.0002 |
 | The first one again, a month later | 1 | US$0.0005 |
 
 These are single runs. Other words save a call only when Claude reads them into the same plan; in another try it did not, and the answer took two.
 
-- **A plan is stored** under the message, the language, the prompts and what Claude read beside it: saved views, categories the person made, and the payees the message names. A message that leans on the conversation ("and in April?") is stored with the messages before it. One that speaks of a period holds only for its month. Payees are kept by their own key.
+- **A plan is stored** under the message, the language, the prompts and what Claude read beside it: saved views, categories the person made, and the payees the message names. A message that leans on the conversation ("and in April?") is stored with the messages before it, up to four. So is one that names no subject ("how much did I spend in July?"): repeated right away it takes no call, however long the conversation is, but after a different question it is read again, one call. One that speaks of a period holds only for its month. Payees are kept by their own key.
 - **Only case, accents, spaces and final punctuation are ignored.** Nothing is matched by similarity.
 - **No figure is stored as an answer.** Code checks a stored plan again and computes the facts from today's data. A text is used only if the facts sent would be exactly the same, and it goes through the same checks. A text that says yes or no is used only for its own question.
 - **Never stored:** a request for a change or a view, a plan or text the checks refused, and a plan with a payee the message does not name.

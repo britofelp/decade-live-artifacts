@@ -67,7 +67,14 @@ LACKS = re.compile(
     % (NOT, PASSIVE, ACTIVE)
 )
 # Everything the data really lacks (picture.MISSING), in the words people use for it.
+# What every total leaves out (questions.facts, "left_out"), two or more of them in one list.
+APART = (
+    r"(?:(?:\w+ )?(?:movimentos?|transferencias?|moves?|transfers?) (?:entre|between) "
+    r"(?:(?:as|suas|your|their) )*(?:contas(?: proprias)?|own accounts)"
+    r"|(?:seus |your )?(?:investimentos?|aplicacoes|investments?)|cambio|currency exchange)"
+)
 TRULY = [
+    r"\b%s(?:(?:,? (?:e|and|ou|or|nem|nor) |, )%s)+\b" % (APART, APART),
     r"\bsaldos?( (atua(l|is)|bancarios?|em conta|d[ea]s? contas?( \w+)?|no banco))?(?! d[oe]"
     r" mes)\b",
     r"\b(account|bank|current) balances?\b|\bbalances?\b(?! (of|for) the month)",
@@ -256,6 +263,23 @@ WHOLE = re.compile(
     r"|\b(total|overall|entire) (spending|expenses)\b)",
     re.I,
 )
+ALL_MONEY = re.compile(
+    r"\b(tod[oa] (o )?(seu )?dinheiro|tudo( o| aquilo)?) que (ja )?(saiu|entrou|sai|entra)\b"
+    r"|\b(all (of )?(the |your )?money|everything)( that| which)?( has| have)? "
+    r"(left|went out|goes out|gone out|came in|comes in|come in)\b"
+)
+DENIED = re.compile(r"\b(nao|nem|not|never|isn't)\b[^.,;]{0,25}$")
+
+
+def not_all(text: str, known: dict[str, Any]) -> bool:
+    """Whether the text calls a total all the money that left or came in. Moves between own
+    accounts are never in it. Of one payee it can be true, so there nothing is said."""
+    if not {"left_out", "figures_are_only_of_categories"} & set(known):
+        return False
+    t = intent.fold(text)
+    return any(not DENIED.search(t[: m.start()]) for m in ALL_MONEY.finditer(t))
+
+
 MEDIAN = re.compile(r"\bm[ée]di[ao]s?\b|\baverage\b", re.I)
 
 
@@ -505,6 +529,11 @@ def rejected(
         why.append("the list is not complete: give all its entries, each with its amount")
     if known.get("figures_are_only_of_categories") and "share" not in known and WHOLE.search(text):
         why.append("the figures are of the category asked about, not of all the spending")
+    if not_all(text, known):
+        why.append(
+            "not all the money that left or came in: moves between own accounts, investments and "
+            "currency exchange are left out"
+        )
     if lead and not carries(re.split(END_OF_ONE, text)[0], lead[0], names):
         why.append("the first sentence must be about the last complete month")
     if lead and not carries(text, lead[1], names):

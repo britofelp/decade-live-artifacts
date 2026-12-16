@@ -26,7 +26,7 @@ import re
 import sqlite3
 
 from cashflow.analyse.analysis import analyse, spread_starts, view_period
-from cashflow.chat import asking, chat, dates, intent
+from cashflow.chat import asking, chat, dates, intent, reuse
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import names
@@ -618,6 +618,7 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
     ranked = sorted(groups, key=lambda k: (-groups[k]["value"], k))
     listed = set(ranked[:TEXT_LIMIT]) | got["keys"]
     listed |= set([k for k in ranked if said & set(pv.tokens(groups[k]["e"]["name"]))][:50])
+    turns = reuse.context(got["text"], turns, chat.TURNS)
     turns = [t for t in turns if questions and not about and chat.safe(mem, rows, deny, last, t["shown"])]
     was = " ".join(t["shown"] for t in turns)
     listed |= {e["dkey"] for e in rows if e["name"].split(" (")[0] in {m.split(" (")[0] for m in PSEUDONYM.findall(was)}}
@@ -657,7 +658,6 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         from cashflow.chat import (
             helping,  # it describes the operations defined here
             pointing,
-            reuse,
         )
 
         tell = ASK + helping.PROMPT + (asking.NO_MORE if again else asking.PROMPT) + (asking.CHOSEN if chosen else "") + (EARLIER if earlier else "") + (SAVED if saved else "")

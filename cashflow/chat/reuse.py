@@ -22,7 +22,7 @@ import json
 import re
 import sqlite3
 import unicodedata
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from cashflow.chat import intent
@@ -84,13 +84,21 @@ def stands_alone(text: str, named: bool) -> bool:
     return (named or subject or bool(intent.topics(text))) and not leans(text)
 
 
-def before(text: str, turns: list[dict[str, Any]], named: bool) -> list[Any]:
-    """The earlier turns a reading depended on: none when the message stands alone."""
-    if stands_alone(text, named):
-        return []
+def context(text: str, turns: Sequence[dict[str, Any]], most: int) -> list[dict[str, Any]]:
+    """The earlier turns the model reads with a message: the last ones, `most` of them.
+
+    Asked again right away, it is read as it was the first time. So its repeats are dropped before
+    the window is cut, or the window would move with each one."""
     turns = list(turns)
     while turns and not leans(text) and same(turns[-1]["shown"]) == same(text):
-        turns.pop()  # asked twice in a row: the first time it had the same context
+        turns.pop()
+    return turns[-most:]
+
+
+def before(text: str, turns: Sequence[dict[str, Any]], named: bool) -> list[Any]:
+    """The turns of its context that a reading depended on: none when the message stands alone."""
+    if stands_alone(text, named):
+        return []
     return [[t["shown"], t["status"], t["cut"], t["args"]] for t in turns]
 
 
