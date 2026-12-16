@@ -286,7 +286,7 @@ class TestViews(Text):
         with open(os.path.join(under(self.tmp.name).output(7), "report", "analysis.md"), encoding="utf-8") as f:
             md = f.read()
         assert "## Views the person asked for" in md
-        assert "| total | 1250.00 | 5 |" in md
+        assert "| total | 1,250.00 | 5 |" in md
 
     def test_group_measure_and_share(self):
         self.cut(CUTS[0])

@@ -34,7 +34,7 @@ from decimal import Decimal, InvalidOperation
 from html import escape
 from typing import Any, Optional, TypedDict, Union, cast
 
-from cashflow.analyse import metrics
+from cashflow.analyse import highlights, leftout, metrics, unsure
 from cashflow.analyse.analysis import (
     Analysis,
     AnalysisRow,
@@ -49,7 +49,8 @@ from cashflow.decide import privacy as pv
 from cashflow.decide.judgment import Row
 from cashflow.ingest.ledger import Ledger, build
 from cashflow.llm import Client
-from cashflow.util import brl, canonical, schema
+from cashflow.util import amount, brl, canonical, echoes, schema
+from cashflow.web import texts
 
 Fact = Union[str, int, float, None, list[str], list[dict[str, str]]]
 Facts = dict[str, Fact]  # what a prompt may carry; _facts_ok checks each value
@@ -75,7 +76,13 @@ class ColdCheck(TypedDict):
 PROMPT_VERSION = "prose-v2"
 MODEL_IDS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
 SYSTEM = """You write one short paragraph (two to four sentences, plain English) for one section of a person's cashflow report. You get that section's computed numbers as JSON and a one-line definition of every field; a table after your paragraph shows them in full.
-Rules: say what each number means exactly as its definition says, and nothing more. Never write a field name. Use only numbers that appear in the JSON, copied exactly as written, including a minus sign (you may put "R$" before an amount and "%" after a value whose field name ends in _pct). Never compute, round, convert, spell out or invent a number, and write no other digits. Amounts are in BRL; months are YYYY-MM. Labels are category names. Money sent to or received from people has no stated purpose: never call it spending or income, and do not guess what it was for. Give no advice. Reply with the paragraph only: no heading, no list, no markdown."""  # noqa: E501 - prompt text as sent
+Rules: say what each number means exactly as its definition says, and nothing more. Never write a field name. Use only numbers that appear in the JSON, each with its minus sign if it has one (you may put "R$" before an amount and "%" after a value whose field name ends in _pct). Never compute, round, convert, spell out or invent a number, and write no other digits. Amounts are in BRL; months are YYYY-MM. Labels are category names. Money sent to or received from people has no stated purpose: never call it spending or income, and do not guess what it was for. Give no advice. Reply with the paragraph only: no heading, no list, no markdown."""  # noqa: E501 - prompt text as sent
+# The rule on the minus sign until 2026-12-16: one paragraph repeated it to the reader. A paragraph
+# paid for before is still used, if it passes the checks of today.
+SYSTEM_BEFORE = SYSTEM.replace(
+    "each with its minus sign if it has one",
+    "copied exactly as written, including a minus sign",
+)
 FACT_STR = re.compile(r"^[a-z][a-z0-9_]*$|^\d{4}-\d{2}(-\d{2})?$|^-?\d+(\.\d+)?$")
 DATE = re.compile(r"\d{4}-\d{2}(?:-\d{2})?")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -284,7 +291,7 @@ def cold_vs_report(
 ) -> list[tuple[int, int, int, int, int]]:
     """Each cold run against this report's labels, on the rows both have -> [(run, rows differing,
     rows shared, value differing, value shared)]; a run whose analysis.json is gone is left out."""
-    labels, out = {e["key"]: e["label"] for e in rows}, []
+    labels, out = {e["key"]: e.get("likely") or e["label"] for e in rows}, []
     for n in (1, 2):
         p = os.path.join(
             os.path.dirname(result_path), "run-%d" % n, "cut-%s" % cut, "analysis.json"
@@ -292,7 +299,7 @@ def cold_vs_report(
         if os.path.exists(p):
             with open(p, encoding="utf-8") as f:
                 both = [x for x in json.load(f)["rows"] if x["row"] in labels]
-            diff = [x for x in both if x["label"] != labels[x["row"]]]
+            diff = [x for x in both if (x.get("likely") or x["label"]) != labels[x["row"]]]
             out.append(
                 (
                     n,
@@ -333,12 +340,13 @@ def prose(
     model_id = MODEL_IDS[tier]
     conn.executescript(SCHEMA)
     prompt = prompt_for(section, send)
-    key = hashlib.sha256(
-        ("%s|%s|%s|%s" % (PROMPT_VERSION, SYSTEM, model_id, prompt)).encode("utf-8")
-    ).hexdigest()
-    hit = conn.execute("SELECT text, source FROM prose_cache WHERE key=?", (key,)).fetchone()
-    if hit:
-        return hit[0], hit[1], key
+    for system in (SYSTEM_BEFORE, SYSTEM):  # the last one is the key of a new paragraph
+        key = hashlib.sha256(
+            ("%s|%s|%s|%s" % (PROMPT_VERSION, system, model_id, prompt)).encode("utf-8")
+        ).hexdigest()
+        hit = conn.execute("SELECT text, source FROM prose_cache WHERE key=?", (key,)).fetchone()
+        if hit and not echoes(hit[0]):
+            return hit[0], hit[1], key
     if client is None:
         return fallback, "template (model off)", key
     text, source, replied = fallback, "template (check failed twice)", False
@@ -350,7 +358,8 @@ def prose(
             spent[k] += r[k]
         t = " ".join(r["text"].split())
         replied = replied or (r["ok"] and bool(t))
-        if r["ok"] and t and numbers_ok(t, send) and keys_absent(t, facts):
+        good = r["ok"] and t and numbers_ok(t, send) and keys_absent(t, facts)
+        if good and not echoes(t):
             text, source = (t + " " + tail).strip(), "model (%s)" % r["model_id"]
             break
     if not replied:
@@ -611,6 +620,8 @@ class Report:
         self.n, self.cut, self.traces, self.flag = n, cut, 0, flag
         self.blocks: list[tuple[str, list[Block], Notes]] = []
         self.uncertain: str  # compute() sets it
+        self.found: Notes = []  # what stands out: a sentence and its trace
+        self.asked: Notes = []  # the open questions: each one and how to answer it
 
     def cmd(self, *a: str, flag: bool = True) -> str:
         return "`python3 -m cashflow --user %d %s%s`" % (
@@ -730,13 +741,16 @@ def compute(
     internal = set(jd.INTERNAL)
     cm = cut[:7]
     total_v = sum(e["cents"] for e in rows) or 1
-    ext_v = sum(e["cents"] for e in rows if e["label"] not in internal) or 1
+    guess_v = sum(e["cents"] for e in rows if "likely" in e)
+    # a likely own move is in no total here, but it is not known to be one either
+    ext_v = (sum(e["cents"] for e in rows if e["label"] not in internal or "likely" in e)) or 1
     unk_v = sum(e["cents"] for e in rows if e["label"] == "unknown")
     ppl_v = sum(e["cents"] for e in rows if e["label"] == "transfer_person")
     ext = {
         "unknown": pct(unk_v / ext_v),
         "people": pct(ppl_v / ext_v),
-        "both": pct((unk_v + ppl_v) / ext_v),
+        "guessed": pct(guess_v / ext_v),
+        "both": pct((unk_v + ppl_v + guess_v) / ext_v),
     }
 
     # headline
@@ -852,7 +866,7 @@ def compute(
                 for c in an["categories"]
                 if c["direction"] == direction
                 and not c["internal_move"]
-                and c["label"] != "transfer_person"
+                and c["label"] not in ("transfer_person", jd.NOT_CONFIRMED)
             ),
             key=lambda c: (-Decimal(c["total"]), c["label"]),
         )
@@ -1142,6 +1156,16 @@ def compute(
         )
     )
 
+    guesses = unsure.section(rows, R, cut)
+    if guesses:
+        S["unsure"] = guesses[0]
+        R.blocks.append(guesses[1])
+
+    with texts.use("en"):
+        waiting = leftout.sentences(base, cut)
+        if waiting:
+            S["pending"] = (leftout.title(), {}, " ".join(waiting), None)
+
     # unknown share
     notes = []
     u, un = an["unknown"], an["unknown_never_asked"]
@@ -1225,9 +1249,10 @@ def compute(
                 ("table", ["Source", "Rows", "Value", "Share of value %", "Trace"], trows),
                 (
                     "p",
-                    "Leaving out internal moves, unknown is %s%% of the money and transfers to or "
-                    "from people with no stated purpose are %s%%: together, %s%% is not explained."
-                    % (ext["unknown"], ext["people"], ext["both"]),
+                    "Leaving out internal moves, unknown is %s%% of the money, transfers to or "
+                    "from people with no stated purpose are %s%%, and likely categories that "
+                    "nobody confirmed are %s%%: together, %s%% is not explained."
+                    % (ext["unknown"], ext["people"], ext["guessed"], ext["both"]),
                 ),
             ]
             + (
@@ -1256,7 +1281,8 @@ def compute(
                 ]
                 if arows
                 else []
-            ),
+            )
+            + unsure.review_blocks(base, rows, R, cut, notes),
             notes,
         )
     )
@@ -1649,9 +1675,9 @@ def compute(
         else "the cold re-run has not been measured for this cut"
     )
     not_explained = (
-        "leaving out internal moves, %s%% of the money is not explained: %s%% is labelled unknown "
-        "and %s%% moved to or from people with no stated purpose"
-        % (ext["both"], ext["unknown"], ext["people"])
+        "leaving out internal moves, %s%% of the money is not explained: %s%% is labelled unknown"
+        ", %s%% moved to or from people with no stated purpose and %s%% has a likely category that "
+        "nobody confirmed" % (ext["both"], ext["unknown"], ext["people"], ext["guessed"])
     )
     uncertain = (
         "How sure: %s. Counting every move, %s%% of value is labelled unknown, %s%% rests on "
@@ -1728,6 +1754,7 @@ def compute(
         "sonnet",
     )
     R.uncertain = uncertain
+    R.found, R.asked = highlights.lines(base, rows, R)
 
     # appendix: each demonstration correction alone, against the numbers above
     notes, trows, holds = [], [], []
@@ -1849,6 +1876,8 @@ ORDER = (
     "inflow",
     "recurring",
     "people",
+    "unsure",
+    "pending",
     "unknown",
     "changes",
     "corrections",
@@ -1866,22 +1895,27 @@ def _md_cell(x: object) -> str:
     return str(x).replace("|", "\\|")
 
 
+def readable(x: object) -> str:
+    """The same text with its amounts in groups of three and the minus before the currency."""
+    return re.sub(
+        r"(?<![\w.,$-])(R\$)?(-?)(\d+)\.(\d\d)(?![\d%]|\.\d)",
+        lambda m: "%s%s%s" % (m[2], m[1] or "", amount(int(m[3] + m[4]))),
+        str(x),
+    )
+
+
 def render(
     R: Report, S: Mapping[str, Section], paras: Mapping[str, Paragraph], user: str, cut: str
 ) -> tuple[str, str]:
-    md = [
-        "# Cashflow analysis: %s, cut %s" % (user, cut),
-        "",
-        "Generated by `cashflow/analyse/report.py`. Every number is computed by plain code from "
-        "the ledger and the decision log; each table row has a trace id (T1, T2..) listed under "
-        "its "
-        "section. Paragraphs are written by a model from that section's numbers only and checked: "
-        "every number in a paragraph, with its sign, is one of the section's numbers. The check "
-        "validates digits, not meaning. Zero values, the uncertainty sentence and some sections "
-        "are written by code. People appear as Person A, B..; the account holder as Holder; "
-        "merchants keep their names.",
-        "",
-    ]
+    """The analysis for a person: what stands out, the open questions, the sections with their
+    tables. How to trace each figure, and how each paragraph was written, is the appendix."""
+    intro = (
+        "Every number is computed by code from the ledger and the decision log. Amounts are in "
+        "BRL. The marks in brackets and the trace column (N1, Q1, T1) point to the appendix, which "
+        "says how to check each figure. People appear as Person A, B..; the account holder as "
+        "Holder."
+    )
+    md = ["# Cashflow analysis: %s, cut %s" % (user, cut), "", intro, ""]
     html = [
         "<!DOCTYPE html>",
         '<html lang="en"><head><meta charset="utf-8"><title>Cashflow analysis %s, cut %s</title>'
@@ -1893,14 +1927,33 @@ def render(
         ".prose{background:#f8f8f4;padding:0.5rem 0.8rem}"
         "</style></head><body>" % (escape(user), escape(cut)),
         "<h1>Cashflow analysis: %s, cut %s</h1>" % (escape(user), escape(cut)),
-        "<p>%s</p>" % escape(md[2]),
+        "<p>%s</p>" % escape(intro),
     ]
+    end: list[tuple[str, str, Notes]] = []  # title, how the paragraph was written, traces
+
+    def top(title: str, letter: str, said: Notes) -> None:
+        if not said:
+            return
+        ids = ["%s%d" % (letter, i + 1) for i in range(len(said))]
+        md.extend(["## " + title, ""])
+        html.append("<h2>%s</h2><ul>" % escape(title))
+        for i, (text, _) in zip(ids, said):
+            md.append("- %s [%s]" % (text, i))
+            line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escape(text))
+            html.append('<li>%s <a href="#%s">[%s]</a></li>' % (line, i, i))
+        md.append("")
+        html.append("</ul>")
+        end.append((title, "Written by code.", [(i, how) for i, (_, how) in zip(ids, said)]))
+
+    top("What stands out", "N", R.found)
+    top("Open questions", "Q", R.asked)
     blocks = dict((k, (b, n)) for k, b, n in R.blocks)
     for sec in [s for s in ORDER if s in S]:
         title = S[sec][0]
         text, source, key = paras[sec]
         if sec == "summary":
             text = text + " " + R.uncertain
+        text = readable(text)
         # the key prefix in groups of 4 (a run of 11 hex digits would look like a CPF to a scanner)
         how = "Paragraph: %s%s." % (
             source,
@@ -1908,23 +1961,21 @@ def render(
         )
         if sec == "summary":
             how += ' The part from "How sure" on is written by code.'
-        md += ["## " + title, "", text, "", "_%s_" % how, ""]
-        html += [
-            "<h2>%s</h2>" % escape(title),
-            '<p class="prose">%s</p>' % escape(text),
-            '<p class="muted">%s</p>' % escape(how),
-        ]
+        md += ["## " + title, "", text, ""]
+        html += ["<h2>%s</h2>" % escape(title), '<p class="prose">%s</p>' % escape(text)]
         b, notes = blocks.get(sec, ([], []))
+        end.append((title, how, notes))
         for blk in b:
             if blk[0] == "p":
-                md += [blk[1], ""]
-                html.append("<p>%s</p>" % escape(blk[1]))
+                md += [readable(blk[1]), ""]
+                html.append("<p>%s</p>" % escape(readable(blk[1])))
             elif blk[2]:
                 md += [
                     "| " + " | ".join(_md_cell(h) for h in blk[1]) + " |",
                     "|" + "---|" * len(blk[1]),
                 ]
-                md += ["| " + " | ".join(_md_cell(x) for x in r) + " |" for r in blk[2]] + [""]
+                cells = [[readable(x) for x in r] for r in blk[2]]
+                md += ["| " + " | ".join(_md_cell(x) for x in r) + " |" for r in cells] + [""]
                 html.append(
                     "<table><tr>%s</tr>" % "".join("<th>%s</th>" % escape(str(h)) for h in blk[1])
                 )
@@ -1932,24 +1983,31 @@ def render(
                     "<tr>%s</tr>"
                     % "".join(
                         "<td>%s</td>"
-                        % (
-                            '<a href="#%s">%s</a>' % (x, x)
-                            if re.match(r"^T\d+$", str(x))
-                            else escape(str(x))
-                        )
+                        % ('<a href="#%s">%s</a>' % (x, x) if re.match(r"^T\d+$", x) else escape(x))
                         for x in r
                     )
-                    for r in blk[2]
+                    for r in cells
                 ]
                 html.append("</table>")
+    about = (
+        "Generated by `cashflow/analyse/report.py`. Paragraphs are written by a model from that "
+        "section's numbers only, and checked: every number, with its sign, is one of the "
+        "section's numbers. The check validates digits, not meaning. The first two sections, "
+        "zero values, the uncertainty sentence and some other sections are written by code."
+    )
+    md += ["## Appendix: how to check each figure", "", about, ""]
+    html += ["<h2>Appendix: how to check each figure</h2>", "<p>%s</p>" % escape(about)]
+    for title, how, notes in end:
+        md += ["### " + title, "", "_%s_" % how, ""]
+        html += [
+            "<h3>%s</h3>" % escape(title),
+            '<p class="muted">%s</p>' % escape(how),
+        ]
         if notes:
-            md += ["Traces:", ""] + ["- %s: %s" % (i, t) for i, t in notes] + [""]
+            md += ["- %s: %s" % (i, t) for i, t in notes] + [""]
             html.append(
-                '<ol class="muted">%s</ol>'
-                % "".join(
-                    '<li id="%s" value="%s">%s: %s</li>' % (i, i[1:], i, escape(t))
-                    for i, t in notes
-                )
+                '<ul class="muted">%s</ul>'
+                % "".join('<li id="%s">%s: %s</li>' % (i, i, escape(t)) for i, t in notes)
             )
     html += ["</body></html>", ""]
     return "\n".join(md), "\n".join(html)

@@ -11,7 +11,9 @@
 
 The invented months ran three times with each engine that uses a model, and everything else once. Both AI engines (`regenerate`, `ai_code`) used Haiku. They also ran the invented months once on Sonnet. `ours` and `resolve_once` use Haiku, and Sonnet where Haiku is unsure. The request cases of four engines ran twice, for the reasons given below. In all: 388 calls and US$2.63. Every case run finished, and no call timed out [data: benchmark/results/main, sonnet, replaced, second; script: docs/worklog/research/scripts/inc6_benchmark_tables.py].
 
-**The version measured.** These results are of an earlier version of our engine. The three bugs they showed are fixed (`921dea1`), and two features were added after the measurement: ranges of days, and asking back when a request is unclear (`build/2026-12-15-increment-10-chat.md`). The benchmark has not been run again, so nothing here says what those changes are worth.
+**Not the same model for everyone.** The AI engines wrote their answers and code with Haiku, while ours could pass the labels Haiku was unsure of to Sonnet. Ours read the requests themselves with Haiku only. On Sonnet the AI engines ran only the invented months, not the requests. So the comparison leans towards ours on categories, and `ai_code` did more requests with the cheaper model alone.
+
+**The version measured.** These results are of an earlier version of our engine. The three bugs they showed are fixed (`921dea1`), and two features were added after the measurement: ranges of days, and asking back when a request is unclear (`build/2026-12-15-increment-10-chat.md`). On 2026-12-16 more was changed after a review: large guesses are set apart as not confirmed, failed calls store nothing, and questions already read are used again. The benchmark has not been run again, so nothing here says what those changes are worth.
 
 **In short**
 - **Requests: ours loses.** It carried out 7 of 17, and 8 after its name lookup was corrected. Code written by the model carried out 12, and the model redoing everything 10.
@@ -93,7 +95,7 @@ Three runs of the invented months and one of the provided users, added up.
 
 - Counting is level because all five read the same rows, from our ledger. It shows that the ledger follows the locked answers. It does not show that a model would count right from raw files.
 - `regenerate` adds up in its head. The more rows, the more often a total is off. The error on the provided users was 0.3% of the money.
-- The trace is missing from both AI engines because their answers do not have one, not because it was tried and failed.
+- The trace is missing from both AI engines because nobody asked them for one: the prompt and the answer format do not mention it. It was not tried and failed. Code written by the model could return the rows behind a total, so this row is no argument against it.
 
 ## Cost and time
 Average per step, all runs. Dollars are list prices as Claude Code reports them. The runs of several engines and cases overlapped, so the seconds may be higher than on a quiet machine. How many calls overlapped was not recorded.

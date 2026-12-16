@@ -77,13 +77,15 @@ On this benchmark's requests, it is the better engine. It did 12 of 17 against o
 
 Our reasons for not choosing it are about what surrounds the answer. They are judgments, not results:
 
-- **Checking it means reading code.** With ours, a person sees "this payee is rent, you said so in April". With a script, the reason is somewhere inside it. The benchmark did not test whether a trace could be added; its answers simply do not carry one. [Sums]
+- **Checking it means reading code.** With ours, a person sees "this payee is rent, you said so in April". With a script, the reason is somewhere inside it. We never asked it for a trace, so the benchmark does not show that it could not give one. [Sums]
 - **A request replaces the whole script.** Ours adds one record and leaves the others alone. The new script could change something nobody asked about, so each version needs a full comparison with the last.
 - **It is code nobody wrote, running on bank data.** For this comparison it ran in a restricted process ([sandbox.py](../cashflow/engines/sandbox.py)), which is not a full security boundary. A product would need one.
 
 The gap is large enough to act on. The next thing we would try is both together: keep our stored labels and records, and when no operation fits, let the model write one small read-only function for that request. The person would see its result and its rows before saving it. **This is not built or tested.**
 
 ## What these numbers cannot tell you
+- The AI engines used Haiku, and ours could also use Sonnet for labels. The requests were not run with the model-written code on Sonnet.
+- The version measured is from before the changes of 2026-12-16. It was not run again.
 - 17 requests with one wording each are few. One of ours changed its result between runs with nothing else changed.
 - The labelled users are invented and small. Nobody has labelled the three provided users, so there is no accuracy for them.
 - All five engines got rows already counted once by our ledger. Nothing here shows that AI would count right from the bank's raw files.

@@ -185,14 +185,14 @@ def test_replay_makes_no_call_and_only_new_keys_are_asked(env):
     assert [[i["direction"] for i in a] for a in asked] == [["in"]]
 
 
-def test_invalid_replies_become_unknown(env, tmp_path):
+def test_replies_that_cannot_be_read_go_to_sonnet_and_are_not_stored(env, tmp_path):
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps({"default": "services", "raw": ["not json", '{"items": "no"}']}), encoding="utf-8")
     an = env.cut(CUTS[0], model="fake:%s" % bad)
-    assert env.label(an, "shop-0") == "unknown"
-    assert len(env.prompts) == 2  # one retry, then give up
+    assert env.label(an, "shop-0") == "services"
+    assert [m for m, _ in env.prompts] == ["haiku", "haiku", "sonnet"]  # one retry, then the other model
     reasons = {r[0] for r in env.db().execute("SELECT reason FROM decisions WHERE llm_call IS NOT NULL")}
-    assert reasons == {"invalid model reply"}
+    assert reasons == {"fixture"}
 
 
 def test_parse_reply_drops_bad_items():
@@ -436,10 +436,10 @@ def test_warm_run_2_makes_no_call(one_cut):
 def test_warm_check_fails_if_run_2_calls_the_model(one_cut, monkeypatch):
     real = jd.resolve
 
-    def leaky(conn, cut, client=None):
+    def leaky(conn, cut, client=None, pending=None):
         if client:
             client.call("haiku", "s", "Items:\n[]")
-        return real(conn, cut, client)
+        return real(conn, cut, client, pending)
 
     monkeypatch.setattr(run.jd, "resolve", leaky)
     rc, out = one_cut.main("--warm-check", "--cut", CUTS[1])

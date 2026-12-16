@@ -22,7 +22,7 @@ async function inPage(months) {
   const pick = async l => { const was = S.d; document.querySelector(`[data-lang] button[value=${l}]`).click(); for (let i = 0; i < 200 && S.d === was; i++) await wait(50); await wait(500); };
   const get = async (p, q, l) => { const r = await fetch(p + "?" + new URLSearchParams(q), {headers: {"X-Lang": l}}); return r.json(); };
   // texts that the language may change; everything else must be equal
-  const said = new Set(["name", "title", "text", "why", "what", "lead", "label", "type", "filter", "about", "question", "reason", "facts", "limits", "settled", "notice", "options", "examples", "sub", "spread", "left", "partial"]);
+  const said = new Set(["name", "title", "text", "why", "what", "lead", "label", "type", "filter", "about", "question", "reason", "facts", "limits", "settled", "notice", "options", "examples", "sub", "spread", "left", "partial", "likely", "pending"]);
   const same = (a, b, at) => {
     if (a && b && typeof a === "object" && typeof b === "object") {
       const x = Object.keys(a), y = Object.keys(b);

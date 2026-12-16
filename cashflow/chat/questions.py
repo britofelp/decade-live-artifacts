@@ -291,6 +291,9 @@ def facts(v, plan, made):
     yours = sum(1 for k in keys if k in v.by)
     if yours:
         add("corrected_by_you", {"transactions": yours}, say("fact.yours"), many("word.rows", yours))
+    maybe = ud.likely_rows(v, p)
+    if maybe:
+        out["likely_but_not_confirmed"] = {"sum_of_period": amount(sum(e["cents"] for e in maybe))}
     gap = unexplained(v, p, ser)
     if gap:
         out["unexplained_money"] = {"sum_of_period": amount(gap[0]), "percent_of_all": report.pct(gap[1])}
@@ -316,6 +319,9 @@ def limits(v, plan, s, ser, projected):
     miss = [m for m in ser if m in v.partial]
     if miss:
         out.append(many("limit.days", len(miss), months="; ".join("%s (%s)" % (ud.month_pt(m), v.partial[m]) for m in miss)))
+    guess = ud.likely_note(v, p)
+    if guess:
+        out.append(guess)
     if projected:
         out.append(many("limit.projection", len(s["recent"])))
     gap = unexplained(v, p, ser)
@@ -326,7 +332,7 @@ def limits(v, plan, s, ser, projected):
     return out
 
 
-def write(store, v, r, known, names, spare, client, full=(), lead=(), most=4):
+def write(store, v, r, known, names, spare, client, full=(), lead=(), most=4, kept=None, plan=None):
     """-> (the answer in words, written by "model" or "code" (then it is `spare`), calls made). Every call is recorded with its prompt."""
     earlier = [t["request"] for t in r.get("earlier", ())][-2:]
     prompt = {"question": r["words"], "facts": known}
@@ -338,6 +344,23 @@ def write(store, v, r, known, names, spare, client, full=(), lead=(), most=4):
         pv.assert_clean(body, v.deny, " ".join([r["words"]] + earlier + [re.sub(r"\b(Pessoa|Empresa|Person|Business) [A-Z]{1,3}\b", "", n) for n in names]))
     except pv.PrivacyError:
         return spare, "code", 0
+    check = sporadic(known, names) or whole_range(known, names)
+    short = lead or "one_offs" in known and check
+    limit = 3 if short else most
+
+    def wrong(text):
+        return rejected(text, known, names, full, limit, lead) or (check(text) if check else None)
+
+    def shown(text):
+        for ref, lab in r["made"].items():
+            text = re.sub(r"\b%s\b" % ref, lambda m: v.label(lab), text)
+        return ud.scrub(text)
+
+    key = kept.key("wording", known, plan, system, full, limit, lead, r["made"]) if kept else None
+    old = kept.wording(key, r["words"]) if kept else None
+    if old and not wrong(old):
+        kept.used("wording")
+        return shown(old), "model", 0
     note = ""
     for _ in range(2):
         try:
@@ -346,10 +369,7 @@ def write(store, v, r, known, names, spare, client, full=(), lead=(), most=4):
             break
         calls += 1
         text = " ".join(str(x["text"]).split())
-        check = sporadic(known, names) or whole_range(known, names)
-        short = lead or "one_offs" in known and check
-        why = rejected(text, known, names, full, 3 if short else most, lead) if x["ok"] else None
-        why = why or (check(text) if check and x["ok"] else None)
+        why = wrong(text) if x["ok"] else None
         store.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error, tokens_in, tokens_out,"
                       " cost_usd, ms, claude_ms, api_ms, tokens_new, tokens_cache_write, tokens_cache_read)"
                       " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (v.cut, "haiku", x["model_id"], ud.ANSWER_FIELDS, 1, body, x["text"],
@@ -358,9 +378,9 @@ def write(store, v, r, known, names, spare, client, full=(), lead=(), most=4):
         if why or not x["ok"]:
             note = "\nYour last reply was turned down: %s. Write it again without that, from the facts only." % why if why else ""
         else:
-            for ref, lab in r["made"].items():
-                text = re.sub(r"\b%s\b" % ref, lambda m: v.label(lab), text)
-            return ud.scrub(text), "model", calls
+            if kept:
+                kept.keep_wording(key, r["words"], text)
+            return shown(text), "model", calls
     return spare, "code", calls
 
 
@@ -525,7 +545,7 @@ def filter_line(v, plan):
     return line
 
 
-def answer(store, v, text, r, client):
+def answer(store, v, text, r, client, kept=None):
     """The reply to a question, as the page gets it."""
     lost = [x for x, matters in r.get("unknown", ()) if matters]
     if r["status"] == "no_answer":
@@ -605,7 +625,8 @@ def answer(store, v, text, r, client):
         plan["facts"]) <= corrections.WHOLE) else len({e["key"] for e, _, _ in v.parts_of(scope)})
     out.update(rows=rows, limits=lim, numbers=[], by="code")
     if not s["keys"] and not blocks:
-        return dict(out, text=" ".join(head + [say("said.no_rows", month=ud.month_pt(v.cm))] + tail), limits=[])
+        return dict(out, text=" ".join(head + [say("said.no_rows", month=ud.month_pt(v.cm))] + [x for x in [
+            ud.likely_note(v, p)] if x] + tail), limits=[])
     people = "transfer_person" in p.get("labels", ()) or '"purpose"' in json.dumps(known)
     if people or "unexplained" in blocks:
         out["open"] = sum(len(g) for g in ud.asks(v))
@@ -621,8 +642,11 @@ def answer(store, v, text, r, client):
         words, by = " ".join(tail + [say("said.shows"), spare]), "code"  # no model call: only the facts beside the refusal
         tail = []
     else:
-        words, by, _ = write(store, v, r, known, names, spare, client, first_list(known) if ranking(plan) and "first_day" not in plan["view"] else (),
-                             picture.lead(known["overview"]) if short else (), max(1, min(3, room)) if costs else 4)  # the view may be dropped meanwhile: all is computed by now
+        words, by, made = write(store, v, r, known, names, spare, client, first_list(known) if ranking(plan) and "first_day" not in plan["view"] else (),
+                             picture.lead(known["overview"]) if short else (), max(1, min(3, room)) if costs else 4, kept, plan)  # the view may be dropped meanwhile: all is computed by now
+        again = [x for x, yes in (("reading", not r["calls"]), ("words", by == "model" and not made)) if yes]
+        if again:
+            out["reused"] = say("reused.both" if len(again) > 1 else "reused." + again[0])
         if by == "model":  # a part whose main figures the text leaves out is said by code
             rest, places = ([x for x in some if not carries(words, x[0], names)] for some in (parts, bank))
             words = " ".join([words] + (fitting_parts(words, rest, places, room) if costs else [x[1] for x in rest] + one_sentence(places)))

@@ -56,15 +56,17 @@ def flips(a: Output, b: Output) -> CutComparison:
         if not o:
             continue
         out["compared"] += 1
-        if o["label"] == r["label"]:
+        # a large guess is shown as not confirmed: its stored label is the one that may not move
+        was, now = o.get("likely") or o["label"], r.get("likely") or r["label"]
+        if was == now:
             continue
         if r["source"] == "user":
             out["changed_by_correction"] += 1
         else:
             item: Flip = {
                 "key": r["key"],
-                "before": o["label"],
-                "after": r["label"],
+                "before": was,
+                "after": now,
                 "decision": r["decision"],
             }
             out["changed_with_new_rows_on_key" if r["key"] in fresh else "flips"].append(item)

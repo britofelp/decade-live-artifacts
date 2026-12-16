@@ -172,6 +172,10 @@ What arrived since the plan was written, and what changed in it:
   - `u3.sqlite`: `15f0d0cb0a328a058f507e7d658b62f24b63d1cd5eed7d2f0c81040e13c7aa04`
 - `CLAUDE.md` and `.claude/commands/` still name the old paths: they are Felipe's instructions, so he approves their change.
 - Commits 12 to 15 (file splits) are left out: working code matters more two days before the deadline.
+- After the review fixes, the three stores were made again with `python3 -m cashflow.rebuild` and compacted the same way. U3 gained one decision, which replaces an old "invalid model reply". SHA-256 now:
+  - `u1.sqlite`: `90d501f698337ffeb555d8f725c693287cd6af481d344746571a7116024f6244`
+  - `u2.sqlite`: `a55d48eb2e785543d29ccdbbd792004cc00a3902fbb8cdfd1a7022a9cb0810bb`
+  - `u3.sqlite`: `49a3fa0a8266035393f9d696b968885663cebc3cde9087499e22c575a5c4bb09`
 
 ## Review log
 None.

@@ -90,3 +90,14 @@ CREATE TABLE IF NOT EXISTS correction_proposals (id INTEGER PRIMARY KEY, cut TEX
 
 -- [chat] The conversation, in the page's copy only. chat/chat.py
 CREATE TABLE IF NOT EXISTS chat_messages (id INTEGER PRIMARY KEY, cut TEXT NOT NULL, who TEXT NOT NULL, body TEXT NOT NULL, raw TEXT, shown TEXT, proposal INTEGER, suggested INTEGER);
+
+-- [reuse] Questions already read and answers already worded, in the page's copy only, and how often they were used again. chat/reuse.py
+CREATE TABLE IF NOT EXISTS readings (id INTEGER PRIMARY KEY, cut TEXT NOT NULL, key TEXT NOT NULL, month TEXT NOT NULL, reply TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wordings (id INTEGER PRIMARY KEY, cut TEXT NOT NULL, key TEXT NOT NULL, text TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS reused (id INTEGER PRIMARY KEY, cut TEXT NOT NULL, kind TEXT NOT NULL);
+CREATE TRIGGER IF NOT EXISTS readings_no_update BEFORE UPDATE ON readings BEGIN SELECT RAISE(ABORT, 'readings is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS readings_no_delete BEFORE DELETE ON readings BEGIN SELECT RAISE(ABORT, 'readings is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS wordings_no_update BEFORE UPDATE ON wordings BEGIN SELECT RAISE(ABORT, 'wordings is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS wordings_no_delete BEFORE DELETE ON wordings BEGIN SELECT RAISE(ABORT, 'wordings is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS reused_no_update BEFORE UPDATE ON reused BEGIN SELECT RAISE(ABORT, 'reused is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS reused_no_delete BEFORE DELETE ON reused BEGIN SELECT RAISE(ABORT, 'reused is append-only'); END;

@@ -7,7 +7,7 @@ as typed stay on this machine: in the message the person sees, and in `raw` to f
 """
 import json
 
-from cashflow.chat import asking
+from cashflow.chat import asking, reuse
 from cashflow.decide import corrections, names
 from cashflow.decide import privacy as pv
 from cashflow.web import texts
@@ -57,7 +57,7 @@ def cost(conn, cut):
     corrections._proposals(conn)
     n, usd = conn.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM llm_calls WHERE cut<=? AND (id IN "
                           "(SELECT llm_call FROM correction_proposals) OR fields_sent=?)", (cut, ud.ANSWER_FIELDS)).fetchone()
-    return {"calls": n, "usd": usd}
+    return {"calls": n, "usd": usd, "reused": reuse.count(conn, cut)}
 
 
 def waiting(conn, mid):

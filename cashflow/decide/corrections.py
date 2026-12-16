@@ -450,7 +450,7 @@ def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=N
         typ = typ if not about or typ in have else None
         target = dict(about or {"party": party}, **({"tx_type": typ} if typ else {}))
     if about:
-        _need(prop["label"] not in ("unknown", "transfer_person"), say("request.not_a_purpose"))
+        _need(prop["label"] not in jd.OPEN, say("request.not_a_purpose"))
         if "tx" in about and lim:  # an amount range is not read together with a list of transactions: apply it here
             lo, hi = cents(lim.pop("min_amount", "0")), cents(lim.pop("max_amount", "999999999"))
             target["tx"] = [e["key"] for e in rows if e["key"] in about["tx"] and lo <= e["cents"] <= hi]
@@ -542,7 +542,7 @@ def _resolve_about(mem, rows, deny, last, text, choices, name):
         taken.append(pick)
 
 
-def propose(conn, cut, text, client, choices=(), about=None, labels=(), questions=False, turns=(), chosen=None, again=False):
+def propose(conn, cut, text, client, choices=(), about=None, labels=(), questions=False, turns=(), chosen=None, again=False, kept=None):
     """One request in plain language. Stores nothing but a pending proposal; never prints, never raises on a bad request.
     -> {"status": "proposed", "id", "kind", "summary", "params", "rows", "rows_total", "preview", "calls": 1}
        {"status": "which_one", "question", "mention", "nth", "candidates": [...], "calls": 0}: call again with the same
@@ -556,6 +556,7 @@ def propose(conn, cut, text, client, choices=(), about=None, labels=(), question
     about: the request is about this payee and can land on no other: {"party": <payee and direction>}, narrowed by
     "open" and "over" (see judgment.scoped), or {"tx": [<ledger keys of one decision key>]} when the bank identifies no
     payee. Only that payee is listed to the model. labels: categories the person made in other months, masked like the rest.
+    kept: the questions read before (reuse.Kept); one found there takes no call, and "calls" is 0.
     keys: every row covered. rows: the first 200: key, date, month, direction, amount, name (masked), label. preview: totals before and after, the categories and
     category months that move, the view or theme it would add. The preview is computed on an in-memory copy."""
     last = conn.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
@@ -565,12 +566,12 @@ def propose(conn, cut, text, client, choices=(), about=None, labels=(), question
         return _refused("text", say("request.too_long"))
     mem, led = _copy(conn, last)
     try:
-        return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, chosen, again)
+        return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, chosen, again, kept)
     finally:
         mem.close()
 
 
-def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, chosen=None, again=False):
+def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, chosen=None, again=False, kept=None):
     rows = jd.resolve(mem, last, None)
     before = analyse(mem, rows, led)
     deny = pv.deny_words(mem)
@@ -656,13 +657,29 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         from cashflow.chat import (
             helping,  # it describes the operations defined here
             pointing,
+            reuse,
         )
 
         tell = ASK + helping.PROMPT + (asking.NO_MORE if again else asking.PROMPT) + (asking.CHOSEN if chosen else "") + (EARLIER if earlier else "") + (SAVED if saved else "")
-        r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else tell if questions else "") + (MADE if made else ""), body)
+        system = TEXT_SYSTEM + (ABOUT if about else tell if questions else "") + (MADE if made else "")
+        key = None
+        if kept and questions and not about:  # what the reading depends on besides the message, in names that outlast this call
+            kinds = reuse.category_words(got["text"])  # "mercado" names a category, whatever new payee is called that
+            named = got["keys"] | {k for k in groups if (said - kinds) & set(pv.tokens(groups[k]["e"]["name"]))}
+            key = kept.key("reading", reuse.same(text), [TEXT_SYSTEM, ASK, helping.PROMPT, asking.NO_MORE, asking.PROMPT, asking.CHOSEN, EARLIER, SAVED, MADE],
+                           again, chosen, reuse.before(got["text"], turns, bool(named or kinds)),
+                           sorted((k, groups[k]["e"]["name"]) for k in named), sorted(got["allowed"]) if got["allowed"] is not None else None,
+                           sorted(x for x, _ in got["unknown"]), sorted(made.values()), sorted(saved.items()),
+                           sorted({e["tx_type"] for e in rows if said & set(pv.tokens(e["tx_type"]))}))
+        found = kept.reading(key, last[:7], key_ref) if key else None
+        r = None if found else client.call("haiku", system, body)
     except BudgetExceeded as e:
         return _refused("budget", say("request.budget", why=e))
-    call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
+    call, used = None, 0 if found else 1
+    if found:
+        r = {"ok": True, "text": found}
+    else:
+        call = conn.execute("INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, error,"
                         " tokens_in, tokens_out, cost_usd, ms, claude_ms, api_ms, tokens_new, tokens_cache_write, tokens_cache_read)"
                         " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         (cut, "haiku", r["model_id"], json.dumps(["request", "last_month", "refs", "categories", "types"] + sorted(more)), len(items),
@@ -682,6 +699,7 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
         _need(r["ok"], say("request.call_failed"))
         m = re.search(r"\{.*\}", r["text"], re.S)
         prop = json.loads(m.group()) if m else None
+        read = prop  # as the model sent it: what is kept
         if inherited and (not isinstance(prop, dict) or prop.get("op") != "ask" or set(map(str, prop.get("facts") or ())) <= WHOLE):
             span = None  # it goes on to something that is not about those days
         if span and isinstance(prop, dict) and (prop.get("op") in ("view", "ask") or questions and got["allowed"] is None and prop.get(
@@ -713,11 +731,15 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
             return {"status": "help", "id": pid, "topic": prop.get("topic"), "calls": 1}
         if op == "ask":
             plan = question_plan(prop, refs, rows, deny, got["allowed"], made, saved)
+            if found:
+                kept.used("reading")
+            elif key:
+                kept.keep_reading(key, last[:7] if span or reuse.timed(text, plan) else "", read, refs, named)
             if span and span.guessed:
                 for x in [plan["view"]] + [plan["also"]] * bool(plan["also"]):
                     x["guessed"] = True
             pid = store(json.dumps(prop, sort_keys=True), json.dumps(dict(plan, shown=got["text"]), sort_keys=True), "question")
-            return {"status": "question", "id": pid, "plan": plan, "shown": got["text"], "words": words, "made": made, "earlier": earlier, "last": asked["last"], "unknown": got["unknown"], "calls": 1}
+            return {"status": "question", "id": pid, "plan": plan, "shown": got["text"], "words": words, "made": made, "earlier": earlier, "last": asked["last"], "unknown": got["unknown"], "calls": used}
         _need(not isinstance(prop, dict) or prop.get("op") != "ask", say("request.unsupported"))
         if nobody and got["allowed"] is None and isinstance(prop, dict) and prop.get("op") != "refuse":  # it would act on somebody else
             store(r["text"], None, "refused")
@@ -729,6 +751,9 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
             a.tx, a.key, a.party, a.tx_type, a.min_amount, a.max_amount = [chosen["tx"]], None, None, None, None, None
         out = _preview(mem, rows, led, before, a, last)
     except (CorrectionError, ValueError, TypeError) as e:
+        if found:  # it no longer fits the data: the model reads the message again
+            kept.fresh = True
+            return _propose(conn, mem, led, last, cut, text, client, choices, about, labels, questions, turns, chosen, again, kept)
         pid = store(r["text"], None, "refused")
         if op == "ask" or op == "refuse" and ("?" in text or SPEND_LESS.search(text) or str(e) == say("refuse.other") and not pointing.ACTS.search(intent.fold(text))):
             return dict(asked, id=pid, why="outside", reason=str(e))

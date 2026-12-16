@@ -42,6 +42,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -70,6 +71,9 @@ from cashflow.llm import (
 from cashflow.telemetry import Recorder, RunRecord
 from cashflow.util import canonical, month_end, month_ends, parse_day
 
+# the parts of index.html that depend on the history of runs, not on the data
+DECISION_LOG = "<h2>Decision log"
+NEVER_ASKED = r"<tr><td>of which no model was available.*?</tr>"
 STATE = {
     "raw_responses": "cut<?",
     "sync_log": "cut<?",
@@ -152,6 +156,7 @@ def run_cut(
     mode: str,
     jsonl_path: str,
     client: Client | None = None,
+    pending: jd.Pending | None = None,
 ) -> tuple[CutRecord, bytes, bytes]:
     """Sync + rebuild + write outputs for one cut. Returns (record, ledger_bytes, html_bytes)."""
     t0 = time.perf_counter()
@@ -170,7 +175,7 @@ def run_cut(
     before = client.snapshot() if client else None
     known = {r[0] for r in conn.execute("SELECT DISTINCT key FROM decisions")}
     with timed.stage("decisions") as s:
-        rows = jd.resolve(conn, cut, client)
+        rows = jd.resolve(conn, cut, client, pending)
         s.rows = len(rows)
     with timed.stage("analysis") as s:
         an = analyse(conn, rows, led)
@@ -294,6 +299,29 @@ def print_rec(r: CutRecord) -> None:
     )
 
 
+def print_gaps(pending: jd.Pending, old: list[dec.Decision]) -> int:
+    """Say what the model did not judge. -> the exit code: 3 at the limit, 4 if a call failed."""
+    if old:
+        print(
+            "%d stored decision%s only record an unusable model reply and will be judged again by "
+            "the next run with a model: %s"
+            % (len(old), "" if len(old) == 1 else "s", ", ".join("#%d" % d["id"] for d in old))
+        )
+    if not pending.keys:
+        return 0
+    n = len(set(pending.keys))
+    s = "" if n == 1 else "s"
+    print(
+        "NOT JUDGED: %d payee%s or kind%s of transaction have no answer from the model (%s). "
+        "Nothing was stored for them: they count as unknown, and the next run with a model asks "
+        "again." % (n, s, s, pending.why or "the replies were not valid")
+    )
+    if pending.limit:
+        print("STOPPED asking: %s" % pending.limit)
+        return 3
+    return 4
+
+
 def print_answer(r: dict[str, Any]) -> None:
     """The answer of corrections.propose / confirm / discard, for the terminal."""
     if r["status"] == "refused":
@@ -325,6 +353,37 @@ def print_answer(r: dict[str, Any]) -> None:
         print(r.get("summary") or "proposal #%d %s" % (r["id"], r["status"]))
 
 
+def against_main(main_dir: str, run_dir: str) -> str:
+    """The check's first run against the files the main store wrote for the same cut. The check
+    starts from the month before and records the cut's decisions again, so the numbers of those
+    records, and the calls listed, are not the main store's. They are left out, and it is said."""
+
+    def read(d: str, name: str) -> str:
+        with open(os.path.join(d, name), encoding="utf-8") as f:
+            return f.read()
+
+    def figures(d: str) -> list[object]:
+        an = json.loads(read(d, "analysis.json"))
+        rows = [[r["row"], r["label"], r["month"], r["cents"]] for r in an["rows"]]
+        return [an["months"], an["categories"], rows]
+
+    def word(same: bool) -> str:
+        return "identical" if same else "DIFFERENT"
+
+    pages = [read(d, "index.html") for d in (main_dir, run_dir)]
+    log = "identical"
+    if pages[0] != pages[1]:
+        log = "differs only in record numbers, the call log and which rows no model has seen"
+        tops = [re.sub(NEVER_ASKED, "", p.split(DECISION_LOG)[0]) for p in pages]
+        if tops[0] != tops[1]:
+            log = "DIFFERENT"
+    return "ledger.json %s, labels and totals %s, index.html %s" % (
+        word(read(main_dir, "ledger.json") == read(run_dir, "ledger.json")),
+        word(figures(main_dir) == figures(run_dir)),
+        log,
+    )
+
+
 def warm_check(
     args: argparse.Namespace,
     export: str,
@@ -354,6 +413,7 @@ def warm_check(
                     client,
                 )[0]
             )
+    pending = jd.Pending()
     wdir = os.path.join(out_root, "warm-check", "cut-%s" % k)
     os.makedirs(wdir, exist_ok=True)
     spath = os.path.join(wdir, "store.sqlite")
@@ -370,9 +430,13 @@ def warm_check(
     try:
         jl = os.path.join(wdir, "ledger.jsonl")
         n0 = conn.execute("SELECT COUNT(*) FROM raw_responses").fetchone()[0]
-        r1, l1, h1 = run_cut(conn, base, user, k, os.path.join(wdir, "run-1"), "warm-1", jl, client)
+        r1, l1, h1 = run_cut(
+            conn, base, user, k, os.path.join(wdir, "run-1"), "warm-1", jl, client, pending
+        )
         n1 = conn.execute("SELECT COUNT(*) FROM raw_responses").fetchone()[0]
-        r2, l2, h2 = run_cut(conn, base, user, k, os.path.join(wdir, "run-2"), "warm-2", jl, client)
+        r2, l2, h2 = run_cut(
+            conn, base, user, k, os.path.join(wdir, "run-2"), "warm-2", jl, client, pending
+        )
         n2 = conn.execute("SELECT COUNT(*) FROM raw_responses").fetchone()[0]
     finally:
         srv.shutdown()
@@ -386,14 +450,7 @@ def warm_check(
     main_dir = os.path.join(out_root, "cut-%s" % k)
     vs_main = "n/a (no all-cuts output for this cut)"
     if os.path.exists(os.path.join(main_dir, "ledger.json")):
-        with open(os.path.join(main_dir, "ledger.json"), "rb") as f:
-            ml = f.read()
-        with open(os.path.join(main_dir, "index.html"), "rb") as f:
-            mh = f.read()
-        vs_main = "ledger.json %s, index.html %s" % (
-            "identical" if ml == l1 else "DIFFERENT",
-            "identical" if mh == h1 else "DIFFERENT",
-        )
+        vs_main = against_main(main_dir, os.path.join(wdir, "run-1", "cut-%s" % k))
     print("warm check cut %s from state of %s" % (k, p))
     print(
         "  raw rows: state %d, after run-1 %d (+%d), after run-2 %d (+%d)"
@@ -429,7 +486,7 @@ def warm_check(
             sort_keys=True,
         )
     print("WARM CHECK %s" % ("PASS" if ok else "FAIL"))
-    return 0 if ok else 1
+    return print_gaps(pending, []) or (0 if ok else 1)
 
 
 def cold_check(
@@ -441,6 +498,7 @@ def cold_check(
     wdir = os.path.join(out_root, "cold-check", "cut-%s" % k)
     shutil.rmtree(wdir, ignore_errors=True)
     labels, recs = [], []
+    pending = jd.Pending()
     for n in ("run-1", "run-2"):
         d = os.path.join(wdir, n)
         os.makedirs(d)
@@ -449,16 +507,35 @@ def cold_check(
         try:
             recs.append(
                 run_cut(
-                    conn, base, user, k, d, "cold-" + n, os.path.join(wdir, "ledger.jsonl"), client
+                    conn,
+                    base,
+                    user,
+                    k,
+                    d,
+                    "cold-" + n,
+                    os.path.join(wdir, "ledger.jsonl"),
+                    client,
+                    pending,
                 )[0]
             )
+            if pending.keys:
+                print("COLD CHECK NOT DONE: no result is written")
+                return print_gaps(pending, [])
             with open(os.path.join(d, "cut-%s" % k, "analysis.json"), encoding="utf-8") as f:
                 rows = json.load(f)["rows"]
             by_model = {
                 r[0] for r in conn.execute("SELECT key FROM decisions WHERE llm_call IS NOT NULL")
             }
             labels.append(
-                {r["row"]: (r["key"], r["label"], r["cents"], r["key"] in by_model) for r in rows}
+                {
+                    r["row"]: (
+                        r["key"],
+                        r.get("likely") or r["label"],
+                        r["cents"],
+                        r["key"] in by_model,
+                    )
+                    for r in rows
+                }
             )
         finally:
             srv.shutdown()
@@ -694,8 +771,11 @@ def main(
             metrics_if_any(out_root)
             return rc
         cuts = cuts_for(base) if args.all_cuts else [args.cut]
+        pending = jd.Pending()
         for c in cuts:
             check_order(conn, c)
+            if pending.why and client and client.gives_up:
+                client = None  # it does not answer: the later months go on without it
             print_rec(
                 run_cut(
                     conn,
@@ -706,10 +786,11 @@ def main(
                     "all-cuts" if args.all_cuts else "cut",
                     os.path.join(out_root, "ledger.jsonl"),
                     client,
+                    pending,
                 )[0]
             )
         metrics_if_any(out_root)
-        return 0
+        return print_gaps(pending, jd.invalid_decisions(conn, cuts[-1]))
     except BudgetExceeded as e:
         conn.commit()
         print("STOPPED: %s" % e)

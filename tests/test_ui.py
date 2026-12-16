@@ -251,7 +251,8 @@ class TestRequests(Ui):
         assert self.sha() == self.before
 
     def test_an_answer_that_names_someone_else_still_lands_on_the_question(self):
-        ref = [q for q in self.app.page(7, CUTS[2])["questions"]["open"] if not q["person"] and not q["generic"]][0]["ref"]
+        q = [q for q in self.app.page(7, CUTS[2])["questions"]["open"] if not q["person"] and not q["generic"]][0]
+        ref, of = q["ref"], lambda e: "review:" + e["dkey"] if q.get("review") else jd.party_key(e["dkey"])
         self.label("obra_da_casa")
         p = self.app.answer(7, CUTS[2], ref, "paguei para " + PERSON + ", é aluguel")
         if p["status"] == "which_one":
@@ -261,7 +262,7 @@ class TestRequests(Ui):
             assert w.lower() not in self.claude.bodies[0].lower()
         self.yes(p)
         self.app.page(7, CUTS[2])
-        assert {ud.ref(jd.party_key(e["dkey"])) for e in self.app.views[(7, CUTS[2])].rows if e["source"] == "user"} == {ref}
+        assert {ud.ref(of(e)) for e in self.app.views[(7, CUTS[2])].rows if e["source"] == "user"} == {ref}
 
     def test_replies_that_do_not_answer_the_question_are_refused_and_kept_on_record(self):
         ref = self.question(CUTS[2], person=True)["ref"]
@@ -355,7 +356,7 @@ class TestRequests(Ui):
             assert sum(x["cents"] for x in d["months"]) == v["total"]
         early = again.page(7, CUTS[1])["requests"]
         assert early.pop("examples")
-        assert early == {"others": [], "views": [], "calls": 0, "usd": 0}
+        assert early == {"others": [], "views": [], "calls": 0, "usd": 0, "reused": 0}
         assert len(self.claude.bodies) == 1
 
     def test_confirm_after_switching_month_lands_where_it_was_asked(self):

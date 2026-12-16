@@ -40,7 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 from cashflow import paths
 from cashflow.analyse import report
-from cashflow.chat import asking, chat, followup, helping, pointing, questions
+from cashflow.chat import asking, chat, followup, helping, pointing, questions, reuse
 from cashflow.cli import find_export
 from cashflow.decide import corrections
 from cashflow.decide import decisions as dec
@@ -352,12 +352,13 @@ class App:
                     if fix and fix["status"] != "chosen":
                         return fix
                     chosen = fix["option"] if fix else chosen
-                    r = ud.propose(store, cut, text, client, choices, about, questions=not ref, turns=turns,
+                    kept = None if ref else reuse.Kept(store, cut)
+                    r = ud.propose(store, cut, text, client, choices, about, questions=not ref, turns=turns, kept=kept,
                                    chosen=chosen, again=not ref and (bool(choices) or bool(chosen) or by_model))
                     if r["status"] in ("question", "no_answer"):
                         again, v = self._view(n, cut)  # another request may have dropped it during the call
                         again.close()
-                        return questions.answer(store, v, text, r, client)
+                        return questions.answer(store, v, text, r, client, kept)
                 finally:
                     store.close()
                 store, v = self._view(n, cut)  # another request may have dropped the view during the call

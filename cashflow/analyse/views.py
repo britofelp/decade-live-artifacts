@@ -83,6 +83,7 @@ def _judgment(conn: sqlite3.Connection, cut: str, an: Analysis, rows: Sequence[R
                 ["unknown"] + pct(u),
                 ["of which no model was available"] + pct(n),
                 ["transfers with a person, purpose not stated"] + pct(p),
+                ["likely category, not confirmed"] + pct(an["not_confirmed"]),
             ],
         ),
     ]

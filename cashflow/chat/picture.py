@@ -15,6 +15,7 @@ from typing import Any
 
 from cashflow.analyse import report
 from cashflow.analyse.analysis import _add_months
+from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
 from cashflow.util import brl
 from cashflow.web import texts
@@ -50,6 +51,8 @@ class Block:
 
 def purpose(lab: str) -> Facts:
     """What to say beside a category or payee whose purpose the bank does not give."""
+    if lab in (jd.NOT_CONFIRMED, jd.MOVE_NOT_CONFIRMED):
+        return {"purpose": "only guessed, not confirmed by the person"}
     return {"purpose": "not given by the bank"} if lab in ud.OPEN else {}
 
 
@@ -443,24 +446,31 @@ def unexplained(v: ud.View, label: Label) -> Block:
         "percent_of_all_money": report.pct(u["both"]),
         "no_category_percent": report.pct(u["unknown"]),
         "people_percent": report.pct(u["people"]),
+        "guessed_not_confirmed_percent": report.pct(u["guessed"]),
     }
     show = [
         (say("fact.unexplained"), "%s, %s" % (ud.brl_pt(u["cents"]), ud.pct_pt(u["both"]))),
         (say("app.gap.none"), ud.pct_pt(u["unknown"])),
         (say("fact.people"), ud.pct_pt(u["people"])),
+        (say("app.gap.guessed"), ud.pct_pt(u["guessed"])),
     ]
     names = []
     groups = ud.asks(v)
     known["open_questions"] = sum(len(g) for g in groups)
     for k, title, group in zip(
-        ("no_category", "people"), (say("app.gap.none"), say("fact.person")), groups
+        ("no_category", "people", "not_confirmed"),
+        (say("app.gap.none"), say("fact.person"), say("app.gap.guessed")),
+        groups,
     ):
         known["largest_" + k] = []
         for _, g in group[:3]:
             name, c = ud.name_pt(ud.shown_name(g), g[0]["dkey"]), sum(e["cents"] for e in g)
             way = "money in" if g[0]["direction"] == "in" else "money out"
             names.append(name)
-            known["largest_" + k].append({"name": name, "sum_of_period": brl(c), "direction": way})
+            one = {"name": name, "sum_of_period": brl(c), "direction": way}
+            if k == "not_confirmed":
+                one["likely"] = label(ud.likely_label(g))
+            known["largest_" + k].append(one)
             d = say("filter." + g[0]["direction"])
             show.append(("%s, %s (%s)" % (title, name, d), ud.brl_pt(c)))
     line = say(
@@ -470,6 +480,8 @@ def unexplained(v: ud.View, label: Label) -> Block:
         unknown=ud.pct_pt(u["unknown"]),
         people=ud.pct_pt(u["people"]),
     )
+    if u["guessed"]:
+        line += " " + say("insight.open.guessed", share=ud.pct_pt(u["guessed"]))
     return Block(known, line, [brl(u["cents"]), known["percent_of_all_money"]], show, names)
 
 

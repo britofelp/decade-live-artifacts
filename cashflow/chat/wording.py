@@ -9,6 +9,7 @@ from typing import Any
 
 from cashflow.analyse import report
 from cashflow.chat import intent
+from cashflow.util import echoes
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
 
@@ -498,6 +499,8 @@ def rejected(
         why.append("a number or month not in the facts: " + strange(plain(text, names), known))
     if not report.keys_absent(text, known):
         why.append("a field name")
+    if echoes(text):
+        why.append("it repeats part of the instructions")
     if any(not carries(text, [x], names) for x in full):
         why.append("the list is not complete: give all its entries, each with its amount")
     if known.get("figures_are_only_of_categories") and "share" not in known and WHOLE.search(text):
