@@ -231,6 +231,22 @@ function ansForm(q, id, d, label) {
 }
 // ---------------------------------------------------------------- the conversation: one per person, kept by the server
 const CHAT = {}, LATEST = 3;
+const stepName = (kind, n) => t("step." + kind) + (n > 1 ? " " + t("app.log.again", {n: number(n)}) : "");
+// What the page did for one reply: each step with its time and, where Claude was called, what it wrote and why that was not used.
+function logOf(log) {
+  if (!log || !log.length) return null;
+  const secs = ms => t("app.log.seconds", {n: number(ms / 1000, 1)}), calls = log.filter(s => "usd" in s), sum = f => log.reduce((n, s) => n + (s[f] || 0), 0), tries = {};
+  return h("details", {class: "log-of"}, h("summary", {}, t("app.log"), " ", h("small", {}, [secs(sum("ms")), count("app.log.calls", calls.length), calls.length > 0 && usd(sum("usd"), 4)].filter(Boolean).join(" · "))),
+    h("ol", {}, log.map(s => {
+      const n = tries[s.step] = (tries[s.step] || 0) + 1;
+      return h("li", {}, h("div", {class: "st"}, h("b", {}, stepName(s.step, n)), h("span", {}, secs(s.ms))),
+        "rows" in s && h("p", {}, count("app.see_rows_plain", s.rows), ": ", s.filter),
+        "usd" in s && h("p", {}, t("app.log.call", {model: s.model, sent: number(s.tokens_in), got: number(s.tokens_out), usd: usd(s.usd, 4)})),
+        s.turned_down && h("p", {class: "down"}, h("b", {}, t("app.log.down")), " ", h("span", {lang: "en"}, s.turned_down)),
+        s.error && h("p", {class: "down"}, h("b", {}, t("app.log.error")), " ", h("span", {lang: "en"}, s.error)),
+        s.reply && h("pre", {tabindex: "0", "aria-label": t("app.log.wrote")}, s.reply));
+    })), h("p", {class: "note"}, t("app.log.note")));
+}
 function vChat(d) {
   const R = d.requests, on = d.model !== "none", u = S.u;
   if (!R) return h("section", {id: "conversa", hidden: true});
@@ -241,8 +257,18 @@ function vChat(d) {
   const call = async (path, body, show) => {
     if (C.wait) return;
     Object.assign(C, {wait: show, err: null, ok: null}); C.draw(); C.end();
+    if (path === "/api/chat" || path === "/api/pick") watch(show);
     try { const r = await post(path, {u, ...body}); if (r.chat) keep(r.chat); C.wait = null; C.draw(); C.end(); return r; }
     catch (x) { Object.assign(C, {wait: null, err: x.message, text: C.text || show.text || ""}); C.draw(); C.end(); }
+  };
+  // While the answer is worked out, the line by the spinner says which step it is at.
+  const watch = async show => {
+    while (C.wait === show) {
+      await new Promise(r => setTimeout(r, 400));
+      const s = await api("/api/progress", {u}).catch(() => ({}));
+      const line = C.wait === show && log.querySelector(".wait span");
+      if (line && s.step) { const now = stepName(s.step, s.try); if (line.textContent !== now) line.textContent = now; }
+    }
   };
   const send = text => { text = text.trim(); if (!text || C.wait) return; C.text = ""; call("/api/chat", {m: S.m, text}, {text, note: "app.chat.wait"}); };
   const fill = text => { C.text = text; C.draw(); const i = foot.querySelector("textarea"); if (i) i.focus(); };  // an example is only written in the box
@@ -263,7 +289,7 @@ function vChat(d) {
   };
   const bubble = (m, text) => h("div", {class: "me", id: m && "msg-" + m.n, tabindex: "-1"}, text);
   const reply = m => {
-    const l = m.lang, lang = tag(l), box = (...c) => h("div", {class: "bot", id: "msg-" + m.n, tabindex: "-1"}, ...c), done = C.ok && C.ok.n === m.n && moved(C.ok.was, C.ok.now);
+    const l = m.lang, lang = tag(l), box = (...c) => h("div", {class: "bot", id: "msg-" + m.n, tabindex: "-1"}, ...c, logOf(m.log)), done = C.ok && C.ok.n === m.n && moved(C.ok.was, C.ok.now);
     const kept = (view, cut) => h("div", {class: "done"}, t(view ? "app.chat.kept_view" : "app.chat.kept", {month: monthL(cut)}), done && " " + done);
     if (m.status === "proposed") return m.state === "proposed"
       ? box(m.intro && h("p", {lang}, m.intro), m.asked && h("p", {class: "note"}, t("app.chat.as_change")), proposal(m, !!C.wait, y => decide(m, m.n, y)))
@@ -295,7 +321,7 @@ function vChat(d) {
     past.replaceChildren(...(C.list && all.length ? [h("div", {class: "past"}, all.slice().reverse().map(x => h("button", {type: "button", onclick: () => jump(x[0].n)}, h("span", {}, x[0].text), h("small", {}, `${monthL(x[0].cut)} · ${led(x)}`))))] : []));
     log.replaceChildren(...(hidden ? [h("button", {class: "link more", type: "button", onclick: () => { C.all = true; C.draw(); }}, t("app.chat.more", {n: number(hidden)}))] : []),
       ...all.slice(hidden).map(x => h("div", {class: "turn"}, h("div", {class: "when"}, cap(monthL(x[0].cut))), x.map(m => m.who === "me" ? bubble(m, m.text) : reply(m)))),
-      ...(C.wait ? [h("div", {class: "turn"}, C.wait.text && bubble(null, C.wait.text), h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), t(C.wait.note)))] : []),
+      ...(C.wait ? [h("div", {class: "turn"}, C.wait.text && bubble(null, C.wait.text), h("div", {class: "wait", role: "status"}, h("i", {"aria-hidden": "true"}), h("span", {}, t(C.wait.note))))] : []),
       ...(C.err ? [h("p", {class: "err", role: "alert"}, C.err)] : []),
       ...(!all.length && !C.wait && on ? [h("div", {class: "chips"}, R.examples.map(x => h("button", {class: "chip", type: "button", onclick: () => send(x)}, x)))] : []));
     const b = foot.querySelector("button"); if (b) b.disabled = !!C.wait;

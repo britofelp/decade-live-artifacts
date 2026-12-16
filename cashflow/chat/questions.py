@@ -23,7 +23,7 @@ from typing import Any
 from cashflow import llm
 from cashflow.analyse import report
 from cashflow.analyse.analysis import _add_months, counted_in
-from cashflow.chat import intent, picture, reuse
+from cashflow.chat import intent, picture, reuse, steps
 from cashflow.chat.wording import REASON, carries, plain, rejected, sentences
 from cashflow.decide import corrections
 from cashflow.decide import decisions as dec
@@ -738,6 +738,7 @@ def write(
             ),
         )
     except pv.PrivacyError:
+        steps.on("fallback")
         return spare, "code", 0
     check = sporadic(known, names) or whole_range(known, names)
     short = lead or "one_offs" in known and check
@@ -755,16 +756,21 @@ def write(
     old = kept.wording(key, r["words"]) if kept and key else None
     if kept and old and not wrong(old):
         kept.used("wording")
+        steps.on("wording_again")
+        steps.note(reply=old)
         return shown(old), "model", 0
     note = ""
     for _ in range(2):
+        steps.on("wording")
         try:
             x = client.call("haiku", system + note, body)
-        except BudgetExceeded:
+        except BudgetExceeded as e:
+            steps.note(error=str(e))
             break
         calls += 1
         text = " ".join(str(x["text"]).split())
         why = wrong(text) if x["ok"] else None
+        steps.reply(x, why)
         store.execute(
             "INSERT INTO llm_calls (cut, tier, model_id, fields_sent, items, prompt, reply, ok, "
             "error, tokens_in, tokens_out,"
@@ -798,6 +804,7 @@ def write(
             if kept and key:
                 kept.keep_wording(key, r["words"], text)
             return shown(text), "model", calls
+    steps.on("fallback")
     return spare, "code", calls
 
 
@@ -1115,6 +1122,7 @@ def answer(
     store.commit()
     v.asked[r["id"]] = ud.asked_of(plan)
     scope = "asked:%d" % r["id"]
+    steps.on("figures")
     out = {
         "status": "answer",
         "cut": v.cut,
@@ -1228,6 +1236,7 @@ def answer(
         else len({e["key"] for e, _, _ in v.parts_of(scope)})
     )
     out.update(rows=rows, limits=lim, numbers=[], by="code")
+    steps.note(rows=rows, filter=out["filter"])
     if not s["keys"] and not blocks:
         return dict(
             out,

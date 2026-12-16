@@ -44,7 +44,7 @@ from cashflow.analyse.analysis import (
     spread_starts,
     view_period,
 )
-from cashflow.chat import asking, conversation, dates, intent, reuse
+from cashflow.chat import asking, conversation, dates, intent, reuse, steps
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import names
@@ -1230,9 +1230,15 @@ def _propose(
                 sorted({e["tx_type"] for e in rows if said & set(pv.tokens(e["tx_type"]))}),
             )
         found = kept.reading(key, last[:7], key_ref) if key and kept else None
+        steps.on("reading_again" if found else "reading")
         r: Mapping[str, Any] = (
             {"ok": True, "text": found} if found else client.call("haiku", system, body)
         )
+        if found:
+            steps.note(reply=found)
+        else:
+            steps.reply(r)
+        steps.on("plan")
     except BudgetExceeded as e:
         return _refused("budget", say("request.budget", why=e))
     call, used = None, 0 if found else 1

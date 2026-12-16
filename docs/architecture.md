@@ -79,6 +79,8 @@ The log records the kind of run but not the `--model` setting. The proof with Cl
 
 **Report paragraphs** are stored too, under a key made of the prompt, its version, the model and the numbers. A paragraph is written again only when one of those changes. U1's report took 7 calls (US$0.011), and the next run took 0 (`outputs/u1/report/runs.jsonl`, lines 8 and 9; `python3 -m cashflow --user 1 --report --cut 2026-08-31 --model claude`).
 
+**Every reply on the page keeps a log** ([`cashflow/chat/steps.py`](../cashflow/chat/steps.py)): its steps, their times, what each Claude call cost and wrote, and why a check turned a text down. The page shows the current step while it works, and the log under the reply.
+
 **A question on the page** takes two calls: one to read it into a plan, one to word the answer. Both are used again ([`cashflow/chat/reuse.py`](../cashflow/chat/reuse.py)):
 
 | Asked with Claude, U1, 2026-12-16 | Calls | Cost |

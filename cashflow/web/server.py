@@ -47,7 +47,16 @@ from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from cashflow import llm, paths
 from cashflow.analyse import report
-from cashflow.chat import asking, conversation, followup, helping, pointing, questions, reuse
+from cashflow.chat import (
+    asking,
+    conversation,
+    followup,
+    helping,
+    pointing,
+    questions,
+    reuse,
+    steps,
+)
 from cashflow.cli import find_export
 from cashflow.decide import corrections
 from cashflow.decide import decisions as dec
@@ -100,6 +109,7 @@ class App:
         self.folders, self.data_root, self.export_dir = folders, data_root, export_dir
         self.ui_root = ui_root or folders.page
         self.client, self.model, self.asking = client, model, threading.Lock()
+        self.working: dict[int, steps.Log] = {}  # per user: the message being answered
         # one request at a time: the holder's denylist is a module global
         self.lock = threading.Lock()
         self.views: collections.OrderedDict[tuple[int, str], ud.View] = collections.OrderedDict()
@@ -524,6 +534,12 @@ class App:
         finally:
             self.asking.release()
 
+    def progress(self, u: int | str) -> Json:
+        """The step of the message being answered, or nothing. Takes no lock: it is asked while the
+        answer is being worked out."""
+        log = self.working.get(self._user(u))
+        return log.now() if log else {}
+
     def chat(
         self,
         u: int | str,
@@ -531,6 +547,26 @@ class App:
         text: str | None,
         after: int | None = None,
         choice: str | None = None,
+    ) -> dict[str, list[Json]]:
+        """As _chat, with a log of its steps, which the page can follow."""
+        n, log = self._user(u), steps.Log()
+        mine = self.working.setdefault(n, log) is log  # a second message is turned away as busy
+        try:
+            with steps.watch(log):
+                steps.on("prepare")
+                return self._chat(u, cut, text, after, choice, log)
+        finally:
+            if mine:
+                self.working.pop(n, None)
+
+    def _chat(
+        self,
+        u: int | str,
+        cut: str | None,
+        text: str | None,
+        after: int | None,
+        choice: str | None,
+        log: steps.Log,
     ) -> dict[str, list[Json]]:
         """One message of the conversation, stored with its reply. after, choice: the answer to a
         "which one?"; that request goes on where it stopped, about the month it was typed in. -> the
@@ -588,9 +624,10 @@ class App:
         if r["status"] == "proposed" and "?" in text and r.get("kind") != "view":
             r["asked"] = True
         with self.lock:
+            steps.on("save")
             store, v = self._view(n, cut)
             try:
-                conversation.add(store, v, text, r, choices, after, typed)
+                conversation.add(store, v, text, dict(r, log=log.done()), choices, after, typed)
                 return {"chat": conversation.thread(store)}
             finally:
                 store.close()
@@ -746,6 +783,8 @@ def handler(app: App) -> type[Any]:
                 return self._run(lambda: dict(explore.page(), live=app.live.status()))
             if url.path == "/api/page":
                 return self._run(lambda: app.page(u or app.users()[0], m))
+            if url.path == "/api/progress":
+                return self._run(lambda: app.progress(u))
             if url.path == "/api/detail":
                 return self._run(lambda: app.detail(u, m, q.get("scope", ""), q.get("month")))
             if url.path == "/api/trace":
