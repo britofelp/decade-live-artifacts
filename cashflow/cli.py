@@ -47,19 +47,18 @@ import sys
 import time
 from typing import Any, TypedDict
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-
-import corrections  # noqa: E402
-import decisions as dec  # noqa: E402
-import judgment as jd  # noqa: E402
-import metrics  # noqa: E402
-import paths  # noqa: E402
-import privacy as pv  # noqa: E402
-import report  # noqa: E402
-from analysis import Share, analyse, trace  # noqa: E402
-from ledger import DuplicateCounts, Restatement, Totals, build  # noqa: E402
-from llm import (  # noqa: E402
+from cashflow import paths
+from cashflow.analyse import metrics, report
+from cashflow.analyse.analysis import Share, analyse, trace
+from cashflow.analyse.views import render
+from cashflow.decide import corrections
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from cashflow.ingest.ledger import DuplicateCounts, Restatement, Totals, build
+from cashflow.ingest.ofb_mock.server import Transmitter, start
+from cashflow.ingest.sync import SyncSummary, http_get, open_store, sync_cut
+from cashflow.llm import (
     COST_NOTE,
     BudgetExceeded,
     ClaudeCodeClient,
@@ -67,11 +66,8 @@ from llm import (  # noqa: E402
     FakeClient,
     Stats,
 )
-from ofb_mock.server import Transmitter, start  # noqa: E402
-from sync import SyncSummary, http_get, open_store, sync_cut  # noqa: E402
-from telemetry import Recorder, RunRecord  # noqa: E402
-from util import canonical, month_end, month_ends, parse_day  # noqa: E402
-from views import render  # noqa: E402
+from cashflow.telemetry import Recorder, RunRecord
+from cashflow.util import canonical, month_end, month_ends, parse_day
 
 STATE = {
     "raw_responses": "cut<?",

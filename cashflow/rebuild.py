@@ -24,9 +24,9 @@ import sys
 import tempfile
 from typing import cast
 
-import paths
-import run
-from llm import BudgetExceeded, ClaudeCodeClient, Client, FakeClient, PartialReply
+from cashflow import cli as run
+from cashflow import paths
+from cashflow.llm import BudgetExceeded, ClaudeCodeClient, Client, FakeClient, PartialReply
 
 CHECKS = "corrections-check"  # the reports quote it, so a copy without it would count wrong
 ATTEMPTS = 2  # judgment.ask and report.prose ask at most twice

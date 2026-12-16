@@ -17,16 +17,16 @@ import shutil
 import sqlite3
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-import corrections  # noqa: E402
-import decisions as dec  # noqa: E402
-import judgment as jd  # noqa: E402
-import names  # noqa: E402
-import privacy as pv  # noqa: E402
-from ledger import build  # noqa: E402
-from llm import ClaudeCodeClient  # noqa: E402
-from util import brl  # noqa: E402
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
+from cashflow.decide import corrections
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide import names
+from cashflow.decide import privacy as pv
+from cashflow.ingest.ledger import build
+from cashflow.llm import ClaudeCodeClient
+from cashflow.util import brl
 
 CUT = "2026-04-30"
 

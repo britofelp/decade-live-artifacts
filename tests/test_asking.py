@@ -2,14 +2,15 @@
 
 import json
 
-import asking
-import corrections
 import pytest
 import test_chat as tc
-import texts
-import ui
-import ui_data as ud
 from test_ui import CUTS
+
+from cashflow.chat import asking
+from cashflow.decide import corrections
+from cashflow.web import server as ui
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 
 @pytest.fixture

@@ -11,10 +11,10 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
-import decisions as dec
+from cashflow.decide import decisions as dec
 
 if TYPE_CHECKING:
-    from judgment import Asked, Row
+    from cashflow.decide.judgment import Asked, Row
 
 BEFORE = 3  # months in a row, one payment in each, just before the one it goes missing in
 AMOUNT = 5  # %: the most that two payments in a row may differ

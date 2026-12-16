@@ -14,9 +14,9 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-from benchmark import campaign as c  # noqa: E402
-from benchmark.cases import load_all  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+from benchmark import campaign as c
+from benchmark.cases import load_all
 
 ROUNDS, CALLS_EACH, COST_EACH = 6, 12, 0.6  # a wave starts only with this much left per process
 

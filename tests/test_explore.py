@@ -2,17 +2,13 @@
 
 import json
 import os
-import sys
 import threading
 
 import pytest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
-
-import engines  # noqa: E402
-import explore  # noqa: E402
-import llm  # noqa: E402
+from cashflow import llm
+from cashflow.engines import engines
+from cashflow.web import explore
 
 
 def test_missing_results_stay_missing(tmp_path):

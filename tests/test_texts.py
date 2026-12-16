@@ -1,37 +1,38 @@
 """Two languages, one set of figures: the sentence files, the formats, and the pages using them."""
 
+import glob
 import html.parser
 import json
 import os
 import re
 import shutil
 import subprocess
-import sys
 
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
 
-import engines  # noqa: E402
-import explore  # noqa: E402
-import texts  # noqa: E402
-import ui  # noqa: E402
-import ui_data as ud  # noqa: E402
 from test_pages import ask  # noqa: E402, F401 - the server fixture
 
-PROTOTYPE = os.path.dirname(HERE)
+from cashflow.engines import engines
+from cashflow.web import explore, texts
+from cashflow.web import server as ui
+from cashflow.web import ui_data as ud
+
+CODE = os.path.join(os.path.dirname(HERE), "cashflow")
 NODE = shutil.which("node") or ""
 PT, EN = texts.TEXTS["pt"], texts.TEXTS["en"]
 
 
 def read(name):
-    with open(os.path.join(PROTOTYPE, name), encoding="utf-8") as f:
+    """A file of the code, by its name alone: only the mock bank repeats one."""
+    (path,) = [p for p in glob.glob(os.path.join(CODE, "**", name), recursive=True) if "ofb_mock" not in p]
+    with open(path, encoding="utf-8") as f:
         return f.read()
 
 
 PAGES = {name: read(name) for name in ("home.html", "ui.html", "explore.html")}
-SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "ui.py", "ui_data.py", "corrections.py", "chat.py", "questions.py", "picture.py", "dates.py", "oneoff.py", "asking.py", "helping.py", "followup.py", "pointing.py")}}
+SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "server.py", "ui_data.py", "corrections.py", "chat.py", "questions.py", "picture.py", "dates.py", "oneoff.py", "asking.py", "helping.py", "followup.py", "pointing.py")}}
 
 
 # ---------------------------------------------------------------- the two files
@@ -95,7 +96,7 @@ def uses():
     found = set()
     for name, source in SOURCES.items():
         found |= set(re.findall(r'data-t(?:-[a-z-]+)?="([^"]+)"', source))
-        found |= set(re.findall(r'"([a-z]+(?:\.[\w-]+)+)"', source)) if name != "ui.py" else set()
+        found |= set(re.findall(r'"([a-z]+(?:\.[\w-]+)+)"', source)) if name != "server.py" else set()
         found |= set(re.findall(r'(?:say|many|\w\[n\] =) ?\("([a-z_.]+)"[,)]', source))
         # "cat." + code, "lead.%s%s" % ... and t("app.by." + code)
         for start in re.findall(r'"([a-z]+\.(?:[a-z_.]*))"\s*\+|"([a-z]+\.[a-z_.]*%s[a-z_.%]*)"\s*%', source):

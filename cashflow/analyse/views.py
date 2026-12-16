@@ -15,11 +15,11 @@ from collections.abc import Iterable, Mapping, Sequence
 from html import escape
 from typing import Any
 
-import decisions as dec
-from analysis import Analysis
-from judgment import Row
-from ledger import Ledger
-from util import brl
+from cashflow.analyse.analysis import Analysis
+from cashflow.decide import decisions as dec
+from cashflow.decide.judgment import Row
+from cashflow.ingest.ledger import Ledger
+from cashflow.util import brl
 
 CSS = """body{font-family:system-ui,sans-serif;margin:2rem;color:#222;max-width:60rem}
 table{border-collapse:collapse;margin:0.5rem 0 1.5rem}th,td{border:1px solid #ccc;\

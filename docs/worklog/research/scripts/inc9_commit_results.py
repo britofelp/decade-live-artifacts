@@ -21,10 +21,10 @@ import os
 import shutil
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
 sys.path[:0] = [ROOT, os.path.dirname(os.path.abspath(__file__))]
-import inc6_benchmark_tables as tables  # noqa: E402
-from benchmark import paid, run  # noqa: E402
+import inc6_benchmark_tables as tables
+from benchmark import paid, run
 
 OUT = os.path.join(ROOT, "benchmark", "results")
 # set: (folder in runs/, the engines and their model there)

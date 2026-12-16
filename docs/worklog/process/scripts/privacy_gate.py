@@ -31,8 +31,8 @@ import re
 import sys
 import unicodedata
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-ALLOWLIST = os.path.join(ROOT, "docs", "process", "allowlist.txt")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+ALLOWLIST = os.path.join(ROOT, "docs", "worklog", "process", "allowlist.txt")
 EXPORT_ROOT = os.path.join(ROOT, "data", "openfinance")
 USER_GLOB = os.path.join(EXPORT_ROOT, "*")
 

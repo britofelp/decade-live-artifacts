@@ -1,13 +1,8 @@
-"""Shared pytest set-up. Puts prototype/ on the import path, registers the markers, and wraps the synthetic world of
+"""Shared pytest set-up. Registers the markers, and wraps the synthetic world of
 test_judgment as a fixture."""
-import os
 import socketserver
-import sys
 
 import pytest
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
 
 
 def pytest_configure(config):

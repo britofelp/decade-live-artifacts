@@ -1,24 +1,19 @@
 """The conversation on the page: questions answered from facts computed by code, proposals, follow-ups, and what is kept.
 Synthetic export and fake model only."""
 import json
-import os
 import sqlite3
-import sys
 import unittest
 from contextlib import closing
 from unittest import mock
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.dirname(HERE))
+import test_judgment as tj
+import test_ui as tu
+from test_judgment import CUTS, PERSON, card
 
-import chat  # noqa: E402
-import test_judgment as tj  # noqa: E402
-import test_ui as tu  # noqa: E402
-from paths import under  # noqa: E402
-import ui  # noqa: E402
-import ui_data as ud  # noqa: E402
-from test_judgment import CUTS, PERSON, card  # noqa: E402
+from cashflow.chat import chat
+from cashflow.paths import under
+from cashflow.web import server as ui
+from cashflow.web import ui_data as ud
 
 PLAIN = tj.export
 FEES = ("900.00", "5200.00", "5300.00", "5250.00", "5210.00")

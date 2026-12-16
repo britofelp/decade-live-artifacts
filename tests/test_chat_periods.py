@@ -4,10 +4,11 @@ The replies are the real model's of 2026-12-15, with other names for the payees.
 
 import pytest
 import test_chat_questions as tq
-import texts
-import wording
 from test_chat_answers import chat  # noqa: F401
 from test_chat_languages import MONEY, put
+
+from cashflow.chat import wording
+from cashflow.web import texts
 
 BEFORE = "_from_2025-09_to_2026-06"
 ELEVEN = "_from_2025-09_to_2026-07"

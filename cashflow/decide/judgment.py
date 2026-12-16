@@ -30,10 +30,10 @@ import statistics
 from collections.abc import Collection, Sequence
 from typing import Any, TypedDict, cast
 
-import decisions as dec
-import privacy as pv
-import reworded
-from llm import Client
+from cashflow.decide import decisions as dec
+from cashflow.decide import privacy as pv
+from cashflow.decide import reworded
+from cashflow.llm import Client
 
 Item = dict[str, Any]  # one group as the model sees it: plain JSON, optional fields left out
 

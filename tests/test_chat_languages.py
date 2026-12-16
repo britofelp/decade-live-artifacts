@@ -11,9 +11,10 @@ import sqlite3
 import chat_questions as cq
 import pytest
 import test_chat_questions as tq
-import texts
-import ui_data as ud
-import wording
+
+from cashflow.chat import wording
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 chat, talk = tq.chat, tq.talk
 PAIRS = [(x, cq.twin(x)) for x in cq.QUESTIONS]
@@ -164,7 +165,7 @@ def test_a_name_nobody_has_is_said_in_english(chat):
 @pytest.mark.parametrize("lab", sorted(ud.LABELS))
 def test_a_category_is_known_by_its_name_in_either_language(chat, lab):
     v = chat.app.page(7, None) and next(iter(chat.app.views.values()))
-    import questions
+    from cashflow.chat import questions
 
     for lang in texts.LANGS:
         with texts.use(lang):

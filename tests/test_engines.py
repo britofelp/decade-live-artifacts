@@ -6,13 +6,13 @@ import re
 from contextlib import redirect_stdout
 
 import pytest
-
-import engines as en
-import judgment as jd
-import llm
-import privacy as pv
-import sandbox
 from test_judgment import CPF, MEI, PERSON, REPLIES
+
+from cashflow import llm
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from cashflow.engines import engines as en
+from cashflow.engines import sandbox
 
 CUTS = ("2026-01-31", "2026-02-28", "2026-03-31")
 REQS = [{"id": "1", "kind": "relabel", "label": "housing", "text": "pedido um"},

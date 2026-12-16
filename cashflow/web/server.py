@@ -37,25 +37,18 @@ import threading
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
 
-import asking  # noqa: E402
-import chat  # noqa: E402
-import corrections  # noqa: E402
-import decisions as dec  # noqa: E402
-import explore  # noqa: E402
-import followup  # noqa: E402
-import helping  # noqa: E402
-import live  # noqa: E402
-import paths  # noqa: E402
-import pointing  # noqa: E402
-import privacy as pv  # noqa: E402
-import questions  # noqa: E402
-import report  # noqa: E402
-import texts  # noqa: E402
-import ui_data as ud  # noqa: E402
-from llm import ClaudeCodeClient, FakeClient  # noqa: E402
-from run import find_export  # noqa: E402
+from cashflow import paths
+from cashflow.analyse import report
+from cashflow.chat import asking, chat, followup, helping, pointing, questions
+from cashflow.cli import find_export
+from cashflow.decide import corrections
+from cashflow.decide import decisions as dec
+from cashflow.decide import privacy as pv
+from cashflow.engines import live
+from cashflow.llm import ClaudeCodeClient, FakeClient
+from cashflow.web import explore, texts
+from cashflow.web import ui_data as ud
 
 MAX_BODY = 8192
 MAX_VIEWS = 8  # each holds a copy of the store in memory

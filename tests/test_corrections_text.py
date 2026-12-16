@@ -1,22 +1,17 @@
 """Requests in plain language: names resolved locally, views, preview, confirm and discard. Invented people, fake model."""
 import json
 import os
-import sys
 import unittest
 from unittest import mock
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.dirname(HERE))
+import test_judgment as tj
+from test_judgment import CUTS, acc, card
 
-import corrections  # noqa: E402
-import decisions as dec  # noqa: E402
-import judgment as jd  # noqa: E402
-import llm  # noqa: E402
-import names  # noqa: E402
-import privacy as pv  # noqa: E402
-import test_judgment as tj  # noqa: E402
-from test_judgment import CUTS, acc, card  # noqa: E402
+from cashflow import llm
+from cashflow.decide import corrections, names
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
 
 REAL = ("zeferino", "quimby", "wibble", "wobbleson", "ursulina", "zanzibar", "fromage")
 OTHER, THIRD = "55566677788", "99911122233"

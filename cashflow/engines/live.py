@@ -24,7 +24,7 @@ import tempfile
 from collections import Counter
 from typing import Any
 
-import paths
+from cashflow import paths
 
 CASES = os.path.join(paths.ROOT, "benchmark", "cases")
 RESULTS = os.path.join(paths.ROOT, "benchmark", "results")
@@ -95,7 +95,8 @@ class BenchmarkCases:
             calls, cost = max(1, most["calls"]), max(0.01, most["cost_usd"])
             told = [case, engine, self.model, folder, str(calls), str(cost)]
             child = subprocess.Popen(  # noqa: S603 - ids from our own lists, no shell
-                [sys.executable, os.path.abspath(__file__), *told],
+                [sys.executable, "-m", "cashflow.engines.live", *told],
+                cwd=paths.ROOT,
                 env=env,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
@@ -160,7 +161,6 @@ def line(kind: str, what: Any, at: str, expected: Any, given: Any) -> Json:
 
 
 def child(case_id: str, engine: str, model: str, folder: str, calls: int, cost: float) -> None:
-    sys.path.insert(0, paths.ROOT)
     from benchmark import adapters, paid, run, scoring
     from benchmark.cases import load_all, load_key
 

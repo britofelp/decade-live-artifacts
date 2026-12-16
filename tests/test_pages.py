@@ -7,17 +7,13 @@ import http.client
 import json
 import os
 import re
-import sys
 import threading
 
 import pytest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
-
-import explore  # noqa: E402
-from paths import under  # noqa: E402
-import ui  # noqa: E402
+from cashflow.paths import under
+from cashflow.web import explore
+from cashflow.web import server as ui
 
 
 @pytest.fixture
@@ -138,7 +134,7 @@ def test_a_typed_message_is_routed_by_post_only(ask):
 
 
 def test_the_pages_never_put_typed_text_in_an_address():
-    with open(os.path.join(os.path.dirname(HERE), "home.html"), encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(ui.__file__), "home.html"), encoding="utf-8") as f:
         home = f.read()
     jumps = re.findall(r"location\.(?:assign|href)[^;]*;", home)
     assert jumps == [

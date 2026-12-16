@@ -24,14 +24,14 @@ import sqlite3
 import sys
 import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-import decisions as dec  # noqa: E402
-import judgment as jd  # noqa: E402
-import paths  # noqa: E402
-import ui  # noqa: E402
-import ui_data as ud  # noqa: E402
-from ledger import build  # noqa: E402
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow import paths
+from cashflow.web import server as ui
+from cashflow.web import ui_data as ud
+from cashflow.ingest.ledger import build
 
 
 def labels(store, cut):
@@ -54,7 +54,7 @@ def later_model_run(store, v, listed):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
+    ap.add_argument("--runs-root", default=paths.RUNS.storage)
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--months", nargs="+", default=["2026-04", "2026-08"])
     ap.add_argument("--users", nargs="+", type=int, default=[1, 2, 3])

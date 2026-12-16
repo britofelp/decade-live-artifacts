@@ -12,11 +12,11 @@ from collections.abc import Collection, Iterable, Sequence
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-import judgment as jd
+from cashflow.decide import judgment as jd
 
 if TYPE_CHECKING:
-    import decisions as dec
-    from judgment import Row
+    from cashflow.decide import decisions as dec
+    from cashflow.decide.judgment import Row
 
 WINDOW = 12  # complete months an average looks at, at most
 ONE_OFF = 0.05  # of an average month's spending: the least a one-off row is worth
@@ -69,7 +69,7 @@ def split(
     cm: str,
 ) -> Split:
     """live: the rows that count; parts: where their money counts, without internal moves."""
-    import report  # it imports analysis, which uses this module
+    from cashflow.analyse import report  # it imports analysis, which uses this module
 
     recs, plans = report.commitments(conn, live, cm)
     inst = report._instalments(conn, live)
@@ -102,7 +102,7 @@ def keys(
     cut: str,
 ) -> set[str]:
     """The ledger keys of the one-off rows at this cut, as the page has them."""
-    from analysis import placed
+    from cashflow.analyse.analysis import placed
 
     live = [e for e in rows if e["key"] not in cancelled]
     parts = [

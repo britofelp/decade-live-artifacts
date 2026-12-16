@@ -10,10 +10,10 @@ import re
 import sqlite3
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-import privacy as pv  # noqa: E402
-import run  # noqa: E402
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
+from cashflow.decide import privacy as pv
+from cashflow import cli as run
 
 MARK = "[purged 2026-12-15: held the account holder's name]"
 h = pv.load_holder(os.path.join(run.find_export(os.path.join(ROOT, "data", "openfinance"), 1), "customer_data.json"))

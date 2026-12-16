@@ -20,13 +20,14 @@ import sys
 import tempfile
 from typing import Any
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+sys.path.insert(0, ROOT)
 
-import engines  # noqa: E402
+from cashflow import paths  # noqa: E402
+from cashflow.engines import engines
 
 COMMIT = "3c6a6de"  # the last commit with the first wording
-OUT = os.path.join(ROOT, "prototype", "engine_first_prompt.json")
+OUT = os.path.join(ROOT, "cashflow", "engines", "engine_first_prompt.json")
 
 
 def first_wording() -> str:
@@ -61,7 +62,7 @@ def replies(source: str, out: str) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
-    ap.add_argument("--engine-runs", default=os.path.join(ROOT, "runs", "engines"))
+    ap.add_argument("--engine-runs", default=os.path.join(paths.RUNS.outputs, "engines"))
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--write", default=OUT)
     a = ap.parse_args()

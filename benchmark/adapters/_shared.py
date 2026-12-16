@@ -13,21 +13,18 @@ import re
 import time
 from typing import Any
 
-import decisions
-import engines
-import judgment
-import ledger
-import llm
-import privacy
-from analysis import placed
-from ofb_mock.server import Transmitter, start
-from sync import open_store, sync_cut
+from cashflow import llm, paths
+from cashflow.analyse.analysis import placed
+from cashflow.cli import set_as_of
+from cashflow.decide import decisions, judgment, privacy
+from cashflow.engines import engines
+from cashflow.ingest import ledger
+from cashflow.ingest.ofb_mock.server import Transmitter, start
+from cashflow.ingest.sync import open_store, sync_cut
 
-from benchmark.adapters import ROOT
 from benchmark.adapters._fake_model import FakeModel
 from benchmark.contract import CATEGORIES, Output, Step
 from benchmark.paid import PaidCalls, folder_of
-from run import set_as_of
 
 Json = dict[str, Any]
 # the project's shared budget file, when it is not under this checkout's runs/
@@ -42,7 +39,7 @@ def client(model: str) -> Any:
         return None
     if model.startswith("fake:"):
         return FakeModel(model[5:])
-    budget = os.environ.get(BUDGET) or os.path.join(ROOT, "runs", "model_budget.json")
+    budget = os.environ.get(BUDGET) or paths.RUNS.budget
     if not os.path.exists(budget):  # an absent file would read as "nothing spent yet"
         raise SystemExit(
             "no shared budget file at %s: set %s to the project's model_budget.json"

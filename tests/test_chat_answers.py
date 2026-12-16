@@ -2,24 +2,17 @@
 people, and questions that also ask for advice. Synthetic export and fake model only."""
 
 import json
-import os
 import re
-import sys
 
 import pytest
+import test_chat as tc
+import test_chat_questions as tq
+from test_judgment import CPF, CUTS, PERSON
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
-
-import names  # noqa: E402
-import picture  # noqa: E402
-import questions  # noqa: E402
-import test_chat as tc  # noqa: E402
-import test_chat_questions as tq  # noqa: E402
-import texts  # noqa: E402
-import ui_data as ud  # noqa: E402
-import wording  # noqa: E402
-from test_judgment import CPF, CUTS, PERSON  # noqa: E402
+from cashflow.chat import picture, questions, wording
+from cashflow.decide import names
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 MOST = "com o que mais gasto dinheiro?"
 CUT = "como cortar custos? tem algum jeito? ali em transferencias pessoais?"

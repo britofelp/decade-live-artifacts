@@ -7,10 +7,11 @@ import re
 import sqlite3
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-import privacy as pv  # noqa: E402
-import run  # noqa: E402
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
+from cashflow import paths  # noqa: E402
+from cashflow.decide import privacy as pv
+from cashflow import cli as run
 
 
 def hits(text, h):
@@ -20,7 +21,7 @@ def hits(text, h):
 
 for n in (1, 2, 3):
     h = pv.load_holder(os.path.join(run.find_export(os.path.join(ROOT, "data", "openfinance"), n), "customer_data.json"))
-    base = os.path.join(ROOT, "runs", "u%d" % n)
+    base = paths.RUNS.output(n)
     prompts = [0, 0, 0]  # prompts scanned, prompts with a hit, of which written before the holder list
     for db in glob.glob(os.path.join(base, "**", "store.sqlite"), recursive=True):
         c = sqlite3.connect(db)

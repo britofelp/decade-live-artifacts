@@ -2,13 +2,14 @@
 
 import json
 
-import privacy as pv
 import pytest
-import reworded
-from paths import under
-import ui
-import ui_data as ud
 from test_judgment import acc
+
+from cashflow.decide import privacy as pv
+from cashflow.decide import reworded
+from cashflow.paths import under
+from cashflow.web import server as ui
+from cashflow.web import ui_data as ud
 
 OLD, NEW = "ZARPOLIN ATELIE MENSALIDADE", "ATELIE ZARP PLANO 0042"
 CUTS = ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31"]

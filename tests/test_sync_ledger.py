@@ -5,14 +5,14 @@ import sqlite3
 from urllib.parse import urlencode
 
 import pytest
-
-import analysis
-import judgment as jd
-import run
 from builders import FIX
-from ledger import build
-from ofb_mock.server import Transmitter, start
-from sync import http_get, open_store, sync_cut
+
+from cashflow import cli as run
+from cashflow.analyse import analysis
+from cashflow.decide import judgment as jd
+from cashflow.ingest.ledger import build
+from cashflow.ingest.ofb_mock.server import Transmitter, start
+from cashflow.ingest.sync import http_get, open_store, sync_cut
 
 C1, C2, C3 = "2026-01-31", "2026-02-28", "2026-03-31"
 

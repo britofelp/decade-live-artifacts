@@ -1,10 +1,11 @@
 """What a preview says is what the stored change does. Invented rows and requests."""
 
-import analysis
-import corrections
 import pytest
-import texts
-import ui_data as ud
+
+from cashflow.analyse import analysis
+from cashflow.decide import corrections
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 
 def paid(month):

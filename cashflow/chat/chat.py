@@ -7,12 +7,11 @@ as typed stay on this machine: in the message the person sees, and in `raw` to f
 """
 import json
 
-import asking
-import corrections
-import names
-import privacy as pv
-import texts
-import ui_data as ud
+from cashflow.chat import asking
+from cashflow.decide import corrections, names
+from cashflow.decide import privacy as pv
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 TURNS, TURN_CHARS = 4, 300  # how much of the conversation a new request carries
 SHOWN = 400  # messages the page gets
@@ -111,7 +110,9 @@ def in_own_words(conn, mid):
 
 def goes_on(conn, v, text):
     """What was typed, with the question it answers if there is one -> (month, request, names chosen, what was picked)."""
-    import pointing  # it reads the answers, which read the corrections, which read this
+    from cashflow.chat import (
+        pointing,  # it reads the answers, which read the corrections, which read this
+    )
 
     was = _open(conn)
     q = was[0] if was and was[0]["by_code"] else None

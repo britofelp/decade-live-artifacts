@@ -5,23 +5,19 @@ import http.client
 import json
 import os
 import sqlite3
-import sys
 import threading
 import unittest
 from contextlib import closing
 from decimal import Decimal
 from unittest import mock
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.dirname(HERE))
+from test_judgment import CNPJ, CPF, CUTS, MEI, PERSON, Env
 
-import judgment as jd  # noqa: E402
-import privacy as pv  # noqa: E402
-from paths import under  # noqa: E402
-import ui  # noqa: E402
-import ui_data as ud  # noqa: E402
-from test_judgment import CNPJ, CPF, CUTS, MEI, PERSON, Env  # noqa: E402
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from cashflow.paths import under
+from cashflow.web import server as ui
+from cashflow.web import ui_data as ud
 
 
 class Ui(Env):

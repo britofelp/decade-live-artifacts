@@ -15,12 +15,12 @@ import sqlite3
 from collections.abc import Collection, Iterable, Sequence
 from typing import Any, Callable, TypedDict, cast
 
-import decisions as dec
-import judgment as jd
-import oneoff
-from judgment import Row
-from ledger import Ledger
-from util import brl
+from cashflow.analyse import oneoff
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide.judgment import Row
+from cashflow.ingest.ledger import Ledger
+from cashflow.util import brl
 
 
 class Category(TypedDict):

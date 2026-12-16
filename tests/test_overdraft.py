@@ -3,13 +3,14 @@ debit. They are counted once, and only on strong evidence that the two are the s
 
 import json
 
-import decisions as dec
-import judgment as jd
 import pytest
-from analysis import analyse, trace
-from ledger import build
-from sync import open_store
-from views import render
+
+from cashflow.analyse.analysis import analyse, trace
+from cashflow.analyse.views import render
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.ingest.ledger import build
+from cashflow.ingest.sync import open_store
 
 CUT = "2026-01-31"
 INTEREST = {"type": "ENCARGOS_JUROS_CHEQUE_ESPECIAL", "name": "COBRANCA JUROS"}

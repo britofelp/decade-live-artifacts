@@ -25,19 +25,16 @@ import json
 import re
 import sqlite3
 
-import asking
-import chat
-import dates
-import decisions as dec
-import intent
-import judgment as jd
-import names
-import privacy as pv
-from analysis import analyse, spread_starts, view_period
-from ledger import build
-from llm import BudgetExceeded
-from texts import say
-from util import brl, cents
+from cashflow.analyse.analysis import analyse, spread_starts, view_period
+from cashflow.chat import asking, chat, dates, intent
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide import names
+from cashflow.decide import privacy as pv
+from cashflow.ingest.ledger import build
+from cashflow.llm import BudgetExceeded
+from cashflow.util import brl, cents
+from cashflow.web.texts import say
 
 
 class CorrectionError(Exception):
@@ -393,7 +390,7 @@ def _only_chosen(prop, refs, allowed):
 def _to_args(prop, refs, rows, deny, cut, text, about=None, allowed=None, made=None, mine=(), one=False):
     """Model proposal -> argparse-like namespace for _plan(). Raises CorrectionError on anything off. mine: the rows about covers.
     allowed: the decision keys of whoever the request names; made: {ref: category the person made}; one: it is about one payment."""
-    import helping  # it describes the operations defined here
+    from cashflow.chat import helping  # it describes the operations defined here
 
     _need(isinstance(prop, dict), say("request.not_object"))
     prop, made = dict(prop), made or {}
@@ -657,8 +654,10 @@ def _propose(conn, mem, led, last, cut, text, client, choices, about, labels, qu
     except pv.PrivacyError:
         return _refused("privacy", say("request.list_unsafe"))
     try:
-        import helping  # it describes the operations defined here
-        import pointing
+        from cashflow.chat import (
+            helping,  # it describes the operations defined here
+            pointing,
+        )
 
         tell = ASK + helping.PROMPT + (asking.NO_MORE if again else asking.PROMPT) + (asking.CHOSEN if chosen else "") + (EARLIER if earlier else "") + (SAVED if saved else "")
         r = client.call("haiku", TEXT_SYSTEM + (ABOUT if about else tell if questions else "") + (MADE if made else ""), body)

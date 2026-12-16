@@ -1,11 +1,12 @@
 """A view from the answer before it, and how one-off payments are told. A scripted model."""
 
-import followup
 import pytest
 import test_chat_questions as tq
-import texts
-import ui_data as ud
 from test_judgment import CUTS
+
+from cashflow.chat import followup
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 talk, chat = tq.talk, tq.chat
 SPORADIC = "custos esporadicos? que nao terei nos prox meses?"

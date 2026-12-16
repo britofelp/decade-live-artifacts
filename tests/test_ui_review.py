@@ -4,25 +4,21 @@ import json
 import os
 import shutil
 import sqlite3
-import sys
 import unittest
 from contextlib import closing
 from unittest import mock
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.dirname(HERE))
+import test_judgment as tj
+import test_ui as tu
+from test_judgment import CPF, CUTS, PERSON, acc, card
 
-import corrections  # noqa: E402
-import decisions as dec  # noqa: E402
-import judgment as jd  # noqa: E402
-import ledger  # noqa: E402
-import test_judgment as tj  # noqa: E402
-import test_ui as tu  # noqa: E402
-from paths import under  # noqa: E402
-import ui  # noqa: E402
-import ui_data as ud  # noqa: E402
-from test_judgment import CPF, CUTS, PERSON, acc, card  # noqa: E402
+from cashflow.decide import corrections
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.ingest import ledger
+from cashflow.paths import under
+from cashflow.web import server as ui
+from cashflow.web import ui_data as ud
 
 PLAIN = tj.export
 OTHER = "URSULINA FROMAGE"  # invented

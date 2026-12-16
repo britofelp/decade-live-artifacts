@@ -6,9 +6,9 @@ import re
 import sqlite3
 
 import pytest
-
-import report
 from test_judgment import CNPJ, CPF, CUTS, MEI, PERSON
+
+from cashflow.analyse import report
 
 OK = "The table below gives the figures for this section."
 

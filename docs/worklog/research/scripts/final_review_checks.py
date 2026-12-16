@@ -11,12 +11,13 @@ import os
 import sqlite3
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-import judgment as jd  # noqa: E402
-import privacy as pv  # noqa: E402
-import report as rp  # noqa: E402
-import run  # noqa: E402
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
+from cashflow import paths  # noqa: E402
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from cashflow.analyse import report as rp
+from cashflow import cli as run
 
 CUT, PREV = "2026-08-31", "2026-07-31"
 
@@ -35,7 +36,7 @@ def load(path):
 
 
 for u in (1, 2, 3):
-    root = os.path.join(ROOT, "runs", "u%d" % u)
+    root = paths.RUNS.output(u)
     pv.load_holder(os.path.join(run.find_export(os.path.join(ROOT, "data", "openfinance"), u), "customer_data.json"))
     src = sqlite3.connect("file:%s?mode=ro" % os.path.join(root, "store.sqlite").replace(" ", "%20"), uri=True)
     base = rp.without(src, rp.demo_ids(src))

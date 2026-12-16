@@ -14,22 +14,23 @@ import sys
 from contextlib import closing
 from unittest import mock
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
 
-import judgment as jd  # noqa: E402
-import oneoff  # noqa: E402
-import report  # noqa: E402
-import ui_data as ud  # noqa: E402
-from util import brl  # noqa: E402
+from cashflow import paths  # noqa: E402
+from cashflow.decide import judgment as jd
+from cashflow.analyse import oneoff
+from cashflow.analyse import report
+from cashflow.web import ui_data as ud
+from cashflow.util import brl
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
+    ap.add_argument("--runs-root", default=paths.RUNS.storage)
     a = ap.parse_args()
     for n in (1, 2, 3):
-        path = os.path.join(a.runs_root, "u%d" % n, "store.sqlite")
+        path = paths.under(a.runs_root).main(n)
         with closing(sqlite3.connect("file:%s?mode=ro" % path, uri=True)) as main_store:
             store = sqlite3.connect(":memory:")
             main_store.backup(store)

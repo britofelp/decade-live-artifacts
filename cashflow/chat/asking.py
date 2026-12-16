@@ -6,12 +6,12 @@ from __future__ import annotations
 from collections.abc import Collection, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
-import judgment as jd
-from texts import say
+from cashflow.decide import judgment as jd
+from cashflow.web.texts import say
 
 if TYPE_CHECKING:
-    import ui_data as ud
-    from judgment import Row
+    from cashflow.decide.judgment import Row
+    from cashflow.web import ui_data as ud
 
 MOST = 4  # choices offered, besides "something else"
 OTHER = "=other"
@@ -85,7 +85,7 @@ def keep(prop: Any, chosen: Option) -> Any:
 
 def question(v: ud.View, r: Mapping[str, Any]) -> dict[str, Any]:
     """The page's question, in the same form as "which of these payees?"."""
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
     if not r["options"]:  # already asked once, or nothing in the data to choose from
         return {"status": "no_answer", "id": r["id"], "reason": say("unclear.still")}

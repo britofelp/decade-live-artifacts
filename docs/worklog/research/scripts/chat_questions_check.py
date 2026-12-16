@@ -22,17 +22,17 @@ import tempfile
 from typing import Any
 
 ROOT = os.path.abspath(__file__)
-for _ in range(4):
+for _ in range(5):
     ROOT = os.path.dirname(ROOT)
-sys.path[:0] = [os.path.join(ROOT, "prototype"), os.path.join(ROOT, "prototype", "tests")]
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tests")]
 
-import chat  # noqa: E402
-import intent  # noqa: E402
-import llm  # noqa: E402
-import picture  # noqa: E402
-import paths  # noqa: E402
-import ui  # noqa: E402
-from chat_questions import QUESTIONS, TALK, came_to, twin  # noqa: E402
+from cashflow.chat import chat
+from cashflow.chat import intent
+from cashflow import llm
+from cashflow.chat import picture
+from cashflow import paths
+from cashflow.web import server as ui
+from chat_questions import QUESTIONS, TALK, came_to, twin
 
 Item = dict[str, Any]
 
@@ -93,7 +93,7 @@ def parsed(text: str) -> Item:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
+    ap.add_argument("--runs-root", default=paths.RUNS.storage)
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--user", type=int, default=1)
     ap.add_argument("--cut", default="2026-08")
@@ -116,7 +116,7 @@ def main() -> None:
     print("model calls: %d to plan" % plans, end="")
     print(", %d to %d to word the answers" % (plans, 2 * plans) if a.words else ", none to word")
     worst = plans * (3 if a.words else 1)
-    budget = os.path.join(a.runs_root, "model_budget.json")
+    budget = paths.under(a.runs_root).budget
     used = 0
     if os.path.exists(budget):
         with open(budget, encoding="utf-8") as f:

@@ -6,7 +6,7 @@ one payee one of the existing categories, as in prototype/engines.py.
 
 from __future__ import annotations
 
-import judgment
+from cashflow.decide import judgment
 
 from benchmark.adapters._pipeline import Pipeline
 from benchmark.adapters._shared import Json

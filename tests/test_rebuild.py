@@ -5,9 +5,9 @@ import json
 import os
 
 import pytest
-
-import rebuild
 from test_judgment import CUTS
+
+from cashflow import rebuild
 
 OK = "The table below gives the figures for this section."
 BAD = "Net was R$987654.32."  # not one of the facts: the number check refuses it

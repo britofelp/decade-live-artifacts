@@ -13,9 +13,9 @@ import os
 import sys
 from collections import Counter
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-from benchmark import paid  # noqa: E402
-from benchmark.report import LINES, share  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+from benchmark import paid
+from benchmark.report import LINES, share
 
 ENGINES = [("regenerate", "claude"), ("ai_code", "claude"), ("resolve_once", "claude"),
            ("rules_only", "none"), ("ours", "claude")]  # fmt: skip

@@ -204,19 +204,12 @@ def provided(user: str) -> list[str]:
 
 def categories_match() -> list[str]:
     """The contract's categories are the project's list, so labels mean the same thing to everyone."""
-    sys.path.insert(
-        0,
-        os.path.join(
-            os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-            "prototype",
-        ),
-    )
-    import judgment
+    from cashflow.decide import judgment
 
     from benchmark.contract import CATEGORIES
 
     theirs = {name: meaning for name, (meaning, _) in judgment.CATEGORIES.items()}
-    return [] if theirs == CATEGORIES else ["categories differ from prototype/judgment.py"]
+    return [] if theirs == CATEGORIES else ["categories differ from cashflow/decide/judgment.py"]
 
 
 if __name__ == "__main__":

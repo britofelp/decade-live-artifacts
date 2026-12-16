@@ -7,11 +7,11 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-
-import privacy as pv
-import run
 from builders import FIX, quiet_main
-from ofb_mock.server import Transmitter
+
+from cashflow import cli as run
+from cashflow.decide import privacy as pv
+from cashflow.ingest.ofb_mock.server import Transmitter
 
 C1, C2 = "2026-01-31", "2026-02-28"
 

@@ -3,7 +3,7 @@ import contextlib
 import io
 import os
 
-import run
+from cashflow import cli as run
 
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 

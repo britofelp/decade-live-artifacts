@@ -16,13 +16,13 @@ import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-import privacy as pv  # noqa: E402
-import paths  # noqa: E402
-import ui  # noqa: E402
-import ui_data as ud  # noqa: E402
-from llm import ClaudeCodeClient  # noqa: E402
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
+from cashflow.decide import privacy as pv
+from cashflow import paths
+from cashflow.web import server as ui
+from cashflow.web import ui_data as ud
+from cashflow.llm import ClaudeCodeClient
 
 
 class Fixed:
@@ -114,12 +114,12 @@ def classes(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ui-root", required=True)
-    ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
+    ap.add_argument("--runs-root", default=paths.RUNS.storage)
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--model", choices=("fixed", "claude"), default="fixed")
     args = ap.parse_args()
     if os.path.isdir(args.ui_root) and os.listdir(args.ui_root):
         ap.error("--ui-root must be empty: the checks add answers to it")
     classes(args)
-    requests(args, ClaudeCodeClient(os.path.join(args.runs_root, "model_budget.json")) if args.model == "claude" else Fixed())
+    requests(args, ClaudeCodeClient(paths.under(args.runs_root).budget) if args.model == "claude" else Fixed())
     payees(args)

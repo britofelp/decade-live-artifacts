@@ -1,7 +1,8 @@
 """Ranges of days in two languages. Invented sentences."""
 
-import dates
 import pytest
+
+from cashflow.chat import dates
 
 LAST = "2026-08-27"
 

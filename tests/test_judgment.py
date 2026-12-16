@@ -8,15 +8,14 @@ import unittest
 from unittest import mock
 
 import pytest
-
-import decisions as dec
-import judgment as jd
-import llm
-import metrics
-import privacy as pv
-import paths
-import run
 from builders import FIX, quiet_main
+
+from cashflow import cli as run
+from cashflow import llm, paths
+from cashflow.analyse import metrics
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
 
 REPLIES = os.path.join(FIX, "model_replies.json")
 

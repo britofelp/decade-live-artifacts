@@ -20,10 +20,11 @@ import re
 import sqlite3
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-import privacy as pv  # noqa: E402
-import run  # noqa: E402
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
+from cashflow import paths  # noqa: E402
+from cashflow.decide import privacy as pv
+from cashflow import cli as run
 
 CPF = re.compile(r"(?<![\d])\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?![\d])")
 CNPJ = re.compile(r"(?<!\d)\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}(?!\d)")
@@ -52,7 +53,7 @@ for n in (1, 2, 3):
 
 persons = set()
 for n in (1, 2, 3):
-    conn = sqlite3.connect(os.path.join(ROOT, "runs", "u%d" % n, "store.sqlite"))
+    conn = sqlite3.connect(paths.RUNS.main(n))
     deny = pv.deny_words(conn)
     for kind, desc, cp_id, cp_person in conn.execute(
             "SELECT kind, descriptor, cp_id, cp_person FROM ledger_entries WHERE counted=1"):
@@ -65,7 +66,7 @@ for n in (1, 2, 3):
 values = {v for v in values if re.search(r"[a-z]{4,}|\d{6,}", v)}
 print("customer_data: %d distinct values, %d name-like tokens, %d ids (11 or 14 digits); %d person-name tokens from "
       "the rows" % (len(values), len(toks), len(ids), len(persons)))
-files = sorted(glob.glob(os.path.join(ROOT, "analyses", "u*.md")) + glob.glob(os.path.join(ROOT, "runs", "u[123]",
+files = sorted(glob.glob(os.path.join(ROOT, "analyses", "u*.md")) + glob.glob(os.path.join(paths.RUNS.outputs, "u[123]",
                                                                                           "report", "analysis.*")))
 for p in files:
     with open(p, encoding="utf-8") as f:

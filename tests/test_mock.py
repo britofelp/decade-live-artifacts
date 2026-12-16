@@ -3,7 +3,8 @@ import json
 import os
 
 from builders import FIX
-from ofb_mock.server import ACC, CARD, EX, Transmitter
+
+from cashflow.ingest.ofb_mock.server import ACC, CARD, EX, Transmitter
 
 A, K = "acc-synth-A", "card-synth-A"
 

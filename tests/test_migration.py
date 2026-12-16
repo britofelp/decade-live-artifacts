@@ -9,12 +9,13 @@ import sqlite3
 from contextlib import closing
 from unittest import mock
 
-import decisions as dec
 import pytest
 import test_ui_review
 from builders import FIX, quiet_main
-from sync import open_store
 from test_judgment import CUTS
+
+from cashflow.decide import decisions as dec
+from cashflow.ingest.sync import open_store
 
 NEW = [name for name, _ in dec.CALL_COLUMNS]
 MODEL = "fake:" + os.path.join(FIX, "model_replies.json")

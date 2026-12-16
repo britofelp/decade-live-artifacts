@@ -7,15 +7,14 @@ import re
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
-import corrections
-import intent
-import judgment as jd
-import names
-import texts
-from texts import say
+from cashflow.chat import intent
+from cashflow.decide import corrections, names
+from cashflow.decide import judgment as jd
+from cashflow.web import texts
+from cashflow.web.texts import say
 
 if TYPE_CHECKING:
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
 ABOUT = ("views", "changes", "questions", "data", "figures", "general", "advice")
 SMALL = ("hello", "thanks")
@@ -196,7 +195,7 @@ Example = dict[str, Any]
 
 def _payee(v: ud.View, want: Any) -> tuple[str, Any] | None:
     """The largest payee with a name that may be shown and that the chat understands as written."""
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
     by: dict[str, list[Any]] = {}
     for e in v.live:
@@ -218,7 +217,7 @@ def _payee(v: ud.View, want: Any) -> tuple[str, Any] | None:
 def every_example(v: ud.View) -> dict[str, Example]:
     """The requests that this person's data can answer, each with the operation it stands for.
     A ref is written "@" and the payee's masked name: refs exist only inside one call."""
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
     out: dict[str, Example] = {}
     spend: dict[str, int] = {}

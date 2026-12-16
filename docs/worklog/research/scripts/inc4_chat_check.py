@@ -14,12 +14,12 @@ import os
 import sys
 import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-import judgment as jd  # noqa: E402
-import llm  # noqa: E402
-import paths  # noqa: E402
-import ui  # noqa: E402
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
+from cashflow.decide import judgment as jd
+from cashflow import llm
+from cashflow import paths
+from cashflow.web import server as ui
 
 CUT = "2026-08"
 ASKED = [
@@ -35,12 +35,12 @@ ASKED = [
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
+    ap.add_argument("--runs-root", default=paths.RUNS.storage)
     ap.add_argument("--data-root", default=os.path.join(ROOT, "data", "openfinance"))
     ap.add_argument("--max-calls", type=int, default=15)
     ap.add_argument("--only", nargs="+", type=int, help="numbers of the messages to send, from 1; all by default")
     a = ap.parse_args()
-    budget = os.path.join(a.runs_root, "model_budget.json")
+    budget = paths.under(a.runs_root).budget
 
     def used():
         with open(budget) as f:

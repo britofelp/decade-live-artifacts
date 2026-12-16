@@ -7,7 +7,7 @@ import datetime
 import re
 from typing import Any, NamedTuple, Optional
 
-import intent
+from cashflow.chat import intent
 
 
 class Span(NamedTuple):

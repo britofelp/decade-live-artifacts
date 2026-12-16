@@ -15,20 +15,25 @@ import sqlite3
 import statistics
 from decimal import Decimal
 
-import chat
-import corrections
-import decisions as dec
-import judgment as jd
-import oneoff
-import privacy as pv
-import report
-import reworded
-import texts
-from analysis import _add_months, counted_in, placed, raw_id, spread_starts, view_period
-from analysis import view as run_view
-from ledger import build
-from texts import say
-from util import month_end, parse_day
+from cashflow.analyse import oneoff, report
+from cashflow.analyse.analysis import (
+    _add_months,
+    counted_in,
+    placed,
+    raw_id,
+    spread_starts,
+    view_period,
+)
+from cashflow.analyse.analysis import view as run_view
+from cashflow.chat import chat
+from cashflow.decide import corrections, reworded
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from cashflow.ingest.ledger import build
+from cashflow.util import month_end, parse_day
+from cashflow.web import texts
+from cashflow.web.texts import say
 
 LABELS = {k[4:]: s for k, s in texts.TEXTS["pt"].items() if k.startswith("cat.")}  # category -> its name in Portuguese
 OPEN = jd.OPEN

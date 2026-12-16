@@ -73,7 +73,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any, Optional, TypedDict, cast
 
-from util import Json, brl, cents, date_of, is_sentinel, money
+from cashflow.util import Json, brl, cents, date_of, is_sentinel, money
 
 PENDING_STATUS = "TRANSACAO_PROCESSANDO"
 MATCH_CENTS, MATCH_DAYS, LINK_DAYS = 1, 7, 3

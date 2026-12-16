@@ -4,14 +4,14 @@ import itertools
 import json
 import re
 
-import corrections
-import helping
-import intent
 import pytest
 import test_chat_questions as tq
-import texts
-import ui_data as ud
 from test_judgment import CUTS
+
+from cashflow.chat import helping, intent
+from cashflow.decide import corrections
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 talk, chat = tq.talk, tq.chat
 

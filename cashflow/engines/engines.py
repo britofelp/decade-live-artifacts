@@ -36,21 +36,19 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
 
-import corrections  # noqa: E402
-import decisions as dec  # noqa: E402
-import judgment as jd  # noqa: E402
-import names  # noqa: E402
-import paths  # noqa: E402
-import privacy as pv  # noqa: E402
-import report  # noqa: E402
-import sandbox  # noqa: E402
-from analysis import analyse, spread_parts  # noqa: E402
-from ledger import build  # noqa: E402
-from llm import BudgetExceeded, ClaudeCodeClient, FakeClient  # noqa: E402
-from run import STATE, find_export  # noqa: E402
-from util import brl, parse_day  # noqa: E402
+from cashflow import paths
+from cashflow.analyse import report
+from cashflow.analyse.analysis import analyse, spread_parts
+from cashflow.cli import STATE, find_export
+from cashflow.decide import corrections, names
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from cashflow.engines import sandbox
+from cashflow.ingest.ledger import build
+from cashflow.llm import BudgetExceeded, ClaudeCodeClient, FakeClient
+from cashflow.util import brl, parse_day
 
 ENGINES = ("regenerate", "ai_code", "resolve_once", "rules_only", "ours")
 VARIANTS = ("base", "repeat", "corrected")

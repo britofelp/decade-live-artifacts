@@ -1,15 +1,14 @@
 """A change that does not say which payment or what it should be. Invented rows, a scripted model."""
 
-import asking
-import intent
-import judgment as jd
-import pointing
 import pytest
 import test_chat as tc
 import test_chat_questions as tq
-import texts
-import ui_data as ud
 from test_judgment import CUTS
+
+from cashflow.chat import asking, intent, pointing
+from cashflow.decide import judgment as jd
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 talk, chat = tq.talk, tq.chat
 OUT = {"direction": "out"}

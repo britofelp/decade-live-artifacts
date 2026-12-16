@@ -16,9 +16,9 @@ Not caught: a lower-case name that is in no list, on no row, and not after a tra
 """
 import re
 
-import judgment as jd
-import privacy as pv
-from util import brl, cents
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from cashflow.util import brl, cents
 
 COMMON = set("""
 mim comigo

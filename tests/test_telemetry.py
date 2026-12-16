@@ -8,17 +8,13 @@ import json
 import os
 import sqlite3
 import subprocess
-import sys
 from unittest import mock
 
 import pytest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-import llm
-import run
-import telemetry
-from telemetry import Rate, Recorder, summary
+from cashflow import cli as run
+from cashflow import llm, telemetry
+from cashflow.telemetry import Rate, Recorder, summary
 
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 REPLIES = os.path.join(FIXTURES, "model_replies.json")

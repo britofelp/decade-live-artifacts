@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-import privacy as pv
+from cashflow.decide import privacy as pv
 
 Plan = dict[str, Any]
 

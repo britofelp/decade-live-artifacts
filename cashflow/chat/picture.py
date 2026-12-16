@@ -13,13 +13,13 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
-import privacy as pv
-import report
-import texts
-import ui_data as ud
-from analysis import _add_months
-from texts import many, say
-from util import brl
+from cashflow.analyse import report
+from cashflow.analyse.analysis import _add_months
+from cashflow.decide import privacy as pv
+from cashflow.util import brl
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
+from cashflow.web.texts import many, say
 
 Facts = dict[str, Any]
 Label = Callable[[str], str]

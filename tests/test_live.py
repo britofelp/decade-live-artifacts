@@ -6,13 +6,13 @@ import os
 import threading
 import time
 
-import engines
-import explore
-import live
-import llm
 import pytest
-from paths import under
-import ui
+
+from cashflow import llm
+from cashflow.engines import engines, live
+from cashflow.paths import under
+from cashflow.web import explore
+from cashflow.web import server as ui
 
 ONE = "c01-relabel-a-payee"
 REQUEST = {"case": ONE, "engine": "ours"}

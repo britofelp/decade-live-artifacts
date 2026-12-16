@@ -34,15 +34,22 @@ from decimal import Decimal, InvalidOperation
 from html import escape
 from typing import Any, Optional, TypedDict, Union, cast
 
-import decisions as dec
-import judgment as jd
-import metrics
-import privacy as pv
-from analysis import Analysis, AnalysisRow, Category, CorrectionRef, _add_months, analyse
-from judgment import Row
-from ledger import Ledger, build
-from llm import Client
-from util import brl, canonical
+from cashflow.analyse import metrics
+from cashflow.analyse.analysis import (
+    Analysis,
+    AnalysisRow,
+    Category,
+    CorrectionRef,
+    _add_months,
+    analyse,
+)
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from cashflow.decide.judgment import Row
+from cashflow.ingest.ledger import Ledger, build
+from cashflow.llm import Client
+from cashflow.util import brl, canonical
 
 Fact = Union[str, int, float, None, list[str], list[dict[str, str]]]
 Facts = dict[str, Fact]  # what a prompt may carry; _facts_ok checks each value

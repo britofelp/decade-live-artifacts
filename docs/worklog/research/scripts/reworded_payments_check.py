@@ -12,21 +12,22 @@ import sqlite3
 import sys
 
 ROOT = os.path.abspath(__file__)
-for _ in range(4):
+for _ in range(5):
     ROOT = os.path.dirname(ROOT)
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
+sys.path.insert(0, ROOT)
 
-import judgment as jd  # noqa: E402
-import reworded  # noqa: E402
-import ui_data as ud  # noqa: E402
+from cashflow import paths  # noqa: E402
+from cashflow.decide import judgment as jd
+from cashflow.decide import reworded
+from cashflow.web import ui_data as ud
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--runs-root", default=os.path.join(ROOT, "runs"))
+    ap.add_argument("--runs-root", default=paths.RUNS.storage)
     a = ap.parse_args()
     for user in (1, 2, 3):
-        path = os.path.join(a.runs_root, "u%d" % user, "store.sqlite")
+        path = paths.under(a.runs_root).main(user)
         main_store = sqlite3.connect("file:%s?mode=ro" % path.replace("?", "%3f"), uri=True)
         for cut in ud.cuts_of(main_store):
             conn = ud.as_of(main_store, cut)

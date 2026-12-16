@@ -15,18 +15,19 @@ import os
 import sqlite3
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-from ledger import compute  # noqa: E402
-from util import brl, cents  # noqa: E402
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+sys.path.insert(0, ROOT)
+from cashflow import paths  # noqa: E402
+from cashflow.ingest.ledger import compute
+from cashflow.util import brl, cents
 
 
 def cuts(u):
-    return sorted(os.path.basename(p)[4:] for p in glob.glob(os.path.join(ROOT, "runs", "u%d" % u, "cut-*")))
+    return sorted(os.path.basename(p)[4:] for p in glob.glob(os.path.join(paths.RUNS.output(u), "cut-*")))
 
 
 def dedupe(u):
-    conn = sqlite3.connect(os.path.join(ROOT, "runs", "u%d" % u, "store.sqlite"))
+    conn = sqlite3.connect(paths.RUNS.main(u))
     for c in cuts(u):
         led = compute(conn, c)[0]
         d = led["counts"]["card_cross_id_duplicates"]
@@ -37,7 +38,7 @@ def dedupe(u):
 def restatements(u):
     grand = 0
     for c in cuts(u):
-        led = json.load(open(os.path.join(ROOT, "runs", "u%d" % u, "cut-" + c, "ledger.json")))
+        led = json.load(open(os.path.join(paths.RUNS.output(u), "cut-" + c, "ledger.json")))
         rm = led.get("restated_closed_months", [])
         ch = [abs(cents(m["outflow_change"])) for m in rm]
         ci = [abs(cents(m["inflow_change"])) for m in rm]

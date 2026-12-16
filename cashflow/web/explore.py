@@ -26,11 +26,11 @@ import threading
 import unicodedata
 from typing import Any, Callable, Protocol
 
-import engines
+from cashflow import paths
+from cashflow.engines import engines
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-FIRST_PROMPT = os.path.join(HERE, "engine_first_prompt.json")
-BENCH = os.path.join(os.path.dirname(HERE), "benchmark")
+FIRST_PROMPT = os.path.join(os.path.dirname(engines.RESULTS), "engine_first_prompt.json")
+BENCH = os.path.join(paths.ROOT, "benchmark")
 # packed from runs/ by docs/research/scripts/inc9_commit_results.py: <set>/<engine>.jsonl
 BENCH_RESULTS = os.path.join(BENCH, "results")
 # results kept beside the main ones, one folder each: the AI engines on a larger model, their

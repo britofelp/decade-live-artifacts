@@ -17,26 +17,25 @@ dev = [
 ]
 
 [tool.uv]
-package = false  # run from the repo root with python3; nothing to build or install
+package = false  # run from the repo root with python3 -m cashflow; nothing to build or install
 
 [tool.ruff]
 line-length = 100
 target-version = "py39"
 extend-exclude = [
     "*.md",  # prose, and the generated analyses
-    # Scripts behind the numbers in docs/, and spikes: kept as they were run.
+    # Scripts behind the numbers in docs/: kept as they were run.
     "docs",
-    "spikes",
     # Not yet formatted or linted. Remove each file as it is cleaned up; new files are checked from the start.
-    "prototype/chat.py",
-    "prototype/corrections.py",
-    "prototype/engines.py",
-    "prototype/names.py",
-    "prototype/questions.py",
-    "prototype/sandbox.py",
-    "prototype/ui.py",
-    "prototype/ui_data.py",
-    "prototype/tests",
+    "cashflow/chat/chat.py",
+    "cashflow/decide/corrections.py",
+    "cashflow/engines/engines.py",
+    "cashflow/decide/names.py",
+    "cashflow/chat/questions.py",
+    "cashflow/engines/sandbox.py",
+    "cashflow/web/server.py",
+    "cashflow/web/ui_data.py",
+    "tests",
 ]
 
 [tool.ruff.lint]
@@ -54,16 +53,14 @@ select = [
 ignore = ["UP031"]  # this code formats with %; S608 still flags SQL built that way
 
 [tool.ruff.lint.per-file-ignores]
-"prototype/privacy.py" = ["SIM905"]  # word lists stay readable as text
-"prototype/tests/*" = ["S101"]  # assert is how pytest tests
+"cashflow/decide/privacy.py" = ["SIM905"]  # word lists stay readable as text
+"tests/*" = ["S101"]  # assert is how pytest tests
 
 [tool.mypy]
 python_version = "3.9"
 strict = true
-files = ["prototype"]
-exclude = ["^prototype/tests/"]
-mypy_path = "prototype"
-untyped_calls_exclude = ["corrections", "ui_data"]  # called by run, picture and wording; goes away once they are typed
+files = ["cashflow"]
+untyped_calls_exclude = ["cashflow.decide.corrections", "cashflow.web.ui_data"]  # called by run, picture and wording; goes away once they are typed
 
 [[tool.mypy.overrides]]
 module = ["benchmark", "benchmark.*"]  # checked on its own; live.py only calls it
@@ -72,14 +69,14 @@ follow_imports = "skip"
 # Not yet typed: only what can be checked without annotations. Remove each module as it is typed.
 [[tool.mypy.overrides]]
 module = [
-    "chat",
-    "corrections",
-    "engines",
-    "names",
-    "questions",
-    "sandbox",
-    "ui",
-    "ui_data",
+    "cashflow.chat.chat",
+    "cashflow.decide.corrections",
+    "cashflow.engines.engines",
+    "cashflow.decide.names",
+    "cashflow.chat.questions",
+    "cashflow.engines.sandbox",
+    "cashflow.web.server",
+    "cashflow.web.ui_data",
 ]
 allow_untyped_calls = true
 allow_untyped_defs = true
@@ -88,22 +85,22 @@ check_untyped_defs = false
 allow_any_generics = true
 
 [[tool.mypy.overrides]]
-module = ["corrections"]
+module = ["cashflow.decide.corrections"]
 disable_error_code = ["misc"]  # `e` is both an exception and a loop variable in propose()
 
 [[tool.mypy.overrides]]
-module = ["sandbox"]
+module = ["cashflow.engines.sandbox"]
 disable_error_code = ["misc"]  # MODULES is rebuilt from strings into lists under the same name
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-testpaths = ["prototype/tests", "benchmark/tests"]
+testpaths = ["tests", "benchmark/tests"]
+pythonpath = ["."]
 addopts = ["--strict-markers", "--strict-config"]
 
 [tool.coverage.run]
 branch = true
-source = ["prototype"]
-omit = ["prototype/tests/*"]
+source = ["cashflow"]
 
 [tool.coverage.report]
 skip_empty = true

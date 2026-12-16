@@ -7,7 +7,7 @@ import multiprocessing
 from pathlib import Path
 from unittest import mock
 
-import llm
+from cashflow import llm
 
 EACH, PROCESSES = 40, 6
 

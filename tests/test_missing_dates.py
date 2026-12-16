@@ -2,16 +2,12 @@
 
 import datetime
 import json
-import os
-import sys
 
 import pytest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from ledger import build
-from ofb_mock.server import Transmitter, start
-from sync import open_store, sync_cut
+from cashflow.ingest.ledger import build
+from cashflow.ingest.ofb_mock.server import Transmitter, start
+from cashflow.ingest.sync import open_store, sync_cut
 
 C1, C2, C3 = "2026-01-31", "2026-02-28", "2026-03-31"
 

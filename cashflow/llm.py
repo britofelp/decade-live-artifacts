@@ -17,7 +17,7 @@ import tempfile
 from collections.abc import Iterator
 from typing import Any, TypedDict, cast
 
-from telemetry import CallRecord, now_ms
+from cashflow.telemetry import CallRecord, now_ms
 
 COST_NOTE = (
     "total_cost_usd as reported by Claude Code: list price, includes Claude Code prompt overhead"

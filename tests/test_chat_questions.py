@@ -5,24 +5,18 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 from decimal import Decimal
 from unittest import mock
 
+import chat_questions as cq
 import pytest
+import test_chat as tc
+from test_judgment import CPF, CUTS, PERSON, acc, card
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
-
-import chat_questions as cq  # noqa: E402
-import corrections  # noqa: E402
-import intent  # noqa: E402
-import picture  # noqa: E402
-import test_chat as tc  # noqa: E402
-import texts  # noqa: E402
-import ui_data as ud  # noqa: E402
-import wording  # noqa: E402
-from test_judgment import CPF, CUTS, PERSON, acc, card  # noqa: E402
+from cashflow.chat import intent, picture, wording
+from cashflow.decide import corrections
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 BASE = tc.export
 # What a fact is called among the facts the model gets.

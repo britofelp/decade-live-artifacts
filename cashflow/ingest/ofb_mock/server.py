@@ -49,15 +49,13 @@ import datetime
 import json
 import os
 import re
-import sys
 import threading
 from collections.abc import Mapping, Sequence
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, TypedDict
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from util import Json, date_of, parse_day
+from cashflow.util import Json, date_of, parse_day
 
 FILES = ("accounts", "credit_cards", "credit_operations", "exchanges")  # never customer_data
 CAP_FULL, CAP_SHORT, CAP_BALANCE, CAP_DEFAULT = 8, 240, 420, 30

@@ -7,10 +7,10 @@ from collections.abc import Iterable
 from decimal import Decimal
 from typing import Any
 
-import intent
-import report
-import texts
-import ui_data as ud
+from cashflow.analyse import report
+from cashflow.chat import intent
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 # the month names of each language; in English the short ones too
 NAMES = {lang: t["format.months"].lower().split() for lang, t in texts.TEXTS.items()}

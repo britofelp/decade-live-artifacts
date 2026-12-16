@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from ledger import build, fx_check
-from sync import open_store
+from cashflow.ingest.ledger import build, fx_check
+from cashflow.ingest.sync import open_store
 
 C1, C2 = "2026-01-31", "2026-02-28"
 

@@ -63,13 +63,13 @@ def frozen_code() -> str:
     so every result names the code, prompts and cases it came from."""
 
     def git(*args: str) -> str:
-        cmd = ["git", "-C", os.path.dirname(HERE), *args, "--", "prototype", "benchmark"]
+        cmd = ["git", "-C", os.path.dirname(HERE), *args, "--", "cashflow", "benchmark"]
         return subprocess.run(  # noqa: S603 - fixed arguments
             cmd, capture_output=True, text=True, check=True
         ).stdout.strip()
 
     if git("status", "--porcelain"):
-        raise SystemExit("commit the changes in prototype/ and benchmark/ before a paid run")
+        raise SystemExit("commit the changes in cashflow/ and benchmark/ before a paid run")
     return git("log", "-1", "--format=%H")
 
 

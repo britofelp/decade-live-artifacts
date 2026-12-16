@@ -7,15 +7,8 @@ ENGINE, a class with name, uses_model and step(Step) -> output (see contract.py)
 from __future__ import annotations
 
 import importlib
-import os
 import re
-import sys
 from typing import Any
-
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(
-    0, os.path.join(ROOT, "prototype")
-)  # the adapters in this folder wrap the project's engines
 
 
 def load(name: str) -> Any:

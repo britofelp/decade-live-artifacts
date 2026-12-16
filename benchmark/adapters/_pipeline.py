@@ -11,9 +11,8 @@ from __future__ import annotations
 
 from typing import Any
 
-import corrections
-import judgment
-from analysis import analyse
+from cashflow.analyse.analysis import analyse
+from cashflow.decide import corrections, judgment
 
 from benchmark.adapters._shared import Adapter, Json, from_decisions, recall, remember
 from benchmark.contract import Output, Step

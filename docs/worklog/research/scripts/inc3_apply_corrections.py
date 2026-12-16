@@ -12,15 +12,16 @@ import os
 import sqlite3
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "prototype"))
-import decisions as dec  # noqa: E402
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+sys.path.insert(0, ROOT)
+from cashflow import paths  # noqa: E402
+from cashflow.decide import decisions as dec
 
 TEXT = "demo: copied from runs/corrections-check by inc3_apply_corrections.py (increment 2 demonstration)"
 
 for n in (1, 2, 3):
-    src = sqlite3.connect(os.path.join(ROOT, "runs", "corrections-check", "u%d" % n, "store.sqlite"))
-    dst = sqlite3.connect(os.path.join(ROOT, "runs", "u%d" % n, "store.sqlite"))
+    src = sqlite3.connect(os.path.join(paths.RUNS.outputs, "corrections-check", "u%d" % n, "store.sqlite"))
+    dst = sqlite3.connect(paths.RUNS.main(n))
     dec.init(dst)
     cut = dst.execute("SELECT MAX(cut) FROM raw_responses").fetchone()[0]
     have = {(k, p) for k, p in dst.execute("SELECT kind, params FROM corrections")}

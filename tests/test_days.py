@@ -4,11 +4,12 @@ import json
 
 import pytest
 import test_chat as tc
-import texts
-import ui_data as ud
-import wording
 from test_judgment import acc, card
 from test_ui import CUTS
+
+from cashflow.chat import wording
+from cashflow.web import texts
+from cashflow.web import ui_data as ud
 
 PT, EN = "soma a minha viagem, de 10 a 20 de abril", "add up my trip, April 10 to 20"
 ASK = {"op": "ask", "filter": {"direction": "out"}, "facts": ["total", "categories"]}

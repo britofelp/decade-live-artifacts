@@ -1,9 +1,9 @@
 """Replies the real model gave on 2026-12-15: some wrongly turned down, some wrong."""
 
-import intent
 import pytest
-import ui_data as ud
-import wording
+
+from cashflow.chat import intent, wording
+from cashflow.web import ui_data as ud
 
 AVERAGE = "average_of_all_spending_one_offs_included_per_month_from_2025-09_to_2026-07"
 COSTS = {

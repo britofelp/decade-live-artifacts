@@ -7,17 +7,13 @@ import re
 import sqlite3
 from typing import TYPE_CHECKING, Any
 
-import corrections
-import helping
-import intent
-import judgment as jd
-import names
-import picture
-import questions
-from texts import say
+from cashflow.chat import helping, intent, picture, questions
+from cashflow.decide import corrections, names
+from cashflow.decide import judgment as jd
+from cashflow.web.texts import say
 
 if TYPE_CHECKING:
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
 VIEW = re.compile(r"\b(visao|visoes|views?|tabelas?|tables?|graficos?|charts?)\b")
 KEEP = re.compile(r"\b(salv\w+|guard\w+|save|keep|store|fix(a|ar|e)|pin)\b")
@@ -95,7 +91,7 @@ def title_of(fact: str) -> str:
 
 
 def subscribed(v: ud.View) -> list[str]:
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
     scopes = {i["scope"] for i in ud.subscriptions(v)["items"]}
     return sorted({e["dkey"] for e in v.live if "key:" + ud.ref(e["dkey"]) in scopes})
@@ -105,7 +101,7 @@ def reply(
     store: sqlite3.Connection, v: ud.View, cut: str, text: str, turns: list[dict[str, Any]]
 ) -> dict[str, Any] | None:
     """The preview of the view, a sentence on why there is none, or None: an ordinary request."""
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
     if not wanted(text):
         return None

@@ -10,18 +10,15 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-import asking
-import corrections
-import intent
-import judgment as jd
-import names
-import privacy as pv
-import questions
-from texts import say
+from cashflow.chat import asking, intent, questions
+from cashflow.decide import corrections, names
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from cashflow.web.texts import say
 
 if TYPE_CHECKING:
-    import ui_data as ud
-    from judgment import Row
+    from cashflow.decide.judgment import Row
+    from cashflow.web import ui_data as ud
 
 Option = dict[str, Any]  # {"tx", "key"} or {"key"}; with "label", what it should become
 
@@ -235,7 +232,7 @@ def fits(e: Row, r: Read) -> bool:
 
 def row_of(v: ud.View, x: Option) -> tuple[Row, str]:
     """(a row of the choice, its name on the page)."""
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
     party = jd.party_key(x["key"])
     e = next(
@@ -272,7 +269,7 @@ def keep(
 
 
 def which(store: sqlite3.Connection, v: ud.View, text: str, opts: list[Option]) -> dict[str, Any]:
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
     out = []
     for n, x in enumerate(opts, 1):
@@ -288,7 +285,7 @@ def which(store: sqlite3.Connection, v: ud.View, text: str, opts: list[Option]) 
 
 def becomes(store: sqlite3.Connection, v: ud.View, text: str, x: Option) -> dict[str, Any]:
     """What the payment should be: the categories this person uses most, the same way round."""
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
     e, name = row_of(v, x)
     use: dict[str, int] = {}
@@ -335,7 +332,7 @@ def change(
     store: sqlite3.Connection, v: ud.View, text: str, x: Option, picks: list[str]
 ) -> dict[str, Any]:
     """The preview of the change, when both the payment and its category are known."""
-    import ui_data as ud
+    from cashflow.web import ui_data as ud
 
     way = row_of(v, x)[0]["direction"]
     if not allowed(x["label"], way):
@@ -450,7 +447,7 @@ def named(
 def goes_on(v: ud.View, typed: str, args: dict[str, Any]) -> Option | None:
     """What an answer typed under a question adds to the choice: its {"label"}, or nothing but its
     words. None: a message of its own."""
-    import helping
+    from cashflow.chat import helping
 
     r = read(typed)
     if helping.topic_of(typed) or ASKS.search(intent.fold(typed)) or r and not (r.into or r.rest):

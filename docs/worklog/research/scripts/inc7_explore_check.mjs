@@ -10,8 +10,8 @@
 // (4) a cell says "Not run" exactly when the file has no measurement; (5) both languages show the same addresses, and the
 // same value once the text is read back as a number; (6) with every fold open, every figure can be seen. Exit code 1 if anything differs.
 import {spawn} from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import {fileURLToPath} from "node:url";
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "prototype");
-const url = process.argv[2] || "http://127.0.0.1:8765", home = path.join(root, ".."), saved = process.argv[3] || path.join(home, "benchmark", "results"), chrome = process.argv[4] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "cashflow", "engines");
+const url = process.argv[2] || "http://127.0.0.1:8765", home = path.join(root, "..", ".."), saved = process.argv[3] || path.join(home, "benchmark", "results"), chrome = process.argv[4] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 // ---- the files, read without the project's own reader
 const lines = JSON.parse(fs.readFileSync(path.join(root, "engine_results.json"), "utf8")), flat = new Map(lines);
