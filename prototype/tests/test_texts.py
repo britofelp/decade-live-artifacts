@@ -31,7 +31,7 @@ def read(name):
 
 
 PAGES = {name: read(name) for name in ("home.html", "ui.html", "explore.html")}
-SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "ui.py", "ui_data.py", "corrections.py", "unsure.py", "leftout.py", "chat.py", "questions.py", "picture.py", "dates.py", "oneoff.py", "asking.py", "helping.py", "followup.py", "pointing.py")}}
+SOURCES = {**PAGES, **{n: read(n) for n in ("page.js", "texts.py", "explore.py", "ui.py", "ui_data.py", "corrections.py", "unsure.py", "leftout.py", "chat.py", "questions.py", "picture.py", "dates.py", "oneoff.py", "asking.py", "helping.py", "followup.py", "pointing.py", "reuse.py")}}
 
 
 # ---------------------------------------------------------------- the two files

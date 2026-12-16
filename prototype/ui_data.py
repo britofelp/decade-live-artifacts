@@ -22,6 +22,7 @@ import leftout
 import oneoff
 import privacy as pv
 import report
+import reuse
 import reworded
 import texts
 import unsure
@@ -176,6 +177,7 @@ def append(ui, new, own, kept=()):
     other store already used them; then every mention of a number moves with it. kept: see keep_rows."""
     corrections._proposals(new)
     chat.init(new)
+    reuse.carry(ui, new)
     moved = {}
     for t in OWN:
         step = max(0, _last(new, t) + 1 - own[t][0]) if own[t] else 0
@@ -901,7 +903,7 @@ def token(conn, pid):
     return ref("|".join(map(str, (pid, holder) + row))) if row else None
 
 
-def propose(store, cut, text, client, choices=(), about=None, questions=False, turns=(), chosen=None, again=False):
+def propose(store, cut, text, client, choices=(), about=None, questions=False, turns=(), chosen=None, again=False, kept=None):
     """corrections.propose on a copy that stops at the cut; then the model call and the proposal go to the UI's own store,
     even when the reply was refused, so every prompt and its cost stay on record. Returns the engine's reply."""
     corrections._proposals(store)
@@ -909,7 +911,7 @@ def propose(store, cut, text, client, choices=(), about=None, questions=False, t
     try:
         calls, props = _last(ws, "llm_calls"), _last(ws, "correction_proposals")
         try:
-            r = corrections.propose(ws, cut, text, client, choices, about=about, questions=questions, turns=turns, chosen=chosen, again=again, labels=[
+            r = corrections.propose(ws, cut, text, client, choices, about=about, questions=questions, turns=turns, chosen=chosen, again=again, kept=kept, labels=[
                 c["params"]["label"] for c in dec.corrections(store, "9999") if c["kind"] == "reclassify"])
         finally:
             ids = {}

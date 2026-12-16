@@ -11,6 +11,7 @@ import asking
 import corrections
 import names
 import privacy as pv
+import reuse
 import texts
 import ui_data as ud
 
@@ -58,7 +59,7 @@ def cost(conn, cut):
     corrections._proposals(conn)
     n, usd = conn.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM llm_calls WHERE cut<=? AND (id IN "
                           "(SELECT llm_call FROM correction_proposals) OR fields_sent=?)", (cut, ud.ANSWER_FIELDS)).fetchone()
-    return {"calls": n, "usd": usd}
+    return {"calls": n, "usd": usd, "reused": reuse.count(conn, cut)}
 
 
 def waiting(conn, mid):

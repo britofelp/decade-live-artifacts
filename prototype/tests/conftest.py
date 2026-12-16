@@ -24,6 +24,21 @@ def quick_server_stop():
         yield
 
 
+# One page shared by many tests, where the fake model says something else each time to the same question.
+ASK_EVERY_TIME = {"test_chat", "test_chat_languages", "test_chat_questions", "test_followup"}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def nothing_reused(request):
+    """Those files look at what each call was sent, so nothing is taken from an earlier call. test_reuse.py is about that."""
+    import reuse
+    with pytest.MonkeyPatch.context() as m:
+        if request.module.__name__.split(".")[-1] in ASK_EVERY_TIME:
+            m.setattr(reuse.Kept, "reading", lambda *a: None)
+            m.setattr(reuse.Kept, "wording", lambda *a: None)
+        yield
+
+
 @pytest.fixture
 def env(tmp_path):
     """test_judgment.World in its own folder, with the fake model's prompts kept."""

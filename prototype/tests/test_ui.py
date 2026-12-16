@@ -359,7 +359,7 @@ class Requests(Ui):
             self.assertEqual(sum(x["cents"] for x in d["months"]), v["total"])
         early = again.page(7, CUTS[1])["requests"]
         self.assertTrue(early.pop("examples"))
-        self.assertEqual(early, {"others": [], "views": [], "calls": 0, "usd": 0})
+        self.assertEqual(early, {"others": [], "views": [], "calls": 0, "usd": 0, "reused": 0})
         self.assertEqual(len(self.claude.bodies), 1)
 
     def test_confirm_after_switching_month_lands_where_it_was_asked(self):

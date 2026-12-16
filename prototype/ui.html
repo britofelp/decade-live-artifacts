@@ -280,7 +280,7 @@ function vChat(d) {
       h("p", {class: "fine"}, h("b", {}, t("app.filter"), " "), h("span", {lang}, m.filter + "."), " ", m.rows > 0 && h("button", {class: "link", type: "button", onclick: () => open_(m.scope, m.cut.slice(0, 7), m.cut.slice(0, 7))}, count("app.see_rows", m.rows))),
       m.limits.length > 0 && h("p", {class: "fine"}, h("b", {}, t("app.chat.limits"), " "), h("span", {lang}, m.limits.join(" "))),
       m.open > 0 && h("p", {class: "fine"}, t("app.chat.open"), " ", h("a", {class: "link", href: "#perguntas"}, count("app.open_questions", m.open))),
-      h("p", {class: "fine"}, t("app.chat.about", {month: monthL(m.cut)}), m.old && " " + t("app.chat.old")),
+      h("p", {class: "fine"}, t("app.chat.about", {month: monthL(m.cut)}), m.old && " " + t("app.chat.old"), m.reused && " ", m.reused && h("span", {lang}, m.reused)),
       G && (G.state === "proposed" ? h("div", {class: "prop"}, G.changed && h("div", {class: "info", role: "alert"}, t("app.chat.changed")), h("h3", {}, t("app.chat.suggested"), " ", h("span", {lang}, G.block.title)), h("div", {lang}, within(l, () => viewOf(G.block))),
           h("div", {class: "acts"}, h("button", {class: "btn", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, true)}, t("app.chat.keep")), h("button", {class: "ghost", type: "button", disabled: !!C.wait, onclick: () => decide(G, m.n, false)}, t("app.chat.not_now"))))
         : G.state === "confirmed" ? kept(true, m.cut) : null));
@@ -318,7 +318,7 @@ function vChat(d) {
     h("details", {class: "small"}, h("summary", {}, t("app.sent.short"), " ", h("span", {class: "link"}, t("app.sent.more"))),
       h("p", {class: "note"}, t("app.sent.what")),
       h("p", {class: "note"}, t("app.sent.limits"),
-        R.calls > 0 && " " + count("app.sent.calls", R.calls, {usd: usd(R.usd)}))),
+        R.calls > 0 && " " + count("app.sent.calls", R.calls, {usd: usd(R.usd)}), R.reused > 0 && " " + count("app.sent.reused", R.reused))),
     R.others.length > 0 && h("details", {}, h("summary", {}, t("app.saved", {n: number(R.others.length)})), h("ol", {class: "items", css: {marginTop: "14px"}}, R.others.map(o => h("li", {}, h("span", {class: "num ok", "aria-label": t("app.confirmed")}, "✓"), h("div", {}, h("h3", {}, o.title), h("p", {}, o.what), h("div", {class: "meta"}, o.text ? t("app.you_asked", {text: o.text, month: monthL(o.cut)}) : t("app.since", {month: monthL(o.cut)}))))))));
 }
 // The `trend` display: real months as bars, the recent average as a line, the projection as empty dashed bars.
