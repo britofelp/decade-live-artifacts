@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from world import CUTS
+from tests.helpers.world import CUTS
 
 from cashflow import cli as run
 from cashflow import llm
@@ -38,7 +38,7 @@ class Broken(llm.Client):
 
 
 def with_client(env, client, *a):
-    import builders
+    from tests.helpers import builders
 
     with pytest.MonkeyPatch.context() as m:
         m.setattr(run, "FakeClient", lambda _: client)

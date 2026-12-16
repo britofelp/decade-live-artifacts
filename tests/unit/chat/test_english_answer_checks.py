@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import chat_questions as cq
+from tests.helpers import chat_questions as cq
 import pytest
-from question_page import PAIRS
+from tests.helpers.question_page import PAIRS
 
 from cashflow.chat import wording
 from cashflow.web import texts

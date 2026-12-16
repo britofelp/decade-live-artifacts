@@ -10,9 +10,9 @@ from contextlib import closing
 from unittest import mock
 
 import pytest
-import second_person
-from builders import FIX, quiet_main
-from world import CUTS
+from tests.helpers import second_person
+from tests.helpers.builders import FIX, quiet_main
+from tests.helpers.world import CUTS
 
 from cashflow.decide import decisions as dec
 from cashflow.ingest.sync import open_store

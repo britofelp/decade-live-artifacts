@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 
-from world import CUTS, World, acc, card
+from tests.helpers.world import CUTS, World, acc, card
 
 from cashflow.web import ui_data as ud
 

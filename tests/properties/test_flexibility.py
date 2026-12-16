@@ -7,7 +7,7 @@ The four corrections are the brief's own examples. Each is typed once on the pag
 months later, when four more payments have arrived.
 """
 import pytest
-from person import ref
+from tests.helpers.person import ref
 
 CUTS = ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30"]
 MARCH, JUNE = CUTS[2], CUTS[5]

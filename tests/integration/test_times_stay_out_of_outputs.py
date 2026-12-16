@@ -10,7 +10,7 @@ import os
 import sqlite3
 from unittest import mock
 
-from builders import FIX
+from tests.helpers.builders import FIX
 
 from cashflow import cli as run
 from cashflow import telemetry

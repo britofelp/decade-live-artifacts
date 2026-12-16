@@ -7,10 +7,10 @@ import sqlite3
 from contextlib import closing
 from unittest import mock
 
-import page_world as tu
+from tests.helpers import page_world as tu
 import pytest
-import world as tj
-from world import CUTS, card
+from tests.helpers import world as tj
+from tests.helpers.world import CUTS, card
 
 PLAIN = tj.export
 FEES = ("900.00", "5200.00", "5300.00", "5250.00", "5210.00")

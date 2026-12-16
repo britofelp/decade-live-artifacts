@@ -1,6 +1,6 @@
 """A subscription is one payee with a steady amount, never a kind of shop. Invented data."""
 
-from world import CUTS, acc, card
+from tests.helpers.world import CUTS, acc, card
 
 from cashflow.web import texts
 from cashflow.web import ui_data as ud

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from prose import (
+from tests.helpers.prose import (
     conn,  # noqa: F401 - fixtures
 )
 

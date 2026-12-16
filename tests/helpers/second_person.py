@@ -6,9 +6,9 @@ import sqlite3
 from contextlib import closing
 from unittest import mock
 
-import page_world as tu
-import world as tj
-from world import CPF, CUTS, PERSON, acc
+from tests.helpers import page_world as tu
+from tests.helpers import world as tj
+from tests.helpers.world import CPF, CUTS, PERSON, acc
 
 PLAIN = tj.export
 OTHER = "URSULINA FROMAGE"  # invented

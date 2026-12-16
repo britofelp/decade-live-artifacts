@@ -55,7 +55,7 @@ def nothing_reused(request):
 @pytest.fixture
 def env(tmp_path):
     """world.World in its own folder, with the fake model's prompts kept."""
-    from world import World
+    from tests.helpers.world import World
     e = World().build(tmp_path / "world")
     with e.recording():
         yield e

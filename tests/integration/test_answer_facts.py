@@ -5,9 +5,9 @@ import json
 import re
 
 import pytest
-import question_page as tq
-from conversation import chat  # noqa: F401 - fixtures
-from world import CPF, CUTS, PERSON
+from tests.helpers import question_page as tq
+from tests.helpers.conversation import chat  # noqa: F401 - fixtures
+from tests.helpers.world import CPF, CUTS, PERSON
 
 from cashflow.chat import picture, questions, wording
 from cashflow.web import texts

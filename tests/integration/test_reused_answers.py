@@ -7,9 +7,9 @@ import json
 import sqlite3
 from contextlib import closing
 
-import conversation as tc
+from tests.helpers import conversation as tc
 import pytest
-from world import CUTS
+from tests.helpers.world import CUTS
 
 from cashflow.chat import questions, reuse
 from cashflow.decide import corrections
@@ -230,8 +230,8 @@ def test_a_payee_named_in_the_message_and_new_this_month_is_read_again(talk):
     """In April nobody is called that, so the model looked elsewhere; in May somebody is."""
     from unittest import mock
 
-    import world as tj
-    import page_world as tu
+    from tests.helpers import world as tj
+    from tests.helpers import page_world as tu
 
     base = tc.export
 

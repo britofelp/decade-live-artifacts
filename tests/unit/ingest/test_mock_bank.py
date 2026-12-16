@@ -3,7 +3,7 @@ import json
 import os
 import shutil
 
-from builders import FIX
+from tests.helpers.builders import FIX
 
 from cashflow.ingest.ofb_mock.server import ACC, CARD, EX, Transmitter
 

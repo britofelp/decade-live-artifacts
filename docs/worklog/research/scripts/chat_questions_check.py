@@ -24,7 +24,7 @@ from typing import Any
 ROOT = os.path.abspath(__file__)
 for _ in range(5):
     ROOT = os.path.dirname(ROOT)
-sys.path[:0] = [ROOT, os.path.join(ROOT, "tests")]
+sys.path.insert(0, ROOT)
 
 from cashflow.chat import conversation
 from cashflow.chat import intent
@@ -32,7 +32,7 @@ from cashflow import llm
 from cashflow.chat import picture
 from cashflow import paths
 from cashflow.web import server as ui
-from chat_questions import QUESTIONS, TALK, came_to, twin
+from tests.helpers.chat_questions import QUESTIONS, TALK, came_to, twin
 
 Item = dict[str, Any]
 

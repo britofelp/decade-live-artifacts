@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-import question_page as tq
+from tests.helpers import question_page as tq
 
 from cashflow.chat import helping
 from cashflow.decide import corrections

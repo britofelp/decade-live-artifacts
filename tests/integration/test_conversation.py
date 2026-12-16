@@ -7,9 +7,9 @@ from contextlib import closing
 from unittest import mock
 
 import pytest
-import world as tj
-from conversation import ASK, GOOD, Chat
-from world import CUTS, PERSON
+from tests.helpers import world as tj
+from tests.helpers.conversation import ASK, GOOD, Chat
+from tests.helpers.world import CUTS, PERSON
 
 from cashflow.chat import conversation
 from cashflow.paths import under

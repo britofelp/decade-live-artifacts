@@ -9,8 +9,8 @@ import re
 import sqlite3
 
 import pytest
-import question_page as tq
-from question_page import BOTH, MONEY, PAIRS, put
+from tests.helpers import question_page as tq
+from tests.helpers.question_page import BOTH, MONEY, PAIRS, put
 
 from cashflow.web import texts
 from cashflow.web import ui_data as ud

@@ -5,8 +5,8 @@ import json
 import re
 
 import pytest
-import question_page as tq
-from world import CUTS
+from tests.helpers import question_page as tq
+from tests.helpers.world import CUTS
 
 from cashflow.chat import helping, intent
 from cashflow.web import texts

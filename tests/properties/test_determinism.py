@@ -5,7 +5,7 @@ contradicts them." (docs/00-case-brief.md, P2)
 """
 import json
 
-from person import Claude, Person, ref
+from tests.helpers.person import Claude, Person, ref
 
 CUTS = ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30"]
 FILES = ("ledger.json", "analysis.json", "index.html")

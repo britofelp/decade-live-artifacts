@@ -7,7 +7,7 @@ import os
 from unittest import mock
 
 import pytest
-from world import CNPJ, CPF
+from tests.helpers.world import CNPJ, CPF
 
 from cashflow import llm, paths
 from cashflow.analyse import metrics, unsure

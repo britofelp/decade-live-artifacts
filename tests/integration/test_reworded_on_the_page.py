@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from world import acc
+from tests.helpers.world import acc
 
 from cashflow.decide import privacy as pv
 from cashflow.paths import under

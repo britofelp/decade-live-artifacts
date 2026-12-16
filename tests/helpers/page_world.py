@@ -10,7 +10,7 @@ import threading
 from contextlib import closing
 
 import pytest
-from world import CUTS, Env
+from tests.helpers.world import CUTS, Env
 
 from cashflow.decide import privacy as pv
 from cashflow.paths import under

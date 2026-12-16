@@ -6,12 +6,12 @@ import re
 import sqlite3
 
 import pytest
-from prose import (
+from tests.helpers.prose import (
     Stub,
     cached,
     conn,  # noqa: F401 - fixtures
 )
-from world import CNPJ, CPF, CUTS, MEI, PERSON
+from tests.helpers.world import CNPJ, CPF, CUTS, MEI, PERSON
 
 from cashflow.analyse import report
 from cashflow.paths import under

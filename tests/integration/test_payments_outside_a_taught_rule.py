@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import closing
 
 import pytest
-from person import Person, ref
+from tests.helpers.person import Person, ref
 
 from cashflow.decide import stretched
 from cashflow.web import texts

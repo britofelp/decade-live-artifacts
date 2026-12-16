@@ -5,7 +5,7 @@ import sqlite3
 from urllib.parse import urlencode
 
 import pytest
-from builders import FIX
+from tests.helpers.builders import FIX
 
 from cashflow import cli as run
 from cashflow.analyse import analysis

@@ -1,6 +1,6 @@
 """A new invented person for each test, with a year of months to run."""
 import pytest
-from person import Person
+from tests.helpers.person import Person
 
 
 @pytest.fixture

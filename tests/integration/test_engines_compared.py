@@ -6,7 +6,7 @@ import re
 from contextlib import redirect_stdout
 
 import pytest
-from world import CPF, MEI, PERSON, REPLIES
+from tests.helpers.world import CPF, MEI, PERSON, REPLIES
 
 from cashflow import llm
 from cashflow.decide import judgment as jd

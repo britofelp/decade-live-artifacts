@@ -4,8 +4,8 @@ import json
 import os
 
 import pytest
-from guesses import LAST, Guessed, row
-from world import CUTS, acc
+from tests.helpers.guesses import LAST, Guessed, row
+from tests.helpers.world import CUTS, acc
 
 from cashflow.analyse import unsure
 from cashflow.decide import decisions as dec

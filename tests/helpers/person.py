@@ -8,7 +8,7 @@ import os
 import shutil
 from unittest import mock
 
-from builders import quiet_main
+from tests.helpers.builders import quiet_main
 
 from cashflow import llm, paths
 from cashflow.web import server

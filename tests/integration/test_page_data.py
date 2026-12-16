@@ -10,8 +10,8 @@ from decimal import Decimal
 from unittest import mock
 
 import pytest
-from page_world import Asker, Ui
-from world import CNPJ, CPF, CUTS, MEI, PERSON
+from tests.helpers.page_world import Asker, Ui
+from tests.helpers.world import CNPJ, CPF, CUTS, MEI, PERSON
 
 from cashflow.decide import judgment as jd
 from cashflow.paths import under

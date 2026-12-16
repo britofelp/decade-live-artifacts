@@ -7,8 +7,8 @@ import os
 from cashflow import cli as run
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)  # the repository
-FIX = os.path.join(HERE, "fixtures")
+ROOT = os.path.dirname(os.path.dirname(HERE))  # the repository
+FIX = os.path.join(ROOT, "tests", "fixtures")
 
 
 def quiet_main(argv):

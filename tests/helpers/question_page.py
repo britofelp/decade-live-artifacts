@@ -5,10 +5,10 @@ from __future__ import annotations
 from decimal import Decimal
 from unittest import mock
 
-import chat_questions as cq
-import conversation as tc
+from tests.helpers import chat_questions as cq
+from tests.helpers import conversation as tc
 import pytest
-from world import CPF, CUTS, PERSON, acc, card
+from tests.helpers.world import CPF, CUTS, PERSON, acc, card
 
 from cashflow.chat import intent, wording
 from cashflow.web import texts

@@ -6,7 +6,7 @@ not history size." (docs/00-case-brief.md, P1)
 Cost here is what is sent to Claude: how many calls, and how many payees it is asked to sort.
 """
 import pytest
-from person import ref
+from tests.helpers.person import ref
 
 MONTHS = ["2026-%02d" % m for m in range(1, 13)]
 LAST = {"02": "28", "04": "30", "06": "30", "09": "30", "11": "30"}

@@ -15,8 +15,8 @@ from contextlib import closing
 from decimal import ROUND_HALF_UP, Decimal
 
 import pytest
-from builders import quiet_main
-from person import Person
+from tests.helpers.builders import quiet_main
+from tests.helpers.person import Person
 
 from cashflow import paths
 from cashflow.web import server

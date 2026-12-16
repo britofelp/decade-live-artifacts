@@ -9,7 +9,7 @@ import tempfile
 from unittest import mock
 
 import pytest
-from builders import FIX, quiet_main
+from tests.helpers.builders import FIX, quiet_main
 
 from cashflow import llm
 from cashflow.paths import under

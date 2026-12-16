@@ -5,7 +5,7 @@ import threading
 
 import browser
 import pytest
-from person import Claude, Person
+from tests.helpers.person import Claude, Person
 
 from cashflow import paths
 from cashflow.web import server

@@ -6,8 +6,8 @@ import os
 import re
 
 import pytest
-from guesses import LAST, Guessed, row
-from world import CUTS
+from tests.helpers.guesses import LAST, Guessed, row
+from tests.helpers.world import CUTS
 
 from cashflow.analyse import metrics, report
 from cashflow.decide import decisions as dec

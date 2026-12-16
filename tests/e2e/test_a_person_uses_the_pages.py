@@ -2,7 +2,7 @@
 import json
 import re
 
-from person import ref
+from tests.helpers.person import ref
 
 NOT_TEXT = re.compile(r"undefined|NaN|\[object|\{\w+\}")
 QUESTION = {"op": "ask", "filter": {"direction": "out", "labels": ["shopping"]}, "facts": ["total", "by_month"]}

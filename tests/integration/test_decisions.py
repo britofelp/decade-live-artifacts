@@ -5,7 +5,7 @@ import re
 import sqlite3
 
 import pytest
-from world import CPF, CUTS, MEI, PERSON, acc, export
+from tests.helpers.world import CPF, CUTS, MEI, PERSON, acc, export
 
 from cashflow import cli as run
 from cashflow.decide import decisions as dec

@@ -2,9 +2,9 @@
 
 import json
 
-import conversation as tc
+from tests.helpers import conversation as tc
 import pytest
-from world import CUTS
+from tests.helpers.world import CUTS
 
 from cashflow.chat import asking
 from cashflow.web import texts

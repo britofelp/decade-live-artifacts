@@ -3,7 +3,7 @@
 import json
 import os
 
-from world import CUTS
+from tests.helpers.world import CUTS
 
 from cashflow.paths import under
 

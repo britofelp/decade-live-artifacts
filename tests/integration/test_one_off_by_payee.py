@@ -6,11 +6,11 @@ import sqlite3
 from contextlib import closing
 from unittest import mock
 
-import conversation as tc
+from tests.helpers import conversation as tc
 import pytest
-import question_page as tq
-from builders import ROOT, quiet_main
-from world import CUTS, acc
+from tests.helpers import question_page as tq
+from tests.helpers.builders import ROOT, quiet_main
+from tests.helpers.world import CUTS, acc
 
 from cashflow.analyse import oneoff, report
 from cashflow.chat import helping

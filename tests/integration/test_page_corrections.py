@@ -8,8 +8,8 @@ from contextlib import closing
 from unittest import mock
 
 import pytest
-from second_person import OTHER, Review, export
-from world import CUTS, PERSON, acc, card
+from tests.helpers.second_person import OTHER, Review, export
+from tests.helpers.world import CUTS, PERSON, acc, card
 
 from cashflow.decide import corrections
 from cashflow.decide import decisions as dec

@@ -6,9 +6,9 @@ import os
 import re
 
 import pytest
-from guesses import BOSS, CAR, LAST, Guessed
-from prose import Stub, cached, conn  # noqa: F401 - a fixture
-from world import CUTS, acc
+from tests.helpers.guesses import BOSS, CAR, LAST, Guessed
+from tests.helpers.prose import Stub, cached, conn  # noqa: F401 - a fixture
+from tests.helpers.world import CUTS, acc
 
 from cashflow.analyse import report
 from cashflow.chat import wording

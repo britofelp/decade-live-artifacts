@@ -5,8 +5,8 @@ import json
 import re
 
 import pytest
-from page_world import ask  # noqa: E402, F401 - the server fixture
-from sentences import CASES, EN, PT, read
+from tests.helpers.page_world import ask  # noqa: E402, F401 - the server fixture
+from tests.helpers.sentences import CASES, EN, PT, read
 
 from cashflow.engines import compare
 from cashflow.web import explore, texts

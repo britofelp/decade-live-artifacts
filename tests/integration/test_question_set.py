@@ -5,10 +5,10 @@ from __future__ import annotations
 
 import json
 
-import chat_questions as cq
+from tests.helpers import chat_questions as cq
 import pytest
-from question_page import cents, chat, known, talk, the_plan  # noqa: F401 - fixtures
-from world import CPF, CUTS, PERSON
+from tests.helpers.question_page import cents, chat, known, talk, the_plan  # noqa: F401 - fixtures
+from tests.helpers.world import CPF, CUTS, PERSON
 
 from cashflow.chat import picture, wording
 from cashflow.decide import corrections

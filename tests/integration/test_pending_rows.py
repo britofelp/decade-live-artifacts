@@ -3,7 +3,7 @@
 import contextlib
 import os
 
-from world import CUTS, card, export
+from tests.helpers.world import CUTS, card, export
 
 from cashflow.analyse import leftout, report
 from cashflow.paths import under

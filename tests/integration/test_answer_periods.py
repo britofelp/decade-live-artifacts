@@ -3,9 +3,9 @@
 The replies are the real model's of 2026-12-15, with other names for the payees."""
 
 import pytest
-import question_page as tq
-from conversation import chat  # noqa: F401
-from question_page import MONEY, put
+from tests.helpers import question_page as tq
+from tests.helpers.conversation import chat  # noqa: F401
+from tests.helpers.question_page import MONEY, put
 
 from cashflow.chat import wording
 from cashflow.web import texts

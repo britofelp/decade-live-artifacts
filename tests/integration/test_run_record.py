@@ -6,7 +6,7 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from builders import FIX, quiet_main
+from tests.helpers.builders import FIX, quiet_main
 
 from cashflow import cli as run
 from cashflow.decide import privacy as pv

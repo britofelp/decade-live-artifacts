@@ -3,7 +3,7 @@ import os
 import subprocess
 import sys
 
-from builders import FIX
+from tests.helpers.builders import FIX
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
