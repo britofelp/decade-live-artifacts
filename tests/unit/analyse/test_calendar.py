@@ -14,9 +14,9 @@ from cashflow.analyse.oneoff import calendar
 
 @pytest.fixture(autouse=True)
 def no_export():
-    oneoff.load_taken(None)
+    oneoff.load_user(None)
     yield
-    oneoff.load_taken(None)
+    oneoff.load_user(None)
 
 
 def rows(*dates: str) -> list[Any]:
@@ -37,16 +37,16 @@ def test_cut_mid_month_leaves_the_month_partial() -> None:
     assert got.window == ["2026-05", "2026-06"]
 
 
-def test_data_taken_before_the_month_ended_leaves_it_partial() -> None:
-    got = calendar(rows("2026-05-01", "2026-07-10"), "2026-07-31", taken="2026-07-12")
+def test_data_through_a_day_before_the_month_ended_leaves_it_partial() -> None:
+    got = calendar(rows("2026-05-01", "2026-07-10"), "2026-07-31", through="2026-07-12")
     assert got.partial == {"2026-07": ("partial.to", "2026-07-10")}  # the day shown: the last row
 
 
-def test_data_taken_after_the_cut_counts_from_the_cut() -> None:
+def test_data_through_a_day_after_the_cut_counts_from_the_cut() -> None:
     assert (
-        calendar(rows("2026-05-01", "2026-07-26"), "2026-07-31", taken="2026-08-11").partial == {}
+        calendar(rows("2026-05-01", "2026-07-26"), "2026-07-31", through="2026-08-11").partial == {}
     )
-    got = calendar(rows("2026-05-01", "2026-07-10"), "2026-07-20", taken="2026-08-11")
+    got = calendar(rows("2026-05-01", "2026-07-10"), "2026-07-20", through="2026-08-11")
     assert "2026-07" in got.partial
 
 
@@ -62,66 +62,101 @@ def tx(tid: str, day: str) -> dict:
     return {"transactionId": tid, "transactionDateTime": day + "T10:00:00Z"}
 
 
-def export(path, fetched=None, pending=(), last="2026-07-26"):
-    """An invented export: posted rows to `last`, the pending rows given, fetched on that day."""
-    meta = {"meta": {"requestDateTime": fetched + "T02:56:57Z"}} if fetched else {}
+def export(path, fetched=None, pending=(), last="2026-07-26", card_fetched=None):
+    """An invented export: posted rows to `last`, the pending rows given; its account fetched at
+    `fetched` and its card at `card_fetched` (UTC times as the bank writes them)."""
+
+    def meta(when):
+        return {"meta": {"requestDateTime": when}} if when else {}
+
     accounts = [
-        dict(
-            {"transactions": [tx("a", "2026-05-01"), tx("b", last)]},
-            transactions_current=[tx(t, d) for t, d in pending],
-            balances=meta,
-        )
+        {
+            "transactions": [tx("a", "2026-05-01"), tx("b", last)],
+            "transactions_current": [tx(t, d) for t, d in pending],
+            "balances": meta(fetched),
+        }
     ]
-    cards = [{"transactions": [tx("c", "2026-06-20")], "detail": meta}]
+    cards = [{"transactions": [tx("c", "2026-06-20")], "detail": meta(card_fetched or fetched)}]
     for name, data in (("accounts", accounts), ("credit_cards", cards)):
         (path / (name + ".json")).write_text(json.dumps(data), encoding="utf-8")
     return str(path)
 
 
 def july(path, **kw):
-    oneoff.load_taken(export(path, **kw))
+    oneoff.load_user(export(path, **kw))
     return calendar(rows("2026-05-01", "2026-07-26"), "2026-07-31").partial
 
 
+PARTIAL = {"2026-07": ("partial.to", "2026-07-26")}
+
+
 def test_fetched_after_the_month_ended_and_nothing_pending_is_complete(tmp_path) -> None:
-    assert july(tmp_path, fetched="2026-08-03") == {}
+    assert july(tmp_path, fetched="2026-08-01T10:00:00Z") == {}
+    assert oneoff.EXPORT["through"] == "2026-07-31"
 
 
-def test_fetched_after_the_month_ended_with_a_payment_pending_is_partial(tmp_path) -> None:
-    got = july(tmp_path, fetched="2026-08-03", pending=[("p", "2026-07-30")])
-    assert got == {"2026-07": ("partial.to", "2026-07-26")}
+def test_fetched_during_the_last_day_is_partial(tmp_path) -> None:
+    assert july(tmp_path, fetched="2026-07-31T20:00:00Z") == PARTIAL
 
 
-def test_a_pending_row_already_posted_keeps_nothing_open(tmp_path) -> None:
-    assert july(tmp_path, fetched="2026-08-03", pending=[("b", "2026-07-26")]) == {}
+def test_a_fetch_after_midnight_utc_may_still_be_the_last_day_in_brasilia(tmp_path) -> None:
+    assert july(tmp_path, fetched="2026-08-01T02:00:00Z") == PARTIAL  # 31 July, 23:00 there
 
 
 def test_no_fetch_time_falls_back_to_the_cut(tmp_path) -> None:
     assert july(tmp_path) == {}
-    assert oneoff.EXPORT["taken"] is None
+    assert oneoff.EXPORT["through"] is None
 
 
-def test_fetched_before_the_month_ended_is_partial(tmp_path) -> None:
-    assert july(tmp_path, fetched="2026-07-28") == {"2026-07": ("partial.to", "2026-07-26")}
+def test_fetched_after_the_month_ended_with_a_payment_pending_is_partial(tmp_path) -> None:
+    assert july(tmp_path, fetched="2026-08-03T10:00:00Z", pending=[("p", "2026-07-30")]) == PARTIAL
+
+
+def test_a_pending_row_already_posted_keeps_nothing_open(tmp_path) -> None:
+    assert july(tmp_path, fetched="2026-08-03T10:00:00Z", pending=[("b", "2026-07-26")]) == {}
+
+
+def test_the_account_or_card_fetched_first_decides(tmp_path) -> None:
+    got = july(tmp_path, fetched="2026-08-03T10:00:00Z", card_fetched="2026-07-31T12:00:00Z")
+    assert got == PARTIAL
+
+
+def test_a_card_without_transactions_does_not_count(tmp_path) -> None:
+    july(tmp_path, fetched="2026-08-03T10:00:00Z")
+    cards = json.loads((tmp_path / "credit_cards.json").read_text(encoding="utf-8"))
+    cards.append({"detail": {"meta": {"requestDateTime": "2026-07-02T10:00:00Z"}}})
+    (tmp_path / "credit_cards.json").write_text(json.dumps(cards), encoding="utf-8")
+    oneoff.load_user(str(tmp_path))
+    assert oneoff.EXPORT["through"] == "2026-08-02"
 
 
 def test_fetch_time_is_not_read_from_payment_dates(tmp_path) -> None:
-    july(tmp_path, fetched="2026-08-03", last="2026-07-02")
-    assert oneoff.EXPORT["taken"] == "2026-08-03"
+    july(tmp_path, fetched="2026-08-03T10:00:00Z", last="2026-07-02")
+    assert oneoff.EXPORT["through"] == "2026-08-02"
+
+
+def test_loans_and_exchanges_do_not_say_how_far_the_data_runs(tmp_path) -> None:
+    july(tmp_path, fetched="2026-08-03T10:00:00Z")
+    (tmp_path / "exchanges.json").write_text(
+        json.dumps([{"detail": {"meta": {"requestDateTime": "2026-07-02T10:00:00Z"}}}]),
+        encoding="utf-8",
+    )
+    oneoff.load_user(str(tmp_path))
+    assert oneoff.EXPORT["through"] == "2026-08-02"
 
 
 def test_the_next_user_loaded_keeps_nothing_of_the_one_before(tmp_path) -> None:
     (tmp_path / "a").mkdir()
     (tmp_path / "b").mkdir()
-    assert july(tmp_path / "a", fetched="2026-07-28", pending=[("p", "2026-07-30")])
-    assert july(tmp_path / "b", fetched="2026-08-03") == {}
+    assert july(tmp_path / "a", fetched="2026-07-28T10:00:00Z", pending=[("p", "2026-07-30")])
+    assert july(tmp_path / "b", fetched="2026-08-03T10:00:00Z") == {}
     assert july(tmp_path / "b") == {}
-    oneoff.load_taken(None)
-    assert oneoff.EXPORT["taken"] is None and not oneoff.EXPORT["pending"]
+    oneoff.load_user(None)
+    assert oneoff.EXPORT["through"] is None and not oneoff.EXPORT["pending"]
 
 
 def test_a_day_given_wins_over_the_loaded_export(tmp_path) -> None:
-    oneoff.load_taken(export(tmp_path, fetched="2026-07-12"))
+    oneoff.load_user(export(tmp_path, fetched="2026-07-12T10:00:00Z"))
     assert "2026-07" in calendar(rows("2026-05-01", "2026-07-10"), "2026-07-31").partial
     assert calendar(rows("2026-05-01", "2026-07-10"), "2026-07-31", "2026-07-31").partial == {}
 

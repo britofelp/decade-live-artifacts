@@ -101,10 +101,10 @@ class World:
         self.dir = os.path.join(self.root, "export")
         os.makedirs(self.dir)
         tx, cards = export()
-        fetched = (
-            {"meta": {"requestDateTime": self.fetched + "T12:00:00Z"}} if self.fetched else None
-        )
-        self.write("accounts", [dict({"id": "A", "transactions": tx}, balances=fetched)])
+        account = {"id": "A", "transactions": tx}
+        if self.fetched:
+            account["balances"] = {"meta": {"requestDateTime": self.fetched + "T15:00:00Z"}}
+        self.write("accounts", [account])
         self.write("credit_cards", [{"id": "K", "transactions": cards, "bills": []}])
         return self
 
@@ -174,7 +174,7 @@ class Env(World):
         patcher.start()
         self.addCleanup(patcher.stop)
         self.addCleanup(self.close)
-        self.addCleanup(oneoff.load_taken, None)  # the CLI set it from this export
+        self.addCleanup(oneoff.load_user, None)  # the CLI loaded this export's holder and dates
 
     def addCleanup(self, f, *args):  # a class may call it before this setUp
         self.cleanups = getattr(self, "cleanups", []) + [(f, args)]

@@ -56,7 +56,6 @@ from cashflow.analyse.views import render
 from cashflow.decide import corrections
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
-from cashflow.decide import privacy as pv
 from cashflow.ingest.ledger import DuplicateCounts, Restatement, Totals, build
 from cashflow.ingest.ofb_mock.server import Transmitter, start
 from cashflow.ingest.sync import SyncSummary, http_get, open_store, sync_cut
@@ -687,8 +686,7 @@ def main(
     user = "U%d" % args.user
     export = args.export_dir or find_export(args.data_root, args.user)
     # memory only: never stored, served or sent
-    pv.load_holder(os.path.join(export, "customer_data.json"))
-    oneoff.load_taken(export)
+    oneoff.load_user(export)
     folders = paths.chosen(args)
     out_root = folders.output(args.user)
     os.makedirs(out_root, exist_ok=True)
