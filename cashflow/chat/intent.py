@@ -194,6 +194,120 @@ def names_end(text: str, month: str) -> bool:
     return int(month[5:7]) in got if got else bool(re.search(r"\b%s\b" % month[:4], t))
 
 
+# calendar periods, by how many months they have
+UNITS = {
+    "mes": 1, "meses": 1, "month": 1, "months": 1, "trimestre": 3, "trimestres": 3, "quarter": 3,
+    "quarters": 3, "semestre": 6, "semestres": 6, "ano": 12, "anos": 12, "year": 12, "years": 12,
+}  # fmt: skip
+COUNTS = {
+    w: n
+    for n, ws in enumerate(
+        ["um", "dois two", "tres three", "quatro four", "cinco five", "seis six", "sete seven"]
+        + ["oito eight", "nove nine", "dez ten", "onze eleven", "doze twelve"],
+        1,
+    )
+    for w in ws.split()
+}
+_UNIT = "(?P<unit>%s)" % "|".join(sorted(UNITS, key=len, reverse=True))
+# what stands before a period: a start, an end, or the other side of a comparison
+_LEAD = (
+    r"(?P<lead>\b(?:desde|since|a partir d[eo]|starting|ate|until|till|through|up to|before"
+    r"|antes d[eo]|than|do que|que|vs|versus|against|contra|to|with|com|per|por) )?"
+    r"(?:\b(?:in|no|o|the|ao|a) )?"
+)
+_FROM = {"desde", "since", "a partir de", "a partir do", "starting"}
+# (how many of them ago, and whether it is a number of months back from now)
+PERIODS = [
+    (0, r"(?:n?est[ea]|n?ess[ea]|dest[ea]|dess[ea]|this|(?:the )?current) %s\b(?! (?:que|passad))"),
+    (0, r"(?:(?:inicio|comeco) (?:d[eo]|dest[ea]) |(?:start|beginning) of (?:the |this )?)%s\b"
+        r"(?! (?:de|of|que|passad|retras|anterior)\b)"),
+    (0, r"%s (?:atual|corrente|to date)\b"),
+    (0, r"(?<!fim )(?<!final )(?<!mes )(?<!meses )\b[dn]o %s\b"
+        r"(?! (?:de|d[eo]s|passad[oa]|retrasad[oa]|anterior|que|em|seguinte|atual)\b)"),
+    (2, r"%s retrasado\b|\b(?:the )?(?P<unit2>month|year|quarter) before last\b"),
+    (1, r"(?:last|previous|prior) %s\b|\b(?P<unit2>%s) (?:passado|anterior)\b"),
+    (1, r"(?:past|ultimo) (?P<unit>mes|month|trimestre|quarter|semestre)\b"),
+    (None, r"(?:past|ultimo) (?P<unit>ano|year)\b"),
+    (None, r"(?:last|past|previous|ultim[oa]s) (?P<n>\d\d?|%s) %s\b"),
+]  # fmt: skip
+# parts of a year, or an end of one: the year beside them is not the period
+PART = re.compile(
+    r"\b(bi|tri|quadri|se)mestres?\b|\bquarters?\b|\bhalf\b|\bmetade\b"
+    r"|\b(primeir[oa]s?|ultim[oa]s?|first|last) (\w+ )?"
+    r"(mes(es)?|dias?|semanas?|months?|days?|weeks?)\b"
+    r"|\b(start|end|inicio|comeco|fim|final) (of|de|d[eo]|dest[ea])\b(?! semana)"
+)
+
+
+def _periods(t: str) -> list[tuple[int | None, int, int, str, tuple[int, int]]]:
+    """(units ago, or None for a number of months back from now; months in a unit; how many; what
+    stands before it; where it is) for each relative period of a folded text."""
+    out: list[tuple[int | None, int, int, str, tuple[int, int]]] = []
+    names = "|".join(sorted(UNITS, key=len, reverse=True))
+    for ago, form in PERIODS:
+        form = form.replace("(?P<unit2>%s)", "(?P<unit2>" + names + ")")
+        if "(?P<n>" in form:
+            form = form % ("|".join(COUNTS), _UNIT)
+        elif "%s" in form:
+            form = form % _UNIT
+        for m in re.finditer(_LEAD + "(?:%s)" % form, t):
+            g = m.groupdict()
+            if any(a < m.end() and m.start() < b for *_, (a, b) in out):
+                continue
+            n = g.get("n") or "1"
+            size = UNITS[g.get("unit") or g["unit2"]]
+            many = int(n) if n.isdigit() else COUNTS[n]
+            out.append((ago, size, many, (g["lead"] or "").strip(), m.span()))
+    return out
+
+
+def period(text: str, months: list[str]) -> tuple[str, str] | None:
+    """The one period a message names from the month on screen ("this year", "últimos 3 meses"), or
+    the one year it names, as (first month, last month). None when it names none, several, an end
+    without a start, or something to compare with: then the months stand as they were read.
+
+    months: those with data, oldest first; the last is the month on screen, and no period that
+    started goes beyond it. "The last 3 months" end with it, whole or not."""
+    t, now = fold(text), months[-1]
+    t = re.sub(r"\b(year to date|ytd|so far this year)\b", "this year", t)
+    at = int(now[:4]) * 12 + int(now[5:]) - 1
+
+    def name(n: int) -> str:
+        return "%04d-%02d" % (n // 12, n % 12 + 1)
+
+    found, named = _periods(t), named_months(t)
+    if len(found) > 1:
+        return None
+    if found:
+        ((ago, size, many, lead, (a, b)),) = found
+        rest = t[:a] + " " + t[b:]
+        if ago is None:
+            first, last = at - size * many + 1, at
+        else:
+            first = at - at % size - size * ago
+            last = first + size - 1
+        if re.search(r"\b20\d\d\b", rest):
+            return None
+    else:
+        years = re.findall(r"(?<![\d/-])(?<!r\$ )(?<!r\$)\b(20\d\d)\b(?![\d/-])", t)
+        if len(years) != 1 or years[0] not in {m[:4] for m in months}:
+            return None
+        lead = (re.findall(_LEAD + years[0], t) or [""])[0].strip()
+        first, size = int(years[0]) * 12, 12
+        last, rest = first + 11, t.replace(years[0], " ")
+    if lead and lead not in _FROM:
+        return None
+    if size == 12 and PART.search(rest):
+        return None
+    if named:
+        if len(named) > 1 or not found or size != 12 or ago is None:
+            return None
+        first = last = first + next(iter(named)) - 1
+    if lead:
+        last = at
+    return name(first), name(min(last, at))
+
+
 def follows_on(text: str) -> bool:
     """Whether the message goes on from the one before it and says nothing about time."""
     t = fold(text)
@@ -222,8 +336,19 @@ def keep_period(plan: Plan, text: str, last: Plan, months: list[str]) -> Plan:
             said = bool(named or ONE_MONTH.search(t) or RANGE.search(t))
             if not (said or follows and out["view"].get(k) == before.get(k)):
                 out["view"].pop(k, None)
+                if out.get("also"):
+                    out["also"] = {x: y for x, y in out["also"].items() if x != k}
     limited = {"from", "to"} & set(out["view"])
     if len(named) == 1 and not out["month"] and not limited and not RANGE.search(t):
         hit = [x for x in months if int(x[5:]) in named]
         out["month"] = hit[-1] if hit else None
+    asked = period(text, months)
+    if asked:  # what the model made of "this year" does not matter
+        one = asked[0] == asked[1] and asked[0] in months
+        limits = {} if one else dict(zip(("from", "to"), asked))
+        out["month"] = asked[0] if one else None
+        for k in ("view", "also"):
+            if out.get(k):
+                kept = {x: y for x, y in out[k].items() if x not in ("from", "to")}
+                out[k] = dict(kept, **limits)
     return out
