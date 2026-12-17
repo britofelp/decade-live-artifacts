@@ -1,0 +1,1103 @@
+[
+ {
+  "id": "casa-account",
+  "detail": {
+   "data": {
+    "type": "CONTA_DEPOSITO_A_VISTA",
+    "subtype": "INDIVIDUAL",
+    "currency": "BRL"
+   }
+  },
+  "transactions": [
+   {
+    "transactionId": "a0065",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO ESTACIONAMENTO CENTRAL",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "12.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-01T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003707",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0001",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EDITORA HORIZONTE",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "9200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-02T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000909",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0002",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA HELENA SOUZA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1950.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900066677",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0004",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COLEGIO JARDIM AZUL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1480.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-07T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0072",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "1873.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0005",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO RESIDENCIAL PARQUE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "620.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0006",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-11T12:00:00.000Z",
+    "partieCnpjCpf": "99900055566",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0007",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA DO VALE",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "224.04",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-14T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0008",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET RAPIDA FIBRA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "109.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-16T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003404",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0003",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA ELENA SOUSA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "159.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-18T12:00:00.000Z",
+    "partieCnpjCpf": "99900077788",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0009",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EDITORA HORIZONTE",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "9200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-02T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000909",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0010",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA HELENA SOUZA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1950.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900066677",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0012",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COLEGIO JARDIM AZUL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1480.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-07T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0073",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "2419.11",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0013",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO RESIDENCIAL PARQUE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "620.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0014",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-11T12:00:00.000Z",
+    "partieCnpjCpf": "99900055566",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0066",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PREFEITURA MUNICIPAL IPTU COTA UNICA",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "2640.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-12T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003505",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0015",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA DO VALE",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "142.05",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-14T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0016",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET RAPIDA FIBRA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "109.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-16T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003404",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0011",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA ELENA SOUSA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "118.82",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-18T12:00:00.000Z",
+    "partieCnpjCpf": "99900077788",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0017",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EDITORA HORIZONTE",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "9200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-02T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000909",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0018",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA HELENA SOUZA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1950.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900066677",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0020",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COLEGIO JARDIM AZUL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1480.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0074",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "2767.22",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0069",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO JOAO PEDRO LIMA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "60.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-09T12:00:00.000Z",
+    "partieCnpjCpf": "99900088899",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0021",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO RESIDENCIAL PARQUE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "620.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0022",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-11T12:00:00.000Z",
+    "partieCnpjCpf": "99900055566",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0023",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA DO VALE",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "211.23",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-14T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0024",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET RAPIDA FIBRA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "109.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-16T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003404",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0019",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA ELENA SOUSA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "140.05",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-18T12:00:00.000Z",
+    "partieCnpjCpf": "99900077788",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0025",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EDITORA HORIZONTE",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "9200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-02T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000909",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0026",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA HELENA SOUZA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1950.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900066677",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0028",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COLEGIO JARDIM AZUL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1480.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-07T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0075",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "3458.47",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0029",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO RESIDENCIAL PARQUE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "620.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0030",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-11T12:00:00.000Z",
+    "partieCnpjCpf": "99900055566",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0031",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA DO VALE",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "149.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-14T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0032",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET RAPIDA FIBRA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "109.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-16T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003404",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0067",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "MUDANCAS RAPIDAS",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1870.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-16T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003606",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0027",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA ELENA SOUSA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "137.05",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-18T12:00:00.000Z",
+    "partieCnpjCpf": "99900077788",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0033",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EDITORA HORIZONTE",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "9200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-02T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000909",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0034",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA HELENA SOUZA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1950.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900066677",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0036",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COLEGIO JARDIM AZUL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1480.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-07T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0076",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "3343.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0037",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO RESIDENCIAL PARQUE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "620.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0038",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-11T12:00:00.000Z",
+    "partieCnpjCpf": "99900055566",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0039",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA DO VALE",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "208.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-14T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0040",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET RAPIDA FIBRA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "109.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-16T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003404",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0035",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA ELENA SOUSA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "92.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-18T12:00:00.000Z",
+    "partieCnpjCpf": "99900077788",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0068",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "",
+    "type": "OUTROS",
+    "transactionAmount": {
+     "amount": "2300.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-05-20T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0041",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EDITORA HORIZONTE",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "9200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-02T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000909",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0042",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA HELENA SOUZA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1950.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900066677",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0044",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COLEGIO JARDIM AZUL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1480.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-07T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0077",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "3410.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0045",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO RESIDENCIAL PARQUE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "620.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0070",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO JOAO PEDRO LIMA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "700.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-10T12:00:00.000Z",
+    "partieCnpjCpf": "99900088899",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0046",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-11T12:00:00.000Z",
+    "partieCnpjCpf": "99900055566",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0047",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA DO VALE",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "216.79",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-14T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0048",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET RAPIDA FIBRA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "109.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-16T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003404",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0043",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA ELENA SOUSA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "147.68",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-18T12:00:00.000Z",
+    "partieCnpjCpf": "99900077788",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0071",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "PIX RECEBIDO JOAO PEDRO LIMA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "700.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-06-24T12:00:00.000Z",
+    "partieCnpjCpf": "99900088899",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0049",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EDITORA HORIZONTE",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "9200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-02T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000909",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0050",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA HELENA SOUZA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1950.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900066677",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0052",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COLEGIO JARDIM AZUL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1480.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-07T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0078",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "5709.10",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0053",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO RESIDENCIAL PARQUE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "620.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0054",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-11T12:00:00.000Z",
+    "partieCnpjCpf": "99900055566",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0055",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA DO VALE",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "166.32",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-14T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0056",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET RAPIDA FIBRA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "109.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-16T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003404",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0051",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA ELENA SOUSA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "151.71",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-07-18T12:00:00.000Z",
+    "partieCnpjCpf": "99900077788",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0057",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "SALARIO EDITORA HORIZONTE",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "9200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-02T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000909",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0058",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA HELENA SOUZA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "1950.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-05T12:00:00.000Z",
+    "partieCnpjCpf": "99900066677",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0060",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COLEGIO JARDIM AZUL",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1480.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-07T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003101",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0079",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "2759.84",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0061",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CONDOMINIO RESIDENCIAL PARQUE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "620.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0062",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TRANSFERENCIA MESMA TITULARIDADE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "800.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-11T12:00:00.000Z",
+    "partieCnpjCpf": "99900055566",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0063",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "COMPANHIA DE ENERGIA DO VALE",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "210.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-14T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003303",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0064",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "INTERNET RAPIDA FIBRA",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "109.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-16T12:00:00.000Z",
+    "partieCnpjCpf": "22222222003404",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0059",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO MARIA ELENA SOUSA",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "151.41",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-08-18T12:00:00.000Z",
+    "partieCnpjCpf": "99900077788",
+    "partiePersonType": "PESSOA_NATURAL"
+   }
+  ],
+  "transactions_current": []
+ }
+]

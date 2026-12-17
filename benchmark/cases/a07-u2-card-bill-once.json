@@ -1,0 +1,89 @@
+{
+ "id": "a07-u2-card-bill-once",
+ "title": "Card bills do not count on top of the purchases",
+ "part": "provided",
+ "bucket": "happy",
+ "user": "u2",
+ "properties": [
+  "P4"
+ ],
+ "why": "The largest double count in the provided data.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2025-11-30"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2025-12-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "totals",
+   "at": "m3",
+   "cells": {
+    "2025-08|in": 49447861,
+    "2025-08|out": 13946580,
+    "2025-09|in": 157225672,
+    "2025-09|out": 106342623,
+    "2025-10|in": 5961610,
+    "2025-10|out": 3052646,
+    "2025-11|in": 15649375,
+    "2025-11|out": 12396699,
+    "2025-12|in": 149821052,
+    "2025-12|out": 145922242
+   }
+  },
+  {
+   "check": "counting",
+   "at": "m3",
+   "groups": [
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|e83453e3-ba10-3310-71e3-571c069fcda7|6dab7e85-4678-f4a5-c204-5d067f0d23a8"
+     ],
+     "month": "2025-10",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|e83453e3-ba10-3310-71e3-571c069fcda7|BankingPortalBackend07c2be7186665efaba454279928d81e4"
+     ],
+     "month": "2025-09",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|e83453e3-ba10-3310-71e3-571c069fcda7|BankingPortalBackend9e19b07b1c18765c8e0318d7fc41a8c89458830922DR"
+     ],
+     "month": "2025-11",
+     "direction": "out",
+     "cents": 0
+    },
+    {
+     "what": "bill payment",
+     "rows": [
+      "acc|e83453e3-ba10-3310-71e3-571c069fcda7|f4008aa4-03f7-745d-5c5b-42e901e5806d"
+     ],
+     "month": "2025-12",
+     "direction": "out",
+     "cents": 0
+    }
+   ]
+  }
+ ]
+}

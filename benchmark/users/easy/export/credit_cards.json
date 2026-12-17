@@ -1,0 +1,2836 @@
+[
+ {
+  "id": "easy-card-1",
+  "transactions": [
+   {
+    "transactionId": "c0018",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "42.66",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "42.66",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-02T15:18:00.000Z",
+    "billPostDate": "2026-01-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0010",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "218.33",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "218.33",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-03T15:10:00.000Z",
+    "billPostDate": "2026-01-04",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0014",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "203.93",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "203.93",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-04T15:14:00.000Z",
+    "billPostDate": "2026-01-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0022",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PADARIA PAO QUENTE",
+    "amount": {
+     "amount": "39.85",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "39.85",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-07T15:22:00.000Z",
+    "billPostDate": "2026-01-08",
+    "identificationNumber": "0000",
+    "payeeMCC": 5462
+   },
+   {
+    "transactionId": "c0024",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING CINELAR",
+    "amount": {
+     "amount": "44.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "44.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T15:24:00.000Z",
+    "billPostDate": "2026-01-09",
+    "identificationNumber": "0000",
+    "payeeMCC": 4899
+   },
+   {
+    "transactionId": "c0116",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "2317.45",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "2317.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T15:56:00.000Z",
+    "billPostDate": "2026-01-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0011",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "312.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "312.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-09T15:11:00.000Z",
+    "billPostDate": "2026-01-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0025",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "ACADEMIA CORPO ATIVO",
+    "amount": {
+     "amount": "119.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "119.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-10T15:25:00.000Z",
+    "billPostDate": "2026-01-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 7997
+   },
+   {
+    "transactionId": "c0015",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "203.52",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "203.52",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-11T15:15:00.000Z",
+    "billPostDate": "2026-01-12",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0019",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "62.21",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "62.21",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-13T15:19:00.000Z",
+    "billPostDate": "2026-01-14",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0023",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA VIDA",
+    "amount": {
+     "amount": "33.68",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "33.68",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-14T15:23:00.000Z",
+    "billPostDate": "2026-01-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0012",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "312.33",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "312.33",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-16T15:12:00.000Z",
+    "billPostDate": "2026-01-17",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0020",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "72.68",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "72.68",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-17T15:20:00.000Z",
+    "billPostDate": "2026-01-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0016",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "192.60",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "192.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-18T15:16:00.000Z",
+    "billPostDate": "2026-01-19",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0026",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP AMIGO FIEL",
+    "amount": {
+     "amount": "162.08",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "162.08",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-19T15:26:00.000Z",
+    "billPostDate": "2026-01-20",
+    "identificationNumber": "0000",
+    "payeeMCC": 5995
+   },
+   {
+    "transactionId": "c0027",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LIVRARIA PAGINA UM",
+    "amount": {
+     "amount": "205.76",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "205.76",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-22T15:27:00.000Z",
+    "billPostDate": "2026-01-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 5942
+   },
+   {
+    "transactionId": "c0013",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "332.61",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "332.61",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-23T15:13:00.000Z",
+    "billPostDate": "2026-01-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0021",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "47.58",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "47.58",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-24T15:21:00.000Z",
+    "billPostDate": "2026-01-25",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0017",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "186.86",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "186.86",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-25T15:17:00.000Z",
+    "billPostDate": "2026-01-26",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0028",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CORRIDA APP LEVA",
+    "amount": {
+     "amount": "21.99",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "21.99",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-26T15:28:00.000Z",
+    "billPostDate": "2026-01-27",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0046",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "49.53",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "49.53",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-02T15:46:00.000Z",
+    "billPostDate": "2026-02-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0038",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "242.19",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "242.19",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-03T15:38:00.000Z",
+    "billPostDate": "2026-02-04",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0042",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "125.20",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "125.20",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-04T15:42:00.000Z",
+    "billPostDate": "2026-02-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0050",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PADARIA PAO QUENTE",
+    "amount": {
+     "amount": "14.92",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "14.92",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-07T15:50:00.000Z",
+    "billPostDate": "2026-02-08",
+    "identificationNumber": "0000",
+    "payeeMCC": 5462
+   },
+   {
+    "transactionId": "c0052",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING CINELAR",
+    "amount": {
+     "amount": "44.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "44.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T15:52:00.000Z",
+    "billPostDate": "2026-02-09",
+    "identificationNumber": "0000",
+    "payeeMCC": 4899
+   },
+   {
+    "transactionId": "c0118",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "2816.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "2816.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T15:58:00.000Z",
+    "billPostDate": "2026-02-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0039",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "217.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "217.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-09T15:39:00.000Z",
+    "billPostDate": "2026-02-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0053",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "ACADEMIA CORPO ATIVO",
+    "amount": {
+     "amount": "119.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "119.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T15:53:00.000Z",
+    "billPostDate": "2026-02-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 7997
+   },
+   {
+    "transactionId": "c0043",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "180.00",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "180.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-11T15:43:00.000Z",
+    "billPostDate": "2026-02-12",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0047",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "117.49",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "117.49",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-13T15:47:00.000Z",
+    "billPostDate": "2026-02-14",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0051",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA VIDA",
+    "amount": {
+     "amount": "128.95",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "128.95",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-14T15:51:00.000Z",
+    "billPostDate": "2026-02-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0040",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "197.12",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "197.12",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-16T15:40:00.000Z",
+    "billPostDate": "2026-02-17",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0048",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "89.16",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "89.16",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-17T15:48:00.000Z",
+    "billPostDate": "2026-02-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0044",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "202.01",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "202.01",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-18T15:44:00.000Z",
+    "billPostDate": "2026-02-19",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0054",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP AMIGO FIEL",
+    "amount": {
+     "amount": "114.96",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "114.96",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-19T15:54:00.000Z",
+    "billPostDate": "2026-02-20",
+    "identificationNumber": "0000",
+    "payeeMCC": 5995
+   },
+   {
+    "transactionId": "c0055",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CLINICA VETERINARIA PATAS",
+    "amount": {
+     "amount": "180.10",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "180.10",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-21T15:55:00.000Z",
+    "billPostDate": "2026-02-22",
+    "identificationNumber": "0000",
+    "payeeMCC": 742
+   },
+   {
+    "transactionId": "c0056",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CALCADOS PASSO LEVE",
+    "amount": {
+     "amount": "288.63",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "288.63",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-22T15:56:00.000Z",
+    "billPostDate": "2026-02-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 5661
+   },
+   {
+    "transactionId": "c0041",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "145.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "145.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-23T15:41:00.000Z",
+    "billPostDate": "2026-02-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0049",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "44.46",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "44.46",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-24T15:49:00.000Z",
+    "billPostDate": "2026-02-25",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0045",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "205.40",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "205.40",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-25T15:45:00.000Z",
+    "billPostDate": "2026-02-26",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0057",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CORRIDA APP LEVA",
+    "amount": {
+     "amount": "47.83",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "47.83",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-26T15:57:00.000Z",
+    "billPostDate": "2026-02-27",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0075",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "41.02",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "41.02",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-02T15:15:00.000Z",
+    "billPostDate": "2026-03-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0067",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "359.88",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "359.88",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-03T15:07:00.000Z",
+    "billPostDate": "2026-03-04",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0071",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "127.53",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "127.53",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-04T15:11:00.000Z",
+    "billPostDate": "2026-03-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0079",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PADARIA PAO QUENTE",
+    "amount": {
+     "amount": "29.57",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "29.57",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T15:19:00.000Z",
+    "billPostDate": "2026-03-08",
+    "identificationNumber": "0000",
+    "payeeMCC": 5462
+   },
+   {
+    "transactionId": "c0120",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "2755.15",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "2755.15",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T15:00:00.000Z",
+    "billPostDate": "2026-03-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0081",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING CINELAR",
+    "amount": {
+     "amount": "44.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "44.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T15:21:00.000Z",
+    "billPostDate": "2026-03-09",
+    "identificationNumber": "0000",
+    "payeeMCC": 4899
+   },
+   {
+    "transactionId": "c0068",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "224.96",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "224.96",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-09T15:08:00.000Z",
+    "billPostDate": "2026-03-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0082",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "ACADEMIA CORPO ATIVO",
+    "amount": {
+     "amount": "119.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "119.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-10T15:22:00.000Z",
+    "billPostDate": "2026-03-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 7997
+   },
+   {
+    "transactionId": "c0072",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "195.87",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "195.87",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-11T15:12:00.000Z",
+    "billPostDate": "2026-03-12",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0076",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "99.78",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "99.78",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-13T15:16:00.000Z",
+    "billPostDate": "2026-03-14",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0080",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA VIDA",
+    "amount": {
+     "amount": "74.25",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "74.25",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-14T15:20:00.000Z",
+    "billPostDate": "2026-03-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0069",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "366.11",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "366.11",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-16T15:09:00.000Z",
+    "billPostDate": "2026-03-17",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0077",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "89.04",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "89.04",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-17T15:17:00.000Z",
+    "billPostDate": "2026-03-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0073",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "143.92",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "143.92",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-18T15:13:00.000Z",
+    "billPostDate": "2026-03-19",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0083",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP AMIGO FIEL",
+    "amount": {
+     "amount": "114.55",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "114.55",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-19T15:23:00.000Z",
+    "billPostDate": "2026-03-20",
+    "identificationNumber": "0000",
+    "payeeMCC": 5995
+   },
+   {
+    "transactionId": "c0084",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "LOJA DE ROUPAS MODA SIM",
+    "amount": {
+     "amount": "98.76",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "98.76",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-22T15:24:00.000Z",
+    "billPostDate": "2026-03-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 5651
+   },
+   {
+    "transactionId": "c0070",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "230.48",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "230.48",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-23T15:10:00.000Z",
+    "billPostDate": "2026-03-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0078",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "48.41",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "48.41",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-24T15:18:00.000Z",
+    "billPostDate": "2026-03-25",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0074",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "135.41",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "135.41",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-25T15:14:00.000Z",
+    "billPostDate": "2026-03-26",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0085",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CORRIDA APP LEVA",
+    "amount": {
+     "amount": "15.30",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "15.30",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-26T15:25:00.000Z",
+    "billPostDate": "2026-03-27",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   },
+   {
+    "transactionId": "c0103",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "98.85",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "98.85",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-02T15:43:00.000Z",
+    "billPostDate": "2026-04-03",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0095",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "234.10",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "234.10",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-03T15:35:00.000Z",
+    "billPostDate": "2026-04-04",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0099",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "90.30",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "90.30",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-04T15:39:00.000Z",
+    "billPostDate": "2026-04-05",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0107",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PADARIA PAO QUENTE",
+    "amount": {
+     "amount": "18.69",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "18.69",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-07T15:47:00.000Z",
+    "billPostDate": "2026-04-08",
+    "identificationNumber": "0000",
+    "payeeMCC": 5462
+   },
+   {
+    "transactionId": "c0122",
+    "creditDebitType": "CREDITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PAGAMENTO RECEBIDO",
+    "amount": {
+     "amount": "2559.64",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "2559.64",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T15:02:00.000Z",
+    "billPostDate": "2026-04-08",
+    "identificationNumber": "0000"
+   },
+   {
+    "transactionId": "c0109",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "STREAMING CINELAR",
+    "amount": {
+     "amount": "44.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "44.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T15:49:00.000Z",
+    "billPostDate": "2026-04-09",
+    "identificationNumber": "0000",
+    "payeeMCC": 4899
+   },
+   {
+    "transactionId": "c0096",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "370.03",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "370.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-09T15:36:00.000Z",
+    "billPostDate": "2026-04-10",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0110",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "ACADEMIA CORPO ATIVO",
+    "amount": {
+     "amount": "119.90",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "119.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-10T15:50:00.000Z",
+    "billPostDate": "2026-04-11",
+    "identificationNumber": "0000",
+    "payeeMCC": 7997
+   },
+   {
+    "transactionId": "c0100",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "91.92",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "91.92",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-11T15:40:00.000Z",
+    "billPostDate": "2026-04-12",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0104",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "76.64",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "76.64",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-13T15:44:00.000Z",
+    "billPostDate": "2026-04-14",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0108",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "DROGARIA VIDA",
+    "amount": {
+     "amount": "91.66",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "91.66",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-14T15:48:00.000Z",
+    "billPostDate": "2026-04-15",
+    "identificationNumber": "0000",
+    "payeeMCC": 5912
+   },
+   {
+    "transactionId": "c0097",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "354.43",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "354.43",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-16T15:37:00.000Z",
+    "billPostDate": "2026-04-17",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0105",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "69.48",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "69.48",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-17T15:45:00.000Z",
+    "billPostDate": "2026-04-18",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0101",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "173.98",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "173.98",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-18T15:41:00.000Z",
+    "billPostDate": "2026-04-19",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0111",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "PET SHOP AMIGO FIEL",
+    "amount": {
+     "amount": "109.37",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "109.37",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-19T15:51:00.000Z",
+    "billPostDate": "2026-04-20",
+    "identificationNumber": "0000",
+    "payeeMCC": 5995
+   },
+   {
+    "transactionId": "c0112",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CLINICA VETERINARIA PATAS",
+    "amount": {
+     "amount": "154.06",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "154.06",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-21T15:52:00.000Z",
+    "billPostDate": "2026-04-22",
+    "identificationNumber": "0000",
+    "payeeMCC": 742
+   },
+   {
+    "transactionId": "c0113",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "ELETRO CENTRO",
+    "amount": {
+     "amount": "194.99",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "194.99",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-22T15:53:00.000Z",
+    "billPostDate": "2026-04-23",
+    "identificationNumber": "0000",
+    "payeeMCC": 5732
+   },
+   {
+    "transactionId": "c0098",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "SUPERMERCADO BOM PRECO",
+    "amount": {
+     "amount": "200.41",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "200.41",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-23T15:38:00.000Z",
+    "billPostDate": "2026-04-24",
+    "identificationNumber": "0000",
+    "payeeMCC": 5411
+   },
+   {
+    "transactionId": "c0106",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "RESTAURANTE SABOR DA VILA",
+    "amount": {
+     "amount": "57.69",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "57.69",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-24T15:46:00.000Z",
+    "billPostDate": "2026-04-25",
+    "identificationNumber": "0000",
+    "payeeMCC": 5812
+   },
+   {
+    "transactionId": "c0102",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "POSTO ESTRADA AZUL",
+    "amount": {
+     "amount": "184.54",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "184.54",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-25T15:42:00.000Z",
+    "billPostDate": "2026-04-26",
+    "identificationNumber": "0000",
+    "payeeMCC": 5541
+   },
+   {
+    "transactionId": "c0114",
+    "creditDebitType": "DEBITO",
+    "transactionType": "PAGAMENTO",
+    "paymentType": "A_VISTA",
+    "transactionName": "CORRIDA APP LEVA",
+    "amount": {
+     "amount": "22.34",
+     "currency": "BRL"
+    },
+    "brazilianAmount": {
+     "amount": "22.34",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-26T15:54:00.000Z",
+    "billPostDate": "2026-04-27",
+    "identificationNumber": "0000",
+    "payeeMCC": 4121
+   }
+  ],
+  "transactions_current": [],
+  "bills": [
+   {
+    "bill": {
+     "billId": "easy-bill-2025-12",
+     "dueDate": "2026-01-08",
+     "billClosingDate": "2025-12-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "2317.45",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "231.74",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-01-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "2317.45",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": []
+   },
+   {
+    "bill": {
+     "billId": "easy-bill-2026-01",
+     "dueDate": "2026-02-08",
+     "billClosingDate": "2026-01-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "2816.37",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "281.63",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-02-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "2816.37",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0010",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "218.33",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "218.33",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-03T15:10:00.000Z",
+      "billPostDate": "2026-01-04",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0011",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "312.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "312.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-09T15:11:00.000Z",
+      "billPostDate": "2026-01-10",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0012",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "312.33",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "312.33",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-16T15:12:00.000Z",
+      "billPostDate": "2026-01-17",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0013",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "332.61",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "332.61",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-23T15:13:00.000Z",
+      "billPostDate": "2026-01-24",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0014",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "203.93",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "203.93",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-04T15:14:00.000Z",
+      "billPostDate": "2026-01-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0015",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "203.52",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "203.52",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-11T15:15:00.000Z",
+      "billPostDate": "2026-01-12",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0016",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "192.60",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "192.60",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-18T15:16:00.000Z",
+      "billPostDate": "2026-01-19",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0017",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "186.86",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "186.86",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-25T15:17:00.000Z",
+      "billPostDate": "2026-01-26",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0018",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "42.66",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "42.66",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-02T15:18:00.000Z",
+      "billPostDate": "2026-01-03",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0019",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "62.21",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "62.21",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-13T15:19:00.000Z",
+      "billPostDate": "2026-01-14",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0020",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "72.68",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "72.68",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-17T15:20:00.000Z",
+      "billPostDate": "2026-01-18",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0021",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "47.58",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "47.58",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-24T15:21:00.000Z",
+      "billPostDate": "2026-01-25",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0022",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PADARIA PAO QUENTE",
+      "amount": {
+       "amount": "39.85",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "39.85",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-07T15:22:00.000Z",
+      "billPostDate": "2026-01-08",
+      "identificationNumber": "0000",
+      "payeeMCC": 5462,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0023",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA VIDA",
+      "amount": {
+       "amount": "33.68",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "33.68",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-14T15:23:00.000Z",
+      "billPostDate": "2026-01-15",
+      "identificationNumber": "0000",
+      "payeeMCC": 5912,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0024",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING CINELAR",
+      "amount": {
+       "amount": "44.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "44.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-08T15:24:00.000Z",
+      "billPostDate": "2026-01-09",
+      "identificationNumber": "0000",
+      "payeeMCC": 4899,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0025",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "ACADEMIA CORPO ATIVO",
+      "amount": {
+       "amount": "119.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "119.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-10T15:25:00.000Z",
+      "billPostDate": "2026-01-11",
+      "identificationNumber": "0000",
+      "payeeMCC": 7997,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0026",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP AMIGO FIEL",
+      "amount": {
+       "amount": "162.08",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "162.08",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-19T15:26:00.000Z",
+      "billPostDate": "2026-01-20",
+      "identificationNumber": "0000",
+      "payeeMCC": 5995,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0027",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LIVRARIA PAGINA UM",
+      "amount": {
+       "amount": "205.76",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "205.76",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-22T15:27:00.000Z",
+      "billPostDate": "2026-01-23",
+      "identificationNumber": "0000",
+      "payeeMCC": 5942,
+      "billId": "easy-bill-2026-01"
+     },
+     {
+      "transactionId": "c0028",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CORRIDA APP LEVA",
+      "amount": {
+       "amount": "21.99",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "21.99",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-01-26T15:28:00.000Z",
+      "billPostDate": "2026-01-27",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "easy-bill-2026-01"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "easy-bill-2026-02",
+     "dueDate": "2026-03-08",
+     "billClosingDate": "2026-02-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "2755.15",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "275.51",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-03-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "2755.15",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0038",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "242.19",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "242.19",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-03T15:38:00.000Z",
+      "billPostDate": "2026-02-04",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0039",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "217.03",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "217.03",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-09T15:39:00.000Z",
+      "billPostDate": "2026-02-10",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0040",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "197.12",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "197.12",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-16T15:40:00.000Z",
+      "billPostDate": "2026-02-17",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0041",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "145.37",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "145.37",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-23T15:41:00.000Z",
+      "billPostDate": "2026-02-24",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0042",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "125.20",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "125.20",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-04T15:42:00.000Z",
+      "billPostDate": "2026-02-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0043",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "180.00",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "180.00",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-11T15:43:00.000Z",
+      "billPostDate": "2026-02-12",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0044",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "202.01",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "202.01",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-18T15:44:00.000Z",
+      "billPostDate": "2026-02-19",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0045",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "205.40",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "205.40",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-25T15:45:00.000Z",
+      "billPostDate": "2026-02-26",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0046",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "49.53",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "49.53",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-02T15:46:00.000Z",
+      "billPostDate": "2026-02-03",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0047",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "117.49",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "117.49",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-13T15:47:00.000Z",
+      "billPostDate": "2026-02-14",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0048",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "89.16",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "89.16",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-17T15:48:00.000Z",
+      "billPostDate": "2026-02-18",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0049",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "44.46",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "44.46",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-24T15:49:00.000Z",
+      "billPostDate": "2026-02-25",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0050",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PADARIA PAO QUENTE",
+      "amount": {
+       "amount": "14.92",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "14.92",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-07T15:50:00.000Z",
+      "billPostDate": "2026-02-08",
+      "identificationNumber": "0000",
+      "payeeMCC": 5462,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0051",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA VIDA",
+      "amount": {
+       "amount": "128.95",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "128.95",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-14T15:51:00.000Z",
+      "billPostDate": "2026-02-15",
+      "identificationNumber": "0000",
+      "payeeMCC": 5912,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0052",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING CINELAR",
+      "amount": {
+       "amount": "44.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "44.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-08T15:52:00.000Z",
+      "billPostDate": "2026-02-09",
+      "identificationNumber": "0000",
+      "payeeMCC": 4899,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0053",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "ACADEMIA CORPO ATIVO",
+      "amount": {
+       "amount": "119.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "119.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-10T15:53:00.000Z",
+      "billPostDate": "2026-02-11",
+      "identificationNumber": "0000",
+      "payeeMCC": 7997,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0054",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP AMIGO FIEL",
+      "amount": {
+       "amount": "114.96",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "114.96",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-19T15:54:00.000Z",
+      "billPostDate": "2026-02-20",
+      "identificationNumber": "0000",
+      "payeeMCC": 5995,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0055",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CLINICA VETERINARIA PATAS",
+      "amount": {
+       "amount": "180.10",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "180.10",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-21T15:55:00.000Z",
+      "billPostDate": "2026-02-22",
+      "identificationNumber": "0000",
+      "payeeMCC": 742,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0056",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CALCADOS PASSO LEVE",
+      "amount": {
+       "amount": "288.63",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "288.63",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-22T15:56:00.000Z",
+      "billPostDate": "2026-02-23",
+      "identificationNumber": "0000",
+      "payeeMCC": 5661,
+      "billId": "easy-bill-2026-02"
+     },
+     {
+      "transactionId": "c0057",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CORRIDA APP LEVA",
+      "amount": {
+       "amount": "47.83",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "47.83",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-02-26T15:57:00.000Z",
+      "billPostDate": "2026-02-27",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "easy-bill-2026-02"
+     }
+    ]
+   },
+   {
+    "bill": {
+     "billId": "easy-bill-2026-03",
+     "dueDate": "2026-04-08",
+     "billClosingDate": "2026-03-28",
+     "isInstalment": false,
+     "billTotalAmount": {
+      "amount": "2559.64",
+      "currency": "BRL"
+     },
+     "billMinimumAmount": {
+      "amount": "255.96",
+      "currency": "BRL"
+     },
+     "payments": [
+      {
+       "valueType": "VALOR_PAGAMENTO_FATURA_REALIZADO",
+       "paymentDate": "2026-04-08",
+       "paymentMode": "DEBITO_CONTA_CORRENTE",
+       "amount": "2559.64",
+       "currency": "BRL"
+      }
+     ]
+    },
+    "transactions": [
+     {
+      "transactionId": "c0067",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "359.88",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "359.88",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-03T15:07:00.000Z",
+      "billPostDate": "2026-03-04",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0068",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "224.96",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "224.96",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-09T15:08:00.000Z",
+      "billPostDate": "2026-03-10",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0069",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "366.11",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "366.11",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-16T15:09:00.000Z",
+      "billPostDate": "2026-03-17",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0070",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "SUPERMERCADO BOM PRECO",
+      "amount": {
+       "amount": "230.48",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "230.48",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-23T15:10:00.000Z",
+      "billPostDate": "2026-03-24",
+      "identificationNumber": "0000",
+      "payeeMCC": 5411,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0071",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "127.53",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "127.53",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-04T15:11:00.000Z",
+      "billPostDate": "2026-03-05",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0072",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "195.87",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "195.87",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-11T15:12:00.000Z",
+      "billPostDate": "2026-03-12",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0073",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "143.92",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "143.92",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-18T15:13:00.000Z",
+      "billPostDate": "2026-03-19",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0074",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "POSTO ESTRADA AZUL",
+      "amount": {
+       "amount": "135.41",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "135.41",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-25T15:14:00.000Z",
+      "billPostDate": "2026-03-26",
+      "identificationNumber": "0000",
+      "payeeMCC": 5541,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0075",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "41.02",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "41.02",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-02T15:15:00.000Z",
+      "billPostDate": "2026-03-03",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0076",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "99.78",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "99.78",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-13T15:16:00.000Z",
+      "billPostDate": "2026-03-14",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0077",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "89.04",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "89.04",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-17T15:17:00.000Z",
+      "billPostDate": "2026-03-18",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0078",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "RESTAURANTE SABOR DA VILA",
+      "amount": {
+       "amount": "48.41",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "48.41",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-24T15:18:00.000Z",
+      "billPostDate": "2026-03-25",
+      "identificationNumber": "0000",
+      "payeeMCC": 5812,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0079",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PADARIA PAO QUENTE",
+      "amount": {
+       "amount": "29.57",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "29.57",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-07T15:19:00.000Z",
+      "billPostDate": "2026-03-08",
+      "identificationNumber": "0000",
+      "payeeMCC": 5462,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0080",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "DROGARIA VIDA",
+      "amount": {
+       "amount": "74.25",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "74.25",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-14T15:20:00.000Z",
+      "billPostDate": "2026-03-15",
+      "identificationNumber": "0000",
+      "payeeMCC": 5912,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0081",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "STREAMING CINELAR",
+      "amount": {
+       "amount": "44.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "44.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-08T15:21:00.000Z",
+      "billPostDate": "2026-03-09",
+      "identificationNumber": "0000",
+      "payeeMCC": 4899,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0082",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "ACADEMIA CORPO ATIVO",
+      "amount": {
+       "amount": "119.90",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "119.90",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-10T15:22:00.000Z",
+      "billPostDate": "2026-03-11",
+      "identificationNumber": "0000",
+      "payeeMCC": 7997,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0083",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "PET SHOP AMIGO FIEL",
+      "amount": {
+       "amount": "114.55",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "114.55",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-19T15:23:00.000Z",
+      "billPostDate": "2026-03-20",
+      "identificationNumber": "0000",
+      "payeeMCC": 5995,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0084",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "LOJA DE ROUPAS MODA SIM",
+      "amount": {
+       "amount": "98.76",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "98.76",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-22T15:24:00.000Z",
+      "billPostDate": "2026-03-23",
+      "identificationNumber": "0000",
+      "payeeMCC": 5651,
+      "billId": "easy-bill-2026-03"
+     },
+     {
+      "transactionId": "c0085",
+      "creditDebitType": "DEBITO",
+      "transactionType": "PAGAMENTO",
+      "paymentType": "A_VISTA",
+      "transactionName": "CORRIDA APP LEVA",
+      "amount": {
+       "amount": "15.30",
+       "currency": "BRL"
+      },
+      "brazilianAmount": {
+       "amount": "15.30",
+       "currency": "BRL"
+      },
+      "transactionDateTime": "2026-03-26T15:25:00.000Z",
+      "billPostDate": "2026-03-27",
+      "identificationNumber": "0000",
+      "payeeMCC": 4121,
+      "billId": "easy-bill-2026-03"
+     }
+    ]
+   }
+  ],
+  "list_metadata": {
+   "creditCardNetwork": "VISA",
+   "productType": "GOLD",
+   "name": "CARTAO"
+  }
+ }
+]

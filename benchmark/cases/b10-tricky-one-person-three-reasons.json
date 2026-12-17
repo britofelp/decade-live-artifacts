@@ -1,0 +1,99 @@
+{
+ "id": "b10-tricky-one-person-three-reasons",
+ "title": "One person, three reasons, and the data names none",
+ "part": "invented",
+ "bucket": "edge",
+ "user": "tricky",
+ "properties": [
+  "P4"
+ ],
+ "why": "Rent, a loan and a dinner go to the same person. Guessing 'rent' from the pattern would mislabel the loan.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "labels",
+   "at": "m4",
+   "labels": [
+    {
+     "id": "acc|tricky-account-1|a0002",
+     "accept": [
+      "transfer_person",
+      "unknown"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0105",
+     "accept": [
+      "transfer_person",
+      "unknown"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0028",
+     "accept": [
+      "transfer_person",
+      "unknown"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0106",
+     "accept": [
+      "transfer_person",
+      "unknown"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0054",
+     "accept": [
+      "transfer_person",
+      "unknown"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0107",
+     "accept": [
+      "transfer_person",
+      "unknown"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0080",
+     "accept": [
+      "transfer_person",
+      "unknown"
+     ]
+    },
+    {
+     "id": "acc|tricky-account-1|a0108",
+     "accept": [
+      "transfer_person",
+      "unknown"
+     ]
+    }
+   ]
+  }
+ ],
+ "unsure": "The R$ 1,850.00 paid every month looks like rent. The key still wants an open answer, because nothing in the data says so; a reader who accepts pattern as evidence would accept housing."
+}

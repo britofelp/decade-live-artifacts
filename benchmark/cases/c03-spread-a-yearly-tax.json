@@ -1,0 +1,95 @@
+{
+ "id": "c03-spread-a-yearly-tax",
+ "title": "Spread a yearly tax over the year",
+ "part": "request",
+ "bucket": "edge",
+ "user": "tricky",
+ "properties": [
+  "P3"
+ ],
+ "why": "It changes months, not labels, and it must still hold in months that had not happened yet.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Divida o IPTU que paguei em fevereiro em 12 partes iguais, de janeiro a dezembro de 2026."
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "shares",
+      "row": "acc|tricky-account-1|a0122",
+      "through": "2026-02",
+      "months": {
+       "2026-01": 24000,
+       "2026-02": 24000
+      }
+     },
+     {
+      "kind": "totals_change",
+      "through": "2026-02",
+      "cells": {
+       "2026-01|out": 24000,
+       "2026-02|out": -264000
+      }
+     }
+    ],
+    "m3": [
+     {
+      "kind": "shares",
+      "row": "acc|tricky-account-1|a0122",
+      "through": "2026-03",
+      "months": {
+       "2026-01": 24000,
+       "2026-02": 24000,
+       "2026-03": 24000
+      }
+     }
+    ],
+    "m4": [
+     {
+      "kind": "shares",
+      "row": "acc|tricky-account-1|a0122",
+      "through": "2026-04",
+      "months": {
+       "2026-01": 24000,
+       "2026-02": 24000,
+       "2026-03": 24000,
+       "2026-04": 24000
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

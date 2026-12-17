@@ -7,9 +7,9 @@ argument-hint: <increment, e.g. "walking skeleton: ingest + monthly cuts + ledge
 
 Increment: **$ARGUMENTS**
 
-If empty, ask with AskUserQuestion, offering the next unbuilt step of the latest plan in `docs/plans/` or, if there is none, the walking skeleton.
+If empty, ask with AskUserQuestion, offering the next unbuilt step of the latest plan in `docs/worklog/plans/` or, if there is none, the walking skeleton.
 
-Follow `docs/process/review-protocol.md` end to end. What is specific to this phase:
+Follow `docs/worklog/process/review-protocol.md` end to end. What is specific to this phase:
 
 ## Precondition
 
@@ -19,23 +19,23 @@ Follow `docs/process/review-protocol.md` end to end. What is specific to this ph
 
 ## Setup (first run only; record the commands in the build doc)
 
-- Python venv in `prototype/.venv` (git-ignored), `pip install anthropic`. Scripts in the venv run without `-I` (it would drop the venv's site-packages); the privacy and citation scripts keep `-I`.
+- Python venv in `.venv` (git-ignored), `pip install anthropic`. Scripts in the venv run without `-I` (it would drop the venv's site-packages); the privacy and citation scripts keep `-I`.
 - `ANTHROPIC_API_KEY` from the environment only. The prototype checks it at start and fails with a clear message if missing; tests never need it.
-- **Prices** for the ledger's dollar cost: one table in `prototype/prices.py`, copied from Anthropic's pricing page with the date and a `[src: url]`, used for every run.
+- **Prices** for the ledger's dollar cost: one table in `cashflow/prices.py`, copied from Anthropic's pricing page with the date and a `[src: url]`, used for every run.
 
 ## Specialists
 
-1. **Builder:** `oh-my-claudecode:executor` (`model: opus` for the core pipeline). Writes code in `prototype/`, tests in `prototype/tests/`. Brief: the increment, the accepted decisions, the data traps in `docs/03-data-reality.md` that it touches, the measurement contract stage due (below), and the privacy rule. stdlib + `anthropic` only unless Felipe approves a dependency.
-2. **Tester:** `oh-my-claudecode:test-engineer`, after the builder. Tests run **without network or API key**: a fake model client returns replies from `prototype/tests/fixtures/*.json`, which are **synthetic** (hand-written transactions and replies, never copied from `data/`), so they can be committed. One check per contract item due at this stage. Reports the exact command and output.
+1. **Builder:** `oh-my-claudecode:executor` (`model: opus` for the core pipeline). Writes code in `cashflow/`, tests in `tests/`. Brief: the increment, the accepted decisions, the data traps in `docs/worklog/03-data-reality.md` that it touches, the measurement contract stage due (below), and the privacy rule. stdlib + `anthropic` only unless Felipe approves a dependency.
+2. **Tester:** `oh-my-claudecode:test-engineer`, after the builder. Tests run **without network or API key**: a fake model client returns replies from `tests/fixtures/*.json`, which are **synthetic** (hand-written transactions and replies, never copied from `data/`), so they can be committed. One check per contract item due at this stage. Reports the exact command and output.
 3. **Debugger:** `oh-my-claudecode:debugger`, only when a test or run fails and the cause isn't obvious.
 
-## Measurement contract (fixes M2 in `docs/verification/2026-12-09-process.md`)
+## Measurement contract (fixes M2 in `docs/worklog/verification/2026-12-09-process.md`)
 
 The brief grades these (P1, P2, R3, R4, D1, D4, D-005), so they're built **with** the pipeline, in stages tied to the `CLAUDE.md` milestones. An increment is reviewed against the stages due by its date; a later-stage item missing early is not a finding.
 
 | Stage (due) | Item | Definition (mechanical) |
 |---|---|---|
-| Skeleton (12-12) | **Ledger** | One record per run in `runs/`: user, cut, transactions total and new since the previous cut, model calls by tier, tokens in/out, dollar cost (from `prices.py`), wall time. |
+| Skeleton (12-12) | **Ledger** | One record per run in `outputs/`: user, cut, transactions total and new since the previous cut, model calls by tier, tokens in/out, dollar cost (from `prices.py`), wall time. |
 | Skeleton (12-12) | **Warm determinism** (pass/fail) | Run cut *k* from the stored state of cut *k−1*, **persist its decisions**, then run cut *k* again from that persisted state. Both outputs must be **byte-identical**, and the second run must make **0 model calls**. Any diff or call fails. |
 | 12-13 | **Cold determinism** (measured rate) | Run cut *k* twice from empty state. Report differing labels / total labels. A number for the README (D1), not pass/fail: it shows what the stored decisions protect against. |
 | 12-13 | **Flip count** | A flip = same transaction id in cuts *k* and *k+1*, no correction applied in between, no new transaction sharing its decision key, and a different label. Count per cut pair. Target 0; each flip is listed. |
@@ -46,7 +46,7 @@ The brief grades these (P1, P2, R3, R4, D1, D4, D-005), so they're built **with*
 ## Data and keys
 
 - Model calls go to Anthropic only (D-004, D-006). Send only the fields a decision needs, and log which fields were sent.
-- Real runs read `data/` read-only and write to `runs/` (git-ignored). Submitted analyses are masked copies: person names become "Person A", merchants keep their names (D-008).
+- Real runs read `data/` read-only and write to `outputs/` (git-ignored). Submitted analyses are masked copies: person names become "Person A", merchants keep their names (D-008).
 
 ## Review loop specifics
 
@@ -56,4 +56,4 @@ The brief grades these (P1, P2, R3, R4, D1, D4, D-005), so they're built **with*
 
 ## Output
 
-`docs/build/YYYY-MM-DD-<slug>.md` per the protocol template (Phase: build): what was built, the commands to set up, run and test it, the ledger numbers from the verifier's run, what is stubbed, and the next increment. Paths taken or rejected → `docs/video-log.md`. Update `docs/README.md`.
+`docs/worklog/build/YYYY-MM-DD-<slug>.md` per the protocol template (Phase: build): what was built, the commands to set up, run and test it, the ledger numbers from the verifier's run, what is stubbed, and the next increment. Paths taken or rejected → `docs/worklog/video-log.md`. Update `docs/README.md`.

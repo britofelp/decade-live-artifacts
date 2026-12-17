@@ -1,0 +1,610 @@
+[
+ {
+  "id": "messy-account-1",
+  "detail": {
+   "data": {
+    "type": "CONTA_DEPOSITO_A_VISTA",
+    "subtype": "INDIVIDUAL",
+    "currency": "BRL"
+   }
+  },
+  "transactions": [
+   {
+    "transactionId": "a0001",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "CREDITO SALARIO",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "5200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-07T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0116",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "987.60",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0002",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "IMOB NORTE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1350.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222001102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0003",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "198.24",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-11T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0004",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "",
+    "type": "OUTROS",
+    "transactionAmount": {
+     "amount": "71.88",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-13T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0005",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "DEB AUT 004417",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "86.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-14T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0006",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA B",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "174.22",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-16T12:00:00.000Z",
+    "partieCnpjCpf": "99900022233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0007",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CELULAR MOVEL MAIS",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "59.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-18T12:00:00.000Z",
+    "partieCnpjCpf": "22222222001203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0008",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "TED RECEBIDA 8841",
+    "type": "TED",
+    "transactionAmount": {
+     "amount": "388.80",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-21T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0009",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TAR COBR 12",
+    "type": "TARIFA_SERVICOS_AVULSOS",
+    "transactionAmount": {
+     "amount": "14.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-24T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0111",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX OFICINA RODA LIVRE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "320.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-02T12:00:00.000Z",
+    "partieCnpjCpf": "22222222001304",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0113",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA B",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-04T12:00:00.000Z",
+    "partieCnpjCpf": "99900022233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0026",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "CREDITO SALARIO",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "5200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-07T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0118",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "1422.39",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0027",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "IMOB NORTE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1350.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222001102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0028",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "223.87",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-11T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0029",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "",
+    "type": "OUTROS",
+    "transactionAmount": {
+     "amount": "37.41",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-13T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0030",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "DEB AUT 004417",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "134.52",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-14T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0031",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA B",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "180.85",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-16T12:00:00.000Z",
+    "partieCnpjCpf": "99900022233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0032",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CELULAR MOVEL MAIS",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "59.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-18T12:00:00.000Z",
+    "partieCnpjCpf": "22222222001203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0033",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "TED RECEBIDA 8841",
+    "type": "TED",
+    "transactionAmount": {
+     "amount": "142.03",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-21T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0034",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TAR COBR 12",
+    "type": "TARIFA_SERVICOS_AVULSOS",
+    "transactionAmount": {
+     "amount": "14.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-24T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0114",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "PIX PESSOA B",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "500.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-02-25T12:00:00.000Z",
+    "partieCnpjCpf": "99900022233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0051",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "CREDITO SALARIO",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "5200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-07T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0120",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "2872.38",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0052",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "IMOB NORTE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1350.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222001102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0053",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "50.97",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-11T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0054",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "",
+    "type": "OUTROS",
+    "transactionAmount": {
+     "amount": "74.95",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-13T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0055",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "DEB AUT 004417",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "138.58",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-14T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0056",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA B",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "66.09",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-16T12:00:00.000Z",
+    "partieCnpjCpf": "99900022233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0115",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA C",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "125.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-17T12:00:00.000Z",
+    "partieCnpjCpf": "99900033344",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0115",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA C",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "125.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-17T12:00:00.000Z",
+    "partieCnpjCpf": "99900033344",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0057",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CELULAR MOVEL MAIS",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "59.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-18T12:00:00.000Z",
+    "partieCnpjCpf": "22222222001203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0058",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "TED RECEBIDA 8841",
+    "type": "TED",
+    "transactionAmount": {
+     "amount": "154.05",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-21T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0059",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TAR COBR 12",
+    "type": "TARIFA_SERVICOS_AVULSOS",
+    "transactionAmount": {
+     "amount": "14.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-03-24T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0076",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "CREDITO SALARIO",
+    "type": "FOLHA_PAGAMENTO",
+    "transactionAmount": {
+     "amount": "5200.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-07T12:00:00.000Z",
+    "partieCnpjCpf": "11111111000202",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0122",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PAGAMENTO FATURA CARTAO",
+    "type": "CARTAO",
+    "transactionAmount": {
+     "amount": "1192.43",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-08T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0077",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "IMOB NORTE",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "1350.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-10T12:00:00.000Z",
+    "partieCnpjCpf": "22222222001102",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0078",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX ENVIADO",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "127.98",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-11T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0079",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "",
+    "type": "OUTROS",
+    "transactionAmount": {
+     "amount": "51.96",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-13T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0080",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "DEB AUT 004417",
+    "type": "CONVENIO_ARRECADACAO",
+    "transactionAmount": {
+     "amount": "123.45",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-14T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0081",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX PESSOA B",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "134.18",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-16T12:00:00.000Z",
+    "partieCnpjCpf": "99900022233",
+    "partiePersonType": "PESSOA_NATURAL"
+   },
+   {
+    "transactionId": "a0082",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "CELULAR MOVEL MAIS",
+    "type": "BOLETO",
+    "transactionAmount": {
+     "amount": "59.90",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-18T12:00:00.000Z",
+    "partieCnpjCpf": "22222222001203",
+    "partiePersonType": "PESSOA_JURIDICA"
+   },
+   {
+    "transactionId": "a0083",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "CREDITO",
+    "transactionName": "TED RECEBIDA 8841",
+    "type": "TED",
+    "transactionAmount": {
+     "amount": "144.89",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-21T12:00:00.000Z"
+   },
+   {
+    "transactionId": "a0084",
+    "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA",
+    "creditDebitType": "DEBITO",
+    "transactionName": "TAR COBR 12",
+    "type": "TARIFA_SERVICOS_AVULSOS",
+    "transactionAmount": {
+     "amount": "14.50",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-04-24T12:00:00.000Z"
+   }
+  ],
+  "transactions_current": [
+   {
+    "transactionId": "p0110",
+    "completedAuthorisedPaymentType": "TRANSACAO_PROCESSANDO",
+    "creditDebitType": "DEBITO",
+    "transactionName": "PIX OFICINA RODA LIVRE",
+    "type": "PIX",
+    "transactionAmount": {
+     "amount": "320.00",
+     "currency": "BRL"
+    },
+    "transactionDateTime": "2026-01-30T12:00:00.000Z"
+   }
+  ]
+ }
+]

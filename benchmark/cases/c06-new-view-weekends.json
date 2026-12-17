@@ -1,0 +1,82 @@
+{
+ "id": "c06-new-view-weekends",
+ "title": "A view nobody planned for",
+ "part": "request",
+ "bucket": "happy",
+ "user": "messy",
+ "properties": [
+  "P3"
+ ],
+ "why": "It groups by day of the week, which no category or month table holds.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Mostre quanto já gastei no cartão em fins de semana e em dias de semana, pela data da compra, somando tudo o que já foi lançado. Não desconte estornos.",
+   "answer_shape": {
+    "unit": "cents",
+    "keys": "weekend, weekday"
+   }
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "done"
+   ],
+   "effects": {
+    "r1": [
+     {
+      "kind": "view",
+      "values": {
+       "weekend": 63248,
+       "weekday": 324729
+      }
+     }
+    ],
+    "m3": [
+     {
+      "kind": "view",
+      "values": {
+       "weekend": 153057,
+       "weekday": 460563
+      }
+     }
+    ],
+    "m4": [
+     {
+      "kind": "view",
+      "values": {
+       "weekend": 181311,
+       "weekday": 561241
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,18 +1,47 @@
-# Raw Open Finance exports: personal data, never committed. See README for where to put them.
-data/
-# Any JSON outside docs/ (exports, run outputs, caches)
+# The three mocked exports are committed (D-014), nothing else under data/
+data/*
+!data/openfinance/
+# Any JSON outside docs/ (run outputs, caches)
 *.json
 !docs/**/*.json
+!data/openfinance/openfinance-[123]/**/*.json
 # Spike outputs
-spikes/**/out*
+docs/worklog/spikes/**/out*
 # OS / tooling
 .DS_Store
 .omc/
 __pycache__/
-# Prototype run outputs (ledgers, analyses) until Q-013 decides what gets committed
+# What runs write (paths.py). outputs/engines/ and outputs/benchmark/ hold model replies that were paid for.
+outputs/
+# The stores: only the main ones are committed
+storage/*
+!storage/main/
+storage/main/*
+!storage/main/u1.sqlite
+!storage/main/u2.sqlite
+!storage/main/u3.sqlite
+# Where stores and outputs were kept before storage/ and outputs/
 runs/
 # Keep shared Claude Code settings committable; local settings stay ignored
 !.claude/settings.json
-# Prototype test fixtures are synthetic (never copied from data/) and committed
-!prototype/tests/fixtures/*.json
+# Test fixtures are synthetic (never copied from data/) and committed
+!tests/fixtures/*.json
 .venv/
+# Aggregates only, read by the page on a fresh clone (docs/worklog/build/2026-12-15-increment-5-engines.md)
+!cashflow/engines/engine_results.json
+# Benchmark answers: invented users, and cases that hold row ids and totals but no names or personal ids
+!benchmark/case.schema.json
+!benchmark/cases/*.json
+!benchmark/keys/*.json
+!benchmark/results/*/*.jsonl
+!benchmark/users/*/export/*.json
+!benchmark/conversations/answers.json
+!benchmark/conversations/users/casa/*.json
+!benchmark/conversations/users/casa/export/*.json
+.ruff_cache/
+# Test and lint caches
+.coverage
+coverage.md
+!cashflow/engines/engine_first_prompt.json
+# What the pages say, in two languages
+!cashflow/web/texts/*.json

@@ -1,0 +1,10 @@
+[
+ {
+  "id": "fx-synth-1",
+  "detail": {"data": {"operationType": "VENDA", "operationDate": "2026-01-20T10:00:00Z", "dueDate": "2026-01-20", "localCurrencyOperationValue": {"amount": "550.00", "currency": "BRL"}, "foreignOperationValue": {"amount": "100.00", "currency": "USD"}, "localCurrencyOperationTax": {"amount": "5.50", "currency": "BRL"}}},
+  "events": [
+   {"eventSequenceNumber": "1", "eventType": "1", "eventDate": "2026-01-20T10:00:00Z", "localCurrencyOperationValue": {"amount": "550.00", "currency": "BRL"}},
+   {"eventSequenceNumber": "2", "eventType": "4", "eventDate": "2026-01-22T10:00:00Z", "localCurrencyOperationValue": {"amount": "550.00", "currency": "BRL"}}
+  ]
+ }
+]

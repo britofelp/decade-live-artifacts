@@ -1,0 +1,106 @@
+{
+ "id": "b09-tricky-four-months",
+ "title": "Four months of people, trips, instalments and one-off events",
+ "part": "invented",
+ "bucket": "edge",
+ "user": "tricky",
+ "properties": [
+  "P1",
+  "P2"
+ ],
+ "why": "Several rows have two fair answers and some have none. Both are in the key.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "totals",
+   "at": "m1",
+   "cells": {
+    "2026-01|in": 1350995,
+    "2026-01|out": 1366930
+   }
+  },
+  {
+   "check": "totals",
+   "at": "m2",
+   "cells": {
+    "2026-01|in": 1350995,
+    "2026-01|out": 1366930,
+    "2026-02|in": 1910179,
+    "2026-02|out": 1384613
+   }
+  },
+  {
+   "check": "settled",
+   "versus": "m1",
+   "at": "m2",
+   "allowed": [],
+   "cells": {}
+  },
+  {
+   "check": "totals",
+   "at": "m3",
+   "cells": {
+    "2026-01|in": 1350995,
+    "2026-01|out": 1366930,
+    "2026-02|in": 1910179,
+    "2026-02|out": 1384613,
+    "2026-03|in": 1644111,
+    "2026-03|out": 1318901
+   }
+  },
+  {
+   "check": "settled",
+   "versus": "m2",
+   "at": "m3",
+   "allowed": [],
+   "cells": {}
+  },
+  {
+   "check": "totals",
+   "at": "m4",
+   "cells": {
+    "2026-01|in": 1350995,
+    "2026-01|out": 1366930,
+    "2026-02|in": 1910179,
+    "2026-02|out": 1384613,
+    "2026-03|in": 1644111,
+    "2026-03|out": 1318901,
+    "2026-04|in": 1352862,
+    "2026-04|out": 968458
+   }
+  },
+  {
+   "check": "accuracy",
+   "at": "m4"
+  },
+  {
+   "check": "settled",
+   "versus": "m3",
+   "at": "m4",
+   "allowed": [],
+   "cells": {}
+  }
+ ]
+}

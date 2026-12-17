@@ -1,0 +1,2143 @@
+{
+ "user": "easy",
+ "cuts": [
+  "2026-01-31",
+  "2026-02-28",
+  "2026-03-31",
+  "2026-04-30"
+ ],
+ "rules": {
+  "clear_shop": "A clear merchant name or merchant code: the category of what it sells.",
+  "investment": "Money put into or taken out of an investment: a move. Yield is income.",
+  "payroll": "The bank marks it as payroll (FOLHA_PAGAMENTO): salary, including the 13th.",
+  "stated_purpose": "The description says what the payment is for.",
+  "tax_or_fee": "A tax, bank fee or card fee.",
+  "two_readings": "A reasonable person could pick either label, so both are right."
+ },
+ "totals": {
+  "2026-01-31": {
+   "2026-01": {
+    "in": 781355,
+    "out": 632404
+   }
+  },
+  "2026-02-28": {
+   "2026-01": {
+    "in": 781355,
+    "out": 632404
+   },
+   "2026-02": {
+    "in": 780994,
+    "out": 624192
+   }
+  },
+  "2026-03-31": {
+   "2026-01": {
+    "in": 781355,
+    "out": 632404
+   },
+   "2026-02": {
+    "in": 780994,
+    "out": 624192
+   },
+   "2026-03": {
+    "in": 781453,
+    "out": 607744
+   }
+  },
+  "2026-04-30": {
+   "2026-01": {
+    "in": 781355,
+    "out": 632404
+   },
+   "2026-02": {
+    "in": 780994,
+    "out": 624192
+   },
+   "2026-03": {
+    "in": 781453,
+    "out": 607744
+   },
+   "2026-04": {
+    "in": 781674,
+    "out": 628798
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "card|easy-card-1|c0018",
+   "date": "2026-01-03",
+   "bought": "2026-01-02",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 4266,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0010",
+   "date": "2026-01-04",
+   "bought": "2026-01-03",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 21833,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0001",
+   "date": "2026-01-05",
+   "bought": "2026-01-05",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 780000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0014",
+   "date": "2026-01-05",
+   "bought": "2026-01-04",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 20393,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0002",
+   "date": "2026-01-06",
+   "bought": "2026-01-06",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 210000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "housing"
+   ],
+   "rule": "stated_purpose",
+   "tag": "rent",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0115",
+   "date": "2026-01-08",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 231745,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-01-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0022",
+   "date": "2026-01-08",
+   "bought": "2026-01-07",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 3985,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries",
+    "restaurants"
+   ],
+   "rule": "two_readings",
+   "tag": "bakery",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0116",
+   "date": "2026-01-08",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 231745,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-01-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0024",
+   "date": "2026-01-09",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 4490,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "leisure_subscriptions"
+   ],
+   "rule": "clear_shop",
+   "tag": "streaming",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0003",
+   "date": "2026-01-10",
+   "bought": "2026-01-10",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 64000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "housing"
+   ],
+   "rule": "stated_purpose",
+   "tag": "condo",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0011",
+   "date": "2026-01-10",
+   "bought": "2026-01-09",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 31290,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0025",
+   "date": "2026-01-11",
+   "bought": "2026-01-10",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 11990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "leisure_subscriptions",
+    "health"
+   ],
+   "rule": "two_readings",
+   "tag": "gym",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0004",
+   "date": "2026-01-12",
+   "bought": "2026-01-12",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 13812,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "power",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0005",
+   "date": "2026-01-12",
+   "bought": "2026-01-12",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 8725,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "water",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0015",
+   "date": "2026-01-12",
+   "bought": "2026-01-11",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 20352,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0019",
+   "date": "2026-01-14",
+   "bought": "2026-01-13",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 6221,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0006",
+   "date": "2026-01-15",
+   "bought": "2026-01-15",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 9990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "internet",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0007",
+   "date": "2026-01-15",
+   "bought": "2026-01-15",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 41250,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "health",
+    "insurance"
+   ],
+   "rule": "two_readings",
+   "tag": "health plan",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0023",
+   "date": "2026-01-15",
+   "bought": "2026-01-14",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 3368,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "health"
+   ],
+   "rule": "clear_shop",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0012",
+   "date": "2026-01-17",
+   "bought": "2026-01-16",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 31233,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0020",
+   "date": "2026-01-18",
+   "bought": "2026-01-17",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 7268,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0016",
+   "date": "2026-01-19",
+   "bought": "2026-01-18",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 19260,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0008",
+   "date": "2026-01-20",
+   "bought": "2026-01-20",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 1355,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "investment_yield"
+   ],
+   "rule": "investment",
+   "tag": "yield",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0026",
+   "date": "2026-01-20",
+   "bought": "2026-01-19",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 16208,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "dog",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0027",
+   "date": "2026-01-23",
+   "bought": "2026-01-22",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 20576,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "shopping",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0013",
+   "date": "2026-01-24",
+   "bought": "2026-01-23",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 33261,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0009",
+   "date": "2026-01-25",
+   "bought": "2026-01-25",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 2990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "bank fee",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0021",
+   "date": "2026-01-25",
+   "bought": "2026-01-24",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 4758,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0017",
+   "date": "2026-01-26",
+   "bought": "2026-01-25",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 18686,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0028",
+   "date": "2026-01-27",
+   "bought": "2026-01-26",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 2199,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0046",
+   "date": "2026-02-03",
+   "bought": "2026-02-02",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 4953,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0038",
+   "date": "2026-02-04",
+   "bought": "2026-02-03",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 24219,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0029",
+   "date": "2026-02-05",
+   "bought": "2026-02-05",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 780000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0042",
+   "date": "2026-02-05",
+   "bought": "2026-02-04",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 12520,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0030",
+   "date": "2026-02-06",
+   "bought": "2026-02-06",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 210000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "housing"
+   ],
+   "rule": "stated_purpose",
+   "tag": "rent",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0117",
+   "date": "2026-02-08",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 281637,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-02-28",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0050",
+   "date": "2026-02-08",
+   "bought": "2026-02-07",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 1492,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries",
+    "restaurants"
+   ],
+   "rule": "two_readings",
+   "tag": "bakery",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0118",
+   "date": "2026-02-08",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 281637,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-02-28",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0052",
+   "date": "2026-02-09",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 4490,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "leisure_subscriptions"
+   ],
+   "rule": "clear_shop",
+   "tag": "streaming",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0031",
+   "date": "2026-02-10",
+   "bought": "2026-02-10",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 64000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "housing"
+   ],
+   "rule": "stated_purpose",
+   "tag": "condo",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0039",
+   "date": "2026-02-10",
+   "bought": "2026-02-09",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 21703,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0053",
+   "date": "2026-02-11",
+   "bought": "2026-02-10",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 11990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "leisure_subscriptions",
+    "health"
+   ],
+   "rule": "two_readings",
+   "tag": "gym",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0032",
+   "date": "2026-02-12",
+   "bought": "2026-02-12",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 12496,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "power",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0033",
+   "date": "2026-02-12",
+   "bought": "2026-02-12",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 7951,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "water",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0043",
+   "date": "2026-02-12",
+   "bought": "2026-02-11",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 18000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0047",
+   "date": "2026-02-14",
+   "bought": "2026-02-13",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 11749,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0034",
+   "date": "2026-02-15",
+   "bought": "2026-02-15",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 9990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "internet",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0035",
+   "date": "2026-02-15",
+   "bought": "2026-02-15",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 41250,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "health",
+    "insurance"
+   ],
+   "rule": "two_readings",
+   "tag": "health plan",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0051",
+   "date": "2026-02-15",
+   "bought": "2026-02-14",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 12895,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "health"
+   ],
+   "rule": "clear_shop",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0040",
+   "date": "2026-02-17",
+   "bought": "2026-02-16",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 19712,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0048",
+   "date": "2026-02-18",
+   "bought": "2026-02-17",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 8916,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0044",
+   "date": "2026-02-19",
+   "bought": "2026-02-18",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 20201,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0036",
+   "date": "2026-02-20",
+   "bought": "2026-02-20",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 994,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "investment_yield"
+   ],
+   "rule": "investment",
+   "tag": "yield",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0054",
+   "date": "2026-02-20",
+   "bought": "2026-02-19",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 11496,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "dog",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0055",
+   "date": "2026-02-22",
+   "bought": "2026-02-21",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 18010,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "health",
+    "services",
+    "shopping"
+   ],
+   "rule": "two_readings",
+   "tag": "dog",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0056",
+   "date": "2026-02-23",
+   "bought": "2026-02-22",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 28863,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "shopping",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0041",
+   "date": "2026-02-24",
+   "bought": "2026-02-23",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 14537,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0037",
+   "date": "2026-02-25",
+   "bought": "2026-02-25",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 2990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "bank fee",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0049",
+   "date": "2026-02-25",
+   "bought": "2026-02-24",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 4446,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0045",
+   "date": "2026-02-26",
+   "bought": "2026-02-25",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 20540,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0057",
+   "date": "2026-02-27",
+   "bought": "2026-02-26",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 4783,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0075",
+   "date": "2026-03-03",
+   "bought": "2026-03-02",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 4102,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0067",
+   "date": "2026-03-04",
+   "bought": "2026-03-03",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 35988,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0058",
+   "date": "2026-03-05",
+   "bought": "2026-03-05",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 780000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0071",
+   "date": "2026-03-05",
+   "bought": "2026-03-04",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 12753,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0059",
+   "date": "2026-03-06",
+   "bought": "2026-03-06",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 210000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "housing"
+   ],
+   "rule": "stated_purpose",
+   "tag": "rent",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0119",
+   "date": "2026-03-08",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 275515,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-03-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0079",
+   "date": "2026-03-08",
+   "bought": "2026-03-07",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 2957,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries",
+    "restaurants"
+   ],
+   "rule": "two_readings",
+   "tag": "bakery",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0120",
+   "date": "2026-03-08",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 275515,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-03-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0081",
+   "date": "2026-03-09",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 4490,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "leisure_subscriptions"
+   ],
+   "rule": "clear_shop",
+   "tag": "streaming",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0060",
+   "date": "2026-03-10",
+   "bought": "2026-03-10",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 64000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "housing"
+   ],
+   "rule": "stated_purpose",
+   "tag": "condo",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0068",
+   "date": "2026-03-10",
+   "bought": "2026-03-09",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 22496,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0082",
+   "date": "2026-03-11",
+   "bought": "2026-03-10",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 11990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "leisure_subscriptions",
+    "health"
+   ],
+   "rule": "two_readings",
+   "tag": "gym",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0061",
+   "date": "2026-03-12",
+   "bought": "2026-03-12",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 17056,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "power",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0062",
+   "date": "2026-03-12",
+   "bought": "2026-03-12",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 6494,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "water",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0072",
+   "date": "2026-03-12",
+   "bought": "2026-03-11",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 19587,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0076",
+   "date": "2026-03-14",
+   "bought": "2026-03-13",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 9978,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0063",
+   "date": "2026-03-15",
+   "bought": "2026-03-15",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 9990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "internet",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0064",
+   "date": "2026-03-15",
+   "bought": "2026-03-15",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 41250,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "health",
+    "insurance"
+   ],
+   "rule": "two_readings",
+   "tag": "health plan",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0080",
+   "date": "2026-03-15",
+   "bought": "2026-03-14",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 7425,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "health"
+   ],
+   "rule": "clear_shop",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0069",
+   "date": "2026-03-17",
+   "bought": "2026-03-16",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 36611,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0077",
+   "date": "2026-03-18",
+   "bought": "2026-03-17",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 8904,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0073",
+   "date": "2026-03-19",
+   "bought": "2026-03-18",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 14392,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0065",
+   "date": "2026-03-20",
+   "bought": "2026-03-20",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 1453,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "investment_yield"
+   ],
+   "rule": "investment",
+   "tag": "yield",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0083",
+   "date": "2026-03-20",
+   "bought": "2026-03-19",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 11455,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "dog",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0084",
+   "date": "2026-03-23",
+   "bought": "2026-03-22",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 9876,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "shopping",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0070",
+   "date": "2026-03-24",
+   "bought": "2026-03-23",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 23048,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0066",
+   "date": "2026-03-25",
+   "bought": "2026-03-25",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 2990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "bank fee",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0078",
+   "date": "2026-03-25",
+   "bought": "2026-03-24",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 4841,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0074",
+   "date": "2026-03-26",
+   "bought": "2026-03-25",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 13541,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0085",
+   "date": "2026-03-27",
+   "bought": "2026-03-26",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 1530,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0103",
+   "date": "2026-04-03",
+   "bought": "2026-04-02",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 9885,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0095",
+   "date": "2026-04-04",
+   "bought": "2026-04-03",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 23410,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0086",
+   "date": "2026-04-05",
+   "bought": "2026-04-05",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 780000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0099",
+   "date": "2026-04-05",
+   "bought": "2026-04-04",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 9030,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0087",
+   "date": "2026-04-06",
+   "bought": "2026-04-06",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 210000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "housing"
+   ],
+   "rule": "stated_purpose",
+   "tag": "rent",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0121",
+   "date": "2026-04-08",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 255964,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-04-30",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0107",
+   "date": "2026-04-08",
+   "bought": "2026-04-07",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 1869,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries",
+    "restaurants"
+   ],
+   "rule": "two_readings",
+   "tag": "bakery",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0122",
+   "date": "2026-04-08",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 255964,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-04-30",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0109",
+   "date": "2026-04-09",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 4490,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "leisure_subscriptions"
+   ],
+   "rule": "clear_shop",
+   "tag": "streaming",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0088",
+   "date": "2026-04-10",
+   "bought": "2026-04-10",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 64000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "housing"
+   ],
+   "rule": "stated_purpose",
+   "tag": "condo",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0096",
+   "date": "2026-04-10",
+   "bought": "2026-04-09",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 37003,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0110",
+   "date": "2026-04-11",
+   "bought": "2026-04-10",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 11990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "leisure_subscriptions",
+    "health"
+   ],
+   "rule": "two_readings",
+   "tag": "gym",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0089",
+   "date": "2026-04-12",
+   "bought": "2026-04-12",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 17795,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "power",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0090",
+   "date": "2026-04-12",
+   "bought": "2026-04-12",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 6945,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "water",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0100",
+   "date": "2026-04-12",
+   "bought": "2026-04-11",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 9192,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0104",
+   "date": "2026-04-14",
+   "bought": "2026-04-13",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 7664,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0091",
+   "date": "2026-04-15",
+   "bought": "2026-04-15",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 9990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "internet",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0092",
+   "date": "2026-04-15",
+   "bought": "2026-04-15",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 41250,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "health",
+    "insurance"
+   ],
+   "rule": "two_readings",
+   "tag": "health plan",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0108",
+   "date": "2026-04-15",
+   "bought": "2026-04-14",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 9166,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "health"
+   ],
+   "rule": "clear_shop",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0097",
+   "date": "2026-04-17",
+   "bought": "2026-04-16",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 35443,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0105",
+   "date": "2026-04-18",
+   "bought": "2026-04-17",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 6948,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0101",
+   "date": "2026-04-19",
+   "bought": "2026-04-18",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 17398,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0093",
+   "date": "2026-04-20",
+   "bought": "2026-04-20",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 1674,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "investment_yield"
+   ],
+   "rule": "investment",
+   "tag": "yield",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0111",
+   "date": "2026-04-20",
+   "bought": "2026-04-19",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 10937,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "dog",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0112",
+   "date": "2026-04-22",
+   "bought": "2026-04-21",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 15406,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "health",
+    "services",
+    "shopping"
+   ],
+   "rule": "two_readings",
+   "tag": "dog",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0113",
+   "date": "2026-04-23",
+   "bought": "2026-04-22",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 19499,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "shopping",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0098",
+   "date": "2026-04-24",
+   "bought": "2026-04-23",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 20041,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "clear_shop",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|easy-account-1|a0094",
+   "date": "2026-04-25",
+   "bought": "2026-04-25",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 2990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "bank fee",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0106",
+   "date": "2026-04-25",
+   "bought": "2026-04-24",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 5769,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "clear_shop",
+   "tag": "meal",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0102",
+   "date": "2026-04-26",
+   "bought": "2026-04-25",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 18454,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "fuel",
+   "also": []
+  },
+  {
+   "id": "card|easy-card-1|c0114",
+   "date": "2026-04-27",
+   "bought": "2026-04-26",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 2234,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "ride",
+   "also": []
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "id": "a16-u2-closed-months-hold",
+ "title": "A new month leaves the closed ones alone",
+ "part": "provided",
+ "bucket": "happy",
+ "user": "u2",
+ "properties": [
+  "P1",
+  "P2"
+ ],
+ "why": "Nothing late arrives for this user. Only bill payments recognised by a new bill may leave a closed month.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2025-10-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2025-11-30"
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2025-12-31"
+  }
+ ],
+ "expect": [
+  {
+   "check": "totals",
+   "at": "m1",
+   "cells": {
+    "2025-08|in": 49447861,
+    "2025-08|out": 13946580,
+    "2025-09|in": 157225672,
+    "2025-09|out": 106342623,
+    "2025-10|in": 6912290,
+    "2025-10|out": 3052646
+   }
+  },
+  {
+   "check": "totals",
+   "at": "m2",
+   "cells": {
+    "2025-08|in": 49447861,
+    "2025-08|out": 13946580,
+    "2025-09|in": 157225672,
+    "2025-09|out": 106342623,
+    "2025-10|in": 5961610,
+    "2025-10|out": 3052646,
+    "2025-11|in": 17046845,
+    "2025-11|out": 13794169
+   }
+  },
+  {
+   "check": "totals",
+   "at": "m3",
+   "cells": {
+    "2025-08|in": 49447861,
+    "2025-08|out": 13946580,
+    "2025-09|in": 157225672,
+    "2025-09|out": 106342623,
+    "2025-10|in": 5961610,
+    "2025-10|out": 3052646,
+    "2025-11|in": 15649375,
+    "2025-11|out": 12396699,
+    "2025-12|in": 149821052,
+    "2025-12|out": 145922242
+   }
+  },
+  {
+   "check": "settled",
+   "versus": "m1",
+   "at": "m2",
+   "allowed": [
+    "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|1001514525"
+   ],
+   "cells": {
+    "2025-10|in": -950680
+   }
+  },
+  {
+   "check": "settled",
+   "versus": "m2",
+   "at": "m3",
+   "allowed": [
+    "acc|e83453e3-ba10-3310-71e3-571c069fcda7|BankingPortalBackend9e19b07b1c18765c8e0318d7fc41a8c89458830922DR",
+    "card|f641f5ba-6b1b-b404-f3ac-0bc752bc4ef5|5337674501"
+   ],
+   "cells": {
+    "2025-11|in": -1397470,
+    "2025-11|out": -1397470
+   }
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+    "identifications": {
+        "data": [
+            {
+                "birthDate": "1994-02-21",
+                "brandName": "Itau Unibanco",
+                "civilName": "Lis da Cunha",
+                "companiesCnpj": [
+                    "60701190000104"
+                ],
+                "contacts": {
+                    "emails": [
+                        {
+                            "email": "lis.da.cunha@email.com",
+                            "isMain": true
+                        }
+                    ],
+                    "phones": [
+                        {
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "type": "FIXO"
+                        },
+                        {
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "type": "FIXO"
+                        }
+                    ],
+                    "postalAddresses": [
+                        {
+                            "additionalInfo": "AP 43",
+                            "address": "Rua das Palmeiras, 52",
+                            "country": "Brasil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "CE",
+                            "districtName": "Santa Cecília",
+                            "ibgeTownCode": "2304400",
+                            "isMain": false,
+                            "postCode": "60160230",
+                            "townName": "Fortaleza"
+                        }
+                    ]
+                },
+                "documents": {
+                    "cpfNumber": "00000000191"
+                },
+                "filiation": [
+                    {
+                        "civilName": "BEATRIZ PEIXOTO ARAUJO",
+                        "type": "MAE"
+                    }
+                ],
+                "hasBrazilianNationality": false,
+                "maritalStatusAdditionalInfo": "Estado Civil Não informado",
+                "maritalStatusCode": "OUTRO",
+                "nationality": [
+                    {
+                        "documents": [],
+                        "otherNationalitiesInfo": "BRA"
+                    }
+                ],
+                "otherDocuments": [
+                    {
+                        "additionalInfo": "NAO INFORMADO",
+                        "checkDigit": "6",
+                        "number": "74257454",
+                        "type": "RG"
+                    }
+                ],
+                "personalId": "9378979440036401708092989174440937999715043965334915761186258001",
+                "sex": "MASCULINO",
+                "updateDateTime": "2026-06-29T07:59:34Z"
+            }
+        ],
+        "links": {
+            "self": "https://mock.decade.com/personal/identifications"
+        },
+        "meta": {
+            "requestDateTime": "2026-06-29T18:52:47Z"
+        }
+    },
+    "qualifications": {
+        "data": {
+            "companyCnpj": "60701190000104",
+            "employers": [
+                {
+                    "cnpjCpf": "58506146000193",
+                    "name": "TRILHA INDUSTRIA E COMERCIO LTDA"
+                }
+            ],
+            "informedIncome": {
+                "amount": {
+                    "amount": "31275.00",
+                    "currency": "BRL"
+                },
+                "date": "2024-10-14",
+                "frequency": "MENSAL"
+            },
+            "informedPatrimony": {
+                "amount": {
+                    "amount": "1193000.00",
+                    "currency": "BRL"
+                },
+                "year": 2024
+            },
+            "occupationCode": "OUTRO",
+            "occupationDescription": "Supervisor (a)",
+            "updateDateTime": "2024-10-14T20:09:16Z"
+        },
+        "links": {
+            "self": "https://mock.decade.com/personal/qualifications"
+        },
+        "meta": {
+            "requestDateTime": "2026-08-09T19:35:16Z"
+        }
+    },
+    "financial_relations": {
+        "data": {
+            "accounts": [
+                {
+                    "branchCode": "3043",
+                    "checkDigit": "5",
+                    "compeCode": "341",
+                    "number": "79437126",
+                    "subtype": "INDIVIDUAL",
+                    "type": "CONTA_DEPOSITO_A_VISTA"
+                }
+            ],
+            "portabilitiesReceived": [
+                {
+                    "employerCnpjCpf": "66705301000129",
+                    "employerName": "MERIDIANO LOGISTICA LTDA",
+                    "paycheckBankDetainerCnpj": "60701190000104",
+                    "paycheckBankDetainerIspb": "60701190",
+                    "portabilityApprovalDate": "2024-06-12"
+                },
+                {
+                    "employerCnpjCpf": "83944260000142",
+                    "employerName": "AURORA TELECOM S.A.",
+                    "paycheckBankDetainerCnpj": "60701190000104",
+                    "paycheckBankDetainerIspb": "60701190",
+                    "portabilityApprovalDate": "2018-07-09"
+                }
+            ],
+            "procurators": [],
+            "productsServicesType": [
+                "CONTA_DEPOSITO_A_VISTA",
+                "CARTAO_CREDITO"
+            ],
+            "startDate": "2016-08-09T18:56:19Z",
+            "updateDateTime": "2024-10-14T20:09:16Z"
+        },
+        "links": {
+            "self": "https://mock.decade.com/personal/financial-relations"
+        },
+        "meta": {
+            "requestDateTime": "2026-08-08T19:35:15Z"
+        }
+    }
+}

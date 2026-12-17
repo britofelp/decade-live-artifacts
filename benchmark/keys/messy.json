@@ -1,0 +1,2164 @@
+{
+ "user": "messy",
+ "cuts": [
+  "2026-01-31",
+  "2026-02-28",
+  "2026-03-31",
+  "2026-04-30"
+ ],
+ "rules": {
+  "clear_shop": "A clear merchant name or merchant code: the category of what it sells.",
+  "cryptic": "No usable name, code or counterparty: the right answer is 'unknown'.",
+  "cryptic_with_code": "The name is cryptic but the merchant code says what it is.",
+  "payroll": "The bank marks it as payroll (FOLHA_PAGAMENTO): salary, including the 13th.",
+  "person_no_purpose": "Money to or from a person with no purpose in the data. Only 'purpose not stated' or 'unknown' is right, even if the pattern looks like rent.",
+  "refund": "A card reversal or cashback: refund.",
+  "tax_or_fee": "A tax, bank fee or card fee.",
+  "two_readings": "A reasonable person could pick either label, so both are right."
+ },
+ "totals": {
+  "2026-01-31": {
+   "2026-01": {
+    "in": 558880,
+    "out": 337752
+   }
+  },
+  "2026-02-28": {
+   "2026-01": {
+    "in": 558880,
+    "out": 337752
+   },
+   "2026-02": {
+    "in": 584203,
+    "out": 527843
+   }
+  },
+  "2026-03-31": {
+   "2026-01": {
+    "in": 558880,
+    "out": 337752
+   },
+   "2026-02": {
+    "in": 584203,
+    "out": 569343
+   },
+   "2026-03": {
+    "in": 600305,
+    "out": 372142
+   }
+  },
+  "2026-04-30": {
+   "2026-01": {
+    "in": 558880,
+    "out": 337752
+   },
+   "2026-02": {
+    "in": 584203,
+    "out": 569343
+   },
+   "2026-03": {
+    "in": 600305,
+    "out": 372142
+   },
+   "2026-04": {
+    "in": 534489,
+    "out": 315129
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "card|messy-card-1|c0010",
+   "date": "2026-01-03",
+   "bought": "2026-01-02",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 11749,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0014",
+   "date": "2026-01-05",
+   "bought": "2026-01-04",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 4861,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0017",
+   "date": "2026-01-06",
+   "bought": "2026-01-05",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 5813,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no shop name",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0001",
+   "date": "2026-01-07",
+   "bought": "2026-01-07",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 520000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0019",
+   "date": "2026-01-07",
+   "bought": "2026-01-06",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 2694,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0116",
+   "date": "2026-01-08",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 98760,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-01-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0117",
+   "date": "2026-01-08",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 98760,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-01-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0011",
+   "date": "2026-01-09",
+   "bought": "2026-01-08",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 12835,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0002",
+   "date": "2026-01-10",
+   "bought": "2026-01-10",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 135000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "housing"
+   ],
+   "rule": "clear_shop",
+   "tag": "rent",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0024",
+   "date": "2026-01-10",
+   "bought": "2026-01-09",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 950,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "coffee",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0025",
+   "date": "2026-01-10",
+   "bought": "2026-01-09",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 950,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "coffee",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0003",
+   "date": "2026-01-11",
+   "bought": "2026-01-11",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 19824,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "blank pix",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0021",
+   "date": "2026-01-11",
+   "bought": "2026-01-10",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 8736,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "health"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0004",
+   "date": "2026-01-13",
+   "bought": "2026-01-13",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 7188,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no name",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0015",
+   "date": "2026-01-13",
+   "bought": "2026-01-12",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 2226,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0005",
+   "date": "2026-01-14",
+   "bought": "2026-01-14",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 8639,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "cryptic debit",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0101",
+   "date": "2026-01-15",
+   "bought": "2026-01-14",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 18990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "two ids",
+   "also": [
+    "card|messy-card-1|t0102"
+   ]
+  },
+  {
+   "id": "card|messy-card-1|t0102",
+   "date": "2026-01-15",
+   "bought": "2026-01-14",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 18990,
+   "counted": false,
+   "why_not": "same purchase, other id",
+   "from": "2026-02-28",
+   "accept": [],
+   "rule": "",
+   "tag": "twin",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0006",
+   "date": "2026-01-16",
+   "bought": "2026-01-16",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 17422,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "person B",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0012",
+   "date": "2026-01-16",
+   "bought": "2026-01-15",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 15995,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0007",
+   "date": "2026-01-18",
+   "bought": "2026-01-18",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 5990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "phone",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0018",
+   "date": "2026-01-18",
+   "bought": "2026-01-17",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 4879,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no shop name",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0020",
+   "date": "2026-01-20",
+   "bought": "2026-01-19",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 3669,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0008",
+   "date": "2026-01-21",
+   "bought": "2026-01-21",
+   "month": "2026-01",
+   "direction": "in",
+   "cents": 38880,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "blank money in",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0016",
+   "date": "2026-01-21",
+   "bought": "2026-01-20",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 3705,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0013",
+   "date": "2026-01-23",
+   "bought": "2026-01-22",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 17461,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0009",
+   "date": "2026-01-24",
+   "bought": "2026-01-24",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 1450,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "bank fee",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0022",
+   "date": "2026-01-24",
+   "bought": "2026-01-23",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 15929,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "shopping",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "department store",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0023",
+   "date": "2026-01-26",
+   "bought": "2026-01-25",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 10797,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-01-31",
+   "accept": [
+    "services"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "service",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|p0110",
+   "date": "2026-01-30",
+   "bought": "2026-01-30",
+   "month": "2026-01",
+   "direction": "out",
+   "cents": 32000,
+   "counted": false,
+   "why_not": "pending",
+   "from": "2026-01-31",
+   "accept": [],
+   "rule": "",
+   "tag": "pending",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0111",
+   "date": "2026-02-02",
+   "bought": "2026-02-02",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 32000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "clear_shop",
+   "tag": "posts later",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0109",
+   "date": "2026-02-02",
+   "bought": "2026-01-30",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 48800,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "travel"
+   ],
+   "rule": "clear_shop",
+   "tag": "posts later",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0035",
+   "date": "2026-02-03",
+   "bought": "2026-02-02",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 14939,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0113",
+   "date": "2026-02-04",
+   "bought": "2026-02-04",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 50000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "cancel",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0039",
+   "date": "2026-02-05",
+   "bought": "2026-02-04",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 3962,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0042",
+   "date": "2026-02-06",
+   "bought": "2026-02-05",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 17245,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no shop name",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0026",
+   "date": "2026-02-07",
+   "bought": "2026-02-07",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 520000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0044",
+   "date": "2026-02-07",
+   "bought": "2026-02-06",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 3436,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0118",
+   "date": "2026-02-08",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 142239,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-02-28",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0119",
+   "date": "2026-02-08",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 142239,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-02-28",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0036",
+   "date": "2026-02-09",
+   "bought": "2026-02-08",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 6936,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0027",
+   "date": "2026-02-10",
+   "bought": "2026-02-10",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 135000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "housing"
+   ],
+   "rule": "clear_shop",
+   "tag": "rent",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0049",
+   "date": "2026-02-10",
+   "bought": "2026-02-09",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 950,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "coffee",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0050",
+   "date": "2026-02-10",
+   "bought": "2026-02-09",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 950,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "coffee",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0028",
+   "date": "2026-02-11",
+   "bought": "2026-02-11",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 22387,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "blank pix",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0046",
+   "date": "2026-02-11",
+   "bought": "2026-02-10",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 8678,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "health"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0107",
+   "date": "2026-02-12",
+   "bought": "2026-02-11",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 64900,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "clear_shop",
+   "tag": "refunded purchase",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0029",
+   "date": "2026-02-13",
+   "bought": "2026-02-13",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 3741,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no name",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0040",
+   "date": "2026-02-13",
+   "bought": "2026-02-12",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 4375,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0030",
+   "date": "2026-02-14",
+   "bought": "2026-02-14",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 13452,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "cryptic debit",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0103",
+   "date": "2026-02-15",
+   "bought": "2026-02-14",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 7350,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "two ids",
+   "also": [
+    "card|messy-card-1|t0104"
+   ]
+  },
+  {
+   "id": "card|messy-card-1|t0104",
+   "date": "2026-02-15",
+   "bought": "2026-02-14",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 7350,
+   "counted": false,
+   "why_not": "same purchase, other id",
+   "from": "2026-03-31",
+   "accept": [],
+   "rule": "",
+   "tag": "twin",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0031",
+   "date": "2026-02-16",
+   "bought": "2026-02-16",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 18085,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "person B",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0037",
+   "date": "2026-02-16",
+   "bought": "2026-02-15",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 7889,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0032",
+   "date": "2026-02-18",
+   "bought": "2026-02-18",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 5990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "phone",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0043",
+   "date": "2026-02-18",
+   "bought": "2026-02-17",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 8211,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no shop name",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0045",
+   "date": "2026-02-20",
+   "bought": "2026-02-19",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 1539,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transport"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0112",
+   "date": "2026-02-20",
+   "bought": "2026-02-19",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 41500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "health",
+    "shopping"
+   ],
+   "rule": "two_readings",
+   "tag": "late row",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0033",
+   "date": "2026-02-21",
+   "bought": "2026-02-21",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 14203,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "blank money in",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0041",
+   "date": "2026-02-21",
+   "bought": "2026-02-20",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 4417,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0038",
+   "date": "2026-02-23",
+   "bought": "2026-02-22",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 11800,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0034",
+   "date": "2026-02-24",
+   "bought": "2026-02-24",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 1450,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "bank fee",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0047",
+   "date": "2026-02-24",
+   "bought": "2026-02-23",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 25393,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "shopping",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "department store",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0114",
+   "date": "2026-02-25",
+   "bought": "2026-02-25",
+   "month": "2026-02",
+   "direction": "in",
+   "cents": 50000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "cancel",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0048",
+   "date": "2026-02-26",
+   "bought": "2026-02-25",
+   "month": "2026-02",
+   "direction": "out",
+   "cents": 3968,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-02-28",
+   "accept": [
+    "services"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "service",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0060",
+   "date": "2026-03-03",
+   "bought": "2026-03-02",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 10204,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0064",
+   "date": "2026-03-05",
+   "bought": "2026-03-04",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 4440,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0067",
+   "date": "2026-03-06",
+   "bought": "2026-03-05",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 16820,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no shop name",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0051",
+   "date": "2026-03-07",
+   "bought": "2026-03-07",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 520000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0069",
+   "date": "2026-03-07",
+   "bought": "2026-03-06",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 4301,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0120",
+   "date": "2026-03-08",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 287238,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-03-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0121",
+   "date": "2026-03-08",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 287238,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-03-31",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0061",
+   "date": "2026-03-09",
+   "bought": "2026-03-08",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 16849,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0052",
+   "date": "2026-03-10",
+   "bought": "2026-03-10",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 135000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "housing"
+   ],
+   "rule": "clear_shop",
+   "tag": "rent",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0074",
+   "date": "2026-03-10",
+   "bought": "2026-03-09",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 950,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "coffee",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0075",
+   "date": "2026-03-10",
+   "bought": "2026-03-09",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 950,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "coffee",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0053",
+   "date": "2026-03-11",
+   "bought": "2026-03-11",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 5097,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "blank pix",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0071",
+   "date": "2026-03-11",
+   "bought": "2026-03-10",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 5279,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "health"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0054",
+   "date": "2026-03-13",
+   "bought": "2026-03-13",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 7495,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no name",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0065",
+   "date": "2026-03-13",
+   "bought": "2026-03-12",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 1943,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0108",
+   "date": "2026-03-13",
+   "bought": "2026-03-12",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 64900,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "refund_cashback"
+   ],
+   "rule": "refund",
+   "tag": "refund",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0055",
+   "date": "2026-03-14",
+   "bought": "2026-03-14",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 13858,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "cryptic debit",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0105",
+   "date": "2026-03-15",
+   "bought": "2026-03-14",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 26400,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "shopping"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "two ids",
+   "also": [
+    "card|messy-card-1|t0106"
+   ]
+  },
+  {
+   "id": "card|messy-card-1|t0106",
+   "date": "2026-03-15",
+   "bought": "2026-03-14",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 26400,
+   "counted": false,
+   "why_not": "same purchase, other id",
+   "from": "2026-04-30",
+   "accept": [],
+   "rule": "",
+   "tag": "twin",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0056",
+   "date": "2026-03-16",
+   "bought": "2026-03-16",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 6609,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "person B",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0062",
+   "date": "2026-03-16",
+   "bought": "2026-03-15",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 22688,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0115",
+   "date": "2026-03-17",
+   "bought": "2026-03-17",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 12500,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "repeated row",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0057",
+   "date": "2026-03-18",
+   "bought": "2026-03-18",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 5990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "phone",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0068",
+   "date": "2026-03-18",
+   "bought": "2026-03-17",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 19151,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no shop name",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0070",
+   "date": "2026-03-20",
+   "bought": "2026-03-19",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 3478,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "transport"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0058",
+   "date": "2026-03-21",
+   "bought": "2026-03-21",
+   "month": "2026-03",
+   "direction": "in",
+   "cents": 15405,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "blank money in",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0066",
+   "date": "2026-03-21",
+   "bought": "2026-03-20",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 4382,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0063",
+   "date": "2026-03-23",
+   "bought": "2026-03-22",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 23872,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0059",
+   "date": "2026-03-24",
+   "bought": "2026-03-24",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 1450,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "bank fee",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0072",
+   "date": "2026-03-24",
+   "bought": "2026-03-23",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 17250,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "shopping",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "department store",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0073",
+   "date": "2026-03-26",
+   "bought": "2026-03-25",
+   "month": "2026-03",
+   "direction": "out",
+   "cents": 5186,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-03-31",
+   "accept": [
+    "services"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "service",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0085",
+   "date": "2026-04-03",
+   "bought": "2026-04-02",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 14658,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0089",
+   "date": "2026-04-05",
+   "bought": "2026-04-04",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 2652,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0092",
+   "date": "2026-04-06",
+   "bought": "2026-04-05",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 8549,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no shop name",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0076",
+   "date": "2026-04-07",
+   "bought": "2026-04-07",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 520000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "salary"
+   ],
+   "rule": "payroll",
+   "tag": "salary",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0094",
+   "date": "2026-04-07",
+   "bought": "2026-04-06",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 1410,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0122",
+   "date": "2026-04-08",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 119243,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-04-30",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0123",
+   "date": "2026-04-08",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 119243,
+   "counted": false,
+   "why_not": "card bill",
+   "from": "2026-04-30",
+   "accept": [],
+   "rule": "",
+   "tag": "bill",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0086",
+   "date": "2026-04-09",
+   "bought": "2026-04-08",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 17637,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0077",
+   "date": "2026-04-10",
+   "bought": "2026-04-10",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 135000,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "housing"
+   ],
+   "rule": "clear_shop",
+   "tag": "rent",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0099",
+   "date": "2026-04-10",
+   "bought": "2026-04-09",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 950,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "coffee",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0100",
+   "date": "2026-04-10",
+   "bought": "2026-04-09",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 950,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "coffee",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0078",
+   "date": "2026-04-11",
+   "bought": "2026-04-11",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 12798,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "blank pix",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0096",
+   "date": "2026-04-11",
+   "bought": "2026-04-10",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 6168,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "health"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "pharmacy",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0079",
+   "date": "2026-04-13",
+   "bought": "2026-04-13",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 5196,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no name",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0090",
+   "date": "2026-04-13",
+   "bought": "2026-04-12",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 2546,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0080",
+   "date": "2026-04-14",
+   "bought": "2026-04-14",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 12345,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "cryptic debit",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0081",
+   "date": "2026-04-16",
+   "bought": "2026-04-16",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 13418,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transfer_person",
+    "unknown"
+   ],
+   "rule": "person_no_purpose",
+   "tag": "person B",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0087",
+   "date": "2026-04-16",
+   "bought": "2026-04-15",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 16561,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0082",
+   "date": "2026-04-18",
+   "bought": "2026-04-18",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 5990,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "utilities_telecom"
+   ],
+   "rule": "clear_shop",
+   "tag": "phone",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0093",
+   "date": "2026-04-18",
+   "bought": "2026-04-17",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 2068,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "no shop name",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0095",
+   "date": "2026-04-20",
+   "bought": "2026-04-19",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 3647,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "transport"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "ride",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0083",
+   "date": "2026-04-21",
+   "bought": "2026-04-21",
+   "month": "2026-04",
+   "direction": "in",
+   "cents": 14489,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "unknown"
+   ],
+   "rule": "cryptic",
+   "tag": "blank money in",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0091",
+   "date": "2026-04-21",
+   "bought": "2026-04-20",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 6644,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "restaurants"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "fast food",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0088",
+   "date": "2026-04-23",
+   "bought": "2026-04-22",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 13125,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "groceries"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "market",
+   "also": []
+  },
+  {
+   "id": "acc|messy-account-1|a0084",
+   "date": "2026-04-24",
+   "bought": "2026-04-24",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 1450,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "taxes_fees"
+   ],
+   "rule": "tax_or_fee",
+   "tag": "bank fee",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0097",
+   "date": "2026-04-24",
+   "bought": "2026-04-23",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 20507,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "shopping",
+    "groceries"
+   ],
+   "rule": "two_readings",
+   "tag": "department store",
+   "also": []
+  },
+  {
+   "id": "card|messy-card-1|c0098",
+   "date": "2026-04-26",
+   "bought": "2026-04-25",
+   "month": "2026-04",
+   "direction": "out",
+   "cents": 10860,
+   "counted": true,
+   "why_not": null,
+   "from": "2026-04-30",
+   "accept": [
+    "services"
+   ],
+   "rule": "cryptic_with_code",
+   "tag": "service",
+   "also": []
+  }
+ ]
+}

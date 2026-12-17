@@ -9,7 +9,7 @@ Target: **$ARGUMENTS**
 
 If empty, ask with AskUserQuestion: latest plan, all docs (consistency audit), the prototype, the full submission.
 
-Follow `docs/process/review-protocol.md` §1, §3.5, §5 and §7, and from §6 only: save, index in `docs/README.md`, new questions → `open-questions.md`, one `video-log.md` row if the verdict changes a path. No proposed decisions. Steps 2–4 are replaced by the passes below, because here verification **is** the work. This command reviews; it does not fix. Fixes go back through the phase that owns the doc (or, for the process itself, the main loop with Felipe's OK).
+Follow `docs/worklog/process/review-protocol.md` §1, §3.5, §5 and §7, and from §6 only: save, index in `docs/README.md`, new questions → `open-questions.md`, one `video-log.md` row if the verdict changes a path. No proposed decisions. Steps 2–4 are replaced by the passes below, because here verification **is** the work. This command reviews; it does not fix. Fixes go back through the phase that owns the doc (or, for the process itself, the main loop with Felipe's OK).
 
 ## Passes (verifier and critic in one message, in parallel; they don't see each other's output)
 
@@ -42,4 +42,4 @@ Verdict:
 
 ## Output
 
-`docs/verification/YYYY-MM-DD-<slug>.md` with this header (not the protocol's): Title, Phase: verification, Date, **Verdict**, Scope, Depends on, Agents and rounds. Then a 3–6 line *Answer*, the findings table (severity, finding, evidence, owner phase, suggested command to fix). Update `docs/README.md`. Don't edit the verified docs themselves; issues that need Felipe's call go to `open-questions.md`.
+`docs/worklog/verification/YYYY-MM-DD-<slug>.md` with this header (not the protocol's): Title, Phase: verification, Date, **Verdict**, Scope, Depends on, Agents and rounds. Then a 3–6 line *Answer*, the findings table (severity, finding, evidence, owner phase, suggested command to fix). Update `docs/README.md`. Don't edit the verified docs themselves; issues that need Felipe's call go to `open-questions.md`.

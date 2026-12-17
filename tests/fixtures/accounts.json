@@ -1,0 +1,22 @@
+[
+ {
+  "id": "acc-synth-A",
+  "detail": {"data": {"type": "CONTA_DEPOSITO_A_VISTA", "subtype": "INDIVIDUAL", "currency": "BRL"}},
+  "transactions": [
+   {"transactionId": "a-01", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "CREDITO", "transactionName": "SYNTHETIC SALARY", "type": "FOLHA_PAGAMENTO", "transactionAmount": {"amount": "5000.00", "currency": "BRL"}, "transactionDateTime": "2026-01-05T12:00:00.000Z"},
+   {"transactionId": "a-02", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC PIX", "type": "PIX", "transactionAmount": {"amount": "100.00", "currency": "BRL"}, "transactionDateTime": "2026-01-10T12:00:00.000Z"},
+   {"transactionId": "a-03", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC CARD BILL", "type": "CARTAO", "transactionAmount": {"amount": "300.00", "currency": "BRL"}, "transactionDateTime": "2026-02-10T12:00:00.000Z"},
+   {"transactionId": "a-04", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC FX", "type": "CONVENIO_ARRECADACAO", "transactionAmount": {"amount": "550.00", "currency": "BRL"}, "transactionDateTime": "2026-01-20T12:00:00.000Z"},
+   {"transactionId": "a-05", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC LOAN", "type": "OPERACAO_CREDITO", "transactionAmount": {"amount": "80.00", "currency": "BRL"}, "transactionDateTime": "2026-02-15T12:00:00.000Z"},
+   {"transactionId": "a-06", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC SHOP", "type": "PIX", "transactionAmount": {"amount": "45.00", "currency": "BRL"}, "transactionDateTime": "2026-02-03T12:00:00.000Z"},
+   {"transactionId": "cur-2", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC CAFE", "type": "PIX", "transactionAmount": {"amount": "20.00", "currency": "BRL"}, "transactionDateTime": "2026-02-02T12:00:00.000Z"},
+   {"transactionId": "a-08", "completedAuthorisedPaymentType": "TRANSACAO_PROCESSANDO", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC PENDING", "type": "PIX", "transactionAmount": {"amount": "12.34", "currency": "BRL"}, "transactionDateTime": "2026-03-05T12:00:00.000Z"},
+   {"transactionId": "a-09", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC MARKET", "type": "PIX", "transactionAmount": {"amount": "10.00", "currency": "BRL"}, "transactionDateTime": "2026-01-11T12:00:00.000Z"},
+   {"transactionId": "a-10", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC MARKET", "type": "PIX", "transactionAmount": {"amount": "11.00", "currency": "BRL"}, "transactionDateTime": "2026-01-12T12:00:00.000Z"}
+  ],
+  "transactions_current": [
+   {"transactionId": "cur-1", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC SHOP", "type": "PIX", "transactionAmount": {"amount": "45.00", "currency": "BRL"}, "transactionDateTime": "2026-01-31T09:00:00.000Z"},
+   {"transactionId": "cur-2", "completedAuthorisedPaymentType": "TRANSACAO_EFETIVADA", "creditDebitType": "DEBITO", "transactionName": "SYNTHETIC CAFE", "type": "PIX", "transactionAmount": {"amount": "20.00", "currency": "BRL"}, "transactionDateTime": "2026-01-30T09:00:00.000Z"}
+  ]
+ }
+]

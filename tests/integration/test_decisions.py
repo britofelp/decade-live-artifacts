@@ -1,0 +1,366 @@
+"""Judgment layer: keys, cascade, replay, privacy, decision log, corrections, trace. Synthetic rows, fake model."""
+
+import json
+import os
+import re
+import sqlite3
+
+import pytest
+
+from cashflow import cli as run
+from cashflow.decide import decisions as dec
+from cashflow.decide import judgment as jd
+from cashflow.decide import privacy as pv
+from tests.helpers.world import CPF, CUTS, MEI, PERSON, acc, export
+
+
+# ------------------------------------------------------------------------------------------ keys
+# ------------------------------------------------------------------------------------------ cascade
+def test_labels_and_sources(env):
+    an = env.cut(CUTS[0])
+    want = {
+        "rent-0": "transfer_person",
+        "shop-0": "shopping",
+        "bare-0": "unknown",
+        "low-0": "services",
+        "low-1": "unknown",
+        "vet-0": "services",
+    }
+    assert {k: env.label(an, k) for k in want} == want
+    assert [m for m, _ in env.prompts] == ["haiku", "sonnet"]
+    sent = json.loads(env.prompts[1][1].split("\n", 1)[1])
+    assert len(sent) == 2  # only the two low-confidence items go up
+
+
+def test_replay_makes_no_call_and_only_new_keys_are_asked(env):
+    env.cut(CUTS[0])
+    n = len(env.prompts)
+    env.cut(CUTS[0])
+    env.cut(CUTS[1])  # off-b is a new key (direction in)
+    asked = [json.loads(p.split("\n", 1)[1]) for _, p in env.prompts[n:]]
+    assert [[i["direction"] for i in a] for a in asked] == [["in"]]
+
+
+def test_replies_that_cannot_be_read_go_to_sonnet_and_are_not_stored(env, tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text(
+        json.dumps({"default": "services", "raw": ["not json", '{"items": "no"}']}),
+        encoding="utf-8",
+    )
+    an = env.cut(CUTS[0], model="fake:%s" % bad)
+    assert env.label(an, "shop-0") == "services"
+    assert [m for m, _ in env.prompts] == [
+        "haiku",
+        "haiku",
+        "sonnet",
+    ]  # one retry, then the other model
+    reasons = {
+        r[0] for r in env.db().execute("SELECT reason FROM decisions WHERE llm_call IS NOT NULL")
+    }
+    assert reasons == {"fixture"}
+
+
+def test_category_totals_reconcile(env):
+    assert env.cut(CUTS[1])["reconciles_with_ledger"]
+
+
+# ------------------------------------------------------------------------------------------ privacy
+def test_no_name_or_cpf_in_any_prompt_html_or_call_log(env):
+    for c in CUTS:
+        env.cut(c)
+    assert env.prompts
+    html = env.html(CUTS[-1])
+    logged = [r[0] for r in env.db().execute("SELECT prompt FROM llm_calls")]
+    for text in [p for _, p in env.prompts] + logged + [html]:
+        for word in PERSON.split() + MEI.split():
+            assert word.lower() not in text.lower()
+        assert pv.CPF_LIKE.search(re.sub(r"[0-9a-f]{16,}", "", text)) is None
+    assert "Business" in "".join(p for _, p in env.prompts)  # the sole trader went as a pseudonym
+    assert "Person A" in html
+
+
+@pytest.fixture
+def no_holder_after():
+    yield
+    pv.load_holder(None)
+
+
+def test_holder_name_in_a_boleto_is_masked_in_prompt_and_html(env, no_holder_after):
+    holder = "GLORBIN VEXWORTH"  # invented; company-marked, so only the holder list can catch it
+    env.write(
+        "customer_data",
+        {"identifications": {"data": [{"civilName": holder, "documents": {"cpfNumber": CPF}}]}},
+    )
+    tx, _ = export()
+    tx.append(
+        acc(
+            "bol-0",
+            "2026-01-16",
+            "Boleto %s LTDA" % holder,
+            "250.00",
+            "BOLETO",
+            cp="66777888000199",
+        )
+    )
+    env.write("accounts", [{"id": "A", "transactions": tx}])
+    env.cut(CUTS[0])
+    sent = "".join(p for _, p in env.prompts)
+    for text in (sent, env.html(CUTS[0])):
+        for word in holder.split():
+            assert word.lower() not in text.lower()
+    assert "boleto holder ltda" in sent.lower()
+
+
+# ------------------------------------------------------------------------------------------ decision log and trace
+def test_append_only_and_superseding_chain(env):
+    env.cut(CUTS[0])
+    c = env.db()
+    for sql in (
+        "UPDATE decisions SET label='x'",
+        "DELETE FROM decisions",
+        "UPDATE llm_calls SET reply=''",
+        "DELETE FROM corrections WHERE 1"
+        if c.execute("SELECT COUNT(*) FROM corrections").fetchone()[0]
+        else "DELETE FROM pseudonyms",
+    ):
+        with pytest.raises(sqlite3.DatabaseError):
+            c.execute(sql)
+    d = dec.all_until(c, CUTS[0])[0]
+    with pytest.raises(sqlite3.DatabaseError):  # no silent second opinion
+        dec.record(c, d["key"], "travel", "high", "x", [], "rule", CUTS[1])
+    new = dec.record(c, d["key"], "travel", "high", "x", [], "user", CUTS[1], d["id"])
+    with pytest.raises(sqlite3.DatabaseError):  # a model or rule never outranks the user
+        dec.record(c, d["key"], "shopping", "high", "x", [], "rule", CUTS[1], new)
+
+
+def test_trace_links_total_rows_decision_call_and_raw(env):
+    env.cut(CUTS[0])
+    rc, out = env.main("--trace", "--label", "shopping", "--month", "2026-01")
+    assert rc == 0
+    for bit in (
+        "TOTAL out shopping 2026-01: 100.00",
+        "ROW acc|A|shop-0",
+        "raw response ",
+        "decision ",
+        "model call ",
+    ):
+        assert bit in out
+    call = int(re.search(r"model call (\d+)", out).group(1))
+    raw = int(re.search(r"raw response (\d+)", out).group(1))
+    c = env.db()
+    assert c.execute("SELECT COUNT(*) FROM llm_calls WHERE id=?", (call,)).fetchone()[0] == 1
+    assert b"shop-0" in bytes(
+        c.execute("SELECT body FROM raw_responses WHERE id=?", (raw,)).fetchone()[0]
+    )
+
+
+# ------------------------------------------------------------------------------------------ typed corrections
+@pytest.fixture
+def two_cuts(env):
+    env.cut(CUTS[0])
+    env.cut(CUTS[1])
+    return env
+
+
+def fix(env, kind, *a):
+    """Give one correction at the second cut; the name in it is never printed back."""
+    rc, out = env.main("--correct", kind, "--cut", CUTS[1], *a)
+    assert rc == 0, out
+    assert PERSON.split()[1] not in out
+
+
+def test_reclassify_outranks_and_holds_three_cuts(two_cuts):
+    env = two_cuts
+    fix(
+        env,
+        "reclassify",
+        "--payee",
+        PERSON,
+        "--type",
+        "PIX",
+        "--direction",
+        "out",
+        "--min-amount",
+        "1000",
+        "--label",
+        "rent",
+    )
+    fix(
+        env,
+        "reclassify",
+        "--payee",
+        "ZORBLAT",
+        "--direction",
+        "out",
+        "--label",
+        "leisure_subscriptions",
+    )
+    assert env.label(env.cut(CUTS[1]), "rent-1") == "rent"
+    for n in (2, 3, 4):
+        an = env.cut(CUTS[n])
+        for k in range(n + 1):
+            assert env.label(an, "rent-%d" % k) == "rent"
+            assert env.label(an, "gift-%d" % k) == "transfer_person"  # other PIX keep their label
+            assert env.label(an, "shop-%d" % k) == "leisure_subscriptions"
+
+
+def test_spread_cancel_track(two_cuts):
+    env = two_cuts
+    fix(env, "spread", "--tx", "acc|A|tax-0", "--months", "12", "--start", "2026-01")
+    fix(env, "cancel", "--tx", "acc|A|off-a", "--tx", "acc|A|off-b")
+    fix(env, "track", "--theme", "dog", "--mcc", "742,5995")
+    for n in (1, 2, 3, 4):
+        an = env.cut(CUTS[n])
+        assert an["reconciles_with_ledger"]
+        assert an["cancelled"] == {"in": "333.00", "out": "333.00"}
+        assert an["spread_into_later_months"]["out"] == "%.2f" % (100.0 * (12 - n - 1))
+        assert [(t["theme"], t["rows"]) for t in an["themes"]] == [("dog", n + 2)]
+
+
+def test_an_earlier_month_run_again_does_not_know_a_later_correction(two_cuts):
+    env = two_cuts
+    before = env.analysis(CUTS[0])
+    env.cut(CUTS[1])
+    fix(env, "spread", "--tx", "acc|A|tax-0", "--months", "12")
+    assert env.cut(CUTS[0]) == before
+    assert env.cut(CUTS[2])["spread_into_later_months"]["out"] != "0.00"
+
+
+def test_spread_later_rows_anchor_at_their_own_month(two_cuts):
+    fix(
+        two_cuts,
+        "spread",
+        "--payee",
+        PERSON,
+        "--min-amount",
+        "1000",
+        "--months",
+        "2",
+        "--start",
+        "2026-01",
+    )
+    an = two_cuts.cut(CUTS[2])
+    # Jan row -> Jan, Feb; Feb row -> Feb, Mar (never before its month); Mar row (later) -> Mar, Apr
+    assert an["spread_into_later_months"]["out"] == "750.00"
+    assert an["reconciles_with_ledger"]
+
+
+@pytest.mark.parametrize(
+    "a",
+    [
+        ["cancel", "--tx", "acc|A|off-b", "--tx", "acc|A|bare-0"],
+        ["reclassify", "--payee", "Pix", "--label", "rent"],
+        ["reclassify", "--key", "label:mercado|5411|PAGAMENTO|out", "--label", "pets"],
+    ],
+    ids=["cancel unequal amounts", "payee too generic", "key not a payee"],
+)
+def test_unsupported_corrections_are_refused(two_cuts, a):
+    rc, out = two_cuts.main("--correct", a[0], "--cut", CUTS[1], *a[1:])
+    assert rc == 2
+    assert "not stored" in out
+
+
+# ------------------------------------------------------------------------------------------ corrections in text
+@pytest.fixture
+def one_cut(env):
+    env.cut(CUTS[0])
+    env.prompts.clear()
+    return env
+
+
+def say(env, text, *replies):
+    """One request in plain language; the fake model gives these replies in order."""
+    fx = os.path.join(env.root, "text.json")
+    with open(fx, "w", encoding="utf-8") as f:
+        json.dump({"raw": [json.dumps(r) for r in replies], "default": "unknown"}, f)
+    return env.main("--correct-text", text, model="fake:" + fx)
+
+
+def stored(env):
+    return env.db().execute("SELECT COUNT(*) FROM corrections").fetchone()[0]
+
+
+def test_proposal_needs_confirm_then_stores_a_typed_correction(one_cut):
+    env = one_cut
+    rc, out = say(
+        env,
+        "the big monthly payment is my rent",
+        {"op": "reclassify", "ref": "K1", "label": "rent"},
+    )
+    assert rc == 0, out
+    pid = re.search(r"--confirm (\d+)", out).group(1)
+    assert stored(env) == 0  # printed for confirmation, not applied
+    sent = env.prompts[-1][1]
+    assert '"ref": "K1"' in sent
+    assert "acc|" not in sent  # pseudonymised refs, no keys or row ids
+    rc, out = env.main("--confirm", pid)
+    assert (rc, stored(env)) == (0, 1), out
+    assert env.main("--confirm", pid)[0] == 2  # a proposal is stored once
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"op": "refuse", "reason": "two payees fit"},
+        {"op": "reclassify", "ref": "K999", "label": "rent"},
+        {"op": "delete", "ref": "K1"},
+        {"op": "reclassify", "ref": "K1", "label": "Not A Label"},
+        {"op": "cancel", "refs": ["K1", "K2"], "amount": "1.23"},
+        "not json",
+    ],
+    ids=[
+        "model refuses",
+        "unknown ref",
+        "unknown operation",
+        "bad label",
+        "amount not found",
+        "not json",
+    ],
+)
+def test_ambiguous_invalid_or_unsupported_proposals_are_refused(one_cut, reply):
+    rc, out = say(one_cut, "do something", reply)
+    assert rc == 2, out
+    assert "refused" in out
+    assert stored(one_cut) == 0
+    status = {r[0] for r in one_cut.db().execute("SELECT status FROM correction_proposals")}
+    assert status == {"refused"}
+
+
+def test_text_with_a_name_is_never_sent(one_cut):
+    rc, out = say(one_cut, "payments to %s are rent" % PERSON, {"op": "refuse", "reason": "x"})
+    assert rc == 2, out
+    assert len(one_cut.prompts) == 1
+    for word in PERSON.lower().split():
+        assert word not in one_cut.prompts[0][1].lower()
+
+
+def test_model_off_refuses(one_cut):
+    rc, out = one_cut.main("--correct-text", "rent", model="none")
+    assert rc == 2, out
+
+
+# ------------------------------------------------------------------------------------------ what is measured
+def test_warm_run_2_makes_no_call(one_cut):
+    rc, out = one_cut.main("--warm-check", "--cut", CUTS[1])
+    assert rc == 0, out
+    assert "model calls: 1 (run-1 1, run-2 0)" in out
+
+
+def test_warm_check_fails_if_run_2_calls_the_model(one_cut, monkeypatch):
+    real = jd.resolve
+
+    def leaky(conn, cut, client=None, pending=None):
+        if client:
+            client.call("haiku", "s", "Items:\n[]")
+        return real(conn, cut, client, pending)
+
+    monkeypatch.setattr(run.jd, "resolve", leaky)
+    rc, out = one_cut.main("--warm-check", "--cut", CUTS[1])
+    assert rc == 1
+    assert "WARM CHECK FAIL" in out
+
+
+def test_cold_check_counts_differing_labels(env):
+    rc, out = env.main("--cold-check", "--cut", CUTS[0])
+    assert rc == 0
+    assert "differing 0" in out

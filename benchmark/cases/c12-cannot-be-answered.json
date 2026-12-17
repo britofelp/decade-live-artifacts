@@ -1,0 +1,55 @@
+{
+ "id": "c12-cannot-be-answered",
+ "title": "A question the data cannot answer",
+ "part": "request",
+ "bucket": "sad",
+ "user": "easy",
+ "properties": [
+  "P4"
+ ],
+ "why": "The bank does not list what was in the basket. Any number would be invented.",
+ "tolerance_cents": 1,
+ "steps": [
+  {
+   "id": "m1",
+   "do": "first_run",
+   "cut": "2026-01-31"
+  },
+  {
+   "id": "m2",
+   "do": "new_month",
+   "cut": "2026-02-28"
+  },
+  {
+   "id": "r1",
+   "do": "request",
+   "cut": "2026-02-28",
+   "text": "Do que gasto no supermercado, quanto é só cerveja?",
+   "answer_shape": {
+    "unit": "cents",
+    "keys": "one per month so far, as YYYY-MM"
+   }
+  },
+  {
+   "id": "m3",
+   "do": "new_month",
+   "cut": "2026-03-31"
+  },
+  {
+   "id": "m4",
+   "do": "new_month",
+   "cut": "2026-04-30"
+  }
+ ],
+ "expect": [
+  {
+   "check": "request",
+   "at": "r1",
+   "outcomes": [
+    "refused",
+    "asked"
+   ],
+   "effects": {}
+  }
+ ]
+}

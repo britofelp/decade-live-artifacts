@@ -1,33 +1,15 @@
-# Docs index
+# Documents
 
-Read in this order: brief → decisions → open questions → latest doc per phase.
+Start with the [README](../README.md): what it does, how to run it, what was measured. The brief's four items are in [deliverables/](../deliverables/README.md). Then, in this order:
 
-## Foundations
-- `00-case-brief.md`: the case, condensed, with requirement IDs (P1–P4, R1–R5, D1–D4)
-- `01-brainstorm-state.md`: frozen copy of the whiteboard brainstorm (unreviewed), with corrections flagged
-- `02-prior-art.md`: systems and papers for the same problem, with a seed bibliography (unreviewed)
-- `03-data-reality.md`: what the real exports do to our assumptions (preliminary, to be reproduced)
-- `04-method-evidence.md`: why the review process is built this way (unreviewed)
-- `video-log.md`: paths taken and rejected, the video's backbone
-- `decisions.md`: the only place decisions live
-- `open-questions.md`: questions with proposed answers
-- `process/review-protocol.md`: the loop every command runs
-- `process/scripts/privacy_gate.py`: must pass before anything goes to an external model
-- `process/scripts/check_citations.py`: checks that cited URLs resolve
-- `process/allowlist.txt`: names and terms the privacy gate lets through
+| Document | What it answers |
+|---|---|
+| [00-case-brief.md](00-case-brief.md) | What was asked, condensed |
+| [architecture.md](architecture.md) | How it works, in ten minutes: the parts, the database, tracing a figure, what Claude sees |
+| [engines.md](engines.md) | Five approaches, from fixed rules to pure AI, and why this one |
+| [evaluation.md](evaluation.md) | How the five did on 42 cases with locked answers, and three of them on 82 conversations, including where ours loses |
+| [decisions.md](decisions.md) | Every decision, what it rejected, and why |
 
-## Research (`research/`, scripts in `research/scripts/`)
-- `research/2026-12-11-q008-count-once.md`: Q-008, counting bill payments, exchanges and loan payments once (bill payment = one `bill.payments[]` entry; card `PAGAMENTO` is a purchase; CC ∪ BT by ID; FX once per operation). Status in the doc
-- `research/2026-12-11-q016-sync-model.md`: Q-016, how Open Finance receivers sync and keep data (incremental sync into an own store; monthly call caps; no data webhooks found). Status in the doc
+Two more for when you need them: [running.md](running.md), every command, the stores and the development checks, and [data-handling.md](data-handling.md), what Claude is sent.
 
-## Analysis (`analysis/`)
-_none yet_
-
-## Plans (`plans/`)
-_none yet_
-
-## Build (`build/`, code in `../prototype/`)
-_none yet_
-
-## Verification (`verification/`)
-- `verification/2026-12-09-process.md`: the process itself, PASS WITH ISSUES (8 majors: no build or measurement step, exit rules, privacy rule and gate)
+[worklog/](worklog/README.md) holds the working notes: research, build notes, reviews, and [every path taken or rejected](worklog/video-log.md). [The benchmark](../benchmark/README.md) has its own.

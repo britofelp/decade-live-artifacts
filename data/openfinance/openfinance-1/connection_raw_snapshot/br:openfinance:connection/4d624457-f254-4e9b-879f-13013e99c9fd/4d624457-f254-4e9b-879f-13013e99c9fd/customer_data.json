@@ -1,0 +1,319 @@
+{
+    "identifications": {
+        "data": [
+            {
+                "birthDate": "1988-01-20",
+                "brandName": "Nubank",
+                "civilName": "FABIO MACHADO CUNHA",
+                "companiesCnpj": [
+                    "18236120000158"
+                ],
+                "contacts": {
+                    "emails": [
+                        {
+                            "email": "fabio.machado.cunha@email.com",
+                            "isMain": true
+                        }
+                    ],
+                    "phones": [
+                        {
+                            "additionalInfo": "12240",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "phoneExtension": "00000",
+                            "type": "OUTRO"
+                        },
+                        {
+                            "additionalInfo": "FIXO",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "phoneExtension": "00000",
+                            "type": "FIXO"
+                        },
+                        {
+                            "additionalInfo": "FIXO",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "phoneExtension": "00000",
+                            "type": "FIXO"
+                        },
+                        {
+                            "additionalInfo": "12240",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "phoneExtension": "00000",
+                            "type": "OUTRO"
+                        },
+                        {
+                            "additionalInfo": "12240",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "phoneExtension": "00000",
+                            "type": "OUTRO"
+                        },
+                        {
+                            "additionalInfo": "FIXO",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "phoneExtension": "00000",
+                            "type": "FIXO"
+                        },
+                        {
+                            "additionalInfo": "12240",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "phoneExtension": "00000",
+                            "type": "OUTRO"
+                        },
+                        {
+                            "additionalInfo": "12240",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": true,
+                            "number": "123456789",
+                            "type": "OUTRO"
+                        }
+                    ],
+                    "postalAddresses": [
+                        {
+                            "address": "Rua das Palmeiras, 555",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "SP",
+                            "districtName": "Bela Vista",
+                            "ibgeTownCode": "3550308",
+                            "isMain": false,
+                            "postCode": "01310100",
+                            "townName": "São Paulo"
+                        },
+                        {
+                            "additionalInfo": "AP 39",
+                            "address": "Avenida Brasil, 248",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "SC",
+                            "districtName": "Bela Vista",
+                            "ibgeTownCode": "4205407",
+                            "isMain": false,
+                            "postCode": "88010400",
+                            "townName": "Florianópolis"
+                        },
+                        {
+                            "address": "Avenida Brasil, 248",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "SC",
+                            "districtName": "Bela Vista",
+                            "ibgeTownCode": "4205407",
+                            "isMain": false,
+                            "postCode": "88010400",
+                            "townName": "Florianópolis"
+                        },
+                        {
+                            "additionalInfo": "AP 197",
+                            "address": "Rua São Bento, 606",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "MG",
+                            "districtName": "Vila Nova",
+                            "ibgeTownCode": "3106200",
+                            "isMain": false,
+                            "postCode": "30140071",
+                            "townName": "Belo Horizonte"
+                        },
+                        {
+                            "additionalInfo": "AP 121",
+                            "address": "Rua Santa Luzia, 930",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "MG",
+                            "districtName": "Vila Nova",
+                            "ibgeTownCode": "3106200",
+                            "isMain": false,
+                            "postCode": "30140071",
+                            "townName": "Belo Horizonte"
+                        },
+                        {
+                            "additionalInfo": "AP 163",
+                            "address": "Avenida Beira Rio, 972",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "BA",
+                            "districtName": "Alto da Boa Vista",
+                            "ibgeTownCode": "2927408",
+                            "isMain": false,
+                            "postCode": "40010000",
+                            "townName": "Salvador"
+                        },
+                        {
+                            "additionalInfo": "AP 199",
+                            "address": "Avenida dos Ipês, 208",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "PE",
+                            "districtName": "Alto da Boa Vista",
+                            "ibgeTownCode": "2611606",
+                            "isMain": false,
+                            "postCode": "50030230",
+                            "townName": "Recife"
+                        },
+                        {
+                            "additionalInfo": "AP 192",
+                            "address": "Rua Santa Luzia, 1001",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "MG",
+                            "districtName": "Boa Viagem",
+                            "ibgeTownCode": "3106200",
+                            "isMain": false,
+                            "postCode": "30140071",
+                            "townName": "Belo Horizonte"
+                        },
+                        {
+                            "additionalInfo": "AP 39",
+                            "address": "Avenida Brasil, 248",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "SC",
+                            "districtName": "Bela Vista",
+                            "ibgeTownCode": "4205407",
+                            "isMain": true,
+                            "postCode": "88010400",
+                            "townName": "Florianópolis"
+                        }
+                    ]
+                },
+                "documents": {
+                    "cpfNumber": "00000000191"
+                },
+                "filiation": [
+                    {
+                        "civilName": "ADRIANA RIBEIRO CORREIA",
+                        "socialName": "ADRIANA RIBEIRO CORREIA",
+                        "type": "MAE"
+                    }
+                ],
+                "hasBrazilianNationality": true,
+                "maritalStatusCode": "CASADO",
+                "otherDocuments": [
+                    {
+                        "additionalInfo": "223",
+                        "number": "17498301164",
+                        "type": "OUTROS"
+                    },
+                    {
+                        "number": "47767229",
+                        "type": "OUTROS"
+                    }
+                ],
+                "personalId": "3594016166069072429085725133213062428684998811347922556881112165",
+                "sex": "MASCULINO",
+                "socialName": "FABIO CUNHA",
+                "updateDateTime": "2026-05-18T09:56:01Z"
+            }
+        ],
+        "links": {
+            "self": "https://mock.decade.com/personal/identifications"
+        },
+        "meta": {
+            "requestDateTime": "2026-08-12T02:01:01Z"
+        }
+    },
+    "qualifications": {
+        "data": {
+            "companyCnpj": "18236120000158",
+            "employers": [
+                {
+                    "cnpjCpf": "71316812000199",
+                    "name": "NORTEC SISTEMAS LTDA"
+                }
+            ],
+            "informedIncome": {
+                "amount": {
+                    "amount": "64955.00",
+                    "currency": "BRL"
+                },
+                "date": "2017-09-01",
+                "frequency": "OUTROS"
+            },
+            "informedPatrimony": {
+                "amount": {
+                    "amount": "2336000.00",
+                    "currency": "BRL"
+                },
+                "year": 2017
+            },
+            "occupationCode": "OUTRO",
+            "occupationDescription": "Consultor (a)",
+            "updateDateTime": "2026-05-18T09:56:01Z"
+        },
+        "links": {
+            "self": "https://mock.decade.com/personal/qualifications"
+        },
+        "meta": {
+            "requestDateTime": "2026-08-12T02:01:01Z"
+        }
+    },
+    "financial_relations": {
+        "data": {
+            "accounts": [
+                {
+                    "branchCode": "1007",
+                    "checkDigit": "5",
+                    "compeCode": "260",
+                    "number": "42485461",
+                    "subtype": "INDIVIDUAL",
+                    "type": "CONTA_DEPOSITO_A_VISTA"
+                }
+            ],
+            "paychecksBankLink": [
+                {
+                    "accountOpeningDate": "2023-04-30",
+                    "employerCnpjCpf": "71316812000199",
+                    "employerName": "NORTEC SISTEMAS LTDA",
+                    "paycheckBankCnpj": "18236120000158",
+                    "paycheckBankIspb": "83461140"
+                },
+                {
+                    "accountOpeningDate": "2019-09-14",
+                    "employerCnpjCpf": "89616387000119",
+                    "employerName": "CAMPO VERDE ALIMENTOS S.A.",
+                    "paycheckBankCnpj": "18236120000158",
+                    "paycheckBankIspb": "83461140"
+                }
+            ],
+            "procurators": [],
+            "productsServicesType": [
+                "CONTA_DEPOSITO_A_VISTA",
+                "CARTAO_CREDITO",
+                "OPERACAO_CREDITO",
+                "SEGURO",
+                "INVESTIMENTO",
+                "OUTROS"
+            ],
+            "productsServicesTypeAdditionalInfo": "OUTRO",
+            "startDate": "2011-05-24T00:00:01Z",
+            "updateDateTime": "2026-08-11T02:01:01Z"
+        },
+        "links": {
+            "self": "https://mock.decade.com/personal/financial-relations"
+        },
+        "meta": {
+            "requestDateTime": "2026-08-11T02:01:01Z"
+        }
+    }
+}

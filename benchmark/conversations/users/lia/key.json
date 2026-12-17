@@ -1,0 +1,1132 @@
+[
+ {
+  "id": "acc|lia-account|a0001",
+  "day": "2026-01-03",
+  "bought": "2026-01-03",
+  "way": "in",
+  "cents": 780000,
+  "payee": "SALARIO OFICINA DAS LETRAS",
+  "group": "salary",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|lia-account|a0002",
+  "day": "2026-01-05",
+  "bought": "2026-01-05",
+  "way": "out",
+  "cents": 150000,
+  "payee": "PIX ENVIADO PAULO HENRIQUE DIAS",
+  "group": "rent",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|lia-card|c0005",
+  "day": "2026-01-07",
+  "bought": "2026-01-06",
+  "way": "out",
+  "cents": 17298,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|lia-account|a0037",
+  "day": "2026-01-08",
+  "bought": "2026-01-08",
+  "way": "out",
+  "cents": 98000,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|lia-account|a0003",
+  "day": "2026-01-09",
+  "bought": "2026-01-09",
+  "way": "out",
+  "cents": 60000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|lia-card|c0009",
+  "day": "2026-01-09",
+  "bought": "2026-01-08",
+  "way": "out",
+  "cents": 9087,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|lia-card|c0011",
+  "day": "2026-01-12",
+  "bought": "2026-01-11",
+  "way": "out",
+  "cents": 10653,
+  "payee": "PET SHOP PATA FELIZ",
+  "group": "dog",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|lia-card|c0006",
+  "day": "2026-01-14",
+  "bought": "2026-01-13",
+  "way": "out",
+  "cents": 15317,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|lia-account|a0004",
+  "day": "2026-01-15",
+  "bought": "2026-01-15",
+  "way": "out",
+  "cents": 9240,
+  "payee": "ENERGIA DO LITORAL",
+  "group": "utilities",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|lia-card|c0007",
+  "day": "2026-01-21",
+  "bought": "2026-01-20",
+  "way": "out",
+  "cents": 20095,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|lia-card|c0010",
+  "day": "2026-01-23",
+  "bought": "2026-01-22",
+  "way": "out",
+  "cents": 8379,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "card|lia-card|c0008",
+  "day": "2026-01-28",
+  "bought": "2026-01-27",
+  "way": "out",
+  "cents": 15943,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-01-31"
+ },
+ {
+  "id": "acc|lia-account|a0005",
+  "day": "2026-02-03",
+  "bought": "2026-02-03",
+  "way": "in",
+  "cents": 780000,
+  "payee": "SALARIO OFICINA DAS LETRAS",
+  "group": "salary",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|lia-account|a0006",
+  "day": "2026-02-05",
+  "bought": "2026-02-05",
+  "way": "out",
+  "cents": 150000,
+  "payee": "PIX ENVIADO PAULO HENRIQUE DIAS",
+  "group": "rent",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|lia-card|c0016",
+  "day": "2026-02-07",
+  "bought": "2026-02-06",
+  "way": "out",
+  "cents": 21741,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|lia-account|a0038",
+  "day": "2026-02-08",
+  "bought": "2026-02-08",
+  "way": "out",
+  "cents": 96772,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|lia-account|a0007",
+  "day": "2026-02-09",
+  "bought": "2026-02-09",
+  "way": "out",
+  "cents": 60000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|lia-card|c0020",
+  "day": "2026-02-09",
+  "bought": "2026-02-08",
+  "way": "out",
+  "cents": 7453,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|lia-card|c0022",
+  "day": "2026-02-12",
+  "bought": "2026-02-11",
+  "way": "out",
+  "cents": 14403,
+  "payee": "PET SHOP PATA FELIZ",
+  "group": "dog",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|lia-card|c0017",
+  "day": "2026-02-14",
+  "bought": "2026-02-13",
+  "way": "out",
+  "cents": 21631,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|lia-account|a0008",
+  "day": "2026-02-15",
+  "bought": "2026-02-15",
+  "way": "out",
+  "cents": 10539,
+  "payee": "ENERGIA DO LITORAL",
+  "group": "utilities",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|lia-card|c0018",
+  "day": "2026-02-21",
+  "bought": "2026-02-20",
+  "way": "out",
+  "cents": 20922,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|lia-card|c0021",
+  "day": "2026-02-23",
+  "bought": "2026-02-22",
+  "way": "out",
+  "cents": 5965,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "card|lia-card|c0019",
+  "day": "2026-02-28",
+  "bought": "2026-02-27",
+  "way": "out",
+  "cents": 19747,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-02-28"
+ },
+ {
+  "id": "acc|lia-account|a0009",
+  "day": "2026-03-03",
+  "bought": "2026-03-03",
+  "way": "in",
+  "cents": 780000,
+  "payee": "SALARIO OFICINA DAS LETRAS",
+  "group": "salary",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|lia-account|a0010",
+  "day": "2026-03-05",
+  "bought": "2026-03-05",
+  "way": "out",
+  "cents": 150000,
+  "payee": "PIX ENVIADO PAULO HENRIQUE DIAS",
+  "group": "rent",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|lia-account|a0034",
+  "day": "2026-03-06",
+  "bought": "2026-03-06",
+  "way": "out",
+  "cents": 35000,
+  "payee": "PIX ENVIADO BRUNA CASTRO ALVES",
+  "group": "person",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|lia-card|c0027",
+  "day": "2026-03-07",
+  "bought": "2026-03-06",
+  "way": "out",
+  "cents": 20962,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|lia-account|a0039",
+  "day": "2026-03-08",
+  "bought": "2026-03-08",
+  "way": "out",
+  "cents": 111862,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|lia-account|a0011",
+  "day": "2026-03-09",
+  "bought": "2026-03-09",
+  "way": "out",
+  "cents": 60000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|lia-card|c0031",
+  "day": "2026-03-09",
+  "bought": "2026-03-08",
+  "way": "out",
+  "cents": 6447,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|lia-card|c0096",
+  "day": "2026-03-11",
+  "bought": "2026-02-10",
+  "way": "out",
+  "cents": 21000,
+  "payee": "OFICINA DO MARCENEIRO",
+  "group": "course",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|lia-card|c0033",
+  "day": "2026-03-12",
+  "bought": "2026-03-11",
+  "way": "out",
+  "cents": 9255,
+  "payee": "PET SHOP PATA FELIZ",
+  "group": "dog",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|lia-card|c0094",
+  "day": "2026-03-13",
+  "bought": "2026-03-12",
+  "way": "out",
+  "cents": 48000,
+  "payee": "CASA DOS TECIDOS",
+  "group": "shopping",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|lia-card|c0028",
+  "day": "2026-03-14",
+  "bought": "2026-03-13",
+  "way": "out",
+  "cents": 17755,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|lia-account|a0012",
+  "day": "2026-03-15",
+  "bought": "2026-03-15",
+  "way": "out",
+  "cents": 13269,
+  "payee": "ENERGIA DO LITORAL",
+  "group": "utilities",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|lia-account|a0035",
+  "day": "2026-03-20",
+  "bought": "2026-03-20",
+  "way": "in",
+  "cents": 35000,
+  "payee": "PIX RECEBIDO BRUNA CASTRO ALVES",
+  "group": "person",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|lia-card|c0029",
+  "day": "2026-03-21",
+  "bought": "2026-03-20",
+  "way": "out",
+  "cents": 18309,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|lia-card|c0032",
+  "day": "2026-03-23",
+  "bought": "2026-03-22",
+  "way": "out",
+  "cents": 5817,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "card|lia-card|c0030",
+  "day": "2026-03-28",
+  "bought": "2026-03-27",
+  "way": "out",
+  "cents": 20736,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-03-31"
+ },
+ {
+  "id": "acc|lia-account|a0013",
+  "day": "2026-04-03",
+  "bought": "2026-04-03",
+  "way": "in",
+  "cents": 780000,
+  "payee": "SALARIO OFICINA DAS LETRAS",
+  "group": "salary",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|lia-account|a0014",
+  "day": "2026-04-05",
+  "bought": "2026-04-05",
+  "way": "out",
+  "cents": 150000,
+  "payee": "PIX ENVIADO PAULO HENRIQUE DIAS",
+  "group": "rent",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0038",
+  "day": "2026-04-07",
+  "bought": "2026-04-06",
+  "way": "out",
+  "cents": 19514,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|lia-account|a0040",
+  "day": "2026-04-08",
+  "bought": "2026-04-08",
+  "way": "out",
+  "cents": 168281,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|lia-account|a0015",
+  "day": "2026-04-09",
+  "bought": "2026-04-09",
+  "way": "out",
+  "cents": 60000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0042",
+  "day": "2026-04-09",
+  "bought": "2026-04-08",
+  "way": "out",
+  "cents": 8249,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0097",
+  "day": "2026-04-11",
+  "bought": "2026-02-10",
+  "way": "out",
+  "cents": 21000,
+  "payee": "OFICINA DO MARCENEIRO",
+  "group": "course",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0044",
+  "day": "2026-04-12",
+  "bought": "2026-04-11",
+  "way": "out",
+  "cents": 9663,
+  "payee": "PET SHOP PATA FELIZ",
+  "group": "dog",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0039",
+  "day": "2026-04-14",
+  "bought": "2026-04-13",
+  "way": "out",
+  "cents": 22723,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|lia-account|a0016",
+  "day": "2026-04-15",
+  "bought": "2026-04-15",
+  "way": "out",
+  "cents": 11888,
+  "payee": "ENERGIA DO LITORAL",
+  "group": "utilities",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0102",
+  "day": "2026-04-18",
+  "bought": "2026-04-17",
+  "way": "out",
+  "cents": 1450,
+  "payee": "CAFETERIA GRAO NOBRE",
+  "group": "restaurants",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0103",
+  "day": "2026-04-18",
+  "bought": "2026-04-17",
+  "way": "out",
+  "cents": 1450,
+  "payee": "CAFETERIA GRAO NOBRE",
+  "group": "restaurants",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0040",
+  "day": "2026-04-21",
+  "bought": "2026-04-20",
+  "way": "out",
+  "cents": 18501,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0043",
+  "day": "2026-04-23",
+  "bought": "2026-04-22",
+  "way": "out",
+  "cents": 8796,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0104",
+  "day": "2026-04-23",
+  "bought": "2026-04-22",
+  "way": "out",
+  "cents": 13240,
+  "payee": "LIVRARIA ENTRE LINHAS",
+  "group": "leisure",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "card|lia-card|c0041",
+  "day": "2026-04-28",
+  "bought": "2026-04-27",
+  "way": "out",
+  "cents": 20237,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-04-30"
+ },
+ {
+  "id": "acc|lia-account|a0017",
+  "day": "2026-05-03",
+  "bought": "2026-05-03",
+  "way": "in",
+  "cents": 780000,
+  "payee": "SALARIO OFICINA DAS LETRAS",
+  "group": "salary",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|lia-account|a0018",
+  "day": "2026-05-05",
+  "bought": "2026-05-05",
+  "way": "out",
+  "cents": 150000,
+  "payee": "PIX ENVIADO PAULO HENRIQUE DIAS",
+  "group": "rent",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|lia-card|c0049",
+  "day": "2026-05-07",
+  "bought": "2026-05-06",
+  "way": "out",
+  "cents": 18744,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|lia-card|c0095",
+  "day": "2026-05-07",
+  "bought": "2026-05-06",
+  "way": "in",
+  "cents": 18000,
+  "payee": "CASA DOS TECIDOS",
+  "group": "refund",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|lia-account|a0041",
+  "day": "2026-05-08",
+  "bought": "2026-05-08",
+  "way": "out",
+  "cents": 144823,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|lia-account|a0019",
+  "day": "2026-05-09",
+  "bought": "2026-05-09",
+  "way": "out",
+  "cents": 60000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|lia-card|c0053",
+  "day": "2026-05-09",
+  "bought": "2026-05-08",
+  "way": "out",
+  "cents": 4544,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|lia-card|c0098",
+  "day": "2026-05-11",
+  "bought": "2026-02-10",
+  "way": "out",
+  "cents": 21000,
+  "payee": "OFICINA DO MARCENEIRO",
+  "group": "course",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|lia-card|c0055",
+  "day": "2026-05-12",
+  "bought": "2026-05-11",
+  "way": "out",
+  "cents": 12254,
+  "payee": "PET SHOP PATA FELIZ",
+  "group": "dog",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|lia-card|c0050",
+  "day": "2026-05-14",
+  "bought": "2026-05-13",
+  "way": "out",
+  "cents": 22908,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|lia-account|a0020",
+  "day": "2026-05-15",
+  "bought": "2026-05-15",
+  "way": "out",
+  "cents": 9530,
+  "payee": "ENERGIA DO LITORAL",
+  "group": "utilities",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|lia-card|c0051",
+  "day": "2026-05-21",
+  "bought": "2026-05-20",
+  "way": "out",
+  "cents": 15145,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|lia-card|c0054",
+  "day": "2026-05-23",
+  "bought": "2026-05-22",
+  "way": "out",
+  "cents": 5862,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "card|lia-card|c0052",
+  "day": "2026-05-28",
+  "bought": "2026-05-27",
+  "way": "out",
+  "cents": 16037,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-05-31"
+ },
+ {
+  "id": "acc|lia-account|a0021",
+  "day": "2026-06-03",
+  "bought": "2026-06-03",
+  "way": "in",
+  "cents": 780000,
+  "payee": "SALARIO OFICINA DAS LETRAS",
+  "group": "salary",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|lia-account|a0022",
+  "day": "2026-06-05",
+  "bought": "2026-06-05",
+  "way": "out",
+  "cents": 159000,
+  "payee": "PIX ENVIADO PAULO HENRIQUE DIAS",
+  "group": "rent",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|lia-card|c0060",
+  "day": "2026-06-07",
+  "bought": "2026-06-06",
+  "way": "out",
+  "cents": 21483,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|lia-account|a0042",
+  "day": "2026-06-08",
+  "bought": "2026-06-08",
+  "way": "out",
+  "cents": 98494,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|lia-account|a0023",
+  "day": "2026-06-09",
+  "bought": "2026-06-09",
+  "way": "out",
+  "cents": 60000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|lia-card|c0064",
+  "day": "2026-06-09",
+  "bought": "2026-06-08",
+  "way": "out",
+  "cents": 6176,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|lia-card|c0099",
+  "day": "2026-06-11",
+  "bought": "2026-02-10",
+  "way": "out",
+  "cents": 21000,
+  "payee": "OFICINA DO MARCENEIRO",
+  "group": "course",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|lia-account|a0036",
+  "day": "2026-06-12",
+  "bought": "2026-06-12",
+  "way": "out",
+  "cents": 35000,
+  "payee": "PIX ENVIADO BRUNA CASTRO ALVES",
+  "group": "person",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|lia-card|c0066",
+  "day": "2026-06-12",
+  "bought": "2026-06-11",
+  "way": "out",
+  "cents": 18900,
+  "payee": "PET SHOP PATA FELIZ",
+  "group": "dog",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|lia-card|c0061",
+  "day": "2026-06-14",
+  "bought": "2026-06-13",
+  "way": "out",
+  "cents": 20740,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|lia-account|a0024",
+  "day": "2026-06-15",
+  "bought": "2026-06-15",
+  "way": "out",
+  "cents": 10485,
+  "payee": "ENERGIA DO LITORAL",
+  "group": "utilities",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|lia-card|c0062",
+  "day": "2026-06-21",
+  "bought": "2026-06-20",
+  "way": "out",
+  "cents": 18757,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|lia-card|c0065",
+  "day": "2026-06-23",
+  "bought": "2026-06-22",
+  "way": "out",
+  "cents": 9092,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "card|lia-card|c0063",
+  "day": "2026-06-28",
+  "bought": "2026-06-27",
+  "way": "out",
+  "cents": 22493,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-06-30"
+ },
+ {
+  "id": "acc|lia-account|a0025",
+  "day": "2026-07-03",
+  "bought": "2026-07-03",
+  "way": "in",
+  "cents": 780000,
+  "payee": "SALARIO OFICINA DAS LETRAS",
+  "group": "salary",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|lia-account|a0026",
+  "day": "2026-07-05",
+  "bought": "2026-07-05",
+  "way": "out",
+  "cents": 159000,
+  "payee": "PIX ENVIADO PAULO HENRIQUE DIAS",
+  "group": "rent",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0071",
+  "day": "2026-07-07",
+  "bought": "2026-07-06",
+  "way": "out",
+  "cents": 21871,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|lia-account|a0043",
+  "day": "2026-07-08",
+  "bought": "2026-07-08",
+  "way": "out",
+  "cents": 138641,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|lia-account|a0027",
+  "day": "2026-07-09",
+  "bought": "2026-07-09",
+  "way": "out",
+  "cents": 60000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0075",
+  "day": "2026-07-09",
+  "bought": "2026-07-08",
+  "way": "out",
+  "cents": 7419,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0100",
+  "day": "2026-07-11",
+  "bought": "2026-02-10",
+  "way": "out",
+  "cents": 21000,
+  "payee": "OFICINA DO MARCENEIRO",
+  "group": "course",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0077",
+  "day": "2026-07-12",
+  "bought": "2026-07-11",
+  "way": "out",
+  "cents": 12145,
+  "payee": "PET SHOP PATA FELIZ",
+  "group": "dog",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0105",
+  "day": "2026-07-13",
+  "bought": "2026-07-12",
+  "way": "out",
+  "cents": 26000,
+  "payee": "ATACADO BOM PRECO",
+  "group": "mixed",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0072",
+  "day": "2026-07-14",
+  "bought": "2026-07-13",
+  "way": "out",
+  "cents": 20872,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|lia-account|a0028",
+  "day": "2026-07-15",
+  "bought": "2026-07-15",
+  "way": "out",
+  "cents": 10055,
+  "payee": "ENERGIA DO LITORAL",
+  "group": "utilities",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|lia-account|a0033",
+  "day": "2026-07-21",
+  "bought": "2026-07-21",
+  "way": "out",
+  "cents": 470000,
+  "payee": "PIX ENVIADO PAULO HENRIQUE DIAS",
+  "group": "odd",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0073",
+  "day": "2026-07-21",
+  "bought": "2026-07-20",
+  "way": "out",
+  "cents": 18882,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0076",
+  "day": "2026-07-23",
+  "bought": "2026-07-22",
+  "way": "out",
+  "cents": 5490,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0090",
+  "day": "2026-07-24",
+  "bought": "2026-07-23",
+  "way": "out",
+  "cents": 389000,
+  "payee": "PET SHOP PATA FELIZ",
+  "group": "odd",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "card|lia-card|c0074",
+  "day": "2026-07-28",
+  "bought": "2026-07-27",
+  "way": "out",
+  "cents": 15142,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-07-31"
+ },
+ {
+  "id": "acc|lia-account|a0029",
+  "day": "2026-08-03",
+  "bought": "2026-08-03",
+  "way": "in",
+  "cents": 780000,
+  "payee": "SALARIO OFICINA DAS LETRAS",
+  "group": "salary",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|lia-account|a0030",
+  "day": "2026-08-05",
+  "bought": "2026-08-05",
+  "way": "out",
+  "cents": 159000,
+  "payee": "PIX ENVIADO PAULO HENRIQUE DIAS",
+  "group": "rent",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|lia-card|c0082",
+  "day": "2026-08-07",
+  "bought": "2026-08-06",
+  "way": "out",
+  "cents": 22661,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|lia-account|a0044",
+  "day": "2026-08-08",
+  "bought": "2026-08-08",
+  "way": "out",
+  "cents": 537821,
+  "payee": "PAGAMENTO FATURA CARTAO",
+  "group": "bill",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|lia-account|a0031",
+  "day": "2026-08-09",
+  "bought": "2026-08-09",
+  "way": "out",
+  "cents": 60000,
+  "payee": "TRANSFERENCIA MESMA TITULARIDADE",
+  "group": "own",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|lia-card|c0086",
+  "day": "2026-08-09",
+  "bought": "2026-08-08",
+  "way": "out",
+  "cents": 4509,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|lia-card|c0101",
+  "day": "2026-08-11",
+  "bought": "2026-02-10",
+  "way": "out",
+  "cents": 21000,
+  "payee": "OFICINA DO MARCENEIRO",
+  "group": "course",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|lia-card|c0088",
+  "day": "2026-08-12",
+  "bought": "2026-08-11",
+  "way": "out",
+  "cents": 14988,
+  "payee": "PET SHOP PATA FELIZ",
+  "group": "dog",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|lia-card|c0083",
+  "day": "2026-08-14",
+  "bought": "2026-08-13",
+  "way": "out",
+  "cents": 20843,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "acc|lia-account|a0032",
+  "day": "2026-08-15",
+  "bought": "2026-08-15",
+  "way": "out",
+  "cents": 11551,
+  "payee": "ENERGIA DO LITORAL",
+  "group": "utilities",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|lia-card|c0084",
+  "day": "2026-08-21",
+  "bought": "2026-08-20",
+  "way": "out",
+  "cents": 22125,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|lia-card|c0087",
+  "day": "2026-08-23",
+  "bought": "2026-08-22",
+  "way": "out",
+  "cents": 7610,
+  "payee": "CANTINHO MINEIRO",
+  "group": "restaurants",
+  "seen": "2026-08-31"
+ },
+ {
+  "id": "card|lia-card|c0085",
+  "day": "2026-08-28",
+  "bought": "2026-08-27",
+  "way": "out",
+  "cents": 19746,
+  "payee": "MERCADO BOA SAFRA",
+  "group": "groceries",
+  "seen": "2026-08-31"
+ }
+]

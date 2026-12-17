@@ -1,0 +1,268 @@
+{
+    "identifications": {
+        "data": [
+            {
+                "birthDate": "1992-06-14",
+                "brandName": "XP Investimentos",
+                "civilName": "Gabriella Rosa",
+                "companiesCnpj": [
+                    "33264668000103"
+                ],
+                "contacts": {
+                    "emails": [
+                        {
+                            "email": "gabriella.rosa@email.com",
+                            "isMain": true
+                        }
+                    ],
+                    "phones": [
+                        {
+                            "additionalInfo": "12240",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": false,
+                            "number": "123456789",
+                            "phoneExtension": "00000",
+                            "type": "OUTRO"
+                        },
+                        {
+                            "additionalInfo": "12240",
+                            "areaCode": "10",
+                            "countryCallingCode": "55",
+                            "isMain": true,
+                            "number": "123456789",
+                            "type": "OUTRO"
+                        }
+                    ],
+                    "postalAddresses": [
+                        {
+                            "address": "Rua São Bento, 831",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "GO",
+                            "districtName": "Jardim América",
+                            "ibgeTownCode": "5208707",
+                            "isMain": false,
+                            "postCode": "74015010",
+                            "townName": "Goiânia"
+                        },
+                        {
+                            "address": "Avenida Brasil, 245",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "BA",
+                            "districtName": "Boa Viagem",
+                            "ibgeTownCode": "2927408",
+                            "isMain": false,
+                            "postCode": "40010000",
+                            "townName": "Salvador"
+                        },
+                        {
+                            "address": "Avenida das Nações, 514",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "SP",
+                            "districtName": "Alto da Boa Vista",
+                            "ibgeTownCode": "3509502",
+                            "isMain": false,
+                            "postCode": "13010000",
+                            "townName": "Campinas"
+                        },
+                        {
+                            "additionalInfo": "AP 36",
+                            "address": "Avenida Brasil, 245",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "BA",
+                            "districtName": "Boa Viagem",
+                            "ibgeTownCode": "2927408",
+                            "isMain": false,
+                            "postCode": "40010000",
+                            "townName": "Salvador"
+                        },
+                        {
+                            "address": "Rua do Comércio, 644",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "CE",
+                            "districtName": "Bela Vista",
+                            "ibgeTownCode": "2304400",
+                            "isMain": false,
+                            "postCode": "60160230",
+                            "townName": "Fortaleza"
+                        },
+                        {
+                            "address": "Avenida das Nações, 514",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "SP",
+                            "districtName": "Alto da Boa Vista",
+                            "ibgeTownCode": "3509502",
+                            "isMain": false,
+                            "postCode": "13010000",
+                            "townName": "Campinas"
+                        },
+                        {
+                            "address": "Rua do Comércio, 644",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "CE",
+                            "districtName": "Bela Vista",
+                            "ibgeTownCode": "2304400",
+                            "isMain": false,
+                            "postCode": "60160230",
+                            "townName": "Fortaleza"
+                        },
+                        {
+                            "additionalInfo": "AP 36",
+                            "address": "Avenida Brasil, 245",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "BA",
+                            "districtName": "Boa Viagem",
+                            "ibgeTownCode": "2927408",
+                            "isMain": false,
+                            "postCode": "40010000",
+                            "townName": "Salvador"
+                        },
+                        {
+                            "address": "Avenida dos Ipês, 975",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "SP",
+                            "districtName": "Jardim América",
+                            "ibgeTownCode": "3509502",
+                            "isMain": false,
+                            "postCode": "13010000",
+                            "townName": "Campinas"
+                        },
+                        {
+                            "additionalInfo": "AP 105",
+                            "address": "Avenida das Nações, 514",
+                            "country": "Brazil",
+                            "countryCode": "BRA",
+                            "countrySubDivision": "SP",
+                            "districtName": "Alto da Boa Vista",
+                            "ibgeTownCode": "3509502",
+                            "isMain": true,
+                            "postCode": "13010000",
+                            "townName": "Campinas"
+                        }
+                    ]
+                },
+                "documents": {
+                    "cpfNumber": "00000000191"
+                },
+                "filiation": [
+                    {
+                        "civilName": "ADRIANA DUARTE SIQUEIRA",
+                        "socialName": "ADRIANA DUARTE SIQUEIRA",
+                        "type": "MAE"
+                    }
+                ],
+                "hasBrazilianNationality": true,
+                "maritalStatusCode": "SOLTEIRO",
+                "otherDocuments": [
+                    {
+                        "additionalInfo": "347",
+                        "number": "804189438",
+                        "type": "OUTROS"
+                    }
+                ],
+                "personalId": "6922447367788628869634422727383381403350025271383882861840016627",
+                "sex": "MASCULINO",
+                "socialName": "Gabriella Rosa",
+                "updateDateTime": "2024-12-13T09:33:01Z"
+            }
+        ],
+        "links": {
+            "self": "https://mock.decade.com/personal/identifications"
+        },
+        "meta": {
+            "requestDateTime": "2026-08-11T17:59:01Z"
+        }
+    },
+    "qualifications": {
+        "data": {
+            "companyCnpj": "33264668000103",
+            "employers": [
+                {
+                    "name": "PONTUAL ENGENHARIA LTDA"
+                }
+            ],
+            "informedIncome": {
+                "amount": {
+                    "amount": "68090.00",
+                    "currency": "BRL"
+                },
+                "date": "2025-09-22",
+                "frequency": "MENSAL"
+            },
+            "informedPatrimony": {
+                "amount": {
+                    "amount": "1460000.00",
+                    "currency": "BRL"
+                },
+                "year": 2025
+            },
+            "occupationCode": "OUTRO",
+            "occupationDescription": "Tecnico (a)",
+            "updateDateTime": "2025-09-22T13:27:23Z"
+        },
+        "links": {
+            "self": "https://mock.decade.com/personal/qualifications"
+        },
+        "meta": {
+            "requestDateTime": "2026-08-13T20:07:07Z"
+        }
+    },
+    "financial_relations": {
+        "data": {
+            "accounts": [
+                {
+                    "branchCode": "9988",
+                    "checkDigit": "1",
+                    "compeCode": "102",
+                    "number": "98744904",
+                    "subtype": "INDIVIDUAL",
+                    "type": "CONTA_DEPOSITO_A_VISTA"
+                }
+            ],
+            "paychecksBankLink": [
+                {
+                    "accountOpeningDate": "2024-07-11",
+                    "employerCnpjCpf": "72061534000139",
+                    "employerName": "ALVORADA SERVICOS S.A.",
+                    "paycheckBankCnpj": "33264668000103",
+                    "paycheckBankIspb": "86993186"
+                },
+                {
+                    "accountOpeningDate": "2024-07-11",
+                    "employerCnpjCpf": "64997505000155",
+                    "employerName": "AURORA TELECOM S.A.",
+                    "paycheckBankCnpj": "33264668000103",
+                    "paycheckBankIspb": "86993186"
+                }
+            ],
+            "procurators": [],
+            "productsServicesType": [
+                "CONTA_DEPOSITO_A_VISTA",
+                "CONTA_POUPANCA",
+                "CARTAO_CREDITO",
+                "OPERACAO_CREDITO",
+                "SEGURO",
+                "INVESTIMENTO",
+                "OUTROS"
+            ],
+            "productsServicesTypeAdditionalInfo": "OUTRO",
+            "startDate": "2011-07-07T00:00:01Z",
+            "updateDateTime": "2026-08-11T17:59:01Z"
+        },
+        "links": {
+            "self": "https://mock.decade.com/personal/financial-relations"
+        },
+        "meta": {
+            "requestDateTime": "2026-08-11T17:59:01Z"
+        }
+    }
+}
