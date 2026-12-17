@@ -81,7 +81,7 @@ The harder case is a benchmark whose requests were written by an agent that had 
 | Request | What happens |
 |---|---|
 | "What share of my **salary** goes to this payee?" | A share can only be of all income, not of one kind |
-| "The payment of the 12th was wrong", in one message | It does not pick a payment by date or amount. The page asks which one; the command line takes the payment's key |
+| "The payment of the 12th was wrong", in one message | It does not pick a payment by date or amount. It may ask which one, but often refuses; the command line takes the payment's key |
 | "Leave work expenses out of my spending" | No operation takes something out of a total |
 | "Set this refund against its purchase" | Two equal amounts can cancel out. A partial refund, or one that should count in the month of the purchase, cannot |
 | "Half of that supermarket bill was for the dog" | One payment has one category |

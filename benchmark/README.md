@@ -12,7 +12,7 @@ model judges anything.
 |---|---|
 | `cases/`, `keys/`, `users/` | the 42 cases; three invented users' bank files, and the right answer for each of their rows |
 | `adapters/` | one file per engine, and made-up engines that test the scoring |
-| `results/` | what the engines did, one line per run and case: `main`; `sonnet`, the AI engines on a larger model; `replaced`, requests run before their wording was corrected; `second`, requests run again after a fix to the name lookup; `conversations`, the replies in the 118 conversations, three runs each (`ours_before` is ours before two fixes), only as amounts where they are about U1, U2 or U3, and the pages made from them |
+| `results/` | what the engines did, one line per run and case: `main`; `sonnet`, the AI engines on a larger model; `replaced`, requests run before their wording was corrected; `second`, requests run again after a fix to the name lookup; `conversations`, the replies in the 118 conversations, three runs each (`ours_before` is ours before two fixes), only as amounts, plus a required word such as 'não', where they are about U1, U2 or U3, and the pages made from them |
 | `conversations/` | the 118 conversations (82 first, then 36 about the three provided users), their answers, scoring and two more invented users |
 | `talk/` | plays those conversations on the five engines |
 | `authoring/` | writes the cases and checks the answers against the raw files |

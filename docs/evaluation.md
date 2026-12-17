@@ -192,7 +192,7 @@ All three runs, 222 messages:
 | Same answer in every run, determinism, of 29 | 19 | **25** | **25** |
 | Same question in other words: all agree, of 12 | 6 | 7 | **9** |
 
-Ours is clearly behind here. Its two weakest spots: U3's flexibility, 1 of 18, and U2's determinism, 11 of 33.
+Ours is clearly behind here. On cheap re-runs too, it has fewer right answers (49 of 57, against 57 and 55); its lead there is cost. Its two weakest spots: U3's flexibility, 1 of 18, and U2's determinism, 11 of 33.
 
 ### All 118 cases
 Three runs, 813 messages: ours 649 right, `regenerate` 717, `ai_code` 732. The same answer in every run on the determinism messages: ours **101 of 113**, `regenerate` 92 of 113, `ai_code` 88 of 108.
@@ -209,13 +209,13 @@ Run 1 was dearer than runs 2 and 3 for every engine while the calls stayed flat,
 A verifier read every one of the 27 messages ours got wrong in run 1 of the 36: 21 are real faults, 5 are arguably a check that is too strict, 1 is borderline, and none is a failed run. They come from seven causes:
 1. **A bank card label read as our own category: 7** (d25, d28, v24). When a person names the bank's label, such as "Restaurante", ours sometimes reads our own category of that name, which holds more rows. Which one it takes changes between runs.
 2. **No correction for one payment picked by its amount or date: 5** (c27, f23, f29). Ours refuses, and does not ask which payment.
-3. **A month outside the data: 5** (d30, v26, v20). Ours says vaguely that there are "no transactions up to July 2026", without the words the case requires. In 5 of these the check is arguably too strict; 1 is borderline.
+3. **A month outside the data: 6** (d30 x4, v20, v26). Ours says vaguely that there are "no transactions up to July 2026", without the words the case requires. In 5 of these the check is arguably too strict; 1 is borderline.
 4. **A correction for one label within a month, or within a range of days, refused: 4** (f24, f27).
 5. **"Quero acompanhar..." answered once instead of tracked: 2** (f28), and not the same way each run.
 6. **A mortgage named two ways: 2** (f30). Ours asks back, with the wrong choices.
 7. **"Counting the one from my other account" ignored: 1** (v25).
 
-The faults are concentrated: the first two causes make 12 of the 27. U3's 1 of 18 on flexibility is causes 2, 5 and 6 repeated over three runs; U2's determinism is causes 1 and 3.
+The faults are not concentrated in one cause: the two biggest gaps, causes 1 and 2, make 12 of the 27, and cause 3 is next with 6. U3's 1 of 18 on flexibility is causes 2, 5 and 6 repeated over three runs; U2's determinism is causes 1 and 3.
 
 **The scorer was spot-checked for fairness.** Eight random replies of the AI engines that it scored right were all really right; nothing suggests it favours them.
 
@@ -228,7 +228,7 @@ None of these is done or measured.
 5. Always track "quero acompanhar", with keywords that stay the same between runs.
 
 ### What this says
-On the original cases, the fixes bring ours level with the best AI engine, at about a third of its cost and with the most stable answers; part of that gain is fitted to those cases. On the three real users, ours is clearly behind: 129 right of 222, against 208 and 215. Most of the gap is a few missing kinds of correction and unstable routing of the bank's labels, not failed runs. It is still the most stable and the cheapest.
+On the original cases, the fixes bring ours level with the best AI engine, at about a third of its cost and with the most stable answers on those cases; part of that gain is fitted to those cases. On the three real users, ours is clearly behind: 129 right of 222, against 208 and 215. Most of the gap is a few missing kinds of correction and unstable routing of the bank's labels, not failed runs. It is still the cheapest. Across all 118 it gave the same answer in every run most often (101 of 113), but only because of the first 82; on the 36 real-user cases it was the least steady (19 of 29, against 25 and 25).
 
 ### How it was run, and what went wrong
 - **The first run was unfair, so it was run again.** Masking had hidden from both AI engines that some transfers went to the person's own account ([the same fault](#a-fault-in-the-category-figures)). Once that was corrected, both did better on every property but verifiability. The tables use only the fair run.
