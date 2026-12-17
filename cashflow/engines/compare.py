@@ -190,11 +190,27 @@ def at(conn: sqlite3.Connection, cut: str, user: str) -> tuple[Ledger, list[Row]
     return led, rows, analyse(conn, rows, led)
 
 
-def describe(e: Row, deny: Set[str]) -> str:
+OWN = "the bank marks this counterparty as the same holder"  # the reason our own rule gives
+
+
+def same_holder(descriptor: str | None) -> bool:
+    toks = pv.tokens(descriptor)
+    return any(a in ("mesmo", "mesma") and b.startswith("titular") for a, b in zip(toks, toks[1:]))
+
+
+def own_ids(rows: Sequence[Row]) -> set[str]:
+    """Counterparties the bank marks as the person's own, as judgment.holder_ids finds them."""
+    return {pv.digits(e["cp_id"]) for e in rows if same_holder(e["descriptor"])} - {""}
+
+
+def describe(e: Row, deny: Set[str], own: Set[str]) -> str:
     """What a model may read about a payee: the masked name, then the safe words (as
-    judgment.payload)."""
+    judgment.payload), and the bank's mark for the person's own account, which masking removes
+    from the words and which our own rule reads."""
     cls, safe = pv.classify(e["kind"], e["descriptor"], e["cp_id"], e["cp_person"], deny)
-    return "%s; %s" % (e["name"], safe) if cls in ("person", "withheld") and safe else e["name"]
+    what = "%s; %s" % (e["name"], safe) if cls in ("person", "withheld") and safe else e["name"]
+    mine = e["kind"] == "account" and (pv.digits(e["cp_id"]) in own or same_holder(e["descriptor"]))
+    return "%s; %s" % (what, OWN) if mine else what
 
 
 def groups_of(rows: Sequence[Row]) -> dict[str, list[Row]]:
@@ -497,8 +513,9 @@ def compact(rows: Sequence[Row], deny: Set[str]) -> tuple[str, dict[str, str], l
     """Every row, grouped by payee and month: nothing is dropped, summed or rounded. -> (text, {ref:
     decision key}, names)"""
     lines, refs, names = [], {}, []
+    own = own_ids(rows)
     for n, (key, g) in enumerate(sorted(groups_of(rows).items()), 1):
-        e, what = g[0], describe(g[0], deny)
+        e, what = g[0], describe(g[0], deny, own)
         refs["K%d" % n] = key
         names.append(what)
         lines.append(
@@ -581,6 +598,7 @@ def regenerate(ctx: Context, cut: str, variant: str) -> tuple[Json, list[Json]]:
 
 # -------------------------------------------------------------------------------- engine 3: ai_code
 def code_rows(rows: Sequence[Row], deny: Set[str]) -> list[Json]:
+    own = own_ids(rows)
     return [
         {
             "id": "r%d" % n,
@@ -591,7 +609,7 @@ def code_rows(rows: Sequence[Row], deny: Set[str]) -> list[Json]:
             "source": e["kind"],
             "type": e["tx_type"],
             "mcc": e["mcc"],
-            "payee": describe(e, deny),
+            "payee": describe(e, deny, own),
         }
         for n, e in enumerate(rows, 1)
     ]

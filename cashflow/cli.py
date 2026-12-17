@@ -25,7 +25,7 @@ Outputs (git-ignored), under outputs/u<N>/:
   metrics.json                flips, cost vs change, unknown share, warm and cold determinism
   ledger.jsonl                one record per run: totals, new rows, model calls, tokens, cost, times
 
-Real calls stop at 2,800 or US$15 in all, as counted in storage/model_budget.json.
+Real calls stop at 4,300 or US$15 in all, as counted in storage/model_budget.json.
 
 Warm check: copies the raw rows and sync log of cuts < k from the main store into
 outputs/u<N>/warm-check/cut-<k>/store.sqlite (a scratch copy, rebuilt each check), runs cut k
