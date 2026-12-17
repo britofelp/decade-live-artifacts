@@ -7,6 +7,7 @@ is worked out again at every cut, so a payee paid again later stops being one-of
 from __future__ import annotations
 
 import datetime
+import os
 import sqlite3
 from collections.abc import Collection, Iterable, Sequence
 from decimal import Decimal
@@ -31,6 +32,74 @@ class Split(NamedTuple):
     bucket: dict[str, str]
 
 
+# what the loaded export says about how far its data runs, for calendar(): "through", the last day
+# whole in its data, and "pending", the months of its payments not yet posted. Set by load_user, one
+# user at a time; empty when no export is loaded.
+EXPORT: dict[str, Any] = {"through": None, "pending": frozenset()}
+BRT = datetime.timezone(datetime.timedelta(hours=-3))  # the banks' day; fetch times are in UTC
+
+
+def _fetched(x: object) -> list[datetime.datetime]:
+    """Every meta.requestDateTime inside x."""
+    out = []
+    if isinstance(x, dict):
+        meta = x.get("meta")
+        when = meta.get("requestDateTime") if isinstance(meta, dict) else None
+        if isinstance(when, str):
+            try:
+                t = datetime.datetime.fromisoformat(when.replace("Z", "+00:00"))
+            except ValueError:
+                t = None
+            if t is not None:
+                out.append(t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc))
+        for v in x.values():
+            out += _fetched(v)
+    elif isinstance(x, list):
+        for v in x:
+            out += _fetched(v)
+    return out
+
+
+def load_taken(export_dir: str | None) -> str | None:
+    """Read into EXPORT how far the export's data runs, and its pending months; nothing without one.
+    Each account and card with transactions was last fetched at some time (the export dates its
+    resources, not its transaction lists); the data runs through the day before the earliest of
+    those, in Brasília time (a fetch during a day cannot hold all of it). An export with
+    no fetch time leaves "through" empty: calendar() then takes the cut."""
+    from cashflow.ingest.ofb_mock import (
+        server,
+    )  # the mock reads exports; nothing here needs it else
+
+    data: dict[str, Any] = dict(server.load_export(export_dir)) if export_dir else {}
+    lists = [a for k in ("accounts", "credit_cards") for a in data.get(k) or []]
+    # a card with no transaction list says nothing of how far transactions run
+    rowed = [a for a in lists if a.get("transactions") or a.get("transactions_current")]
+    last = [max(f) for f in (_fetched(a) for a in rowed) if f]
+    through = (
+        (min(last).astimezone(BRT).date() - datetime.timedelta(days=1)).isoformat()
+        if last
+        else None
+    )
+    posted = {r.get("transactionId") for a in lists for r in a.get("transactions") or []}
+    EXPORT["through"] = through
+    EXPORT["pending"] = frozenset(
+        str(r.get("transactionDateTime") or "")[:7]
+        for a in lists
+        for r in a.get("transactions_current") or []
+        if r.get("transactionId") not in posted and r.get("transactionDateTime")
+    )
+    return through
+
+
+def load_user(export_dir: str | None) -> None:
+    """What every entry point reads from a user's export before anything else, in memory only: the
+    holder's names to mask, and how far the data runs. None forgets both."""
+    from cashflow.decide import privacy as pv
+
+    pv.load_holder(os.path.join(export_dir, "customer_data.json") if export_dir else None)
+    load_taken(export_dir)
+
+
 class Calendar(NamedTuple):
     months: list[str]
     partial: dict[str, tuple[str, str]]  # month with missing days: (sentence key, day)
@@ -39,7 +108,17 @@ class Calendar(NamedTuple):
     last_day: str
 
 
-def calendar(rows: Iterable[Row], cut: str) -> Calendar:
+def calendar(
+    rows: Iterable[Row],
+    cut: str,
+    through: str | None = None,
+    pending: Collection[str] | None = None,
+) -> Calendar:
+    """through: the last day whole in the data; pending: months with payments not yet posted. Unless
+    passed, both are read from EXPORT (the export load_user loaded); with no export, through is the
+    cut and no month is pending."""
+    through = min(cut, through or EXPORT["through"] or cut)
+    pending = EXPORT["pending"] if pending is None else pending
     cm, dates = cut[:7], [e["date"] for e in rows] or [cut]
     first, last = min(dates), max(dates)
     months = [first[:7]]
@@ -51,7 +130,9 @@ def calendar(rows: Iterable[Row], cut: str) -> Calendar:
         partial[first[:7]] = ("partial.from", first)
     y, m = int(cm[:4]), int(cm[5:])
     after = datetime.date(y + m // 12, m % 12 + 1, 1)
-    if last < (after - datetime.timedelta(days=1)).isoformat():
+    # the month misses days when its data was fetched before it ended, whatever day it was last
+    # paid, and is not settled while a payment of it is pending (the ledger leaves those out)
+    if through < (after - datetime.timedelta(days=1)).isoformat() or cm in pending:
         partial[cm] = ("partial.to", last)
     complete = [m for m in months if m not in partial]
     return Calendar(months, partial, complete, complete[-WINDOW:] or months[-1:], last)

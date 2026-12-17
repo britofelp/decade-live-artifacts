@@ -4,7 +4,7 @@ For a reviewer. We built five engines for the same job: take a month of bank dat
 
 **Where the numbers come from.** Every figure is from [evaluation.md](evaluation.md), in the section named in brackets. It is our own benchmark: 42 cases whose answers were locked before any engine ran, including 17 requests. We built all five engines; a separate Claude Code agent, which had not seen them, wrote the cases and the scoring.
 
-**A second benchmark, of 82 conversations, ran on 2026-12-16** with ours, `ai_code` and `regenerate`. Ours gave the same answer in every run most often (77 of 84, against 63 of 79 and 67 of 84) and cost less than half. Both AI engines were right more often on flexibility and verifiability, and on determinism too when the three runs are added up. The cost leaves out labelling payees beforehand. [Conversations] The rest of this page is about the first benchmark.
+**A second benchmark, of 118 conversations, ran on 2026-12-16 and 2026-12-17** with ours, `ai_code` and `regenerate`, three runs each. On the first 82 cases, after two fixes to ours, ours was level with the best AI engine (175 right of 197 messages in run 1, against 177 and 169), and gave the same answer in every run most often (82 of 84, against 63 of 79 and 67 of 84). The fixes were shaped by those cases, so part of that is fitted. On the 36 cases about U1, U2 and U3, written after, ours was clearly behind: 129 of 222, against 215 and 208. It stayed the cheapest, at about a third of the cost (labelling payees beforehand not included). Across all 118 it gave the same answer in every run most often (101 of 113) only because of the first 82; on the 36 real-user cases it was the least steady (19 of 29, against 25 and 25). [Conversations] The rest of this page is about the first benchmark.
 
 **The first benchmark is older than the code.** The three bugs it found in ours are fixed, and three features were added after the measurement: a request can cover a range of days, it can be about weekends or days of the week, and ours can ask back when a request is unclear. It has not been run again, so nothing here shows whether any of this helps.
 
@@ -70,10 +70,10 @@ The benchmark supports part of that choice:
 - **Against `resolve_once`:** nothing on categories. The gain is requests, 8 instead of 4 in the second run.
 - **Against `ai_code`:** a record of why each row has its label. On requests, ours loses. Ours also got a few more rows right, but our masking may explain most of that.
 
-The conversations support the same part of the choice, stability and cost, and they do not show that ours is more often right. [Conversations]
+The conversations support the same part of the choice, stability and cost. They do not show that ours is more often right: on the cases about the three real users it was right least often. [Conversations]
 
 ## What ours gives up
-- **Other words for the same question.** Ten questions were asked in 4 to 6 ways each, in three runs. Every wording was right 15 times of 30 for ours, 25 for `regenerate` and 22 for `ai_code`. [Conversations]
+- **Other words for the same question, and the real users' own words.** On the first 82 cases, all wordings of a question agreed 21 times of 30 for ours after its fixes, 23 for `regenerate` and 21 for `ai_code`; on the 36 about the real users, 6 of 12, 7 and 9. There, a bank's card label such as "Restaurante" was sometimes read as our own category of that name, and corrections for one payment picked by its amount or date, or for one label in a month, were refused. [Conversations]
 - **Requests nobody planned for.** All 7 wrong refusals in the second run have one cause: there was no operation for them at the time. Examples are weekends against weekdays, leaving some spending out, and setting a refund against its purchase. [Where ours loses]
 - **A perfect promise.** 8 of 12 later checks held in the first run and 12 of 14 in the second. One failed because the bank reworded a payment. One request in the second run was reported as done and was wrong. [Requests; Where ours loses]
 - **Free new months.** Ours pays a little when a new payee appears; `ai_code` pays nothing. [Cost and time]

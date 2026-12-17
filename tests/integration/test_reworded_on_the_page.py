@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from cashflow.decide import privacy as pv
+from cashflow.analyse import oneoff
 from cashflow.paths import under
 from cashflow.web import server as ui
 from cashflow.web import ui_data as ud
@@ -32,7 +32,7 @@ def page(env):
     yield app
     for v in app.views.values():
         v.conn.close()
-    pv.load_holder(None)
+    oneoff.load_user(None)
 
 
 def label(app, n, cut):

@@ -1,6 +1,6 @@
 # Evaluation: five engines on 42 cases with locked answers
 
-A newer benchmark of 82 conversations is [at the end](#conversations). The rest of this page is the first one: what each of five engines gets right, gets wrong and leaves open, and what it costs. Measured on 2026-12-15. The [benchmark](../benchmark/README.md) says how it works; [its protocol](worklog/build/2026-12-15-increment-6-benchmark.md) was written before the runs. The cases, answers and scoring were written by a separate Claude Code agent that had not seen the engines; another one built the engines, ran them and wrote this page. Nobody else has reviewed it.
+A newer benchmark of 118 conversations is [at the end](#conversations). The rest of this page is the first one: what each of five engines gets right, gets wrong and leaves open, and what it costs. Measured on 2026-12-15. The [benchmark](../benchmark/README.md) says how it works; [its protocol](worklog/build/2026-12-15-increment-6-benchmark.md) was written before the runs. The cases, answers and scoring were written by a separate Claude Code agent that had not seen the engines; another one built the engines, ran them and wrote this page. Nobody else has reviewed it.
 
 ## What was measured
 42 cases: 16 on the three provided users, 13 on months of three invented users, and 13 that ask for a change or a figure. The answers were written and locked before any engine ran. Plain code scores them; no model judges anything. There is no overall score.
@@ -141,55 +141,108 @@ On Sonnet, `regenerate` cost US$0.0412 for a new month, about five times as much
 - **That ours is more accurate than `regenerate` or `ai_code`.** It leaves less open but states more mistakes. The gap to `regenerate` is 15 of 1,029 rows, and 24 rows were hidden from the AI engines by [our masking](#a-fault-in-the-category-figures).
 
 ## Conversations
-A second benchmark, run on 2026-12-16 and in the first hour of 2026-12-17: 82 conversations, 197 messages, grouped by the brief's four properties. A separate agent wrote the cases, the answers and the scoring, and locked them before any engine ran; plain code scores the replies. Three engines ran: ours, and the two that lean on the model. All conversations ran once, and those about determinism three times, each run from a cold start. [How it works](../benchmark/conversations/README.md), [every result by case](../benchmark/results/conversations/pages/summary.md) [data: benchmark/results/conversations; script: `python3 docs/worklog/research/scripts/inc11_talk_results.py check`].
+A second benchmark: 118 conversations, grouped by the brief's four properties. A separate agent wrote the cases, the answers and the scoring, and locked them before any engine ran them; plain code scores the replies. Three engines ran every case three times, each run from a cold start: ours, and the two that lean on the model. "Right" means the whole reply: the figures, what it must or must not say, and a refusal or a question where that is the right answer. A reply that is not usable counts as wrong. [How it works](../benchmark/conversations/README.md), [every result by case](../benchmark/results/conversations/pages/summary.md).
+
+The cases came in two steps ([lock history](../benchmark/conversations/LOCK-HISTORY.md)):
+- **82 cases, locked on 2026-12-16.** Almost all are about two invented people; U1 and U2 appear in five. Ours ran them before and after two fixes.
+- **36 cases about the three provided users, 12 each**, written on 2026-12-17, after the first results were seen, because the project's owner asked for all three users to be covered. Their author read no engine and no result. Code computed their answers from the raw files, and an independent reviewer recomputed 44 of their figures from the raw files before any engine ran. They are the test the fixes had not seen.
+
+Sources: the replies of every run [data: benchmark/results/conversations/*.jsonl; script: `python3 docs/worklog/research/scripts/inc11_talk_results.py check`], packed from the campaign folders `outputs/benchmark-conversations/combo-after` (ours after the fixes, and both AI engines) and `combo-before` (ours before), which are git-ignored views of the runs of 2026-12-16 and 2026-12-17 [data: outputs/benchmark-conversations/combo-after/campaign.json]. No model was called to write this section.
+
+### What changed in ours
+Two faults that the first run showed were fixed, at commit `83bd550`:
+- **The name lookup.** Before Claude reads a message, code looks for payees' names in it, to mask them. It took ordinary words for names ("mercadinho", "única", "parque") and replaced them, or refused a correction as being about someone else. Now a word that names no one by itself counts as a name only next to another name word or capitalised. A review then found real names reaching the model, so the rule was narrowed again: when in doubt, a word is a name [doc: commits `4c5b648`, `0de2799`].
+- **The month that counted as incomplete.** A month was left out of averages when its last payment came before its last day. Now the date the bank data was fetched decides [doc: commits `922bbbc`, `aeee765`].
+
+**These fixes are partly fitted to the test.** They were shaped by the cases ours failed in the first run: the short list of ordinary shop and place words, such as "única", "parque" and "mercadinho", came from them. So the gains on the first 82 cases overstate what the fixes are worth. The 36 new cases are the fair test, and there ours is behind.
+
+### The first 82 cases
+Run 1, 197 messages:
+
+| Replies right | ours before | ours after | regenerate | ai_code |
+|---|---|---|---|---|
+| Determinism, of 84 | 71 | 78 | 79 | **80** |
+| Cheap re-runs, of 48 | 46 | **47** | 36 | 46 |
+| Flexibility, of 40 | 30 | 31 | **36** | 32 |
+| Verifiability, of 25 | 15 | **19** | 18 | **19** |
+| **All, of 197** | 162 | 175 | 169 | **177** |
+| Same question in other words: all agree, three runs, of 30 | 15 | 21 | **23** | 21 |
+| Same answer in every run, determinism | 77 of 84 | **82 of 84** | 67 of 84 | 63 of 79 |
+| Model calls and cost of run 1 | 353, US$0.19 | 333, US$0.20 | 198, US$0.43 | 201, US$0.44 |
+
+- **31 messages went from wrong to right**, compared run by run: all five wordings of d06 in all three runs, and d07, d14, c04, v01, v02, v11 and v18, among others. Whole cases right in run 1 went from 56 to 64 of 82.
+- **One regression is real.** In f11, two similar names, the second message is now refused in all three runs; it was right in the one run before. It likely comes from the name-lookup change ("when in doubt, a word is a name").
+- **d11 moved, but that is noise.** Its answers, a saved view asked for in several wordings, depend on theme keywords that change from run to run: 3 of 6 right before, 1 of 6 after.
+- "63 of 79" leaves out questions where `ai_code` gave no usable reply in some run. Ours before had three runs of determinism only; its other properties ran once.
+
+### The 36 cases about U1, U2 and U3
+All three runs, 222 messages:
 
 | Replies right | ours | regenerate | ai_code |
 |---|---|---|---|
-| Determinism, run 1 / 2 / 3 | 71 / 71 / 71 of 84 | 79 / 80 / 78 of 84 | 80 / 70 / 77 of 84 |
-| Cheap re-runs | **46 of 48** | 36 of 48 | **46 of 48** |
-| Flexibility | 30 of 40 | **36 of 40** | 32 of 40 |
-| Verifiability | 15 of 25 | 18 of 25 | **19 of 25** |
+| Determinism, of 87 | 52 | 81 | **84** |
+| Cheap re-runs, of 57 | 49 | **57** | 55 |
+| Flexibility, of 51 | 16 | 46 | **50** |
+| Verifiability, of 27 | 12 | 24 | **26** |
+| **All, of 222** | 129 | 208 | **215** |
+| Run 1 only, of 74 | 47 | 66 | **72** |
+| U1, of 72 | 42 | 67 | **72** |
+| U2, of 75 | 42 | 68 | **73** |
+| U3, of 75 | 45 | **73** | 70 |
+| Same answer in every run, determinism, of 29 | 19 | **25** | **25** |
+| Same question in other words: all agree, of 12 | 6 | 7 | **9** |
 
-| Stability, cost and time | ours | regenerate | ai_code |
+Ours is clearly behind here. On cheap re-runs too, it has fewer right answers (49 of 57, against 57 and 55); its lead there is cost. Its two weakest spots: U3's flexibility, 1 of 18, and U2's determinism, 11 of 33.
+
+### All 118 cases
+Three runs, 813 messages: ours 649 right, `regenerate` 717, `ai_code` 732. The same answer in every run on the determinism messages: ours **101 of 113**, `regenerate` 92 of 113, `ai_code` 88 of 108.
+
+| One run of all 118 | ours | regenerate | ai_code |
 |---|---|---|---|
-| Same answer in all three runs | **77 of 84** | 67 of 84 | 63 of 79 |
-| Same answer when asked again in one conversation (determinism cases) | 15 of 15 | 10 of 15 | 15 of 15 |
-| Same question in other words: all agree | 15 of 30 | **23 of 30** | 21 of 30 |
-| Same question in other words: all right | 15 of 30 | **25 of 30** | 22 of 30 |
-| Cost of run 1 | **US$0.19** | US$0.43 | US$0.44 |
-| Model calls in run 1 | 353 | 198 | 201 |
-| Median wait per message | 6.8 s | 7.0 s | 12.7 s |
+| Model calls | about 465 | about 271 | about 270 |
+| Cost, runs 1, 2 and 3 | **US$0.39, 0.16, 0.15** | US$1.33, 0.69, 0.55 | US$0.73, 0.58, 0.49 |
+| Median wait per message, run 1 | **6.3 s** | 6.9 s | 12.5 s |
 
-"Right" means the whole reply: the figures, what it must or must not say, and a refusal or a question where that is the right answer. A looser measure, whether the first amount read is the right one, is in the [pages by case](../benchmark/results/conversations/pages/summary.md). On that one, verifiability is level: 14, 13 and 14 of 20.
+Run 1 was dearer than runs 2 and 3 for every engine while the calls stayed flat, most likely because the provider's prompt cache was warm for the later runs [inference]. Ours makes the most calls, because it asks once to read a question and once to word the answer, but each call is small. Its cost leaves out labelling the payees beforehand.
 
-The wordings are 10 questions, each asked in 4 to 6 ways, in three runs. "63 of 79" leaves out five questions where `ai_code` gave no usable reply in some run. Inside one conversation, ours and `ai_code` may use earlier work again; each new run starts without it.
+### Why ours was wrong on the new cases
+A verifier read every one of the 27 messages ours got wrong in run 1 of the 36: 21 are real faults, 5 are arguably a check that is too strict, 1 is borderline, and none is a failed run. They come from seven causes:
+1. **A bank card label read as our own category: 7** (d25, d28, v24). When a person names the bank's label, such as "Restaurante", ours sometimes reads our own category of that name, which holds more rows. Which one it takes changes between runs.
+2. **No correction for one payment picked by its amount or date: 5** (c27, f23, f29). Ours refuses, and does not ask which payment.
+3. **A month outside the data: 6** (d30 x4, v20, v26). Ours says vaguely that there are "no transactions up to July 2026", without the words the case requires. In 5 of these the check is arguably too strict; 1 is borderline.
+4. **A correction for one label within a month, or within a range of days, refused: 4** (f24, f27).
+5. **"Quero acompanhar..." answered once instead of tracked: 2** (f28), and not the same way each run.
+6. **A mortgage named two ways: 2** (f30). Ours asks back, with the wrong choices.
+7. **"Counting the one from my other account" ignored: 1** (v25).
 
-**What this says.** Ours is the steadiest from run to run and costs less than half. It is not the most often right: it has the fewest right replies on determinism, flexibility and verifiability. It makes the most calls, because it asks once to read a question and once to word the answer, but each call is small. A steady engine also repeats its mistakes: 11 of the 84 determinism messages were wrong in all three runs. Neither AI engine had one like that.
+The faults are not concentrated in one cause: the two biggest gaps, causes 1 and 2, make 12 of the 27, and cause 3 is next with 6. U3's 1 of 18 on flexibility is causes 2, 5 and 6 repeated over three runs; U2's determinism is causes 1 and 3.
 
-**Why ours was wrong.** 35 of its replies in run 1:
-- **Our name lookup changed the question: 8.** Before Claude reads a message, code looks for payees' names in it. It took ordinary words for names ("mercadinho", "única", "Parque"), or refused a payee it had not recognised. In several of these Claude had understood, and our code overruled it.
-- **A month counted as incomplete: 6.** The cases ask on 31 July. The last payment was on 26 July, so ours left July out of the average and said so. The expected answer has July in it. The day of the import should decide, not the last payment.
-- **A view of the dog's costs: 4.** Three left out the vet without saying so, and one was refused.
-- **A theme the person had taught, not found again: 2.**
-- **A month outside the data: 2.** It says that nothing matches, not that the data doesn't cover that month.
-- **No operation for it: 1**, leaving one payee out of a total.
-- The other 12 have separate causes.
+**The scorer was spot-checked for fairness.** Eight random replies of the AI engines that it scored right were all really right; nothing suggests it favours them.
 
-None of this was corrected after seeing it. Doing so would have fitted our engine to the test.
+### What to fix next
+None of these is done or measured.
+1. Read the bank's card label first, when the person names it.
+2. Corrections for one payment by its amount or date, and for one label in a month or a range of days; ask which payment when more than one fits.
+3. Look again at the name-lookup change and at the guard against other payees, for f11.
+4. Say plainly that a month is outside the data. The filter line also shows a reversed range there.
+5. Always track "quero acompanhar", with keywords that stay the same between runs.
 
-**How it was run, and what went wrong**
-- **The first run was unfair, so it was run again.** Masking had hidden from both AI engines that some transfers went to the person's own account ([the same fault](#a-fault-in-the-category-figures)). Once that was corrected, both did better on every property but verifiability, where their scores stayed the same. On determinism, ours had been ahead in the unfair run and no longer is. The table shows only the new run.
-- **Our engine changed between the two runs.** The changes came from using the page by hand and from a code review, not from the cases. One of them matters for the scores: ours learned weekends, which the first benchmark had already shown to be missing, and three replies became right because of it. Others went the other way, so the net change is one or two replies per property.
-- **One fault stayed in the second run.** Our name lookup also changed words in some questions before the AI engines read them. It cost `regenerate` two replies and `ai_code` one, all in verifiability. Counting those as right, and the same two questions for ours, gives 17, 20 and 20 of 25: the same order.
-- **One question no engine could pass.** It expects two names in the reply, and names are masked for all three.
-- **One run of ours was stopped and thrown away**, with no score looked at, because the code review found faults in that version. The third run of ours was started as a separate campaign, for reasons of call limits.
-- **The versions differ.** The AI engines ran at commit `cc59450`, ours at `61a4415`. The commits between them do not touch the AI engines.
-- **Ten cases were added after the first lock**, before any run with a model. Ours was known to fail one of them, a payment three times the rent, when it was written. It was changed before any run, and passes it.
-- **A short trial came first.** One sentence in the AI engines' instructions was unclear, and was corrected in their favour.
+### What this says
+On the original cases, the fixes bring ours level with the best AI engine, at about a third of its cost and with the most stable answers on those cases; part of that gain is fitted to those cases. On the three real users, ours is clearly behind: 129 right of 222, against 208 and 215. Most of the gap is a few missing kinds of correction and unstable routing of the bank's labels, not failed runs. It is still the cheapest. Across all 118 it gave the same answer in every run most often (101 of 113), but only because of the first 82; on the 36 real-user cases it was the least steady (19 of 29, against 25 and 25).
 
-**What it cannot show**
-- **Accuracy on real people.** Almost every conversation is about two invented people. U1 and U2 appear in five, and U3 in none.
-- **A firm ranking.** Three of the four properties ran once, with 25 to 48 replies each. A gap of two or three replies may be chance.
-- **The full cost of ours.** It starts from payees already labelled, and those calls are not in its US$0.19. For the two invented people they cost about US$0.008.
+### How it was run, and what went wrong
+- **The first run was unfair, so it was run again.** Masking had hidden from both AI engines that some transfers went to the person's own account ([the same fault](#a-fault-in-the-category-figures)). Once that was corrected, both did better on every property but verifiability. The tables use only the fair run.
+- **In the fair run, our name lookup also changed words in some questions before the AI engines read them.** It cost `regenerate` two replies on the first 82 cases and `ai_code` one, all in verifiability.
+- **The versions differ.** Ours before the fixes ran at `43a4c56` (the same code as `61a4415`), ours after at `83bd550`. The AI engines ran the first 82 cases' run 1, and the determinism cases' runs 2 and 3, at `7f29d4a`, the rest at `83bd550`; between the two, the AI engines differ only in how the holder's name is loaded for masking.
+- **One question no engine could pass** in the first 82: it expects two names in the reply, and names are masked for all three.
+- **Ten of the 82 cases were added after the first lock**, before any run with a model. Ours was known to fail one of them, a payment three times the rent, when it was written. It was changed before any run, and passes it.
+- **A case-design risk.** Rule 7 makes a mortgage's contract payment and its account debit one event, but does not say which id names it; f30 and c27 use the account debit. That choice decides the rows a correction changes.
+- **The budget.** The shared limit on real calls was raised from 4,300 to 7,000 calls, still US$15 in all, for these runs. In all, 6,533 calls and US$13.94 were used: the list price Claude Code reports, on a Max plan, not billed.
+- **The project's owner decided to write this up as it is**, with no more fixes and no more runs.
+
+### What it cannot show
+- **Accuracy on the real people beyond these 36 cases.** None asks about a category of U3's card purchases, since the bank lists many of them twice under two ids. Nobody has labelled the three users by hand.
+- **A firm ranking on the first 82.** Ours after the fixes, `regenerate` and `ai_code` are within a few replies of each other there; a gap of two or three replies may be chance.
+- **The full cost of ours.** It starts from payees already labelled, and those calls are not in its cost.
 - **Anything about larger models.** Both AI engines used Haiku.
 - **The other two engines.** `resolve_once` and `rules_only` cannot answer questions, so they were not run.

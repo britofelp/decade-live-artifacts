@@ -385,3 +385,25 @@ def test_what_the_page_folds_is_not_in_the_text() -> None:
         "Foi R$ 10,00.",
         "maio",
     ]
+
+
+def test_the_added_cases_are_the_36_written_after_the_first_results(tmp_path: Path) -> None:
+    """LOCK-HISTORY.md: the ten of 2026-12-16 came before any run and count with the first 82."""
+    with open(os.path.join(cases.HERE, "answers-3.json"), encoding="utf-8") as f:
+        later = set(json.load(f))
+    added = pages.added()
+    assert len(added) == 36 and later <= added
+    assert not added & {"d23-offset-does-not-spread", "f18-rent-then-an-odd-payment"}
+    assert {"d30-u2-wordings-month-not-come", "v26-u3-instalment-that-has-not-come"} <= added
+
+    some = cases.load_all()
+    for case in some:
+        run.write(
+            str(tmp_path / "run-1" / "ours" / case.id / "replies.json"), fakes.play("perfect", case)
+        )
+    pages.write_all(str(tmp_path), some)
+    summary = (tmp_path / "pages" / "summary.md").read_text()
+    assert "Provided people in these conversations: U1, U2, U3." in summary
+    assert "**36 cases were added after the first results were seen**" in summary
+    first = pages.Campaign(str(tmp_path), [c for c in some if c.id not in added])
+    assert len(first.played["ours"]) == 82

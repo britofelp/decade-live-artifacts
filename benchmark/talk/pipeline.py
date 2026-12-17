@@ -15,8 +15,9 @@ import contextlib
 import os
 import sqlite3
 
+from cashflow.analyse import oneoff
 from cashflow.chat import intent, pointing
-from cashflow.decide import corrections, privacy
+from cashflow.decide import corrections
 
 from benchmark.adapters.resolve_once import ENGINE as ResolveOnceAdapter
 from benchmark.conversations.contract import NO_REPLY, NOT_SUPPORTED, Turn
@@ -49,7 +50,7 @@ class OneCategory(NoChat):
         self.took = False  # whether the last message was one it can take
 
     def open(self) -> sqlite3.Connection:
-        privacy.load_holder(os.path.join(self.export, "customer_data.json"))
+        oneoff.load_user(self.export)
         return sqlite3.connect(self.path)
 
     def new_session(self) -> None:

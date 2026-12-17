@@ -106,12 +106,14 @@ the same for every engine:
   it stands how often the right figure is stated anywhere. That alone says little: a made-up engine
   that lists every amount gets 171 of 174.
 - Wordings that agree are shown apart from wordings that are right.
-- Ten cases were added after the first lock, for the reason given on the summary and in
-  [LOCK-HISTORY](../conversations/LOCK-HISTORY.md). They are marked, and each table they change is also
-  given without them.
+- 36 cases about the three provided users were added after the first results were seen, for the
+  reason given on the summary and in [LOCK-HISTORY](../conversations/LOCK-HISTORY.md). They are marked,
+  and each table they change is also given without them, that is on the first 82. The ten cases added
+  on 2026-12-16, before any run with a model, count with the first 82.
 - A cost is never shown without how many of the answers were right.
 
 ## What is not covered
 
-No conversation uses U3. No figure about U3 passed the author's check against the raw files, because
-its purchases come up under several ids. So these results say nothing about U3.
+No conversation asks about a category of U3's card purchases: the bank lists many of them under a
+second id as well, so no such figure passed the author's check against the raw files. U3's twelve cases
+use its account, its mortgage, the card's annual fee and the tax on foreign purchases.

@@ -304,10 +304,10 @@ def test_the_committed_results_are_few_sorted_and_hold_no_reply_prompt_or_row():
 
 def test_a_conversation_about_a_provided_person_is_kept_as_amounts_only():
     """Replies about the two invented people are kept in full. Those about U1 to U3 may name
-    somebody, so only the amounts in them are."""
+    somebody, so only the amounts in them are, and a word the case itself requires."""
     turns = {c.id: c.turns for c in conversations.load_all()}
     provided = 0
-    for engine in ("ours", "regenerate", "ai_code"):
+    for engine in ("ours", "regenerate", "ai_code", "ours_before"):
         path = os.path.join(explore.BENCH_RESULTS, "conversations", engine + ".jsonl")
         with open(path, encoding="utf-8") as f:
             lines = [json.loads(line) for line in f]
@@ -318,10 +318,16 @@ def test_a_conversation_about_a_provided_person_is_kept_as_amounts_only():
                 if turn.user in ("casa", "lia"):
                     continue
                 provided += 1
-                assert re.fullmatch(r"(R\$ -?[\d,]+\.\d\d ?)*", reply["text"])
+                amounts, words = re.fullmatch(
+                    r"((?:R\$ -?[\d,]+\.\d\d ?)*)(.*)", reply["text"]
+                ).groups()
+                for word in words.split():
+                    assert any(re.fullmatch(p, word) for p in turn.must_say), word
                 assert not {"page", "code", "error"} & set(reply)
                 assert not any(figure["rows"] for figure in reply["figures"])
-    assert provided == 18  # six messages, three engines
+    # 88 turns about U1 to U3 in the 36 added cases and 6 in the first 82, in each of three runs of
+    # three engines; and the 6 in the single run of ours before the fixes
+    assert provided == (88 + 6) * 3 * 3 + 6
 
 
 def test_the_old_request_results_carry_their_warning():

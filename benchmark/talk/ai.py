@@ -11,7 +11,6 @@ here from the product's own constants. Neither gets a rule or a hint about a cas
 from __future__ import annotations
 
 import json
-import os
 import re
 from typing import Any
 
@@ -223,7 +222,7 @@ class FromModel(Person):
 
     def __init__(self, engine: Engine, turn: Turn) -> None:
         super().__init__(engine, turn)
-        privacy.load_holder(os.path.join(self.export, "customer_data.json"))
+        oneoff.load_user(self.export)
         self.rules, self.user = turn.rules, turn.user
         self.said: list[str] = []
         self.changes: list[str] = []

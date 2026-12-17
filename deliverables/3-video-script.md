@@ -2,7 +2,7 @@
 
 Read the plain paragraphs aloud. Lines that start with **On screen** are cues, not speech.
 
-About 8 minutes 45 seconds: 1,153 spoken words at 140 words a minute, plus 30 seconds of waiting for replies in the demo.
+About 8 minutes 45 seconds: 1,155 spoken words at 140 words a minute, plus 30 seconds of waiting for replies in the demo.
 
 | Starts at | Section | Words |
 |---|---|---|
@@ -11,7 +11,7 @@ About 8 minutes 45 seconds: 1,153 spoken words at 140 words a minute, plus 30 se
 | 1:45 | 3. How it works | 128 |
 | 2:40 | 4. What I rejected | 163 |
 | 3:50 | 5. Demo, with User 2 | 137, and 30 s of waiting |
-| 5:20 | 6. What I measured | 249 |
+| 5:20 | 6. What I measured | 251 |
 | 7:05 | 7. Where mine loses | 166 |
 | 8:15 | 8. What I would do next | 65 |
 | 8:45 | End | |
@@ -108,13 +108,13 @@ Labelling thirteen months cost eight to ten cents of a dollar per user. Running 
 
 > **On screen:** the table under "Conversations" in `deliverables/4-evaluation.md`.
 
-Then I tested conversations: eighty-two of them, with the right answers locked before any engine ran. I ran my engine against two that lean on the model: one redoes everything each time, the other writes code.
+Then I tested conversations: eighty-two of them first, with the right answers locked before any engine ran. I ran my engine against two that lean on the model: one redoes everything each time, the other writes code.
 
-Mine was the steadiest. It gave the same answer in all three runs on seventy-seven questions of eighty-four. The others did that on sixty-seven of eighty-four, and sixty-three of seventy-nine. It also cost less than half, not counting the labelling done before.
+That run showed two faults in mine. My code took ordinary words for names, and it called a month incomplete too early. I fixed both. On those eighty-two, mine is now level with the best: one hundred seventy-five replies right, against one hundred seventy-seven. But the fixes were shaped by those cases, so part of that is fitted.
 
-But it was not the most often right. On corrections and odd requests, mine got thirty replies of forty. The others got thirty-six and thirty-two. On checking figures, mine got fifteen of twenty-five, against eighteen and nineteen. And when the same question came in other words, mine did worst. The largest single cause is my own code: it sometimes takes an ordinary word for a name.
+So another agent wrote thirty-six new cases about the three real users. There, mine is clearly behind: one hundred twenty-nine right of two hundred twenty-two, against two hundred eight and two hundred fifteen. The biggest gaps: it reads the bank's card label as its own category, and it can't correct one payment picked by amount or date.
 
-My first comparison was unfair: my masking hid some information from the other two. I fixed that and ran it again. They got better, and these are those numbers.
+It is still the cheapest, about a third of the cost. It is the steadiest overall, but not on the real users' cases.
 
 ## 7. Where mine loses
 

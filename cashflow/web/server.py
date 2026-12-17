@@ -46,7 +46,7 @@ from typing import Any, cast
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from cashflow import llm, paths
-from cashflow.analyse import report
+from cashflow.analyse import oneoff, report
 from cashflow.chat import (
     asking,
     conversation,
@@ -60,7 +60,6 @@ from cashflow.chat import (
 from cashflow.cli import find_export
 from cashflow.decide import corrections
 from cashflow.decide import decisions as dec
-from cashflow.decide import privacy as pv
 from cashflow.engines import live
 from cashflow.llm import ClaudeCodeClient, FakeClient
 from cashflow.util import Json
@@ -317,7 +316,7 @@ class App:
                 export = self.export_dir or find_export(self.data_root, n)
             except (OSError, SystemExit):
                 raise Missing(texts.say("missing.source", user=n), "") from None
-            pv.load_holder(os.path.join(export, "customer_data.json"))
+            oneoff.load_user(export)
             self.holder_of = n
 
     def _view(self, n: int, cut: str | None) -> tuple[sqlite3.Connection, ud.View]:

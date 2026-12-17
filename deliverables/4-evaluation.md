@@ -82,30 +82,31 @@ The check has three parts, and all three are needed:
 
 ## Conversations
 
-The checks above test months and corrections. A second benchmark tests what a person meets: 82 conversations, grouped by the brief's four properties, played on three engines. The right answers were locked before any engine ran, and code does the scoring. [How it works](../benchmark/conversations/README.md).
+The checks above test months and corrections. A second benchmark tests what a person meets: 118 conversations, grouped by the brief's four properties, played three times on three engines. The right answers were locked before any engine ran, and code does the scoring. [How it works](../benchmark/conversations/README.md).
 
-It was first run on 2026-12-16. That run was unfair: masking hid from the two AI engines that some transfers went to the person's own account, while our own rule could read it. The results below are from a run after that was corrected.
+It came in two steps. The first 82 cases, almost all about two invented people, were run on 2026-12-16; a first run was unfair, because masking hid from the two AI engines that some transfers went to the person's own account, so it was run again. That run showed two faults in ours, and I fixed them: the name lookup took ordinary words for payees' names, and a month counted as incomplete when its last payment came before its end. After those results, another agent, which had seen no engine and no result, wrote 36 cases about the three provided users, 12 each. All three engines ran all 118 cases three times.
 
 | Replies right | Ours | AI redoes everything (`regenerate`) | AI writes the code (`ai_code`) |
 |---|---|---|---|
-| Determinism, three runs of 84 | 71, 71, 71 | 79, 80, 78 | 80, 70, 77 |
-| Cheap re-runs, of 48 | **46** | 36 | **46** |
-| Flexibility, of 40 | 30 | **36** | 32 |
-| Verifiability, of 25 | 15 | 18 | **19** |
-| Same answer in all three runs | **77 of 84** | 67 of 84 | 63 of 79 |
-| Same question in other words, every wording right | 15 of 30 | **25 of 30** | 22 of 30 |
-| Cost of one run, 197 messages | **US$0.19** | US$0.43 | US$0.44 |
+| First 82 cases, run 1, of 197 (ours before the fixes: 162) | 175 | 169 | **177** |
+| 36 cases about U1, U2 and U3, three runs, of 222 | 129 | 208 | **215** |
+| Of those, flexibility, of 51 | 16 | 46 | **50** |
+| Same answer in all three runs, determinism, all 118 | **101 of 113** | 92 of 113 | 88 of 108 |
+| Cost of one run of all 118, runs 1, 2 and 3 | **US$0.39, 0.16, 0.15** | US$1.33, 0.69, 0.55 | US$0.73, 0.58, 0.49 |
 
-**Ours is the steadiest and the cheapest. It is not the most often right.** It had the fewest right replies on determinism, flexibility and verifiability. Being steady includes repeating the same mistake: 11 of the 84 determinism messages were wrong in all three runs. The cost leaves out labelling the payees beforehand, about US$0.008 for these two invented people.
+**On the original cases, the fixes bring ours level with the best AI engine**, at about a third of the cost and with the most stable answers on those cases. But the fixes were shaped by the cases ours had failed: the short list of ordinary shop and place words, such as "única" and "parque", came from them. So part of that gain is fitted to the test. One change made a reply worse: in f11, two similar names, ours now refuses a correction it used to preview, in all three runs.
 
-**Other words for the same question are the weakest point.** Ten questions were each asked in 4 to 6 ways, in three runs. Ours got every wording right for five of the ten, the same five each time. The largest cause of its mistakes is our own code: it looks for payees' names in the message and sometimes takes an ordinary word for one. [All the reasons, the limits and what changed between runs](../docs/evaluation.md#conversations).
+**On the three real users, ours is clearly behind.** The 36 cases are the test the fixes had not seen. A verifier read every reply ours got wrong in run 1: 21 real faults, 5 where the check is arguably too strict, 1 borderline, and no failed run. Seven causes explain them, and the two biggest gaps of the fixable kind make 12 of the 27: a bank's card label such as "Restaurante" read as our own category, which changes between runs, and no correction for one payment picked by its amount or date, without asking which. U3's flexibility, 1 right of 18, is three of these causes repeated over three runs. Ours is still the cheapest. Across all 118 cases it gave the same answer in every run most often (101 of 113), but only because of the first 82; on the 36 real-user cases it was the least steady (19 of 29, against 25 and 25). [All the numbers, the seven causes and the limits](../docs/evaluation.md#conversations).
+
+I decided to write this up as it is, with no more fixes and no more runs. The runs used 6,533 calls and US$13.94 of a 7,000-call, US$15 limit, at the list price Claude Code reports.
 
 The [first benchmark](../docs/evaluation.md) has that same masking fault in its category figures, for 8 of 343 payments in each run ([details](../docs/evaluation.md#a-fault-in-the-category-figures)). It was not run again.
 
 ## What I would build next
 
 1. The hand-labelled sample, so that "correct" has a number.
-2. A name lookup that never overrules what Claude understood. It caused the most wrong replies in the conversations.
-3. Decide whether a month is complete by the day of the import, not by the last payment. It was the second cause.
-4. An alert when a month has an unexplained label change, a failed check, or a jump in the unexplained share. Today these are written down, and nobody is told.
-5. Real corrections from real people. Every example here was written by us or by an agent.
+2. Read the bank's own card label first when the person names it, so the same question takes the same route every time. It was the largest cause of wrong replies on the real users.
+3. Corrections for one payment picked by its amount or date, and for one label within a month or a range of days, asking which payment when more than one fits. Then look again at the name-lookup change behind f11.
+4. Say plainly when a month is outside the data, and always track "quero acompanhar" with keywords that stay the same between runs.
+5. An alert when a month has an unexplained label change, a failed check, or a jump in the unexplained share. Today these are written down, and nobody is told.
+6. Real corrections from real people. Every example here was written by us or by an agent.
