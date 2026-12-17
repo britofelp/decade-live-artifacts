@@ -266,6 +266,15 @@ FACTS = (
 WHOLE = set(FACTS[FACTS.index("instalments") :])  # facts about everything, whatever the filter says
 MADE = """
 Categories "C1", "C2" and so on were made by this person and their names are withheld. Where the request says one, it appears as that ref: use the ref as the category."""  # noqa: E501 - prompt text as sent
+MEANS = re.compile(  # a means of payment in other words: what the model made of it stands
+    r"\b(pix|teds?|docs?|boletos?|slips?|cart(ao|oes)|cards?|transfer\w*|deposit\w*|debit\w*|credit\w*"
+    r"|saques?|withdraw\w*|cash)\b"
+)
+NOT_BY = re.compile(
+    r"\b(not|except|excluding|without|other than|apart from|besides|nao|sem|menos"
+    r"|exceto|fora|tirando)( (by|via|with|through|in|the|por|pelo|com|no|o|os|de|do|em|a))*"
+    r" (pix|teds?|doc|boletos?)\b"
+)
 TYPE_WORDS = {
     "pix": "PIX",
     "ted": "TED",
@@ -502,9 +511,12 @@ def question_plan(
     allowed: Set[str] | None,
     made: Mapping[str, str],
     saved: Mapping[str, Json] | None = None,
+    text: str = "",
+    before: Sequence[Mapping[str, Any]] = (),
 ) -> Json:
     """Strict check of what the model wants computed for a question. -> {"view": params of the rows,
-    "facts", "month", "ahead"}"""
+    "facts", "month", "ahead"}. text: the question. before: the turns it goes on from, latest
+    last."""
     extra = set(prop) - OP_FIELDS["ask"]
     _need(not extra, say("request.unknown_field", fields=", ".join(sorted(map(str, extra)))[:80]))
     if allowed is not None:
@@ -567,6 +579,10 @@ def question_plan(
             (p, also if also and also["keys"] else None) if p["keys"] or not also else (also, None)
         )
         _need(p["keys"], say("request.no_person_rows"))
+    if "saved" not in f:
+        for x in [p] + ([also] if also else []):
+            if "keys" in x:
+                _whole_payee(x, rows, text, before)
     if "instalments" in facts:
         # every instalment is a card purchase, and the card has more than one type for them
         p.pop("type", None)
@@ -617,6 +633,40 @@ def _made(text: str, made: Mapping[str, str]) -> str:
             at = ws[n + size - 1][1]
         n += size
     return "".join(out + [text[at:]])
+
+
+def _whole_payee(
+    p: Json, rows: Sequence[Row], text: str, before: Sequence[Mapping[str, Any]]
+) -> None:
+    """The filter of a question about a payee, widened to every payment of the same payee in that
+    direction, as a correction covers: the model is shown one ref for each means of payment, and
+    picks one. Only a means that the person names narrows it, now or in the questions it goes on
+    from."""
+
+    def who(dkey: str) -> str:  # the payee of judgment.party_key, in either direction
+        key = jd.party_key(dkey)
+        return key.rsplit("|", 1)[0] if key.startswith(("id:", "desc:", "merchant:")) else key
+
+    asked = {who(k) for k in p["keys"]}
+    mine = [e for e in rows if e["direction"] == p["direction"] and who(e["dkey"]) in asked]
+    if not mine:
+        return
+    said = pv.fold(text)
+    for t in reversed(before):
+        if MEANS.search(said):
+            break
+        if asked == {who(k) for k in (t["args"].get("view") or {}).get("keys", ())}:
+            said = pv.fold(t["shown"])
+    types = {TYPE_WORDS[t] for t in pv.tokens(said) if t in TYPE_WORDS}
+    if types and NOT_BY.search(said):
+        types = {e["tx_type"] or "" for e in mine} - types
+        p.pop("type", None)
+    elif len(types) == 1:
+        p["type"] = min(types)
+    elif types or not MEANS.search(said):
+        p.pop("type", None)
+    by = [e for e in mine if (e["tx_type"] or "") in types]
+    p["keys"] = sorted({e["dkey"] for e in by or mine})
 
 
 def _named_type(text: str, have: Set[str]) -> str | None:
@@ -1110,7 +1160,9 @@ def _propose(
     was = " ".join(t["shown"] for t in turns)
 
     def called(shown: str) -> set[str]:
-        """The keys of the payees a text calls "Person A" or "Business K"."""
+        """The keys of the payees a text calls "Person A" or "Business K", in either language."""
+        shown = re.sub(r"\bPessoa(?= [A-Z]{1,3}\b)", "Person", shown)
+        shown = re.sub(r"\bEmpresa(?= [A-Z]{1,3}\b)", "Business", shown)
         told = {m.split(" (")[0] for m in PSEUDONYM.findall(shown)}
         return {e["dkey"] for e in rows if e["name"].split(" (")[0] in told}
 
@@ -1414,7 +1466,10 @@ def _propose(
             )
             return {"status": "help", "id": pid, "topic": prop.get("topic"), "calls": 1}
         if op == "ask":
-            plan = question_plan(prop, refs, rows, deny, got["allowed"], made, saved)
+            goes_on = turns if intent.FOLLOWS.search(intent.fold(text)) else []
+            plan = question_plan(
+                prop, refs, rows, deny, got["allowed"], made, saved, got["text"], goes_on
+            )
             if found and kept:
                 kept.used("reading")
             elif key and kept:

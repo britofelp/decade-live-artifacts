@@ -1851,11 +1851,18 @@ def filter_pt(v: View, kind: str, p: Json) -> str:
         )
 
     def payees(pick: Callable[..., Any]) -> str:
+        hit = [e for e in v.rows if pick(e)]
+        part = {e["party"] for e in v.rows if not pick(e)}
+        ways: dict[str, set[str]] = {}
+        for e in hit:
+            ways.setdefault(e["party"], set()).add(type_pt(e["tx_type"]))
+        # everything of a payee paid in several ways is the payee, whatever the means
+        whole = {x for x, types in ways.items() if len(types) > 1 and x not in part}
         seen = sorted(
             {
-                "%s (%s)" % (name_pt(e["name"], e["dkey"]), type_pt(e["tx_type"]))
-                for e in v.rows
-                if pick(e)
+                name_pt(e["name"], e["dkey"])
+                + ("" if e["party"] in whole else " (%s)" % type_pt(e["tx_type"]))
+                for e in hit
             }
         )
         return texts.join(seen, "word.or") or say("filter.no_payee")
