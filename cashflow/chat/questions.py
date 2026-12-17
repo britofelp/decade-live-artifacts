@@ -269,6 +269,8 @@ def roles(t: str) -> list[tuple[str, str | None]]:
         figures = list(re.finditer(r"(?<![\d.-])\d+\.\d\d\b", s))
         for n, m in enumerate(figures):
             until = figures[n + 1].start() if n + 1 < len(figures) else len(s)
+            colon = s.find(":", m.end(), until)  # what follows it is about the next amounts
+            until = colon if colon >= 0 else until
             before = [w for w in free if w[1] <= m.start()]
             after = [w for w in free if m.end() <= w[0] < until]
             close = [w for w in after if re.fullmatch(r" (?:of |de |em |in )?", s[m.end() : w[0]])]

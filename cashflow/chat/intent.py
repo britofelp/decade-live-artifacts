@@ -348,18 +348,38 @@ def periods(t: str) -> list[tuple[int | None, int, int, str, tuple[int, int]]]:
     return out
 
 
+_EATING = [
+    "comer",
+    "comendo",
+    "comida",
+    "comidas",
+    "comi",
+    "comemos",
+    "jantar",
+    "jantando",
+    "jantei",
+    "almocar",
+    "almocando",
+    "almocei",
+    "refeicao",
+    "refeicoes",
+    "lanche",
+    "lanches",
+]
 _OUT_OF = re.compile(
     r",? ?\(?\b(?:excluding|except(?: for)?|not counting|not including|without(?: counting)?"
     r"|leaving (?:out|aside)|other than|apart from|besides|minus|but not|exceto|menos(?! em\b)"
-    r"|tirando|sem(?: contar| considerar| incluir)?|fora|excluindo|descontando|desconsiderando"
+    r"|tirando|sem(?: contar| considerar| incluir)?"
+    r"|%(eat)sfora(?! (?:em|no|na|de|do)\b)|excluindo|descontando|desconsiderando"
     r"|mas nao|nao contando|a nao ser|(?P<but>but))"
     r"(?: (?:em|in|for|o|os|the|month|mes|months|meses|de|of|do|no|on))*"
     r" (?:%(m)s)\b(?:(?:,? (?:e|and|ou|or|nor|nem)|,|&)(?: (?:em|in|de|of|the|o))* (?:%(m)s)\b)*"
     r"(?P<year>,?(?: (?:de|of|do))? 20\d\d\b)?\)?"
     % {
+        "eat": "".join("(?<!%s )" % w for w in _EATING),  # "comendo fora" is eating out
         "m": "|".join(sorted(MONTHS, key=len, reverse=True))
         + r"|(?:this|last|current|past|previous|est[ea]|ess[ea]|ultimo) (?:month|year|mes|ano)"
-        r"|(?:month|year|mes|ano) (?:passad[oa]|atual|anterior)|20\d\d"
+        r"|(?:month|year|mes|ano) (?:passad[oa]|atual|anterior)|20\d\d",
     }
 )
 
