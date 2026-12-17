@@ -4,6 +4,7 @@
 - **Kind:** sad
 - **Person:** u3, on 2026-07-31
 - **Why:** Provided data. The two questions share almost every word. One asks for July, the other for January to July.
+- **Not sure:** Rule 7 makes the contract's payment and the account debit one event. The rows expected are the account debits (acc| ids); an engine that names the event by the contract's rel| id is right on the figure and differs only on the rows.
 
 ## 1. The person writes
 

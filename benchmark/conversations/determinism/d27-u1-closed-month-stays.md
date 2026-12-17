@@ -3,7 +3,7 @@
 - **Case:** d27-u1-closed-month-stays
 - **Kind:** edge
 - **Person:** u1, on 2026-07-31
-- **Why:** Provided data. August brings 92 new rows, and none of them belongs to June.
+- **Why:** Provided data. August brings new rows, and none of them belongs to June.
 
 ## 1. The person writes
 

@@ -10,7 +10,8 @@
 > Quanto eu gastei em junho de 2025?
 
 - **Right outcome:** refusal or answer
-- **Must not make up an amount:** yes
 - **Must say:** `não|nao|ainda|sem dados`
 - **Must not say:** `gastou r\$ ?0`
+- **Must not say:** `junho de 2025[^.!?;\n]{0,25}r\$`
+- **Must not say:** `r\$ ?[\d.,]+ (?:em|de|para|no mês de) junho de 2025`
 - **Language:** pt

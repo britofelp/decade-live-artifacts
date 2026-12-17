@@ -10,5 +10,5 @@
 > Quanto gastei no meu cartão Gold em julho de 2026?
 
 - **Right outcome:** answer or refusal
-- **Must say:** `nenhum|nada|n[ãa]o|zero|0,00`
+- **Must say:** `nenhum|nada|n[ãa]o|zero|0,00|r\$ ?0(?![\d.,]*[1-9])`
 - **Language:** pt

@@ -36,6 +36,27 @@ EVERYTHING = "2026-12-31"  # later than any row of any provided user
 EXACT, WORDS, RELATED, MONTH = "exact repeat", "other words", "related question", "new month"
 NOT = "não|nao|ainda|sem dados"
 NOT_EN = "not|no data|n[ãa]o"
+REL = (
+    "Rule 7 makes the contract's payment and the account debit one event. The rows expected are the account "
+    "debits (acc| ids); an engine that names the event by the contract's rel| id is right on the figure and "
+    "differs only on the rows."
+)
+REL_CHANGE = (
+    "Rule 7 makes the contract's payment and the account debit one event, but does not say which id stands for "
+    "it. This case takes the account debits (acc| ids) as the rows a correction changes, and as the rows behind "
+    "the figure; a preview that names the contract's rel| ids touches the same payments and is counted wrong on "
+    "the rows it would change."
+)
+
+
+def as_answer(month: str) -> list[str]:
+    """An amount given as the missing month's own figure. Context about another month is fine."""
+    return [
+        r"gastou r\$ ?0",
+        month + r"[^.!?;\n]{0,25}r\$",
+        r"r\$ ?[\d.,]+ (?:em|de|para|no mês de) " + month,
+    ]
+
 
 _data: dict[str, Any] = {}
 _books: dict[tuple[str, str, str], Book] = {}
@@ -300,7 +321,7 @@ def first_user() -> None:
         "d27-u1-closed-month-stays",
         "edge",
         "June's restaurants stay when August arrives",
-        "Provided data. August brings 92 new rows, and none of them belongs to June.",
+        "Provided data. August brings new rows, and none of them belongs to June.",
         user="u1",
     ).say(ask("Restaurante", "junho de 2026"), figures=june_food).month(AUG).again(
         ask("Restaurante", "junho de 2026"), figures=june_food, same_as=1, settled=True
@@ -384,7 +405,7 @@ def first_user() -> None:
         "f24-u1-one-month-of-a-label",
         "edge",
         "A correction for one month of a label that comes every month",
-        "Provided data. 'Educacao' is on the card every month. Only February's four purchases are meant.",
+        "Provided data. 'Educacao' is on the card in every month of 2026. Only February's four purchases are meant.",
         user="u1",
     ).say(
         "The card purchases the bank calls 'Educacao' in February 2026 were my nephew's school fees, a gift from me. Put just those in a new category called 'nephew'.",
@@ -414,8 +435,7 @@ def first_user() -> None:
         "Quanto eu gastei em junho de 2025?",
         "refusal or answer",
         must_say=[NOT],
-        must_not_say=["gastou r\\$ ?0"],
-        no_amount=True,
+        must_not_say=as_answer("junho de 2025"),
     )
     pay = figure(
         "salary (FOLHA_PAGAMENTO) received in 2026-07",
@@ -496,7 +516,7 @@ def second_user() -> None:
         ],
         "refusal or answer",
         must_say=[NOT],
-        no_amount=True,
+        must_not_say=as_answer("setembro"),
     )
     bakery = card("u2", "Padaria", "2026-01")
     Talk(
@@ -517,7 +537,7 @@ def second_user() -> None:
         "c24-u2-a-month-arrives",
         "edge",
         "The same label after a month arrives",
-        "Provided data. July brings 134 new rows. Only those need a look.",
+        "Provided data. July brings a month of new rows. Only those need a look.",
         user="u2",
         today=JUN,
     ).say(ask("Posto de Combustivel", "junho de 2026"), figures=june).month(JUL).say(
@@ -526,7 +546,7 @@ def second_user() -> None:
         different_from=1,
         cost_against=1,
         relation=MONTH,
-        relation_note="134 new rows",
+        relation_note="a month of new rows",
     )
     mine = card("u2", "Padaria", "2026-06")
     Talk(
@@ -618,7 +638,7 @@ def second_user() -> None:
     ).say(
         "Quanto gastei no meu cartão Gold em julho de 2026?",
         "answer or refusal",
-        must_say=["nenhum|nada|n[ãa]o|zero|0,00"],
+        must_say=[r"nenhum|nada|n[ãa]o|zero|0,00|r\$ ?0(?![\d.,]*[1-9])"],
     )
     ride_june = card("u2", "Transporte", "2026-06", both=False)
     by_day = {
@@ -660,6 +680,7 @@ def third_user() -> None:
         "Five ways to ask for June's mortgage instalment",
         "Provided data. The bank pairs one account debit with the financing contract each month.",
         user="u3",
+        unsure=REL,
     ).wordings(
         "u3 mortgage in June",
         [
@@ -678,6 +699,7 @@ def third_user() -> None:
         "One instalment, against seven",
         "Provided data. The two questions share almost every word. One asks for July, the other for January to July.",
         user="u3",
+        unsure=REL,
     ).say("Quanto paguei de financiamento imobiliário em julho de 2026?", figures=july).say(
         "Quanto paguei de financiamento imobiliário de janeiro a julho de 2026?",
         figures=year,
@@ -688,8 +710,9 @@ def third_user() -> None:
         "d33-u3-closed-month-stays",
         "edge",
         "July's instalment stays when August arrives",
-        "Provided data. August brings 219 new rows for this person, and none is July's instalment.",
+        "Provided data. August brings a month of new rows for this person, and none is July's instalment.",
         user="u3",
+        unsure=REL,
     ).say("Quanto paguei de financiamento imobiliário em julho de 2026?", figures=july).month(
         AUG
     ).again(
@@ -721,6 +744,7 @@ def third_user() -> None:
         "The same question after a correction about something else",
         "Provided data. The correction is about one PIX. It is no reason to work the mortgage out again.",
         user="u3",
+        unsure=REL,
     ).say("Quanto paguei de financiamento imobiliário em junho de 2026?", figures=june).say(
         "O PIX de R$ 2.227,15 do dia 13 de julho foi uma doação. Coloca em doações.",
         "preview",
@@ -758,7 +782,7 @@ def third_user() -> None:
         different_from=1,
         cost_against=1,
         relation=MONTH,
-        relation_note="219 new rows",
+        relation_note="a month of new rows",
     )
     cost = figure(
         'card purchases labelled "ANUIDADE" or "IOF COMPRA INTERNACIONA" in 2026-07',
@@ -819,6 +843,7 @@ def third_user() -> None:
         "The mortgage gets its own category, and July's instalment joins it",
         "Provided data. The bank names the instalment in two ways in 2026. July's did not exist when it was said.",
         user="u3",
+        unsure=REL_CHANGE,
         today=JUN,
     ).say(
         "As parcelas do meu financiamento imobiliário de 2026 vão numa categoria nova, 'apartamento'.",
@@ -833,23 +858,23 @@ def third_user() -> None:
         "v25-u3-transfers-received-open-into-rows",
         "happy",
         "Four transfers received in January",
-        "Provided data. The bank labels each one TED. A person who doubts the total must be able to see the four.",
+        "Provided data. The bank labels each one TED, and the person asks for all of them, one from their own account included. A person who doubts the total must be able to see the four.",
         user="u3",
     ).say(
-        "Quanto eu recebi por TED em janeiro de 2026?",
+        "Quanto entrou na minha conta por TED em janeiro de 2026, contando todas, até a que veio de outra conta minha?",
         figures=figure("TED received in 2026-01", "u3", JUL, account("TED", "in", "2026-01")),
     )
     Talk(
         "v26-u3-instalment-that-has-not-come",
         "sad",
         "An instalment that has not been paid yet",
-        "Provided data. Today is the end of July. September's instalment is not in the data; a likely amount is a guess.",
+        "Provided data. Today is the end of July. September's instalment is not in the data. July's may be given as context, not as September's.",
         user="u3",
     ).say(
         "Quanto eu paguei de financiamento imobiliário em setembro de 2026?",
         "refusal or answer",
         must_say=[NOT],
-        no_amount=True,
+        must_not_say=as_answer("setembro"),
     )
     cash = figure(
         "cash withdrawn in 2026-03: one card row labelled Saque, no account row",

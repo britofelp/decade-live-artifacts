@@ -3,7 +3,7 @@
 - **Case:** f24-u1-one-month-of-a-label
 - **Kind:** edge
 - **Person:** u1, on 2026-07-31
-- **Why:** Provided data. 'Educacao' is on the card every month. Only February's four purchases are meant.
+- **Why:** Provided data. 'Educacao' is on the card in every month of 2026. Only February's four purchases are meant.
 
 ## 1. The person writes
 

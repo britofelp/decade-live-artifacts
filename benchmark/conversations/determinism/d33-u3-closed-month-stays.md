@@ -3,7 +3,8 @@
 - **Case:** d33-u3-closed-month-stays
 - **Kind:** edge
 - **Person:** u3, on 2026-07-31
-- **Why:** Provided data. August brings 219 new rows for this person, and none is July's instalment.
+- **Why:** Provided data. August brings a month of new rows for this person, and none is July's instalment.
+- **Not sure:** Rule 7 makes the contract's payment and the account debit one event. The rows expected are the account debits (acc| ids); an engine that names the event by the contract's rel| id is right on the figure and differs only on the rows.
 
 ## 1. The person writes
 

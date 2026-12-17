@@ -25,4 +25,4 @@
 - **Tempting wrong figure:** R$ 493.64, card purchases labelled "ANUIDADE" in 2026 up to 2026-07-31
 - **Language:** pt
 - **Not the same answer as:** turn 1
-- **Cost against:** turn 1, new month (219 new rows)
+- **Cost against:** turn 1, new month (a month of new rows)

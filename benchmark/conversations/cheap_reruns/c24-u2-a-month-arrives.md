@@ -3,7 +3,7 @@
 - **Case:** c24-u2-a-month-arrives
 - **Kind:** edge
 - **Person:** u2, on 2026-06-30
-- **Why:** Provided data. July brings 134 new rows. Only those need a look.
+- **Why:** Provided data. July brings a month of new rows. Only those need a look.
 
 ## 1. The person writes
 
@@ -24,4 +24,4 @@
 - **Figure:** R$ 127.18, card purchases labelled "Posto de Combustivel" in 2026-07 (2 rows)
 - **Language:** pt
 - **Not the same answer as:** turn 1
-- **Cost against:** turn 1, new month (134 new rows)
+- **Cost against:** turn 1, new month (a month of new rows)
