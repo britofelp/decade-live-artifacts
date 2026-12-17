@@ -1142,11 +1142,12 @@ def fitting_parts(
     return [x for n, x in enumerate(said) if n in kept]
 
 
-def declined(v: ud.View, why: str, cut: bool) -> str:
+def declined(v: ud.View, why: str, cut: bool, whole: bool = False) -> str:
+    """Why a part of the question, or the whole of it, has no answer here."""
     if why == "advice":
         return say("said.your_choice" if cut else "said.no_advice")
     return say(
-        "said.cannot",
+        "said.cannot_all" if whole else "said.cannot",
         why=say("cannot.future", month=ud.month_pt(v.cm))
         if why == "future"
         else say("cannot." + why),
@@ -1201,6 +1202,25 @@ def settle(v: ud.View, r: Json) -> Json:
         if labs:  # "mercado" is the category, not a word of the description
             x.pop("words")
             x["labels"] = sorted(set(x.get("labels", ())) | set(labs))
+    if "outside" in plan.get("cannot", ()) and intent.ACCOUNT.search(intent.fold(r["shown"])):
+        plan["cannot"] = ["balance" if x == "outside" else x for x in plan["cannot"]]
+    if (
+        set(plan["facts"]) <= {"overview", "cash_flow", "total"}  # no other fact was asked for
+        and not set(plan["view"]) & (NARROW | {"first_day", "weekdays"})
+        and intent.only_not_here(r["shown"], plan.get("cannot", []))
+    ):  # nothing asked has an answer: beside the reason, one month's money in, out and left
+        m = plan["month"] if plan["month"] in v.months else v.ref_month
+        view = {"title": "x", "group_by": "month", "measure": "sum", "from": m, "to": m}
+        return dict(
+            plan,
+            view=dict(view, direction="out"),
+            also=dict(view, direction="in"),
+            facts=["cash_flow"],
+            month=None,
+            span=[m, m],
+            nearest=False,
+            only=True,
+        )
     if "first_day" in plan["view"]:  # days only: no months to compare, and no figures of everything
         plan["facts"] = [
             x for x in corrections.FACTS if x in DAYS & (set(plan["facts"]) | {"total"})
@@ -1354,6 +1374,8 @@ def answer(
         r = dict(r, status="question", plan=plan)
     plan = settle(v, r)
     p, cut = plan["view"], bool(CUT.search(r["shown"]))
+    if plan.get("only") and "balance" not in plan["cannot"]:  # no figure has to do with it
+        return {"status": "no_answer", "reason": declined(v, "outside", cut, True)}
     # from here on it is a question like any other, whatever the model made of it
     store.execute(
         "UPDATE correction_proposals SET status='question', args=? WHERE id=?",
@@ -1459,7 +1481,7 @@ def answer(
     known["not_in_the_data"] = picture.MISSING
     if lost:
         known["name_not_found"] = True
-    tail = [declined(v, x, cut) for x in plan.get("cannot", ())]
+    tail = [declined(v, x, cut, bool(plan.get("only"))) for x in plan.get("cannot", ())]
     if plan.get("nearest") and plan["cannot"] != ["advice"]:
         tail.append(
             say(
@@ -1472,6 +1494,10 @@ def answer(
     if "one_offs" in plan["facts"] and not short:
         tail.append(say("said.once"))
     head = [say("said.lost", names="”, “".join(lost))] if lost else []
+    # a figure that is not the one asked for would be taken for the answer
+    instead = bool(
+        plan.get("only") or plan.get("nearest") or "calculation" in plan.get("cannot", ())
+    )
     rows = (
         len(v.parts_of(scope))
         if plan.get("only_one_offs")
@@ -1501,6 +1527,7 @@ def answer(
             plan, view={k: x for k, x in p.items() if k not in ("from", "to") or x != plan["month"]}
         ),
     )
+    fit = None if instead else fit
     blk = ud.block(v, "view", fit) if fit else {}
     series = ud.trend(v, p, s)["months"] if "by_month" in known and not plan.get("also") else []
     # what code must add counts too: what was not found, the purpose, the advice declined
@@ -1513,7 +1540,9 @@ def answer(
     ) or say("said.below")
     if short and sentences(" ".join(head + [spare, gap] + tail)) > 4:
         gap = ""
-    if plan.get("cannot") == ["advice"] and not cut and set(plan["facts"]) <= corrections.WHOLE:
+    if plan.get("only"):
+        words, by = spare, "code"
+    elif plan.get("cannot") == ["advice"] and not cut and set(plan["facts"]) <= corrections.WHOLE:
         # no model call: only the facts beside the refusal
         words, by = (
             " ".join(tail + [say("said.shows"), spare]),
@@ -1571,6 +1600,8 @@ def answer(
             )
         ):
             words += " " + say("said.purpose")
+    if instead:
+        head, tail = head + tail, []
     out["limits"] = lim
     if fit:
         out["suggest"] = {

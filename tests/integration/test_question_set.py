@@ -46,13 +46,16 @@ def has(k, fact):
 
 MONEY = [q for q in cq.QUESTIONS if not q.get("bare")]
 PLANNED = [q for q in MONEY if not q.get("advice")]
+# nothing in it has an answer: no facts go to the model (test_what_cannot_be_answered.py)
+NOT_HERE = [q for q in PLANNED if q["text"] == "quanto eu tenho no banco agora"]
+WORDED = [q for q in PLANNED if q not in NOT_HERE]
 
 
 def name(q):
     return q["text"][:40].encode("ascii", "ignore").decode()
 
 
-@pytest.mark.parametrize("item", PLANNED, ids=name)
+@pytest.mark.parametrize("item", WORDED, ids=name)
 def test_the_facts_a_question_needs_reach_the_answer(chat, item):
     m = ask(chat, item, the_plan(item))
     assert m["status"] == "answer"
@@ -219,7 +222,7 @@ def test_instalments_end_when_their_last_part_is_due(both):
 # --------------------------------------------------------------------------------- the period
 
 
-@pytest.mark.parametrize("item", PLANNED, ids=name)
+@pytest.mark.parametrize("item", WORDED, ids=name)
 def test_one_month_is_used_only_if_it_was_named(chat, item):
     m = ask(chat, item, the_plan(item, month=CUTS[4][:7]))  # the model picks the newest month
     if item.get("month") and item["text"] != "how much did I save in June?":

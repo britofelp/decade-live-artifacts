@@ -150,6 +150,31 @@ def topics(text: str) -> list[str]:
     return [k for k, pattern in TOPICS if re.search(pattern, t)]
 
 
+# what no transaction holds (picture.MISSING), and the words that only say where it is kept
+NOT_HERE = re.compile(
+    r"\b(saldos?|balances?|limites?|limits?|net worth|patrimonio|invest\w*|aplicac\w+|acoes|shares"
+    r"|stocks?|contas?|bancari[oa]s?|bancos?|banks?|accounts?|carta[o]|cartoes|cards?|credit[o]?"
+    r"|dinheiro|grana|money|cash|tenho|have)\b"
+)
+
+
+ACCOUNT = re.compile(  # a balance or a limit, however the reading names it
+    r"\b((bank|account) balances?|saldo (da|na|em) conta|saldo bancario|(credit|card) limit"
+    r"|limite (do|no|de) (meu )?(cartao|credito)|net worth|patrimonio"
+    r"|(have|got) in (the|my) (bank|account)|ten?ho (no banco|na conta))\b"
+)
+
+
+def only_not_here(text: str, cannot: list[str]) -> bool:
+    """Whether all of a question is about what no transaction holds: a balance, a limit, an
+    investment, or something that is not in a bank at all."""
+    if set(cannot) & {"future", "calculation"}:
+        return False
+    if "balance" not in cannot:  # "where does my money go" is here, whatever the model said
+        return "outside" in cannot and not about_money(text)
+    return not topics(text) and not MONEY.search(NOT_HERE.sub(" ", fold(text)))
+
+
 def why_there(text: str) -> bool:
     """Whether a question asks why something is in a category, if it names one; not why an amount is
     what it is."""
