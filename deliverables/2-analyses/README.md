@@ -51,4 +51,4 @@ On the page the same trail opens with clicks: a figure, a payment, its source.
 python3 -m cashflow --user 2 --report --cut 2026-08-31         # writes outputs/u2/report/analysis.md, 0 calls
 ```
 
-The committed files were copied from there. Your copy will have the same figures, with two exceptions: the cold check and the April to July check were run on the author's machine, and their files are not in the repository. Your report says "not measured" and "not checked" in those places, so the marks after them shift. One column heading in the committed files is also older than the code.
+The committed files were copied from there. Your copy will have the same figures, with two exceptions: the cold check and the April to July check were run on the author's machine, and their files are not in the repository. Your report says "not measured" and "not checked" in those places, so the marks after them shift. They were generated again on 2026-12-16 with the final code and 0 Claude calls: every figure and sentence came out the same.

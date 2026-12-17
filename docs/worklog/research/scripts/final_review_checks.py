@@ -2,7 +2,7 @@
 
   python3 docs/worklog/research/scripts/final_review_checks.py
 
-Reads runs/u<N>/ only. The stores are opened read-only and copied in memory (report.without), so nothing is written
+Reads storage/main/ and outputs/u<N>/. The stores are opened read-only and copied in memory (report.without), so nothing is written
 and no model is called. Prints counts, shares, labels and months: never a name, an id or a key.
 """
 import collections
@@ -38,7 +38,7 @@ def load(path):
 for u in (1, 2, 3):
     root = paths.HERE.output(u)
     pv.load_holder(os.path.join(run.find_export(os.path.join(ROOT, "data", "openfinance"), u), "customer_data.json"))
-    src = sqlite3.connect("file:%s?mode=ro" % os.path.join(root, "store.sqlite").replace(" ", "%20"), uri=True)
+    src = sqlite3.connect("file:%s?mode=ro" % os.path.join(ROOT, "storage", "main", "u%d.sqlite" % u).replace(" ", "%20"), uri=True)
     base = rp.without(src, rp.demo_ids(src))
     old = {e["key"] for e in rp._at(base, PREV, "U")[1]}
     led, rows, an = rp._at(base, CUT, "U%d" % u)
