@@ -74,5 +74,7 @@ def test_every_link_into_the_exploration_has_a_place_to_land():
     with open(os.path.join(os.path.dirname(explore.__file__), "explore.html")) as f:
         page = f.read()
     places = set(re.findall(r'(?:id: |section\(|fold\()"([a-z-]+)"', page))
-    asked = set(json.loads(re.search(r'(\["found", "requests", "loses".*?\])\.map', page).group(1)))
+    asked = set(
+        json.loads(re.search(r'\$\("nav"\)\.replaceChildren\(\.\.\.(\[.*?\])\.map', page).group(1))
+    )
     assert asked | {name for name, _ in explore.TOPICS} <= places

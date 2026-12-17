@@ -38,6 +38,21 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 ui-monospace,Men
 td.num2,.num2{font-variant-numeric:tabular-nums}.req td,.req th{text-align:left}
 @media(max-width:760px){.know,.breaks>div{grid-template-columns:minmax(0,1fr)}.breaks h3{margin-bottom:4px}.found.asks th:last-child{width:auto}.found.asks thead th{font-size:11px}.found.asks .oc{font-size:11px;gap:3px}.cmp.slim td{font-size:11.5px;padding-right:4px}.items.two{display:block}.grid3{grid-template-columns:minmax(0,1fr);gap:12px}.found{display:block;font-size:13px}.found thead,.found tbody{display:block}.found tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:2px;border-top:1px solid var(--line)}.found th:first-child{width:auto;grid-column:1/-1;padding:9px 0 2px;color:var(--soft);border:0}.found thead th:first-child{display:none}.found td,.found thead th:not(:first-child){padding:5px 4px 9px;border:0;text-align:left;overflow-wrap:break-word}.found thead th{font-size:11px;line-height:1.25}.found td{font-size:12px}.found tbody tr:last-child td{font-size:11px;padding-left:2px;padding-right:0}.found td small,.found td .nr{font-size:11px;margin-left:0}
 .grid2,.ends{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:minmax(0,1fr)}.box{padding:15px 12px}.box table,.cmp{font-size:12px;table-layout:auto}.box th,.box td,.cmp th,.cmp td{overflow-wrap:break-word;padding-right:6px}.box th:first-child{width:auto}.box td:nth-child(n+2),.cmp:not(.did) td:nth-child(n+2),.cmp:not(.did) th:nth-child(n+2){width:22%}.cmp:not(.did){font-size:11.5px}.cmp:not(.did) td,.cmp:not(.did) th{padding-right:3px}td small{font-size:11.5px}.oc{font-size:12px;gap:3px}.nr{font-size:12px}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px;margin:4px 0 26px}figure{margin:0}figcaption{color:var(--soft);font-size:14px;margin-top:10px;max-width:56ch}.sysfig{margin:0 0 18px}
+.dia{display:block;width:100%;max-width:440px;height:auto;margin-top:10px;font-family:var(--sans)}.dia.wide{max-width:980px;min-width:760px}
+.dia rect{fill:#fff;stroke:var(--ink);stroke-width:1.5}.dia rect.ai{fill:#dcebdf;stroke:var(--greenink)}.dia rect.zone{fill:none;stroke:var(--line)}
+.dia text{fill:var(--ink);font-size:13px;text-anchor:middle}.dia text.t{font-weight:700;font-size:15px}.dia text.l{fill:var(--soft)}.dia text.b{font-weight:700}.dia text.s{text-anchor:start}.dia text.e{text-anchor:end}
+.dia path{fill:none;stroke:var(--ink);stroke-width:1.5}.dia path.d{stroke-dasharray:5 4}.dia marker path{fill:var(--ink);stroke:none}
+h3.sub{font-size:17px;margin:26px 0 12px}.soft{color:var(--soft);font-size:14.5px;margin-top:4px}.after{margin-top:18px}section>.lead{margin:18px 0 0;font-size:15.5px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}.parts>div{border-top:1px solid var(--line);padding:10px 0}.parts p{font-size:14px;color:var(--soft);margin-top:2px}
+.num.dot{width:12px;height:12px;margin:5px 0 0 7px;background:var(--ink)}
+.cmp.ov{font-size:14px}.cmp.ov th:first-child{width:34%}.cmp.ov td{white-space:normal}
+.exs li small{display:block;color:var(--soft);font-size:13px;margin-top:2px}.grid3.ex{margin-top:4px}
+.vt{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:1px}.vt.win{background:#dcebdf;color:var(--greenink)}.vt.lose{background:#f3dede;color:var(--red1)}.vt.mix{background:#f3efe4;color:#8a6d1a}
+.cz{display:grid;grid-template-columns:minmax(0,1fr) 30% 28px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.cz b{text-align:right}.cz .track{display:block;height:8px;background:var(--panel);border-radius:4px}.cz i{display:block;height:100%;border-radius:4px;background:var(--ink)}.cz i.more{background:repeating-linear-gradient(135deg,var(--ink) 0 3px,#a39f97 3px 6px)}
+.trygrp{margin-top:22px}.trygrp h3{font-size:17px}ol.try{list-style:none;margin:8px 0 0;padding:0}ol.try>li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 8px;padding:12px 0;border-top:1px solid var(--line)}ol.try label{display:grid;place-items:center;width:40px;height:40px;cursor:pointer}ol.try input{width:20px;height:20px;margin:0;accent-color:var(--greenink);cursor:pointer}
+.ask{font-weight:600;font-size:16px;margin-top:8px;overflow-wrap:anywhere}.where{color:var(--mute);font-size:13px}.exp{font-size:14px;color:var(--soft);margin-top:4px}.exp b{color:var(--ink);font-size:15px}ol.try>li:has(input:checked) .ask{color:var(--mute);text-decoration:line-through}.ticks{font-size:14px;color:var(--soft);align-self:center}
+@media(max-width:760px){.figs,.parts{grid-template-columns:minmax(0,1fr)}.cz{grid-template-columns:minmax(0,1fr) 22% 24px;gap:8px;font-size:13px}.cmp.ov{font-size:12px}.cmp.ov th:first-child{width:31%}}
 </style>
 </head>
 <body>
@@ -136,8 +151,7 @@ function grid(measure, sub, first) {  // one row per engine, one column per mont
 
 // ---------------------------------------------------------------- the sections
 function vQuestion() {
-  return h("section", {id: "question"}, h("h1", {}, t("explore.title")), h("p", {class: "lead"}, t("question.lead")),
-    h("div", {class: "chips", role: "group", "aria-label": t("question.start")}, ["found", "requests", "loses", "side-by-side", "limits"].map(id => h("a", {class: "chip", href: "#" + id, css: {color: "inherit", textDecoration: "none"}}, t(`question.ask.${id}`)))));
+  return h("section", {id: "question"}, h("h1", {}, t("explore.title")), h("p", {class: "lead"}, t("question.lead")));
 }
 const measures = (e, m) => `${main(e)}/pooled/all/measures/${m}`, tally = (e, m, top, bottom) => count(measures(e, m), top, bottom), rightRows = base => shown(`${base}/right_rows|${base}/rows`, "share", pct(get(base + "/right_rows") / get(base + "/rows")));
 const everyEngine = () => ORDER.every(e => get(main(e)));
@@ -146,12 +160,12 @@ function correction(key, more) {  // what correcting our own faults did to the r
   return get(old("regenerate")) && get(old("ai_code")) ? T(key, {a1: done(old("regenerate")), a2: done(main("regenerate")), b1: done(old("ai_code")), b2: done(main("ai_code")), again: NAME("regenerate"), code: NAME("ai_code"), ...(more && more(done))}) : null;
 }
 function vFound() {
-  if (!everyEngine()) return section("found", t("found.title"), null, h("div", {class: "off"}, h("h3", {}, t("bench.none")), h("p", {css: {marginTop: "6px"}}, t("bench.none.text"))));
+  if (!everyEngine()) return section("found", t("found.title"), F("ov.first"), h("div", {class: "off"}, h("h3", {}, t("bench.none")), h("p", {css: {marginTop: "6px"}}, t("bench.none.text"))));
   const asked = (top, bottom) => e => { const again = beside(e, "after_names_fix") + "/pooled/all/measures/requests"; return !get(`${measures(e, "requests")}/${bottom}`) ? gone("found.nothing") : [tally(e, "requests", top, bottom), get(again) && h("small", {}, T("found.second", {x: count(again, top, bottom)}))]; };
   const month = e => get(main(e) + "/new_month/cost_usd") === undefined ? gone("state.not_reported") : V(main(e) + "/new_month/cost_usd", "usd4");
   const rows = {done: asked("done", "asked_of_engine"), wrong: asked("accepted_but_wrong", "asked_of_engine"), held: asked("held", "later_checks"), categories: e => rightRows(measures(e, "accuracy")), totals: e => tally(e, "totals", "right", "cells"), month};
   const box = (k, values) => h("div", {class: "box"}, h("h3", {}, t(`found.${k}`)), h("p", {}, T(`found.${k}.text`, values)));
-  return section("found", t("found.title"), T("found.intro", {cases: V("benchmark/cases", "len")}),
+  return section("found", t("found.title"), [F("ov.first"), " ", T("found.intro", {cases: V("benchmark/cases", "len")})],
     h("table", {class: "found", role: "table", "aria-label": t("found.region")}, h("thead", {role: "rowgroup"}, h("tr", {role: "row"}, h("th", {scope: "col", role: "columnheader"}, t("found.measure")), ORDER.map(e => h("th", {scope: "col", role: "columnheader", class: e === "ours" && "us"}, NAME(e))))),
       h("tbody", {role: "rowgroup"}, Object.entries(rows).map(([k, cell]) => h("tr", {role: "row"}, h("th", {scope: "row", role: "rowheader"}, t(`found.${k}`)), ORDER.map(e => h("td", {role: "cell", class: e === "ours" && "us"}, cell(e))))))),
     h("div", {class: "grid3"}, box("costs", {wrong: V(measures("regenerate", "requests") + "/accepted_but_wrong", "int"), totals: rows.totals("regenerate"), month: month("regenerate"), ours: month("ours")}),
@@ -425,16 +439,120 @@ function vLive() {
 }
 function vLimits() {
   const users = ["U1", "U2", "U3"], cover = h("table", {class: "cmp"}, h("thead", {}, h("tr", {}, h("th", {}, t("limits.months")), users.map(u => h("th", {scope: "col"}, u)))), h("tbody", {}, ORDER.map(e => h("tr", {}, h("th", {scope: "row"}, NAME(e)), users.map(u => { const on = D.cuts.filter(c => ran(E(e, u, c))); return h("td", {}, on.length ? on.map(mon).join(", ") : notRun()); })))));
-  return section("limits", t("nav.limits"), null, h("ol", {class: "items two"}, ["version", "accuracy", "few", "models", "requests", "judging", "counting"].map(k => h("li", {}, h("span", {class: "num", "aria-hidden": "true"}, "!"), h("div", {}, h("h3", {}, k === "version" ? T("limits.version", {n: V("benchmark/cases", "len")}) : t(`limits.${k}`)), h("p", {}, t(`limits.${k}.text`)))))),
+  return section("limits", t("nav.limits"), null, h("ol", {class: "items two"}, ["explain", "judged", "pending", "reuse", "move", "edit"].map(k => h("li", {}, h("span", {class: "num", "aria-hidden": "true"}, "!"), h("div", {}, h("h3", {}, F(`ov.lim.${k}`)), has(`ov.lim.${k}.p`) && h("p", {}, F(`ov.lim.${k}.p`))))), ["version", "accuracy", "few", "models", "requests", "judging", "counting"].map(k => h("li", {}, h("span", {class: "num", "aria-hidden": "true"}, "!"), h("div", {}, h("h3", {}, k === "version" ? T("limits.version", {n: V("benchmark/cases", "len")}) : t(`limits.${k}`)), h("p", {}, t(`limits.${k}.text`)))))),
     h("div", {class: "folds"}, fold("ran", t("limits.ran"), t("limits.ran.line"), h("div", {class: "scroll"}, cover), why("U2"), caveat(t("explore.recorded")), caveat(T("limits.source", {date: V("results/about/date", "date"), command: V("results/about/command", "text"), calls: V("results/about/real_calls/calls", "int"), cost: V("results/about/real_calls/cost_usd", "usd2")})))));
 }
+// ---------------------------------------------------------------- the overview: how it works, what was built and measured
+// Its figures are fixed sentences in texts/, not results: F() leaves the text's key on the element, inc7_explore_check.mjs
+// compares the element with texts/<language>.json, and tests/unit/web/test_exploration_data.py holds the sentences to the
+// files they were taken from (analyses/, the conversation results).
+const F = (key, part) => h("span", {"data-from": "texts/" + key + (part === undefined ? "" : "#" + part), "data-as": "fixed"}, part === undefined ? t(key) : t(key).split(" | ")[part]);
+const has = key => TEXTS[LANG][key] !== undefined;
+const PROPS = ["determinism", "cheap_reruns", "flexibility", "verifiability"], USERS = ["U1", "U2", "U3"];
+const only = at => Object.fromEntries(Object.entries(at).filter(([, v]) => v !== null && v !== undefined));
+function diagram(id, w, tall, aria, parts) {  // boxes, lines and words at the places given; every word from texts/
+  const mk = `url(#mk-${id})`, say = (x, y, key, cls, max) => s("text", only({x, y, class: cls, "data-from": "texts/" + key, "data-as": "fixed", "data-w": max}), t(key));
+  return s("svg", {viewBox: `0 0 ${w} ${tall}`, role: "img", "aria-label": t(aria), class: ["dia", id === "sys" && "wide"].filter(Boolean).join(" ")},
+    s("defs", {}, s("marker", {id: "mk-" + id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse"}, s("path", {d: "M0 0L10 5L0 10z"}))),
+    parts.map(([kind, ...a]) => {
+      if (kind === "box") { const [x, y, bw, bh, key, sub, ai] = a, c = x + bw / 2; return [s("rect", only({x, y, width: bw, height: bh, rx: 6, class: ai ? "ai" : null})), say(c, y + 24, key, "t", bw - 12), [sub].flat().map((k, i) => say(c, y + 44 + 18 * i, k, null, bw - 12))]; }
+      if (kind === "zone") { const [x, y, bw, bh, key, cls] = a; return [s("rect", {x, y, width: bw, height: bh, rx: 6, class: "zone"}), say(x + 16, y + 22, key, cls, bw - 32)]; }
+      if (kind === "line") { const [d, cls] = a; return s("path", only({d, class: cls, "marker-end": mk, "marker-start": cls === "both" ? mk : null})); }
+      const [x, y, key, cls, max] = a; return say(x, y, key, cls, max);
+    }));
+}
+const fit = () => { for (const x of $("main").querySelectorAll(".dia text[data-w]")) { const w = Number(x.dataset.w), l = x.getComputedTextLength(); if (l > w) x.style.fontSize = parseFloat(getComputedStyle(x).fontSize) * 0.98 * w / l + "px"; } };
+const MONTH = [
+  ["box", 4, 4, 210, 58, "ov.month.bank", "ov.month.bank.s"], ["box", 4, 96, 210, 58, "ov.month.raw", "ov.month.raw.s"],
+  ["box", 4, 188, 210, 58, "ov.dia.ledger", "ov.month.ledger.s"], ["box", 4, 280, 210, 58, "ov.dia.decisions", "ov.month.decisions.s"],
+  ["box", 4, 390, 210, 58, "ov.dia.figures", "ov.month.figures.s"], ["box", 4, 482, 210, 58, "ov.month.page", "ov.month.page.s"],
+  ["box", 296, 188, 120, 58, "ov.dia.claude", "ov.month.claude.s", true], ["box", 296, 482, 120, 58, "ov.dia.you", "ov.dia.you.s"],
+  ...["M109 62V94", "M109 154V186", "M109 246V278", "M109 338V388", "M109 448V480", "M214 292H256V217H294", "M356 246V303H216", "M214 511H294", "M356 482V326H216"].map(d => ["line", d]),
+  ["say", 262, 180, "ov.month.left", "l s", 154], ["say", 364, 278, "ov.dia.saved", "l s", 54], ["say", 348, 400, "ov.month.yours", "l e", 128], ["say", 348, 417, "ov.dia.later", "l e", 128]];
+const ASK = [
+  ["box", 4, 4, 210, 58, "ov.ask.q", "ov.ask.q.s"], ["box", 4, 96, 210, 58, "ov.ask.read", "ov.ask.read.s", true], ["box", 4, 188, 210, 58, "ov.dia.figures", "ov.ask.figures.s"],
+  ["box", 4, 280, 210, 58, "ov.ask.write", "ov.ask.write.s", true], ["box", 4, 372, 210, 58, "ov.ask.check", "ov.ask.check.s"], ["box", 4, 464, 210, 58, "ov.ask.answer", "ov.ask.answer.s"],
+  ...["M109 62V94", "M109 154V186", "M109 246V278", "M109 338V370", "M109 430V462", "M214 393H300V309H216", "M214 411H300V493H216"].map(d => ["line", d]), ["line", "M214 33H300V217H216", "d"],
+  ["say", 308, 118, "ov.ask.before", "l s", 108], ["say", 308, 135, "ov.ask.skip", "l s", 108], ["say", 308, 346, "ov.ask.no1", "l s", 108], ["say", 308, 363, "ov.ask.no2", "l s", 108],
+  ["say", 308, 446, "ov.ask.again1", "l s", 108], ["say", 308, 463, "ov.ask.again2", "l s", 108], ["say", 117, 450, "ov.ask.yes", "l s", 40]];
+const SYS = [
+  ["zone", 836, 118, 238, 264, "ov.sys.measure", "l s b"], ["zone", 10, 404, 800, 146, "ov.sys.page", "t s"],
+  ["box", 10, 10, 220, 58, "ov.sys.bank", "ov.sys.bank.s"], ["box", 290, 10, 240, 58, "ov.sys.mock", "ov.sys.mock.s"], ["box", 590, 10, 220, 58, "ov.sys.raw", "ov.sys.raw.s"],
+  ["box", 590, 150, 220, 58, "ov.dia.ledger", "ov.sys.ledger.s"], ["box", 290, 150, 240, 58, "ov.dia.decisions", "ov.sys.decisions.s"], ["box", 10, 150, 220, 58, "ov.dia.claude", "ov.sys.claude.s", true],
+  ["box", 850, 150, 210, 58, "ov.sys.engines", "ov.sys.engines.s"], ["box", 10, 290, 220, 58, "ov.dia.you", "ov.dia.you.s"], ["box", 290, 290, 240, 58, "ov.sys.analysis", "ov.sys.analysis.s"],
+  ["box", 590, 290, 220, 58, "ov.sys.cli", "ov.sys.cli.s"], ["box", 850, 290, 210, 76, "ov.sys.benches", ["ov.sys.benches.a", "ov.sys.benches.b"]],
+  ["box", 30, 446, 240, 58, "ov.sys.chat", "ov.sys.chat.s"], ["box", 290, 446, 240, 58, "ov.sys.yours", "ov.sys.yours.s"], ["box", 550, 446, 240, 58, "ov.sys.explore", "ov.sys.explore.s"],
+  ...["M230 39H288", "M530 39H588", "M700 68V148", "M590 179H532", "M230 170H288", "M290 192H232", "M200 290V250H330V210", "M440 208V288", "M410 348V402"].map(d => ["line", d]),
+  ["line", "M810 179H848", "d"], ["line", "M955 208V288", "d"], ["line", "M532 319H588", "both"],
+  ["say", 260, 226, "ov.dia.saved", "l", 56], ["say", 20, 272, "ov.dia.later", "l s", 170], ["say", 30, 532, "ov.sys.foot", "l s", 760]];
+function vHow() {
+  const fig = (id, parts) => h("figure", {}, h("h3", {}, t(`ov.${id}.title`)), diagram(id, 420, id === "month" ? 544 : 526, `ov.${id}.aria`, parts), h("figcaption", {}, t(`ov.${id}.caption`)));
+  return section("how", t("ov.how.title"), t("ov.how.intro"), h("div", {class: "figs"}, fig("month", MONTH), fig("ask", ASK)),
+    h("h3", {class: "sub"}, t("ov.prop.title")),
+    h("div", {class: "grid2"}, PROPS.map(p => h("div", {class: "box"}, h("h4", {}, t(`talk.prop.${p}`)), h("p", {}, h("b", {}, t("ov.prop.how")), " ", F(`ov.prop.${p}.how`)), h("p", {}, h("b", {}, t("ov.prop.short")), " ", F(`ov.prop.${p}.short`))))),
+    h("p", {class: "lead"}, F("ov.weak")));
+}
+function vBuilt() {
+  return section("built", t("ov.built.title"), t("ov.built.intro"),
+    h("figure", {class: "sysfig"}, h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t("ov.built.title")}, diagram("sys", 1084, 560, "ov.sys.aria", SYS)), h("figcaption", {}, t("ov.sys.caption"))),
+    h("div", {class: "parts"}, ["mock", "raw", "ledger", "decisions", "analysis", "page", "chat", "engines", "benches", "tooling"].map(k => h("div", {}, h("h3", {}, t(`ov.part.${k}`)), h("p", {}, F(`ov.part.${k}.p`))))));
+}
+function vProcess() {
+  const list = (kind, ids) => h("ol", {class: "items"}, ids.map(k => h("li", {}, h("span", {class: "num dot", "aria-hidden": "true"}), h("div", {}, h("h3", {}, F(`ov.${kind}.${k}`)), h("p", {}, F(`ov.${kind}.${k}.p`))))));
+  return section("process", t("ov.proc.title"), F("ov.proc.intro"), list("step", ["setup", "rules", "research", "build", "first", "talk"]), h("h3", {class: "sub"}, t("ov.diff.title")), list("diff", ["fair", "real"]));
+}
+const fixedTable = (head, kind, rows) => h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t(head)}, h("table", {class: "cmp ov"},
+  h("thead", {}, h("tr", {}, h("th", {scope: "col"}, F(head)), USERS.map(u => h("th", {scope: "col"}, u)))),
+  h("tbody", {}, rows.map(r => h("tr", {}, h("th", {scope: "row"}, F(`ov.${kind}.${r}`)), USERS.map((u, i) => h("td", {}, F(`ov.${kind}.${r}.v`, i))))))));
+const pair = (kind, ids) => h("div", {class: "grid2 after"}, ids.map(k => h("div", {}, h("h3", {}, t(`ov.${kind}.${k}`)), h("p", {class: "soft"}, F(`ov.${kind}.${k}.p`)))));
+function vMeasured() {
+  return section("measured", t("ov.meas.title"), F("ov.meas.intro"), fixedTable("ov.meas.head", "meas", ["count", "first", "last", "rerun", "twice", "flips"]), pair("meas", ["buys", "counted"]));
+}
+function vAnalyses() {
+  const EX = {U1: ["rent", "dog", "spread", "cancel"], U2: ["rent", "dog", "cancel"], U3: ["cancel"]};
+  return section("analyses", t("ov.an.title"), F("ov.an.intro"),
+    fixedTable("ov.an.head", "an", ["in", "out", "net", "rate", "neg", "unexpl", "people", "nocat", "likely", "largest", "recurring", "plans", "questions", "examples"]),
+    h("p", {class: "note"}, F("ov.an.note")), h("h3", {class: "sub"}, t("ov.ex.title")), h("p", {class: "note"}, F("ov.ex.note")),
+    h("div", {class: "grid3 ex"}, USERS.map(u => h("div", {class: "box"}, h("h4", {}, u), h("ul", {class: "exs"}, EX[u].map(k => h("li", {}, h("b", {}, F(`ov.ex.${k}`)), h("small", {}, F(`ov.ex.${u}.${k}`)))))))));
+}
+function vCorrections() {
+  return section("corrections", t("ov.cor.title"), t("ov.cor.intro"), h("div", {class: "grid2"},
+    h("div", {class: "box"}, h("h3", {}, t("ov.cor.works")), h("ul", {}, ["brief", "category", "table"].map(k => h("li", {}, t(`ov.cor.w.${k}`))))),
+    h("div", {class: "box"}, h("h3", {}, t("ov.cor.breaks")), h("ul", {class: "exs"}, ["week", "split", "leave", "refund", "share", "pick", "undo", "name"].map(k => h("li", {}, h("b", {}, t(`ov.cor.b.${k}`)), h("small", {}, t(`ov.cor.b.${k}.p`))))))));
+}
+function vMeaning() {
+  const VERDICT = {determinism: "mix", cheap_reruns: "win", flexibility: "lose", verifiability: "lose"}, CAUSES = ["label", "outside", "pick", "period", "track", "mortgage", "other"];
+  const n = k => Number(t(`ov.cause.${k}.n`)), hi = Math.max(...CAUSES.map(n));
+  return section("meaning", t("ov.mean.title"), t("ov.mean.intro"),
+    h("div", {class: "grid2"}, PROPS.map(p => h("div", {class: "box"}, h("h3", {}, t(`talk.prop.${p}`), h("span", {class: `vt ${VERDICT[p]}`}, t(`ov.mean.${p}`))), h("p", {}, F(`ov.mean.${p}.p`))))),
+    h("h3", {class: "sub"}, F("ov.cause.title")), h("p", {class: "note"}, F("ov.cause.note")),
+    h("div", {class: "causes"}, CAUSES.map(k => h("div", {class: "cz"}, h("span", {}, t(`ov.cause.${k}`)), h("span", {class: "track", "aria-hidden": "true"}, h("i", {class: k === "outside" ? "more" : null, css: {width: 100 * n(k) / hi + "%"}})), h("b", {}, F(`ov.cause.${k}.n`))))),
+    pair("mean", ["fixes", "next"]), h("p", {class: "lead"}, F("ov.mean.caveat")));
+}
+function vEvaluate() {
+  return section("evaluate", t("ov.ev.title"), t("ov.ev.intro"), h("div", {class: "grid3"}, ["correct", "quiet", "holds"].map(k => h("div", {class: "box"}, h("h3", {}, t(`ov.ev.${k}`)), h("p", {}, t(`ov.ev.${k}.p`))))));
+}
+function vTry() {  // a checklist for testing the product by hand; the ticks stay in this browser only
+  const TRY = {determinism: ["d1", "d2", "d3", "d4"], cheap_reruns: ["c1", "c3"], flexibility: ["f1", "f2", "f3", "f4", "f5", "f6"], verifiability: ["v1", "v2", "v3", "v4"]}, all = Object.values(TRY).flat(), KEY = "cashflow-prompts-ticks";
+  let on = []; try { on = JSON.parse(localStorage.getItem(KEY) || "[]").filter(x => all.includes(x)); } catch (e) { on = []; }
+  const count = h("span", {class: "ticks", role: "status"}), show = () => count.replaceChildren(t("ov.try.count", {a: number(on.length), b: number(all.length)}));
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* storage refused: the ticks last until the page closes */ } show(); };
+  const tick = id => h("input", {type: "checkbox", checked: on.includes(id), "aria-label": t("ov.try.tested", {q: t(`ov.try.${id}.q`)}), onchange: ev => { on = ev.target.checked ? [...new Set([...on, id])] : on.filter(x => x !== id); keep(); }});
+  show();
+  return section("try", t("ov.try.title"), F("ov.try.intro"),
+    h("div", {class: "filters"}, count, h("button", {class: "ghost", type: "button", onclick: () => { on = []; for (const x of $("try").querySelectorAll("input")) x.checked = false; keep(); }}, t("ov.try.clear"))),
+    PROPS.map(p => h("div", {class: "trygrp"}, h("h3", {}, t(`talk.prop.${p}`)), h("p", {class: "soft"}, t(`ov.try.${p}`)), h("ol", {class: "try"}, TRY[p].map(id => h("li", {}, h("label", {}, tick(id)),
+      h("div", {}, h("p", {class: "ask"}, F(`ov.try.${id}.q`)), has(`ov.try.${id}.m`) && h("p", {class: "where"}, F(`ov.try.${id}.m`)), h("p", {class: "exp"}, h("b", {}, F(`ov.try.${id}.b`)), " ", F(`ov.try.${id}.x`)))))))),
+    h("p", {class: "note"}, t("ov.try.foot")));
+}
 function draw() {  // the whole page, at the start and when the language changes: what was open stays open, and the reading place is kept
-  $("nav").replaceChildren(...["question", "found", "engines", "benchmark", "conversations", "earlier", "side-by-side", "requests", "breaks", "live-test", "limits"].map(id => h("a", {href: "#" + id}, t(`nav.${id}`))));
+  $("nav").replaceChildren(...["question", "how", "built", "process", "measured", "analyses", "corrections", "conversations", "meaning", "found", "engines", "benchmark", "earlier", "side-by-side", "requests", "breaks", "evaluate", "limits", "try", "live-test"].map(id => h("a", {href: "#" + id}, t(`nav.${id}`))));
   if (failed !== null) $("main").replaceChildren(h("section", {}, h("h1", {}, t("explore.failed")), h("p", {class: "err", role: "alert"}, failed || t("error.server"))));
   if (!D) return;
   const open = [...$("main").querySelectorAll("details")].map(x => x.open), here = [...$("main").querySelectorAll("section[id]")].filter(x => x.getBoundingClientRect().top < 120).pop(), top = here && here.getBoundingClientRect().top;
   live.length = 0;
-  $("main").replaceChildren(vQuestion(), vFound(), vEngines(), vBench(), vTalk(), vScore(), vSide(), vRequests(), vBreaks(), vLive(), vLimits());
+  $("main").replaceChildren(vQuestion(), vHow(), vBuilt(), vProcess(), vMeasured(), vAnalyses(), vCorrections(), vTalk(), vMeaning(), vFound(), vEngines(), vBench(), vScore(), vSide(), vRequests(), vBreaks(), vEvaluate(), vLimits(), vTry(), vLive());
+  fit();
   [...$("main").querySelectorAll("details")].forEach((x, i) => { x.open = !!open[i]; });
   if (here) scrollTo({top: $(here.id).getBoundingClientRect().top + scrollY - top, behavior: "instant"});
   follow();
