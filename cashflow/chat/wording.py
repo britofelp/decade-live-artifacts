@@ -440,7 +440,8 @@ BANK = re.compile(
     r"\b(banks?|bancos?|(new|novos) (data|dados)|dados novos|statements?|extratos?)\b"
 )
 BY_PERSON = re.compile(
-    r"(?<!not )(?<!nao )\b(because of|because you|due to|caused by|by|por causa d\w+|porque voce|devido a\w*)\b"
+    r"(?<!not )(?<!nao )"
+    r"\b(because of|because you|due to|caused by|by|por causa d\w+|porque voce|devido a\w*)\b"
     r"( (your|the|those|these|su?as?|[dn]?ess[ea]s?|[dn]?est[ea]s?))* ?"
     r"(changes?|corrections?|answers?|choices?|mudancas?|corre\w+|respostas?|escolhas?)?"
 )
