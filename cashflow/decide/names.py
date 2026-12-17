@@ -10,7 +10,10 @@ What counts as a name word: a listed first name or surname, a word of a person r
 word of any withheld payee, or a word of the account holder's name. A word we cannot place is also
 treated as a name if it is capitalised, or if it follows "pix para" and the like, unless a visible
 merchant has it. COMMON holds ordinary request words: they are name words only next to another name
-word, or capitalised mid-sentence when a withheld payee has them. Two hints narrow several matches,
+word, or capitalised mid-sentence when a withheld payee has them. So are the words of a withheld
+payee that are no one's name: a word SHARED withheld payees have, a variant of a known ordinary
+word ("mercadinho", "lojas") or a GENERIC word of shop and place names; a word on a person row or in
+the name list stays a name word. Two hints narrow several matches,
 because the ledger can check both: "pix para X" / "pix from X" (the payee has rows in that
 direction) and an exact amount (the payee has a row of that amount). Both on one row is tried first,
 then each alone; hints that leave nobody are ignored. Not caught: a lower-case name that is in no
@@ -88,6 +91,15 @@ husband mother father son daughter brother sister loan gift gifts salary refund 
 dois duas tres quatro cinco seis sete oito nove dez onze doze
 """.split()
 )
+# words of shop and place names that name no one by themselves
+GENERIC = set(
+    """
+mercadinho minimercado emporio armazem quitanda conveniencia atacado atacadao varejo comercial
+parque praca rua avenida vila jardim shopping galeria
+nova novo boa bom grande unica unico central popular real
+""".split()
+)
+SHARED = 3  # a word this many withheld payees have is no one's name
 # ordinary words that collide with the public name list, or with words of person rows: said another
 # way before the gate
 REWORD = {
@@ -197,6 +209,30 @@ def _plain(t: str) -> bool:
     )
 
 
+def _variant(t: str) -> bool:
+    """A plural, the other gender or a diminutive of an ordinary word: "lojinhas", "mercadinho"."""
+    known = pv.SAFE | COMMON | GENERIC
+    for end in ("zinhos", "zinhas", "zinho", "zinha", "inhos", "inhas", "inho", "inha", "s"):
+        stem = t[: len(t) - len(end)] if t.endswith(end) and len(t) - len(end) > 2 else None
+        if stem and {stem, stem + "o", stem + "a"} & known:
+            return True
+    return t[-1:] in ("a", "o") and t[:-1] + ("o" if t[-1] == "a" else "a") in known
+
+
+def _ordinary(hidden: Mapping[str, Json], deny: Set[str]) -> set[str]:
+    """Words of withheld payees that name no one by themselves; see the module docstring."""
+    per: dict[str, int] = {}
+    for h in hidden.values():
+        for t in set().union(*h["sets"]):
+            per[t] = per.get(t, 0) + 1
+    return {
+        t
+        for t, n in per.items()
+        if not (t in pv.NAMES or t in deny or pv._holder_word(t) or pv.looks_like_name(t, deny))
+        and (n >= SHARED or t in GENERIC or _variant(t))
+    }
+
+
 def mentions(
     text: str, hidden: Mapping[str, Json], visible: Set[str], deny: Set[str]
 ) -> list[tuple[int, int, set[str], str | None]]:
@@ -205,6 +241,7 @@ def mentions(
     hid = {
         t for h in hidden.values() for s in h["sets"] for t in s if len(t) > 1 and t not in pv.SAFE
     }
+    ordinary = COMMON | _ordinary(hidden, deny)
     shout = not re.search(r"[a-zà-ÿ]", text)
     ws = [(m.start(), m.end(), pv.fold(m.group())) for m in re.finditer(r"[^\W\d_]+", text)]
     kind, hints = [], []
@@ -231,7 +268,7 @@ def mentions(
         verb = t == "sao" and not capital
         if len(t) < 2 or month or verb or t in JOIN:
             pass
-        elif t in COMMON:
+        elif t in ordinary:
             if t in hid or t in pv.NAMES or t in deny:
                 k = "strong" if capital and not first and t in hid else "weak"
         elif (
