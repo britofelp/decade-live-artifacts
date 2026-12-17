@@ -4,8 +4,8 @@ The folder says what a test is for. `conftest.py` marks each test with the name 
 
 | Folder | What it checks | Tests | Time |
 |---|---|---|---|
-| `unit/` | One rule, in memory. Opening a database, a server or a process there is an error (`unit/conftest.py`). Folders follow the packages of `cashflow/`. | 2,163 | 14 s |
-| `integration/` | Parts working together, over a temporary store or a local server. `test_second_opinion.py` compares the product with figures worked out from the raw exports by other code (`bank.py`). | 1,589 | 54 s |
+| `unit/` | One rule, in memory. Opening a database, a server or a process there is an error (`unit/conftest.py`). Folders follow the packages of `cashflow/`. | 2,790 | 14 s |
+| `integration/` | Parts working together, over a temporary store or a local server. `test_second_opinion.py` compares the product with figures worked out from the raw exports by other code (`bank.py`). | 1,946 | 54 s |
 | `properties/` | What the brief asks of the system: cheap re-runs, determinism, flexibility, verifiability. | 41 | 7 s |
 | `e2e/` | The product as a person uses it: the commands, and the pages in a real Chrome. | 9 | 13 s |
 

@@ -9,7 +9,7 @@ The invented months ran three times with each engine that uses a model, and ever
 
 **Not the same model for everyone.** The AI engines wrote their answers and code with Haiku, while ours could pass the labels Haiku was unsure of to Sonnet. Ours read the requests themselves with Haiku only. On Sonnet the AI engines ran only the invented months, not the requests. So the comparison leans towards ours on categories, and `ai_code` did more requests with the cheaper model alone.
 
-**The version measured.** These results are of an earlier version of our engine. The three bugs they showed are fixed (`921dea1`), and two features were added after the measurement: ranges of days, and asking back when a request is unclear ([how](worklog/build/2026-12-15-increment-10-chat.md)). On 2026-12-16 more was changed after a review: large guesses are set apart as not confirmed, failed calls store nothing, and questions already read are used again. The benchmark has not been run again, so nothing here says what those changes are worth.
+**The version measured.** These results are of an earlier version of our engine. The three bugs they showed are fixed (`921dea1`), and three features were added after the measurement: ranges of days, limits to weekends or days of the week, and asking back when a request is unclear ([how](worklog/build/2026-12-15-increment-10-chat.md)). On 2026-12-16 more was changed after a review: large guesses are set apart as not confirmed, failed calls store nothing, and questions already read are used again. The benchmark has not been run again, so nothing here says what those changes are worth.
 
 **In short**
 - **Requests: ours loses.** It carried out 7 of 17, and 8 after its name lookup was corrected. Code written by the model carried out 12, and the model redoing everything 10.
@@ -109,7 +109,7 @@ Average per step, all runs. Dollars are list prices as Claude Code reports them.
 On Sonnet, `regenerate` cost US$0.0412 for a new month, about five times as much.
 
 ## Where ours loses
-- **Requests it cannot do.** In the second run, all 7 wrong refusals have one cause: we have no operation for it. Missing are weekends against weekdays, a range of days, leaving spending out, setting a refund against its purchase, asking back when something is unclear, and picking one payment by its amount or date (two requests). Every request is explained, with the function it comes from, in [the protocol and its results](worklog/build/2026-12-15-increment-6-benchmark.md).
+- **Requests it cannot do.** In the second run, all 7 wrong refusals have one cause: we had no operation for it. Missing then were weekends against weekdays, a range of days, leaving spending out, setting a refund against its purchase, asking back when something is unclear, and picking one payment by its amount or date (two requests). Every request is explained, with the function it comes from, in [the protocol and its results](worklog/build/2026-12-15-increment-6-benchmark.md).
 - **Three faults in our own code.** All three were corrected after these runs (`921dea1`). The results still show them.
   - A payment without an id is known only by the bank's words. When the bank reworded a mortgage payment, the correction no longer reached it, in both runs (`cashflow/decide/judgment.py`, `decision_key`).
   - A cost spread "from January" but paid in February starts in February. The preview says January (`cashflow/analyse/analysis.py`, `placed`).

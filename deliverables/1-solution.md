@@ -55,7 +55,7 @@ Two checks, because one is not enough.
 | **Warm**: pass or fail | Runs a month twice from the same store and compares every byte | pass, 0 calls | pass, 0 calls | pass, 0 calls |
 | **Cold**: a measurement | Empties the store, asks Claude everything twice, compares the labels | 6.9% of the money differs | 0.5% | 0.3% |
 
-- The warm check was run again for all three on 2026-12-16, at the cut of 2026-08-31, with Claude off. With Claude on, it was run for U1: 0 calls.
+- The warm check was run again for all three on 2026-12-16, at the cut of 2026-08-31, with Claude off, where 0 calls is automatic. With Claude on, it was run for U1, which had nothing new to ask: 0 calls. The test that means more is U2, which has new payees that month, with a fake model: 1 call in the first run, 0 in the second, every byte the same.
 - The cold check shows what storing decisions protects from. It is one sample per user, taken before later fixes to the counting, so read it as an indication.
 - Between one month and the next, no settled label changed without a new payment or a correction behind it.
 
@@ -94,6 +94,6 @@ Two more ways to defeat a correction after it was accepted:
 
 ## What it does not explain
 
-A stable analysis can still say little. Leaving out moves between own accounts, the share of money with no confirmed explanation is **44.1% for U1, 97.0% for U2 and 88.4% for U3**. Most of it moved to or from people. The bank gives the person, not the reason, so the system says "not stated" and asks.
+A stable analysis can still say little. Leaving out moves between own accounts, the share of money with no confirmed explanation is **44.1% for U1, 97.0% for U2 and 88.4% for U3**. Most of it moved to or from people. The bank gives the person, not the reason, so the system says "not stated" and asks. Part of it is our own doing: about three quarters of the money with no category (77% for U2, 75% for U3) is with payees whose names we withheld from Claude, because they may be a person's. We have not measured how many the names would settle.
 
 [4-evaluation.md](4-evaluation.md) covers how each of these claims is checked, and what the checks miss.

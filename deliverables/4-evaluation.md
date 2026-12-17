@@ -38,7 +38,7 @@ Until then, the page shows doubt instead of hiding it. The share with no confirm
 
 | Check | Run it | What it showed |
 |---|---|---|
-| **Warm check.** The same month twice, every byte compared. Any Claude call in the second run is a failure | `python3 -m cashflow --user 1 --warm-check --cut 2026-08-31` | Pass for all three users, 0 calls |
+| **Warm check.** The same month twice, every byte compared. Any Claude call in the second run is a failure | `python3 -m cashflow --user 2 --warm-check --cut 2026-08-31 --model fake:tests/fixtures/model_replies.json` | U2 has new payees that month. With this fake model: 1 call in the first run, 0 in the second, every byte the same. It also passes for all three users with Claude off, where 0 calls is automatic |
 | **Flips.** Every payment's label is compared from one month to the next. A change with no new payment and no correction behind it is a flip | `flips` in `outputs/u<N>/metrics.json`, written by each run | 0 over 12 month changes, for each user |
 | **Claude changes its mind.** A fake model starts giving other answers | `uv run pytest tests/properties/test_determinism.py` | Settled labels stay. Only the new payee gets the new answer |
 | **Closed months in the benchmark** | [docs/evaluation.md](../docs/evaluation.md#sums-counting-stability-trace) | 0 of 4,119 settled items changed without a cause |

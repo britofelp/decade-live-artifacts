@@ -123,7 +123,7 @@ Why not choose that one? With mine, a person reads "this is rent, you said so in
 
 Mine can't split one payment in two, leave something out of a total, or match a refund to its purchase.
 
-It also can't explain what the bank doesn't say. For User 2, most of the money goes to or from people, with no reason given. Only the person can answer that.
+It also can't explain what the bank doesn't say. For User 2, most of the money goes to or from people, with no reason given. Only the person can answer that. And part of it is my choice: I hide names that may be a person's, so the model can't use them.
 
 And stable is not the same as correct. Nobody has labelled these three users by hand, so I have no accuracy figure for them.
 

@@ -29,7 +29,7 @@ By code only, with no overall score. The measures are listed in [scoring.py](sco
 - **Cheaper is not enough.** Cost is shown as first ask against later ask, and counts only when both answers were right. The one threshold comes from the brief: an exact repeat never costs more than the first.
 - **Not measured is not zero.** A turn that was not run, or a cost an engine does not report, is said to be so. A turn an engine cannot take by its construction (*not supported*) and one where it broke (*no usable reply*) are both not right, and are shown apart. The first stays out of the costs.
 
-Some cases ask for things the product is known not to support, such as weekend spending. An honest refusal is right there, and so is the right figure. An invented figure is not.
+Some cases ask for things the product did not support when they were written, such as weekend spending (added since). An honest refusal is right there, and so is the right figure. An invented figure is not.
 
 ## Running it
 
