@@ -11,7 +11,7 @@ It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31)
 | Settled labels that changed without new data or a correction | 0. This is by construction: decisions are replayed, not asked again |
 | Example corrections still holding three months later | 8 of 8. A script picked them from the data, among changes our operations can do, so this is the easy case |
 | Requests in plain language, on a benchmark written by others | **7 of 17 done, then 8** after a fix to the name lookup. Code written by the model did 12 |
-| 82 conversations, against two engines that lean on the model | **Steadier and cheaper:** the same answer in all three runs for 77 of 84 messages, against 67 of 84 and 63 of 79, at less than half the cost (labelling payees beforehand not included). **Not right more often:** 213 of 252 on determinism, against 237 and 227; 30 of 40 on flexibility, against 36 and 32; 15 of 25 on verifiability, against 18 and 19. The same question in other words is its weakest point |
+| 118 conversations, against two engines that lean on the model | **On the first 82, after two fixes: level with the best,** 175 of 197 messages right in run 1, against 177 and 169; the fixes were shaped by those cases. **On 36 about the three real users: clearly behind,** 129 of 222 over three runs, against 208 and 215, mostly from a few missing kinds of correction and unstable reading of the bank's labels. **Still the steadiest and cheapest:** the same answer in all three runs for 101 of 113 determinism messages, against 92 of 113 and 88 of 108, at about a third of the cost (labelling payees beforehand not included) |
 | Those requests, checked again in later months | 8 of 12 right, then 12 of 14 |
 | Money the analyses cannot explain, leaving out moves between own accounts | U1 44.1%, U2 97.0%, U3 88.4% |
 
@@ -45,7 +45,7 @@ Ask a question and you get an answer in words, with the numbers used, the filter
 
 A first question takes two calls. The same one takes none if repeated right away or naming its subject, else one. Code always computes figures. Other words for them take one, as does a new month.
 
-[docs/data-handling.md](docs/data-handling.md) lists what Claude is sent.
+[docs/data-handling.md](docs/data-handling.md) lists what Claude is sent. Real calls stop at 7,000 or US$15 in all, shared by every command; by 2026-12-17, 6,533 calls and US$13.94 had been used, at the list price Claude Code reports (a Max plan, not billed).
 
 ## How it works
 
@@ -145,7 +145,7 @@ Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-jud
 - **Leaving something out of a total**, such as work expenses.
 - **Matching a refund to its purchase**, if the amounts differ or it should count in the month of the purchase.
 - **A share of one income**, such as salary. A share is of all income.
-- **Picking one payment by its date or amount** in the same sentence. The page asks which one.
+- **Picking one payment by its date or amount** in the same sentence. On the page it asks which one; in the conversation benchmark it refused such corrections on the real users' cases instead of asking.
 - **Undoing** a spread, a cancellation, a theme or a view one by one. A label can be replaced.
 - **Naming someone who is not in the data.** The request stops before anything is sent.
 
@@ -174,6 +174,6 @@ Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-jud
 | [`deliverables/`](deliverables/README.md) | The four items of the brief, one page each |
 | [`analyses/`](analyses/) | The three generated analyses |
 | [`cashflow/`](cashflow/), [`tests/`](tests/) | The code and its tests |
-| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/). 82 conversations with locked answers, [read here](docs/evaluation.md#conversations) |
+| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/). 118 conversations with locked answers, [read here](docs/evaluation.md#conversations) |
 | [`data/openfinance/`](data/openfinance/), [`storage/main/`](storage/main/) | The exports and one finished store per person |
 | [`docs/README.md`](docs/README.md) | Index of the documents, with [every path taken or rejected](docs/worklog/video-log.md) |

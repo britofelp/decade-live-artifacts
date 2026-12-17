@@ -6,14 +6,14 @@ model judges anything.
 | | What an engine is given | Cases and answers | Runner | Results |
 |---|---|---|---|---|
 | **Months and requests**, this page | months of bank data, then changes asked for | 42 in [`cases/`](cases/), answers in `keys/` | `benchmark.run` | [`results/`](results/), read in [docs/evaluation.md](../docs/evaluation.md) |
-| **Conversations** | a person's messages, turn by turn | 82 in [`conversations/`](conversations/README.md) | [`benchmark.talk.run`](talk/README.md) | [`results/conversations/`](results/conversations/pages/summary.md), read in [docs/evaluation.md](../docs/evaluation.md#conversations) |
+| **Conversations** | a person's messages, turn by turn | 118 in [`conversations/`](conversations/README.md) | [`benchmark.talk.run`](talk/README.md) | [`results/conversations/`](results/conversations/pages/summary.md), read in [docs/evaluation.md](../docs/evaluation.md#conversations) |
 
 | Folder | What is in it |
 |---|---|
 | `cases/`, `keys/`, `users/` | the 42 cases; three invented users' bank files, and the right answer for each of their rows |
 | `adapters/` | one file per engine, and made-up engines that test the scoring |
-| `results/` | what the engines did, one line per run and case: `main`; `sonnet`, the AI engines on a larger model; `replaced`, requests run before their wording was corrected; `second`, requests run again after a fix to the name lookup; `conversations`, the replies in the 82 conversations, only as amounts where they are about U1 or U2, and the pages made from them |
-| `conversations/` | the 82 conversations, their answers, scoring and two more invented users |
+| `results/` | what the engines did, one line per run and case: `main`; `sonnet`, the AI engines on a larger model; `replaced`, requests run before their wording was corrected; `second`, requests run again after a fix to the name lookup; `conversations`, the replies in the 118 conversations, three runs each (`ours_before` is ours before two fixes), only as amounts where they are about U1, U2 or U3, and the pages made from them |
+| `conversations/` | the 118 conversations (82 first, then 36 about the three provided users), their answers, scoring and two more invented users |
 | `talk/` | plays those conversations on the five engines |
 | `authoring/` | writes the cases and checks the answers against the raw files |
 | `tests/` | tests of all of this, with no real model |

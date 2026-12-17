@@ -44,7 +44,7 @@ The last two rows matter most: cost follows new payees, not new payments and not
 
 Costs are the list price Claude Code reports, not an invoice. Sources: [labels](../docs/worklog/build/2026-12-14-increment-2-judgment.md#measurements), [paragraphs](../docs/worklog/build/2026-12-14-increment-3-analyses.md#measurements). The label calls are also in the committed stores, table `llm_calls`. It holds one more call for U1 and one for U3, made after the first run.
 
-A shared limit stops all real calls at 4,300 or US$15.
+A shared limit stops all real calls at 7,000 or US$15.
 
 ### The determinism check
 

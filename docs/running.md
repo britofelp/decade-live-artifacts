@@ -24,7 +24,7 @@ python3 -m cashflow --user 1 --all-cuts                  # everything is already
 python3 -m cashflow --user 1 --all-cuts --model claude --runs-root outputs/first-run   # from an empty store: about US$0.10
 ```
 
-`--model claude` calls Claude through a logged-in [Claude Code](https://claude.com/claude-code) command line, not an API key. It stops at 4,300 calls or US$15. `--model none` is the default and is free: rules and stored decisions still apply, and everything else stays `unknown`. From an empty store that leaves 18.8% of U1's money unknown, against 2.1% with the model.
+`--model claude` calls Claude through a logged-in [Claude Code](https://claude.com/claude-code) command line, not an API key. It stops at 7,000 calls or US$15. `--model none` is the default and is free: rules and stored decisions still apply, and everything else stays `unknown`. From an empty store that leaves 18.8% of U1's money unknown, against 2.1% with the model.
 
 An empty store should start with `--all-cuts`. A first sync reaches back only 12 months, so starting at the last cut misses the first month's rows.
 
