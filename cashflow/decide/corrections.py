@@ -44,7 +44,7 @@ from cashflow.analyse.analysis import (
     spread_starts,
     view_period,
 )
-from cashflow.chat import asking, conversation, dates, intent, reuse, steps
+from cashflow.chat import asking, conversation, dates, intent, plain, reuse, steps
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import names
@@ -1108,11 +1108,13 @@ def _propose(
         if questions and not about and conversation.safe(mem, rows, deny, last, t["shown"])
     ]
     was = " ".join(t["shown"] for t in turns)
-    listed |= {
-        e["dkey"]
-        for e in rows
-        if e["name"].split(" (")[0] in {m.split(" (")[0] for m in PSEUDONYM.findall(was)}
-    }
+
+    def called(shown: str) -> set[str]:
+        """The keys of the payees a text calls "Person A" or "Business K"."""
+        told = {m.split(" (")[0] for m in PSEUDONYM.findall(shown)}
+        return {e["dkey"] for e in rows if e["name"].split(" (")[0] in told}
+
+    listed |= called(was) | called(got["text"])
     listed |= {k for t in turns for k in (t["args"].get("view") or {}).get("keys", ())} & set(
         groups
     )
@@ -1321,6 +1323,14 @@ def _propose(
             or set(map(str, prop.get("facts") or ())) <= WHOLE
         ):
             week = None
+        if (  # the model gave up on a question that code can read
+            questions
+            and not about
+            and isinstance(prop, dict)
+            and (prop.get("op"), prop.get("why")) in (("no_answer", "outside"), ("refuse", None))
+        ):
+            sure = (got["allowed"] or set()) | called(got["text"])
+            prop = plain.reading(words, text, sure, rows, refs, made) or prop
         if (
             (span or week)
             and isinstance(prop, dict)
@@ -1330,7 +1340,8 @@ def _propose(
                 and got["allowed"] is None
                 and prop.get("op") in ("refuse", "no_answer")
                 and not dates.HOLIDAYS.search(intent.fold(text))
-                and (span or prop.get("why") != "advice" and intent.about_money(text))
+                and (span or prop.get("why") != "advice")
+                and plain.about_money(text)
             )
         ):
             prop = dates.put(prop, span, text, week)

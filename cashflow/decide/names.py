@@ -80,7 +80,7 @@ annually week weeks weekly day days daily last next first january february march
 august september
 october november december spend spent spending pay paid pays payment payments sent send received
 receive income expense expenses money amount amounts value transaction transactions transfer
-transfers category categories type types person people merchant merchants
+transfers category categories type types person people merchant merchants business businesses
 rent bill bills tax taxes fee fees spread split across cancel cancels out each one two three twelve
 mark treat classify label group grouped dog dogs cat cats pet pets vet food groceries grocery
 restaurants subscription subscriptions card cards account accounts cleaner landlord friend wife

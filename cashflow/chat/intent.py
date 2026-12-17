@@ -90,7 +90,7 @@ TOPICS = [
     ),
 ]
 MONEY = re.compile(
-    r"\b(gast|cust|despes|rend[ai]|receb|receit|salari|ganh|sobr|poup|economi|financ|dinheir"
+    r"\b(gast|cust|despes|rend[ai]|receb|receit|salari|ganh|sobr(?!e\b)|poup|economi|financ|dinheir"
     r"|gran[a]\b"
     r"|contas\b|parcel|carta[o]\b|cartoes|assinatur|pag(o|a|ar|uei|amento)|pix\b|transfer"
     r"|invest|aplica|saldo"
@@ -98,7 +98,7 @@ MONEY = re.compile(
     r"|expens|income"
     r"|money|sav(e|ing)|bills?\b|subscri|pa(y|id)|budget|financ|bank|balance|buy|afford|debt"
     r"|loan|salary"
-    r"|credit|earn|fees?\b|receiv|instal|purchase|bought|rent\b|salar|card\b)|\b\d{3,}\b|r\$|\breais\b"
+    r"|credit|earn|fees?\b|receiv|instal|purchase|bought|rent\b|salar|card\b)|\b(?!(?:19|20)\d\d\b)\d{3,}\b|r\$|\breais\b"
 )
 
 # words that many category names share, and everyday words for a category that its name lacks
@@ -255,6 +255,45 @@ COUNTS = {
     )
     for w in ws.split()
 }
+# "the three biggest expenses", "top 3", "as 3 maiores", and one for "my biggest expense"
+_N = r"(?P<n>\d{1,3}|duas|tres|%s)" % "|".join(sorted(COUNTS, key=len, reverse=True))
+_BIG = (
+    r"(?:biggest|largest|highest|greatest|main|most expensive|priciest|costliest|maior(?:es)?"
+    r"|principa(?:l|is)|mais car[oa]s?|mais alt[oa]s?)"
+)
+_ITEM = (
+    r"(?:expense|purchase|payment|transaction|category|payee|cost|transfer|gasto|despesa|compra"
+    r"|pagamento|transacao|categoria|favorecido|custo|transferencia)"
+)
+_ITEMS = (
+    _ITEM[:-1].replace("transacao", "transac(?:ao|oes)").replace("category", "categor(?:y|ies)")
+)
+_ITEMS += r")s?"
+HOW_MANY = [
+    re.compile(r"\btop %s\b" % _N),
+    re.compile(
+        r"\b%s (?:(?:single|my|meus|minhas) )?%s\b(?! d[eo]s? (?:%s))"
+        % (_N, _BIG, "|".join(MONTHS))
+    ),
+    re.compile(r"\b(?:biggest|largest|highest|main|maiores|principais) %s\b" % _N),
+    re.compile(r"\b%s %s\b[^.?!]{0,40}\b(?:most|mais|maiores|biggest|largest)\b" % (_N, _ITEMS)),
+]
+ONE = re.compile(
+    r"\b%s (?:single )?%s\b(?! (?:categor|types?|group))|\b%s %s\b" % (_BIG, _ITEM, _ITEM, _BIG)
+)
+
+
+def how_many(text: str) -> int | None:
+    """How many of the largest a question asks for, or None if it says no number."""
+    t = fold(text)
+    for form in HOW_MANY:
+        m = form.search(t)
+        if m:
+            n = int(m["n"]) if m["n"].isdigit() else {"duas": 2}.get(m["n"]) or COUNTS[m["n"]]
+            return n or None
+    return 1 if ONE.search(t) else None
+
+
 _UNIT = "(?P<unit>%s)" % "|".join(sorted(UNITS, key=len, reverse=True))
 # what stands before a period: a start, an end, or the other side of a comparison
 _LEAD = (
