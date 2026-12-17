@@ -2,10 +2,12 @@
 
 import json
 import os
+import re
 import threading
 
 import pytest
 
+from benchmark.conversations import cases as conversations
 from cashflow import llm
 from cashflow.engines import compare
 from cashflow.web import explore
@@ -288,6 +290,7 @@ def test_the_committed_results_are_few_sorted_and_hold_no_reply_prompt_or_row():
         os.path.join(folder, name)
         for folder, _, names in os.walk(explore.BENCH_RESULTS)
         for name in names
+        if os.path.basename(folder) != "pages" and not folder.endswith("conversations")
     ]
     assert len(paths) == 11
     for path in paths:
@@ -297,6 +300,28 @@ def test_the_committed_results_are_few_sorted_and_hold_no_reply_prompt_or_row():
         order = [(x["run"], x["case"]) for x in lines]
         assert order == sorted(order) and len(order) == len(set(order))
         assert not [k for k in ('"text":', '"rows": [', '"message":', '"prompt') if k in text], path
+
+
+def test_a_conversation_about_a_provided_person_is_kept_as_amounts_only():
+    """Replies about the two invented people are kept in full. Those about U1 to U3 may name
+    somebody, so only the amounts in them are."""
+    turns = {c.id: c.turns for c in conversations.load_all()}
+    provided = 0
+    for engine in ("ours", "regenerate", "ai_code"):
+        path = os.path.join(explore.BENCH_RESULTS, "conversations", engine + ".jsonl")
+        with open(path, encoding="utf-8") as f:
+            lines = [json.loads(line) for line in f]
+        order = [(x["run"], x["case"]) for x in lines]
+        assert order == sorted(order) and len(order) == len(set(order))
+        for x in lines:
+            for turn, reply in zip(turns[x["case"]], x["replies"]):
+                if turn.user in ("casa", "lia"):
+                    continue
+                provided += 1
+                assert re.fullmatch(r"(R\$ -?[\d,]+\.\d\d ?)*", reply["text"])
+                assert not {"page", "code", "error"} & set(reply)
+                assert not any(figure["rows"] for figure in reply["figures"])
+    assert provided == 18  # six messages, three engines
 
 
 def test_the_old_request_results_carry_their_warning():

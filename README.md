@@ -11,6 +11,7 @@ It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31)
 | Settled labels that changed without new data or a correction | 0. This is by construction: decisions are replayed, not asked again |
 | Example corrections still holding three months later | 8 of 8. A script picked them from the data, among changes our operations can do, so this is the easy case |
 | Requests in plain language, on a benchmark written by others | **7 of 17 done, then 8** after a fix to the name lookup. Code written by the model did 12 |
+| 82 conversations, against two engines that lean on the model | **Steadier and cheaper:** the same answer in all three runs for 77 of 84 messages, against 67 of 84 and 63 of 79, at less than half the cost (labelling payees beforehand not included). **Not right more often:** 213 of 252 on determinism, against 237 and 227; 30 of 40 on flexibility, against 36 and 32; 15 of 25 on verifiability, against 18 and 19. The same question in other words is its weakest point |
 | Those requests, checked again in later months | 8 of 12 right, then 12 of 14 |
 | Money the analyses cannot explain, leaving out moves between own accounts | U1 44.1%, U2 97.0%, U3 88.4% |
 
@@ -119,7 +120,7 @@ Costs are the list price Claude Code reports per call, including its own overhea
 | **First run, month by month** (13 cuts) | 24 calls, US$0.097 | 26 calls, US$0.101 | 21 calls, US$0.082 |
 | Last month: transactions counted for the first time / cost | 92 / US$0 | 35 / US$0.004 | 219 / US$0 |
 | **Re-run of a month** | 0 calls | 0 calls | 0 calls |
-| **Cold check** (two runs from an empty store): money labelled differently | 6.9% | 0.5% | 0.3% |
+| **Cold check** (two runs from an empty store; one sample per user, taken before later counting fixes): money labelled differently | 6.9% | 0.5% | 0.3% |
 | **Flips** between months | 0 | 0 | 0 |
 | No category, share of money | 3.3% | 42.0% | 17.0% |
 | To or from people, purpose not stated | 16.8% | 53.9% | 68.8% |
@@ -131,7 +132,7 @@ Costs are the list price Claude Code reports per call, including its own overhea
 - **The cold check shows what storing decisions buys.** Asked twice from scratch, the model gives up to 6.9% of a user's money another label.
 - **The last four rows leave out moves between own accounts.** Before large guesses were set apart, the unexplained share was 21.7%, 96.5% and 86.4%. U1's two largest categories rested on such guesses.
 
-Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-judgment.md) and [reports](docs/worklog/build/2026-12-14-increment-3-analyses.md). The benchmark measured a version before the latest fixes and has not been run again ([docs/evaluation.md](docs/evaluation.md)).
+Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-judgment.md) and [reports](docs/worklog/build/2026-12-14-increment-3-analyses.md). The benchmark of 42 cases measured a version before the latest fixes and has not been run again ([docs/evaluation.md](docs/evaluation.md)).
 
 ## Corrections: what works, what breaks
 
@@ -139,6 +140,7 @@ Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-jud
 
 **Breaks:**
 
+- **Comparing all seven days of the week** in one question. It can give one day, weekends or weekdays.
 - **Splitting one payment**, such as the dog's share of a supermarket purchase.
 - **Leaving something out of a total**, such as work expenses.
 - **Matching a refund to its purchase**, if the amounts differ or it should count in the month of the purchase.
@@ -157,7 +159,7 @@ Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-jud
 
 ## Known limits
 
-- **U2's and U3's analyses explain little.** The bank names the person but not the reason. One payee holds 65.8% of U2's unknown value; five answers would take U2 from 28.2% of all money unknown to 1.6%. Transfers to people need their own answers.
+- **U2's and U3's analyses explain little.** There are two causes. For transfers to people, over half of their money, the bank gives no reason. For the money with no category, about three quarters (77% for U2, 75% for U3) went to or came from payees whose names our own filter withheld from Claude, because they may be a person's. We have not measured how many of those the names would settle ([the script](docs/worklog/research/scripts/final_review_checks.py)). One payee holds 65.8% of U2's unknown value; five answers would take U2 from 28.2% of all money unknown to 1.6%. Transfers to people need their own answers.
 - **A stored label is never judged again.** Code asks when its payee's money becomes large or clearly changes in size or direction, and when a payment is over twice, or under half, what a rule you taught has covered. A slow or small change goes unseen.
 - **Old pending card purchases are left out of the totals.** Some never post: U3 has 69 pending card rows, R$35,053.49, the oldest from August 2025 (U1: 31, R$5,876.90; U2: 16, R$7,418.02). The page and each report say so.
 - **Reuse is exact.** Only case, accents, spaces and final punctuation are ignored, so most rewordings still take a call. Requests for a change always do.
@@ -172,6 +174,6 @@ Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-jud
 | [`deliverables/`](deliverables/README.md) | The four items of the brief, one page each |
 | [`analyses/`](analyses/) | The three generated analyses |
 | [`cashflow/`](cashflow/), [`tests/`](tests/) | The code and its tests |
-| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/). 82 conversations with locked answers: results in [deliverables/4-evaluation.md](deliverables/4-evaluation.md#conversations) |
+| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/). 82 conversations with locked answers, [read here](docs/evaluation.md#conversations) |
 | [`data/openfinance/`](data/openfinance/), [`storage/main/`](storage/main/) | The exports and one finished store per person |
 | [`docs/README.md`](docs/README.md) | Index of the documents, with [every path taken or rejected](docs/worklog/video-log.md) |

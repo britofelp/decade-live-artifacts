@@ -1,6 +1,6 @@
 # Evaluation: five engines on 42 cases with locked answers
 
-What each of five engines gets right, gets wrong and leaves open, and what it costs. Measured on 2026-12-15. The [benchmark](../benchmark/README.md) says how it works; [its protocol](worklog/build/2026-12-15-increment-6-benchmark.md) was written before the runs. The cases, answers and scoring were written by a separate Claude Code agent that had not seen the engines; another one built the engines, ran them and wrote this page. Nobody else has reviewed it.
+A newer benchmark of 82 conversations is [at the end](#conversations). The rest of this page is the first one: what each of five engines gets right, gets wrong and leaves open, and what it costs. Measured on 2026-12-15. The [benchmark](../benchmark/README.md) says how it works; [its protocol](worklog/build/2026-12-15-increment-6-benchmark.md) was written before the runs. The cases, answers and scoring were written by a separate Claude Code agent that had not seen the engines; another one built the engines, ran them and wrote this page. Nobody else has reviewed it.
 
 ## What was measured
 42 cases: 16 on the three provided users, 13 on months of three invented users, and 13 that ask for a change or a figure. The answers were written and locked before any engine ran. Plain code scores them; no model judges anything. There is no overall score.
@@ -9,7 +9,7 @@ The invented months ran three times with each engine that uses a model, and ever
 
 **Not the same model for everyone.** The AI engines wrote their answers and code with Haiku, while ours could pass the labels Haiku was unsure of to Sonnet. Ours read the requests themselves with Haiku only. On Sonnet the AI engines ran only the invented months, not the requests. So the comparison leans towards ours on categories, and `ai_code` did more requests with the cheaper model alone.
 
-**The version measured.** These results are of an earlier version of our engine. The three bugs they showed are fixed (`921dea1`), and two features were added after the measurement: ranges of days, and asking back when a request is unclear ([how](worklog/build/2026-12-15-increment-10-chat.md)). On 2026-12-16 more was changed after a review: large guesses are set apart as not confirmed, failed calls store nothing, and questions already read are used again. The benchmark has not been run again, so nothing here says what those changes are worth.
+**The version measured.** These results are of an earlier version of our engine. The three bugs they showed are fixed (`921dea1`), and three features were added after the measurement: ranges of days, limits to weekends or days of the week, and asking back when a request is unclear ([how](worklog/build/2026-12-15-increment-10-chat.md)). On 2026-12-16 more was changed after a review: large guesses are set apart as not confirmed, failed calls store nothing, and questions already read are used again. The benchmark has not been run again, so nothing here says what those changes are worth.
 
 **In short**
 - **Requests: ours loses.** It carried out 7 of 17, and 8 after its name lookup was corrected. Code written by the model carried out 12, and the model redoing everything 10.
@@ -109,7 +109,7 @@ Average per step, all runs. Dollars are list prices as Claude Code reports them.
 On Sonnet, `regenerate` cost US$0.0412 for a new month, about five times as much.
 
 ## Where ours loses
-- **Requests it cannot do.** In the second run, all 7 wrong refusals have one cause: we have no operation for it. Missing are weekends against weekdays, a range of days, leaving spending out, setting a refund against its purchase, asking back when something is unclear, and picking one payment by its amount or date (two requests). Every request is explained, with the function it comes from, in [the protocol and its results](worklog/build/2026-12-15-increment-6-benchmark.md).
+- **Requests it cannot do.** In the second run, all 7 wrong refusals have one cause: we had no operation for it. Missing then were weekends against weekdays, a range of days, leaving spending out, setting a refund against its purchase, asking back when something is unclear, and picking one payment by its amount or date (two requests). Every request is explained, with the function it comes from, in [the protocol and its results](worklog/build/2026-12-15-increment-6-benchmark.md).
 - **Three faults in our own code.** All three were corrected after these runs (`921dea1`). The results still show them.
   - A payment without an id is known only by the bank's words. When the bank reworded a mortgage payment, the correction no longer reached it, in both runs (`cashflow/decide/judgment.py`, `decision_key`).
   - A cost spread "from January" but paid in February starts in February. The preview says January (`cashflow/analyse/analysis.py`, `placed`).
@@ -139,3 +139,57 @@ On Sonnet, `regenerate` cost US$0.0412 for a new month, about five times as much
 - **That the AI engines would count right on their own.** They were given rows already counted once.
 - **That Sonnet would do no better on requests.** It was not run on them.
 - **That ours is more accurate than `regenerate` or `ai_code`.** It leaves less open but states more mistakes. The gap to `regenerate` is 15 of 1,029 rows, and 24 rows were hidden from the AI engines by [our masking](#a-fault-in-the-category-figures).
+
+## Conversations
+A second benchmark, run on 2026-12-16 and in the first hour of 2026-12-17: 82 conversations, 197 messages, grouped by the brief's four properties. A separate agent wrote the cases, the answers and the scoring, and locked them before any engine ran; plain code scores the replies. Three engines ran: ours, and the two that lean on the model. All conversations ran once, and those about determinism three times, each run from a cold start. [How it works](../benchmark/conversations/README.md), [every result by case](../benchmark/results/conversations/pages/summary.md) [data: benchmark/results/conversations; script: `python3 docs/worklog/research/scripts/inc11_talk_results.py check`].
+
+| Replies right | ours | regenerate | ai_code |
+|---|---|---|---|
+| Determinism, run 1 / 2 / 3 | 71 / 71 / 71 of 84 | 79 / 80 / 78 of 84 | 80 / 70 / 77 of 84 |
+| Cheap re-runs | **46 of 48** | 36 of 48 | **46 of 48** |
+| Flexibility | 30 of 40 | **36 of 40** | 32 of 40 |
+| Verifiability | 15 of 25 | 18 of 25 | **19 of 25** |
+
+| Stability, cost and time | ours | regenerate | ai_code |
+|---|---|---|---|
+| Same answer in all three runs | **77 of 84** | 67 of 84 | 63 of 79 |
+| Same answer when asked again in one conversation (determinism cases) | 15 of 15 | 10 of 15 | 15 of 15 |
+| Same question in other words: all agree | 15 of 30 | **23 of 30** | 21 of 30 |
+| Same question in other words: all right | 15 of 30 | **25 of 30** | 22 of 30 |
+| Cost of run 1 | **US$0.19** | US$0.43 | US$0.44 |
+| Model calls in run 1 | 353 | 198 | 201 |
+| Median wait per message | 6.8 s | 7.0 s | 12.7 s |
+
+"Right" means the whole reply: the figures, what it must or must not say, and a refusal or a question where that is the right answer. A looser measure, whether the first amount read is the right one, is in the [pages by case](../benchmark/results/conversations/pages/summary.md). On that one, verifiability is level: 14, 13 and 14 of 20.
+
+The wordings are 10 questions, each asked in 4 to 6 ways, in three runs. "63 of 79" leaves out five questions where `ai_code` gave no usable reply in some run. Inside one conversation, ours and `ai_code` may use earlier work again; each new run starts without it.
+
+**What this says.** Ours is the steadiest from run to run and costs less than half. It is not the most often right: it has the fewest right replies on determinism, flexibility and verifiability. It makes the most calls, because it asks once to read a question and once to word the answer, but each call is small. A steady engine also repeats its mistakes: 11 of the 84 determinism messages were wrong in all three runs. Neither AI engine had one like that.
+
+**Why ours was wrong.** 35 of its replies in run 1:
+- **Our name lookup changed the question: 8.** Before Claude reads a message, code looks for payees' names in it. It took ordinary words for names ("mercadinho", "única", "Parque"), or refused a payee it had not recognised. In several of these Claude had understood, and our code overruled it.
+- **A month counted as incomplete: 6.** The cases ask on 31 July. The last payment was on 26 July, so ours left July out of the average and said so. The expected answer has July in it. The day of the import should decide, not the last payment.
+- **A view of the dog's costs: 4.** Three left out the vet without saying so, and one was refused.
+- **A theme the person had taught, not found again: 2.**
+- **A month outside the data: 2.** It says that nothing matches, not that the data doesn't cover that month.
+- **No operation for it: 1**, leaving one payee out of a total.
+- The other 12 have separate causes.
+
+None of this was corrected after seeing it. Doing so would have fitted our engine to the test.
+
+**How it was run, and what went wrong**
+- **The first run was unfair, so it was run again.** Masking had hidden from both AI engines that some transfers went to the person's own account ([the same fault](#a-fault-in-the-category-figures)). Once that was corrected, both did better on every property but verifiability, where their scores stayed the same. On determinism, ours had been ahead in the unfair run and no longer is. The table shows only the new run.
+- **Our engine changed between the two runs.** The changes came from using the page by hand and from a code review, not from the cases. One of them matters for the scores: ours learned weekends, which the first benchmark had already shown to be missing, and three replies became right because of it. Others went the other way, so the net change is one or two replies per property.
+- **One fault stayed in the second run.** Our name lookup also changed words in some questions before the AI engines read them. It cost `regenerate` two replies and `ai_code` one, all in verifiability. Counting those as right, and the same two questions for ours, gives 17, 20 and 20 of 25: the same order.
+- **One question no engine could pass.** It expects two names in the reply, and names are masked for all three.
+- **One run of ours was stopped and thrown away**, with no score looked at, because the code review found faults in that version. The third run of ours was started as a separate campaign, for reasons of call limits.
+- **The versions differ.** The AI engines ran at commit `cc59450`, ours at `61a4415`. The commits between them do not touch the AI engines.
+- **Ten cases were added after the first lock**, before any run with a model. Ours was known to fail one of them, a payment three times the rent, when it was written. It was changed before any run, and passes it.
+- **A short trial came first.** One sentence in the AI engines' instructions was unclear, and was corrected in their favour.
+
+**What it cannot show**
+- **Accuracy on real people.** Almost every conversation is about two invented people. U1 and U2 appear in five, and U3 in none.
+- **A firm ranking.** Three of the four properties ran once, with 25 to 48 replies each. A gap of two or three replies may be chance.
+- **The full cost of ours.** It starts from payees already labelled, and those calls are not in its US$0.19. For the two invented people they cost about US$0.008.
+- **Anything about larger models.** Both AI engines used Haiku.
+- **The other two engines.** `resolve_once` and `rules_only` cannot answer questions, so they were not run.

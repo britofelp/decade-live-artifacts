@@ -38,7 +38,7 @@ Until then, the page shows doubt instead of hiding it. The share with no confirm
 
 | Check | Run it | What it showed |
 |---|---|---|
-| **Warm check.** The same month twice, every byte compared. Any Claude call in the second run is a failure | `python3 -m cashflow --user 1 --warm-check --cut 2026-08-31` | Pass for all three users, 0 calls |
+| **Warm check.** The same month twice, every byte compared. Any Claude call in the second run is a failure | `python3 -m cashflow --user 2 --warm-check --cut 2026-08-31 --model fake:tests/fixtures/model_replies.json` | U2 has new payees that month. With this fake model: 1 call in the first run, 0 in the second, every byte the same. It also passes for all three users with Claude off, where 0 calls is automatic |
 | **Flips.** Every payment's label is compared from one month to the next. A change with no new payment and no correction behind it is a flip | `flips` in `outputs/u<N>/metrics.json`, written by each run | 0 over 12 month changes, for each user |
 | **Claude changes its mind.** A fake model starts giving other answers | `uv run pytest tests/properties/test_determinism.py` | Settled labels stay. Only the new payee gets the new answer |
 | **Closed months in the benchmark** | [docs/evaluation.md](../docs/evaluation.md#sums-counting-stability-trace) | 0 of 4,119 settled items changed without a cause |
@@ -82,18 +82,30 @@ The check has three parts, and all three are needed:
 
 ## Conversations
 
-The checks above test months and corrections. A second benchmark tests what a person meets: 82 conversations, grouped by the brief's four properties, played on five engines. The right answers were locked before any engine ran, and code does the scoring. [How it works](../benchmark/conversations/README.md).
+The checks above test months and corrections. A second benchmark tests what a person meets: 82 conversations, grouped by the brief's four properties, played on three engines. The right answers were locked before any engine ran, and code does the scoring. [How it works](../benchmark/conversations/README.md).
 
 It was first run on 2026-12-16. That run was unfair: masking hid from the two AI engines that some transfers went to the person's own account, while our own rule could read it. The results below are from a run after that was corrected.
 
-<!-- rerun:start -->
-Results of the rerun go here
-<!-- rerun:end -->
+| Replies right | Ours | AI redoes everything (`regenerate`) | AI writes the code (`ai_code`) |
+|---|---|---|---|
+| Determinism, three runs of 84 | 71, 71, 71 | 79, 80, 78 | 80, 70, 77 |
+| Cheap re-runs, of 48 | **46** | 36 | **46** |
+| Flexibility, of 40 | 30 | **36** | 32 |
+| Verifiability, of 25 | 15 | 18 | **19** |
+| Same answer in all three runs | **77 of 84** | 67 of 84 | 63 of 79 |
+| Same question in other words, every wording right | 15 of 30 | **25 of 30** | 22 of 30 |
+| Cost of one run, 197 messages | **US$0.19** | US$0.43 | US$0.44 |
+
+**Ours is the steadiest and the cheapest. It is not the most often right.** It had the fewest right replies on determinism, flexibility and verifiability. Being steady includes repeating the same mistake: 11 of the 84 determinism messages were wrong in all three runs. The cost leaves out labelling the payees beforehand, about US$0.008 for these two invented people.
+
+**Other words for the same question are the weakest point.** Ten questions were each asked in 4 to 6 ways, in three runs. Ours got every wording right for five of the ten, the same five each time. The largest cause of its mistakes is our own code: it looks for payees' names in the message and sometimes takes an ordinary word for one. [All the reasons, the limits and what changed between runs](../docs/evaluation.md#conversations).
 
 The [first benchmark](../docs/evaluation.md) has the same fault in its category figures, for 8 of 343 payments in each run ([details](../docs/evaluation.md#a-fault-in-the-category-figures)). It was not run again.
 
 ## What I would build next
 
 1. The hand-labelled sample, so that "correct" has a number.
-2. An alert when a month has an unexplained label change, a failed check, or a jump in the unexplained share. Today these are written down, and nobody is told.
-3. Real corrections from real people. Every example here was written by us or by an agent.
+2. A name lookup that never overrules what Claude understood. It caused the most wrong replies in the conversations.
+3. Decide whether a month is complete by the day of the import, not by the last payment. It was the second cause.
+4. An alert when a month has an unexplained label change, a failed check, or a jump in the unexplained share. Today these are written down, and nobody is told.
+5. Real corrections from real people. Every example here was written by us or by an agent.
