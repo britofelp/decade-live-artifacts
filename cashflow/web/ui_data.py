@@ -496,6 +496,8 @@ class View:
             return [x for x in self.parts if pick(x[0])]
         _, keys, p = mine
         lo, hi = p.get("from", ""), p.get("to", "9999")
+        if "weekdays" in p:
+            lo = max(lo, self.months[0])
         spreads = () if s.startswith("theme:") else self.spreads
         return [
             (e, m, c)
@@ -1739,6 +1741,16 @@ def day_long(d: str) -> str:
     return texts.date(texts.now(), d)
 
 
+def days_of_week(days: Sequence[int]) -> str:
+    """When, in words: "on weekends", "on Fridays and Saturdays"."""
+    whole = {(5, 6): "weekend", (0, 1, 2, 3, 4): "work"}.get(tuple(days))
+    return (
+        say("week." + whole)
+        if whole
+        else texts.join([say("week.%d" % n) for n in days], "word.and")
+    )
+
+
 def days_note(v: View, p: Json, keys: Set[str], given: str | None = None) -> list[str]:
     """What to know of a range of days: which day was used for how many rows, the days without data,
     the difference from a month's total and, for a view given at an earlier cut, the rows that
@@ -1757,7 +1769,7 @@ def days_note(v: View, p: Json, keys: Set[str], given: str | None = None) -> lis
             + "."
         )
     first = min([e["day"] for e in v.rows] or [v.cut])
-    if p["first_day"] < first or p["last_day"] > v.last_day:
+    if p.get("first_day", first) < first or p.get("last_day", "") > v.last_day:
         out.append(say("days.no_data", a=day_long(first), b=day_long(v.last_day)))
     if any(e["kind"] == "card" for e in hit):
         out.append(say("days.not_the_month"))
@@ -1797,7 +1809,7 @@ def notes(v: View, p: Json, keys: Set[str], given: str | None = None) -> list[st
     guess = likely_note(v, p)
     return (
         ([guess] if guess else [])
-        + (days_note(v, p, keys, given) if "first_day" in p else [])
+        + (days_note(v, p, keys, given) if {"first_day", "weekdays"} & set(p) else [])
         + ([say("view.one_off")] if p.get("one_off") else [])
     )
 
@@ -1905,6 +1917,8 @@ def filter_pt(v: View, kind: str, p: Json) -> str:
         if b
         else say("filter.all_months")
     )
+    if "weekdays" in p:
+        out.append(say("limit.only", types=days_of_week(p["weekdays"])))
     return "; ".join(out)
 
 

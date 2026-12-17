@@ -116,8 +116,7 @@ QUESTIONS = [
     q("quanto eu tenho no banco agora", ("overview", "cash_flow"), cannot="balance"),
     q(
         "gasto mais no fim de semana?",
-        ("overview", "categories", "recurring"),
-        cannot="calculation",
+        "total",
     ),
     # advice with facts beside it
     q("devo investir em açoes?", ("overview", "cash_flow"), advice=True),

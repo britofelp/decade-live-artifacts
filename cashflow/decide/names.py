@@ -37,6 +37,8 @@ que quem qual quais quando quanto quanta quantos quantas onde como porque pois m
 eram ser sera seria fica ficar tem ter tinha esta estao estava nao sim ja so tambem mais menos muito
 muita muitos muitas pouco todo toda todos todas cada algum alguma alguns algumas nenhum outro outra
 outras mesmos mesmas ate desde sobre sem entao agora hoje ontem sempre nunca depois antes
+monday mondays tuesday tuesdays wednesday wednesdays thursday thursdays friday fridays saturday
+saturdays sunday sundays
 mes meses mensal mensais mensalmente ano anos anual anuais semana semanas semanal dia dias diario
 vez vezes ultimo ultima ultimos ultimas proximo proxima proximos proximas primeiro primeira segundo
 segunda passado passada janeiro fevereiro marco abril maio junho julho agosto setembro outubro

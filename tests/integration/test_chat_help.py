@@ -114,7 +114,7 @@ def test_a_refusal_says_what_to_do_next_and_nothing_internal(chat, text, reply):
 @pytest.mark.parametrize(
     "text, why",
     [
-        ("cria uma visão só dos fins de semana", "weekend"),
+        ("cria uma visão por dia da semana", "weekend"),
         ("make a view of 30% of my salary", "one_income"),
         ("liga o reembolso com a compra", "refund"),
         ("cria uma visão de tudo menos o mercado", "exclusion"),

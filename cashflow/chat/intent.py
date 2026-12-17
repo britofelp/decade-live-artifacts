@@ -345,7 +345,7 @@ def keep_period(
         before = last.get("view") or {}
         for k in ("from", "to"):
             said = bool(named or ONE_MONTH.search(t) or RANGE.search(t))
-            if not (said or follows and out["view"].get(k) == before.get(k)):
+            if not (said or follows and out["view"].get(k) in (before.get(k), last.get("month"))):
                 out["view"].pop(k, None)
                 if out.get("also"):
                     out["also"] = {x: y for x, y in out["also"].items() if x != k}
@@ -354,6 +354,9 @@ def keep_period(
         hit = [x for x in months if int(x[5:]) in named]
         out["month"] = hit[-1] if hit else None
     asked = period(text, months, whole)
+    ends = out["view"].get("from"), out["view"].get("to")
+    if not asked and not plan.get("saved") and ends[0] and ends[0] == ends[1] in months:
+        asked = (ends[0], ends[0])  # one month, written as a period
     if asked:  # what the model made of "this year" does not matter
         one = asked[0] == asked[1] and asked[0] in months
         limits = {} if one else dict(zip(("from", "to"), asked))

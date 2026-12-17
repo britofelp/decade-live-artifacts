@@ -187,7 +187,18 @@ def choices(v: ud.View, r: Read, last: dict[str, Any] | None) -> list[Option]:
             ]
     shown: list[Row] = []
     view = args.get("view") or {}
-    narrow = {"labels", "keys", "words", "mcc", "type", "first_day", "one_off", "from", "min_cents"}
+    narrow = {
+        "labels",
+        "keys",
+        "words",
+        "mcc",
+        "type",
+        "first_day",
+        "weekdays",
+        "one_off",
+        "from",
+        "min_cents",
+    }
     if last and last["status"] == "question" and (set(view) & narrow or args.get("only_one_offs")):
         seen = {e["key"]: e for e, _, _ in v.parts_of("asked:%d" % last["id"])}
         shown = list(seen.values())
