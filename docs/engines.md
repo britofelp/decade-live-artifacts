@@ -4,7 +4,9 @@ For a reviewer. We built five engines for the same job: take a month of bank dat
 
 **Where the numbers come from.** Every figure is from [evaluation.md](evaluation.md), in the section named in brackets. It is our own benchmark: 42 cases whose answers were locked before any engine ran, including 17 requests. We built all five engines; a separate Claude Code agent, which had not seen them, wrote the cases and the scoring.
 
-**The benchmark is older than the code.** The three bugs it found in ours are fixed, and three features were added after the measurement: a request can cover a range of days, it can be about weekends or days of the week, and ours can ask back when a request is unclear. It has not been run again, so nothing here shows whether any of this helps.
+**A second benchmark, of 82 conversations, ran on 2026-12-16** with ours, `ai_code` and `regenerate`. Ours gave the same answer in every run most often (77 of 84, against 63 of 79 and 67 of 84) and cost less than half. Both AI engines were right more often on flexibility and verifiability. [Conversations] The rest of this page is about the first benchmark.
+
+**The first benchmark is older than the code.** The three bugs it found in ours are fixed, and three features were added after the measurement: a request can cover a range of days, it can be about weekends or days of the week, and ours can ask back when a request is unclear. It has not been run again, so nothing here shows whether any of this helps.
 
 **The label figures of the two AI engines may be too low.** Masking took out the bank's words for "same holder" before the AI engines read the rows, while our rule reads them. That is 24 of 1,029 rows, more than the gap between `regenerate` and ours. [A fault in the category figures]
 
@@ -68,7 +70,10 @@ The benchmark supports part of that choice:
 - **Against `resolve_once`:** nothing on categories. The gain is requests, 8 instead of 4 in the second run.
 - **Against `ai_code`:** a record of why each row has its label. On requests, ours loses. Ours also got a few more rows right, but our masking may explain most of that.
 
+The conversations support the same part of the choice, stability and cost, and they do not show that ours is more often right. [Conversations]
+
 ## What ours gives up
+- **Other words for the same question.** Ours answered all five wordings right in 15 of 30 groups, against 25 for `regenerate` and 22 for `ai_code`. [Conversations]
 - **Requests nobody planned for.** All 7 wrong refusals in the second run have one cause: there was no operation for them at the time. Examples are weekends against weekdays, leaving some spending out, and setting a refund against its purchase. [Where ours loses]
 - **A perfect promise.** 8 of 12 later checks held in the first run and 12 of 14 in the second. One failed because the bank reworded a payment. One request in the second run was reported as done and was wrong. [Requests; Where ours loses]
 - **Free new months.** Ours pays a little when a new payee appears; `ai_code` pays nothing. [Cost and time]

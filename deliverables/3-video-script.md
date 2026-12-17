@@ -2,7 +2,7 @@
 
 Read the plain paragraphs aloud. Lines that start with **On screen** are cues, not speech.
 
-About 8 minutes 15 seconds: 959 written words, plus about 125 for the slot in section 6, at 140 words a minute, plus 30 seconds of waiting for replies in the demo. With 100 to 150 words in the slot, the total stays between 8:05 and 8:25.
+About 8 minutes 20 seconds: 1,096 spoken words at 140 words a minute, plus 30 seconds of waiting for replies in the demo.
 
 | Starts at | Section | Words |
 |---|---|---|
@@ -11,19 +11,18 @@ About 8 minutes 15 seconds: 959 written words, plus about 125 for the slot in se
 | 1:45 | 3. How it works | 128 |
 | 2:40 | 4. What I rejected | 163 |
 | 3:50 | 5. Demo, with User 2 | 137, and 30 s of waiting |
-| 5:20 | 6. What I measured | 76, and the slot |
-| 6:45 | 7. Where mine loses | 145 |
-| 7:45 | 8. What I would do next | 65 |
-| 8:15 | End | |
+| 5:20 | 6. What I measured | 213 |
+| 6:50 | 7. Where mine loses | 145 |
+| 7:55 | 8. What I would do next | 65 |
+| 8:20 | End | |
 
 Each "why" below comes from the [decision log](../docs/decisions.md) or the [log of paths](../docs/worklog/video-log.md). Change any sentence that is not how you would say it.
 
 **Before recording**
 
-1. Fill the slot in "What I measured", then delete its two marker lines.
-2. Start the page with `python3 -m cashflow.web.server --model claude --reset` and choose EN. `--reset` removes answers given on the page before.
-3. Say each demo message once, to see the replies. Then press "Back to the original".
-4. If a reply differs from the script, read what is on the screen.
+1. Start the page with `python3 -m cashflow.web.server --model claude --reset` and choose EN. `--reset` removes answers given on the page before.
+2. Say each demo message once, to see the replies. Then press "Back to the original".
+3. If a reply differs from the script, read what is on the screen.
 
 ## 1. The problem
 
@@ -107,11 +106,15 @@ And a correction in plain words. It shows me what would change, and nothing chan
 
 Labelling thirteen months cost eight to ten cents of a dollar per user. Running a month again costs zero, and every byte is the same. When I emptied the store and asked twice, up to seven percent of one user's money got another label. That is the drift that stored decisions prevent. And I gave eight example corrections in April. All eight still held in July. A script picked them, so that is the easy case.
 
-> **On screen:** `/explore`, section "Benchmark".
+> **On screen:** the table under "Conversations" in `deliverables/4-evaluation.md`.
 
-<!-- rerun:start -->
-Results of the rerun go here
-<!-- rerun:end -->
+Then I tested conversations: eighty-two of them, with the right answers locked before any engine ran. I ran my engine against two that lean on the model: one redoes everything each time, the other writes code.
+
+Mine was the steadiest. It gave the same answer in all three runs on seventy-seven questions of eighty-four. The others did that on sixty-seven of eighty-four, and sixty-three of seventy-nine. It also cost less than half.
+
+But it was not the most often right. On corrections and odd requests, mine got thirty replies of forty. The others got thirty-six and thirty-two. When the same question came in other words, mine did worst.
+
+My first comparison was unfair: my masking hid some information from the other two. I fixed that and ran it again. They got better, and these are those numbers.
 
 ## 7. Where mine loses
 

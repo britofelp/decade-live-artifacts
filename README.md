@@ -11,6 +11,7 @@ It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31)
 | Settled labels that changed without new data or a correction | 0. This is by construction: decisions are replayed, not asked again |
 | Example corrections still holding three months later | 8 of 8. A script picked them from the data, among changes our operations can do, so this is the easy case |
 | Requests in plain language, on a benchmark written by others | **7 of 17 done, then 8** after a fix to the name lookup. Code written by the model did 12 |
+| 82 conversations, against two engines that lean on the model | **Same answer in all three runs: 77 of 84**, against 67 of 84 and 63 of 79, at less than half the cost. But ours was right less often on flexibility (30 of 40, against 36 and 32) and verifiability (15 of 25, against 18 and 19) |
 | Those requests, checked again in later months | 8 of 12 right, then 12 of 14 |
 | Money the analyses cannot explain, leaving out moves between own accounts | U1 44.1%, U2 97.0%, U3 88.4% |
 
@@ -131,7 +132,7 @@ Costs are the list price Claude Code reports per call, including its own overhea
 - **The cold check shows what storing decisions buys.** Asked twice from scratch, the model gives up to 6.9% of a user's money another label.
 - **The last four rows leave out moves between own accounts.** Before large guesses were set apart, the unexplained share was 21.7%, 96.5% and 86.4%. U1's two largest categories rested on such guesses.
 
-Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-judgment.md) and [reports](docs/worklog/build/2026-12-14-increment-3-analyses.md). The benchmark measured a version before the latest fixes and has not been run again ([docs/evaluation.md](docs/evaluation.md)).
+Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-judgment.md) and [reports](docs/worklog/build/2026-12-14-increment-3-analyses.md). The benchmark of 42 cases measured a version before the latest fixes and has not been run again ([docs/evaluation.md](docs/evaluation.md)).
 
 ## Corrections: what works, what breaks
 
@@ -173,6 +174,6 @@ Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-jud
 | [`deliverables/`](deliverables/README.md) | The four items of the brief, one page each |
 | [`analyses/`](analyses/) | The three generated analyses |
 | [`cashflow/`](cashflow/), [`tests/`](tests/) | The code and its tests |
-| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/). 82 conversations with locked answers: results in [deliverables/4-evaluation.md](deliverables/4-evaluation.md#conversations) |
+| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/). 82 conversations with locked answers, [read here](docs/evaluation.md#conversations) |
 | [`data/openfinance/`](data/openfinance/), [`storage/main/`](storage/main/) | The exports and one finished store per person |
 | [`docs/README.md`](docs/README.md) | Index of the documents, with [every path taken or rejected](docs/worklog/video-log.md) |

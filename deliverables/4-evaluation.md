@@ -86,14 +86,25 @@ The checks above test months and corrections. A second benchmark tests what a pe
 
 It was first run on 2026-12-16. That run was unfair: masking hid from the two AI engines that some transfers went to the person's own account, while our own rule could read it. The results below are from a run after that was corrected.
 
-<!-- rerun:start -->
-Results of the rerun go here
-<!-- rerun:end -->
+| Replies right | Ours | AI redoes everything (`regenerate`) | AI writes the code (`ai_code`) |
+|---|---|---|---|
+| Determinism, three runs of 84 | 71, 71, 71 | **79, 80, 78** | 80, 70, 77 |
+| Cheap re-runs, of 48 | **46** | 36 | **46** |
+| Flexibility, of 40 | 30 | **36** | 32 |
+| Verifiability, of 25 | 15 | 18 | **19** |
+| Same answer in all three runs | **77 of 84** | 67 of 84 | 63 of 79 |
+| Groups of five wordings, all answered right | 15 of 30 | **25 of 30** | 22 of 30 |
+| Cost of one run, 197 messages | **US$0.19** | US$0.43 | US$0.44 |
+
+**Ours is the steadiest and the cheapest. It is not the most often right.** It was right less often than both AI engines on flexibility and verifiability, and less often than `regenerate` on determinism. Being steady includes repeating the same mistake: five messages about one average were wrong in all three runs.
+
+Asking the same question in other words is the weakest point. In the determinism cases, an exact repeat got the same answer 15 times of 15. Five wordings of one question agreed in only 15 groups of 30. [The reasons, the limits and what changed between runs](../docs/evaluation.md#conversations).
 
 The [first benchmark](../docs/evaluation.md) has the same fault in its category figures, for 8 of 343 payments in each run ([details](../docs/evaluation.md#a-fault-in-the-category-figures)). It was not run again.
 
 ## What I would build next
 
 1. The hand-labelled sample, so that "correct" has a number.
-2. An alert when a month has an unexplained label change, a failed check, or a jump in the unexplained share. Today these are written down, and nobody is told.
-3. Real corrections from real people. Every example here was written by us or by an agent.
+2. Decide whether a month is complete by the day of the import, not by the last payment. The conversations showed this fault.
+3. An alert when a month has an unexplained label change, a failed check, or a jump in the unexplained share. Today these are written down, and nobody is told.
+4. Real corrections from real people. Every example here was written by us or by an agent.
