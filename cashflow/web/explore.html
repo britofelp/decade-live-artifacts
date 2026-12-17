@@ -43,6 +43,15 @@ td.num2,.num2{font-variant-numeric:tabular-nums}.req td,.req th{text-align:left}
 .dia rect{fill:#fff;stroke:var(--ink);stroke-width:1.5}.dia rect.ai{fill:#dcebdf;stroke:var(--greenink)}.dia rect.zone{fill:none;stroke:var(--line)}
 .dia text{fill:var(--ink);font-size:13px;text-anchor:middle}.dia text.t{font-weight:700;font-size:15px}.dia text.l{fill:var(--soft)}.dia text.b{font-weight:700}.dia text.s{text-anchor:start}.dia text.e{text-anchor:end}
 .dia path{fill:none;stroke:var(--ink);stroke-width:1.5}.dia path.d{stroke-dasharray:5 4}.dia marker path{fill:var(--ink);stroke:none}
+details.sec>summary{list-style:none;cursor:pointer}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary .head h2{display:inline}details.sec>summary .head h2::after{content:"+";margin-left:12px;color:var(--soft);font-weight:400}details.sec[open]>summary .head h2::after{content:"\2212"}details.sec:not([open]) .head{margin-bottom:0}
+.cmp.ov tr.subrow th{padding-left:26px;color:var(--soft);font-weight:400}.cmp.ov tr.keyrow th,.cmp.ov tr.keyrow td{font-weight:600}
+.exs small.why{color:var(--ink);margin-top:3px}.exs small.why b{font-weight:600}
+.exs li.chosen b{color:var(--a)}
+.divider{display:flex;align-items:center;gap:14px;margin:36px 0 12px;color:var(--soft);font-size:13px;letter-spacing:.08em;text-transform:uppercase}.divider::before,.divider::after{content:"";flex:1;border-top:2px solid var(--line)}.navsep{margin:12px 0 6px;padding-top:10px;border-top:1px solid var(--line);color:var(--soft);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.try .ask button.copy{margin-left:10px;font-size:12px;padding:2px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--soft);cursor:pointer;vertical-align:middle}.try .ask button.copy:hover{color:var(--ink)}
+ul.pts{margin:10px 0 0;padding-left:18px;font-size:14.5px;line-height:1.5}ul.pts li{margin:0 0 7px}ul.pts li:first-child{color:var(--soft)}
+.cmp.best td.win{font-weight:700;color:var(--a)}.cmp.best tr.keyrow th,.cmp.best tr.keyrow td{border-top:2px solid var(--line)}
+p.lead.verdict{font-size:17px;font-weight:600;margin:0 0 14px}p.soft.small{font-size:13px;margin-top:8px}.box.wins h3{color:#3f7a4f}.box.loses h3{color:var(--b)}.box.three h3{color:var(--a)}
 h3.sub{font-size:17px;margin:26px 0 12px}.soft{color:var(--soft);font-size:14.5px;margin-top:4px}.after{margin-top:18px}section>.lead{margin:18px 0 0;font-size:15.5px}
 .parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}.parts>div{border-top:1px solid var(--line);padding:10px 0}.parts p{font-size:14px;color:var(--soft);margin-top:2px}
 .num.dot{width:12px;height:12px;margin:5px 0 0 7px;background:var(--ink)}
@@ -112,7 +121,7 @@ const month = c => V(`cuts/${D.cuts.indexOf(c)}`, "month");
 const notRun = () => gone("state.not_run");
 const name = (e, i) => [i !== undefined && h("i", {class: "key2", "aria-hidden": "true", css: {background: i ? "var(--b)" : "var(--a)"}}), NAME(e)];
 const category = c => TEXTS[LANG][`cat.${c}`] ? t(`cat.${c}`) : c.replace(/_/g, " ");  // an engine may have made up a category
-const section = (id, title, intro, ...kids) => h("section", {id}, h("div", {class: "head"}, h("h2", {}, title)), intro && h("p", {class: "intro"}, intro), ...kids);
+const section = (id, title, intro, ...kids) => h("section", {id}, h("details", {class: "sec"}, h("summary", {}, h("div", {class: "head"}, h("h2", {}, title))), intro && h("p", {class: "intro"}, intro), ...kids));  // each section folds; closed at first
 const caveat = (...x) => h("p", {class: "caveat"}, ...x);
 const redraw = () => { for (const f of live) f(); };
 const live = [];
@@ -165,7 +174,7 @@ function vFound() {
   const month = e => get(main(e) + "/new_month/cost_usd") === undefined ? gone("state.not_reported") : V(main(e) + "/new_month/cost_usd", "usd4");
   const rows = {done: asked("done", "asked_of_engine"), wrong: asked("accepted_but_wrong", "asked_of_engine"), held: asked("held", "later_checks"), categories: e => rightRows(measures(e, "accuracy")), totals: e => tally(e, "totals", "right", "cells"), month};
   const box = (k, values) => h("div", {class: "box"}, h("h3", {}, t(`found.${k}`)), h("p", {}, T(`found.${k}.text`, values)));
-  return section("found", t("found.title"), [F("ov.first"), " ", T("found.intro", {cases: V("benchmark/cases", "len")})],
+  return section("found", t("found.title"), [F("ov.first"), h("br"), h("br"), F("ov.first.ex"), h("br"), h("br"), T("found.intro", {cases: V("benchmark/cases", "len")})],
     h("table", {class: "found", role: "table", "aria-label": t("found.region")}, h("thead", {role: "rowgroup"}, h("tr", {role: "row"}, h("th", {scope: "col", role: "columnheader"}, t("found.measure")), ORDER.map(e => h("th", {scope: "col", role: "columnheader", class: e === "ours" && "us"}, NAME(e))))),
       h("tbody", {role: "rowgroup"}, Object.entries(rows).map(([k, cell]) => h("tr", {role: "row"}, h("th", {scope: "row", role: "rowheader"}, t(`found.${k}`)), ORDER.map(e => h("td", {role: "cell", class: e === "ours" && "us"}, cell(e))))))),
     h("div", {class: "grid3"}, box("costs", {wrong: V(measures("regenerate", "requests") + "/accepted_but_wrong", "int"), totals: rows.totals("regenerate"), month: month("regenerate"), ours: month("ours")}),
@@ -476,19 +485,21 @@ const ASK = [
   ["say", 308, 118, "ov.ask.before", "l s", 108], ["say", 308, 135, "ov.ask.skip", "l s", 108], ["say", 308, 346, "ov.ask.no1", "l s", 108], ["say", 308, 363, "ov.ask.no2", "l s", 108],
   ["say", 308, 446, "ov.ask.again1", "l s", 108], ["say", 308, 463, "ov.ask.again2", "l s", 108], ["say", 117, 450, "ov.ask.yes", "l s", 40]];
 const SYS = [
-  ["zone", 836, 118, 238, 264, "ov.sys.measure", "l s b"], ["zone", 10, 404, 800, 146, "ov.sys.page", "t s"],
+  ["zone", 836, 118, 238, 282, "ov.sys.measure", "l s b"], ["zone", 10, 404, 800, 146, "ov.sys.page", "t s"],
   ["box", 10, 10, 220, 58, "ov.sys.bank", "ov.sys.bank.s"], ["box", 290, 10, 240, 58, "ov.sys.mock", "ov.sys.mock.s"], ["box", 590, 10, 220, 58, "ov.sys.raw", "ov.sys.raw.s"],
   ["box", 590, 150, 220, 58, "ov.dia.ledger", "ov.sys.ledger.s"], ["box", 290, 150, 240, 58, "ov.dia.decisions", "ov.sys.decisions.s"], ["box", 10, 150, 220, 58, "ov.dia.claude", "ov.sys.claude.s", true],
   ["box", 850, 150, 210, 58, "ov.sys.engines", "ov.sys.engines.s"], ["box", 10, 290, 220, 58, "ov.dia.you", "ov.dia.you.s"], ["box", 290, 290, 240, 58, "ov.sys.analysis", "ov.sys.analysis.s"],
-  ["box", 590, 290, 220, 58, "ov.sys.cli", "ov.sys.cli.s"], ["box", 850, 290, 210, 76, "ov.sys.benches", ["ov.sys.benches.a", "ov.sys.benches.b"]],
+  ["box", 590, 290, 220, 58, "ov.sys.cli", "ov.sys.cli.s"], ["box", 850, 290, 210, 94, "ov.sys.benches", ["ov.sys.benches.a", "ov.sys.benches.b", "ov.sys.benches.c"]],
   ["box", 30, 446, 240, 58, "ov.sys.chat", "ov.sys.chat.s"], ["box", 290, 446, 240, 58, "ov.sys.yours", "ov.sys.yours.s"], ["box", 550, 446, 240, 58, "ov.sys.explore", "ov.sys.explore.s"],
   ...["M230 39H288", "M530 39H588", "M700 68V148", "M590 179H532", "M230 170H288", "M290 192H232", "M200 290V250H330V210", "M440 208V288", "M410 348V402"].map(d => ["line", d]),
   ["line", "M810 179H848", "d"], ["line", "M955 208V288", "d"], ["line", "M532 319H588", "both"],
   ["say", 260, 226, "ov.dia.saved", "l", 56], ["say", 20, 272, "ov.dia.later", "l s", 170], ["say", 30, 532, "ov.sys.foot", "l s", 760]];
 function vHow() {
   const fig = (id, parts) => h("figure", {}, h("h3", {}, t(`ov.${id}.title`)), diagram(id, 420, id === "month" ? 544 : 526, `ov.${id}.aria`, parts), h("figcaption", {}, t(`ov.${id}.caption`)));
-  return section("how", t("ov.how.title"), t("ov.how.intro"), h("div", {class: "figs"}, fig("month", MONTH), fig("ask", ASK)),
-    h("h3", {class: "sub"}, t("ov.prop.title")),
+  return section("how", t("ov.how.title"), t("ov.how.intro"), h("div", {class: "figs"}, fig("month", MONTH), fig("ask", ASK)));
+}
+function vProps() {
+  return section("properties", t("ov.prop.title"), null,
     h("div", {class: "grid2"}, PROPS.map(p => h("div", {class: "box"}, h("h4", {}, t(`talk.prop.${p}`)), h("p", {}, h("b", {}, t("ov.prop.how")), " ", F(`ov.prop.${p}.how`)), h("p", {}, h("b", {}, t("ov.prop.short")), " ", F(`ov.prop.${p}.short`))))),
     h("p", {class: "lead"}, F("ov.weak")));
 }
@@ -501,9 +512,10 @@ function vProcess() {
   const list = (kind, ids) => h("ol", {class: "items"}, ids.map(k => h("li", {}, h("span", {class: "num dot", "aria-hidden": "true"}), h("div", {}, h("h3", {}, F(`ov.${kind}.${k}`)), h("p", {}, F(`ov.${kind}.${k}.p`))))));
   return section("process", t("ov.proc.title"), F("ov.proc.intro"), list("step", ["setup", "rules", "research", "build", "first", "talk"]), h("h3", {class: "sub"}, t("ov.diff.title")), list("diff", ["fair", "real"]));
 }
+const SUB = ["people", "nocat", "likely"], TOP = ["explained", "unexpl"];  // the reasons sit indented under "not explained"
 const fixedTable = (head, kind, rows) => h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t(head)}, h("table", {class: "cmp ov"},
   h("thead", {}, h("tr", {}, h("th", {scope: "col"}, F(head)), USERS.map(u => h("th", {scope: "col"}, u)))),
-  h("tbody", {}, rows.map(r => h("tr", {}, h("th", {scope: "row"}, F(`ov.${kind}.${r}`)), USERS.map((u, i) => h("td", {}, F(`ov.${kind}.${r}.v`, i))))))));
+  h("tbody", {}, rows.map(r => h("tr", {class: SUB.includes(r) ? "subrow" : TOP.includes(r) ? "keyrow" : ""}, h("th", {scope: "row"}, F(`ov.${kind}.${r}`)), USERS.map((u, i) => h("td", {}, F(`ov.${kind}.${r}.v`, i))))))));
 const pair = (kind, ids) => h("div", {class: "grid2 after"}, ids.map(k => h("div", {}, h("h3", {}, t(`ov.${kind}.${k}`)), h("p", {class: "soft"}, F(`ov.${kind}.${k}.p`)))));
 function vMeasured() {
   return section("measured", t("ov.meas.title"), F("ov.meas.intro"), fixedTable("ov.meas.head", "meas", ["count", "first", "last", "rerun", "twice", "flips"]), pair("meas", ["buys", "counted"]));
@@ -511,26 +523,41 @@ function vMeasured() {
 function vAnalyses() {
   const EX = {U1: ["rent", "dog", "spread", "cancel"], U2: ["rent", "dog", "cancel"], U3: ["cancel"]};
   return section("analyses", t("ov.an.title"), F("ov.an.intro"),
-    fixedTable("ov.an.head", "an", ["in", "out", "net", "rate", "neg", "unexpl", "people", "nocat", "likely", "largest", "recurring", "plans", "questions", "examples"]),
+    fixedTable("ov.an.head", "an", ["in", "out", "net", "rate", "neg", "explained", "unexpl", "people", "nocat", "likely", "largest", "recurring", "plans", "questions", "examples"]),
     h("p", {class: "note"}, F("ov.an.note")), h("h3", {class: "sub"}, t("ov.ex.title")), h("p", {class: "note"}, F("ov.ex.note")),
     h("div", {class: "grid3 ex"}, USERS.map(u => h("div", {class: "box"}, h("h4", {}, u), h("ul", {class: "exs"}, EX[u].map(k => h("li", {}, h("b", {}, F(`ov.ex.${k}`)), h("small", {}, F(`ov.ex.${u}.${k}`)))))))));
 }
 function vCorrections() {
   return section("corrections", t("ov.cor.title"), t("ov.cor.intro"), h("div", {class: "grid2"},
     h("div", {class: "box"}, h("h3", {}, t("ov.cor.works")), h("ul", {}, ["brief", "category", "table"].map(k => h("li", {}, t(`ov.cor.w.${k}`))))),
-    h("div", {class: "box"}, h("h3", {}, t("ov.cor.breaks")), h("ul", {class: "exs"}, ["week", "split", "leave", "refund", "share", "pick", "undo", "name"].map(k => h("li", {}, h("b", {}, t(`ov.cor.b.${k}`)), h("small", {}, t(`ov.cor.b.${k}.p`))))))));
+    h("div", {class: "box"}, h("h3", {}, t("ov.cor.breaks")), h("ul", {class: "exs"}, ["week", "split", "leave", "refund", "share", "pick", "undo", "name"].map(k => h("li", {}, h("b", {}, t(`ov.cor.b.${k}`)), h("small", {}, t(`ov.cor.b.${k}.p`)), h("small", {class: "why"}, h("b", {}, t("ov.cor.why")), " ", t(`ov.cor.b.${k}.why`))))))));
+}
+function vApproaches() {
+  const col = (head, kind, ids) => h("div", {class: "box"}, h("h3", {}, t(head)), h("ul", {class: "exs"}, ids.map(k => h("li", {class: k === "ours" ? "chosen" : ""}, h("b", {}, t(`ov.alt.${kind}.${k}`)), h("small", {}, t(`ov.alt.${kind}.${k}.p`))))));
+  return section("approaches", t("ov.alt.title"), t("ov.alt.intro"), h("div", {class: "grid2"},
+    col("ov.alt.considered", "c", ["rules", "regen", "once", "code", "ours"]),
+    h("div", {class: "box"}, h("h3", {}, t("ov.alt.rejected")), h("ul", {class: "exs"}, ["report", "similar", "names", "bank", "test", "guess"].map(k => h("li", {}, h("b", {}, t(`ov.alt.r.${k}`)),
+      ["idea", "what", "did"].map(p => h("small", {class: "why"}, h("b", {}, t(`ov.alt.lbl.${p}`)), " ", t(`ov.alt.r.${k}.${p}`)))))))));
 }
 function vMeaning() {
   const VERDICT = {determinism: "mix", cheap_reruns: "win", flexibility: "lose", verifiability: "lose"}, CAUSES = ["label", "outside", "pick", "period", "track", "mortgage", "other"];
   const n = k => Number(t(`ov.cause.${k}.n`)), hi = Math.max(...CAUSES.map(n));
   return section("meaning", t("ov.mean.title"), t("ov.mean.intro"),
-    h("div", {class: "grid2"}, PROPS.map(p => h("div", {class: "box"}, h("h3", {}, t(`talk.prop.${p}`), h("span", {class: `vt ${VERDICT[p]}`}, t(`ov.mean.${p}`))), h("p", {}, F(`ov.mean.${p}.p`))))),
+    h("div", {class: "grid2"}, PROPS.map(p => h("div", {class: "box"}, h("h3", {}, t(`talk.prop.${p}`), h("span", {class: `vt ${VERDICT[p]}`}, t(`ov.mean.${p}`))), h("ul", {class: "pts"}, [1, 2, 3, 4].filter(i => has(`ov.mean.${p}.p${i}`)).map(i => h("li", {}, F(`ov.mean.${p}.p${i}`))))))),
     h("h3", {class: "sub"}, F("ov.cause.title")), h("p", {class: "note"}, F("ov.cause.note")),
     h("div", {class: "causes"}, CAUSES.map(k => h("div", {class: "cz"}, h("span", {}, t(`ov.cause.${k}`)), h("span", {class: "track", "aria-hidden": "true"}, h("i", {class: k === "outside" ? "more" : null, css: {width: 100 * n(k) / hi + "%"}})), h("b", {}, F(`ov.cause.${k}.n`))))),
     pair("mean", ["fixes", "next"]), h("p", {class: "lead"}, F("ov.mean.caveat")));
 }
+function vBest() {
+  const R = ["det", "same", "cheap", "cost", "flex", "verif", "struct", "all"], head = t("ov.best.head").split(" | ");
+  return section("verdict", t("ov.best.title"), t("ov.best.intro"), h("p", {class: "lead verdict"}, t("ov.best.top")),
+    h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t("ov.best.title")}, h("table", {class: "cmp ov best"},
+      h("thead", {}, h("tr", {}, head.map(x => h("th", {scope: "col"}, x)))),
+      h("tbody", {}, R.map(r => h("tr", {class: r === "all" ? "keyrow" : ""}, h("th", {scope: "row"}, t(`ov.best.${r}`)), t(`ov.best.${r}.v`).split(" | ").map((x, i) => h("td", {class: String(i) === t(`ov.best.${r}.w`) ? "win" : ""}, x))))))),
+    h("p", {class: "soft small"}, t("ov.best.note")), h("div", {class: "grid3 after"}, ["wins", "loses", "three"].map(k => h("div", {class: `box ${k}`}, h("h3", {}, t(`ov.best.${k}.h`)), h("p", {}, t(`ov.best.${k}`))))), h("p", {class: "lead"}, t("ov.best.say")), h("p", {class: "lead"}, t("ov.best.grow")));
+}
 function vEvaluate() {
-  return section("evaluate", t("ov.ev.title"), t("ov.ev.intro"), h("div", {class: "grid3"}, ["correct", "quiet", "holds"].map(k => h("div", {class: "box"}, h("h3", {}, t(`ov.ev.${k}`)), h("p", {}, t(`ov.ev.${k}.p`))))));
+  return section("evaluate", t("ov.ev.title"), t("ov.ev.intro"), h("div", {class: "grid3"}, ["correct", "quiet", "holds"].map(k => h("div", {class: "box"}, h("h3", {}, t(`ov.ev.${k}`)), h("p", {}, t(`ov.ev.${k}.p`)), h("p", {class: "soft"}, h("b", {}, t("ov.ev.by")), " ", t(`ov.ev.${k}.by`))))));
 }
 function vTry() {  // a checklist for testing the product by hand; the ticks stay in this browser only
   const TRY = {determinism: ["d1", "d2", "d3", "d4"], cheap_reruns: ["c1", "c3"], flexibility: ["f1", "f2", "f3", "f4", "f5", "f6"], verifiability: ["v1", "v2", "v3", "v4"]}, all = Object.values(TRY).flat(), KEY = "cashflow-prompts-ticks";
@@ -542,16 +569,16 @@ function vTry() {  // a checklist for testing the product by hand; the ticks sta
   return section("try", t("ov.try.title"), F("ov.try.intro"),
     h("div", {class: "filters"}, count, h("button", {class: "ghost", type: "button", onclick: () => { on = []; for (const x of $("try").querySelectorAll("input")) x.checked = false; keep(); }}, t("ov.try.clear"))),
     PROPS.map(p => h("div", {class: "trygrp"}, h("h3", {}, t(`talk.prop.${p}`)), h("p", {class: "soft"}, t(`ov.try.${p}`)), h("ol", {class: "try"}, TRY[p].map(id => h("li", {}, h("label", {}, tick(id)),
-      h("div", {}, h("p", {class: "ask"}, F(`ov.try.${id}.q`)), has(`ov.try.${id}.m`) && h("p", {class: "where"}, F(`ov.try.${id}.m`)), h("p", {class: "exp"}, h("b", {}, F(`ov.try.${id}.b`)), " ", F(`ov.try.${id}.x`)))))))),
+      h("div", {}, h("p", {class: "ask"}, F(`ov.try.${id}.q`), " ", h("button", {type: "button", class: "copy", onclick: ev => { const b = ev.currentTarget; navigator.clipboard.writeText(t(`ov.try.${id}.q`)).then(() => { b.textContent = t("ov.try.copied"); setTimeout(() => { b.textContent = t("ov.try.copy"); }, 1500); }); }}, t("ov.try.copy"))), has(`ov.try.${id}.m`) && h("p", {class: "where"}, F(`ov.try.${id}.m`)), h("p", {class: "exp"}, h("b", {}, F(`ov.try.${id}.b`)), " ", F(`ov.try.${id}.x`)))))))),
     h("p", {class: "note"}, t("ov.try.foot")));
 }
 function draw() {  // the whole page, at the start and when the language changes: what was open stays open, and the reading place is kept
-  $("nav").replaceChildren(...["question", "how", "built", "process", "measured", "analyses", "corrections", "conversations", "meaning", "found", "engines", "benchmark", "earlier", "side-by-side", "requests", "breaks", "evaluate", "limits", "try", "live-test"].map(id => h("a", {href: "#" + id}, t(`nav.${id}`))));
+  $("nav").replaceChildren(...["question", "try", "live-test", "~", "how", "built", "approaches", "verdict", "=", "properties", "measured", "analyses", "corrections", "engines", "found", "meaning", "evaluate", "-", "benchmark", "earlier", "side-by-side", "requests", "breaks", "conversations", "limits", "process"].map(id => id === "~" ? h("div", {class: "navsep"}, t("ov.walk")) : id === "=" ? h("div", {class: "navsep"}, t("ov.solution")) : id === "-" ? h("div", {class: "navsep"}, t("ov.details")) : h("a", {href: "#" + id}, t(`nav.${id}`))));
   if (failed !== null) $("main").replaceChildren(h("section", {}, h("h1", {}, t("explore.failed")), h("p", {class: "err", role: "alert"}, failed || t("error.server"))));
   if (!D) return;
   const open = [...$("main").querySelectorAll("details")].map(x => x.open), here = [...$("main").querySelectorAll("section[id]")].filter(x => x.getBoundingClientRect().top < 120).pop(), top = here && here.getBoundingClientRect().top;
   live.length = 0;
-  $("main").replaceChildren(vQuestion(), vHow(), vBuilt(), vProcess(), vMeasured(), vAnalyses(), vCorrections(), vTalk(), vMeaning(), vFound(), vEngines(), vBench(), vScore(), vSide(), vRequests(), vBreaks(), vEvaluate(), vLimits(), vTry(), vLive());
+  $("main").replaceChildren(vQuestion(), vTry(), vLive(), h("div", {class: "divider", role: "separator"}, h("span", {}, t("ov.walk"))), vHow(), vBuilt(), vApproaches(), vBest(), h("div", {class: "divider", role: "separator"}, h("span", {}, t("ov.solution"))), vProps(), vMeasured(), vAnalyses(), vCorrections(), vEngines(), vFound(), vMeaning(), vEvaluate(), h("div", {class: "divider", role: "separator"}, h("span", {}, t("ov.details"))), vBench(), vScore(), vSide(), vRequests(), vBreaks(), vTalk(), vLimits(), vProcess());
   fit();
   [...$("main").querySelectorAll("details")].forEach((x, i) => { x.open = !!open[i]; });
   if (here) scrollTo({top: $(here.id).getBoundingClientRect().top + scrollY - top, behavior: "instant"});
@@ -560,9 +587,11 @@ function draw() {  // the whole page, at the start and when the language changes
 function reveal() {  // a link to something folded opens it
   const el = location.hash && $(location.hash.slice(1)); if (!el) return;
   for (let x = el; x; x = x.parentElement) if (x.tagName === "DETAILS") x.open = true;
+  const sec = el.querySelector(":scope > details.sec"); if (sec) sec.open = true;
   el.scrollIntoView({behavior: "instant"});
 }
 addEventListener("hashchange", reveal);
+addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("sec") && e.target.open) fit(); }, true);  // diagrams measure their words once shown
 addEventListener("click", e => { const a = e.target.closest("a[href^='#']"); if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); reveal(); } });  // the same link again
 menu();
 language(draw);

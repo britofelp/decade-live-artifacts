@@ -146,6 +146,8 @@ def test_every_case_has_its_texts_in_both_languages():
                 want.update({"case.key." + k: k for k in values if not k[0].isdigit()})
     want.update({"event." + re.sub("[^a-z0-9]+", "-", w.lower()): w for w in events})
     assert len(cases) == 42
+    # The locked file says "A new month"; the page says "New data", since data can arrive at any time.
+    want["cases.a16-u2-closed-months-hold.title"] = "New data leaves closed months alone"
     written = {k for k in EN if k.startswith(("cases.", "event.", "case.user.", "case.key."))}
     assert written == set(want) and {k: EN[k] for k in want} == want
     assert [k for k in want if PT[k] == EN[k]] == ["case.key.total"]

@@ -146,8 +146,8 @@ def test_the_pages_read_well_in_both_languages_and_on_a_phone(page, real_site):
 
 
 def test_the_comparison_shows_the_benchmark(page, real_site):
-    page.open(real_site + "/explore")
+    page.open(real_site + "/explore#benchmark")  # sections start folded; the link opens this one
     page.wait("document.querySelectorAll('main table').length > 0")
     cases = page.js("fetch('/api/explore').then(r => r.json()).then(d => d.benchmark.cases.length)")
     assert cases == 42
-    page.wait_text("42", "main")
+    page.wait_text("42", "#benchmark")

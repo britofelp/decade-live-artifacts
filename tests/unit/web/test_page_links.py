@@ -76,5 +76,5 @@ def test_every_link_into_the_exploration_has_a_place_to_land():
     places = set(re.findall(r'(?:id: |section\(|fold\()"([a-z-]+)"', page))
     asked = set(
         json.loads(re.search(r'\$\("nav"\)\.replaceChildren\(\.\.\.(\[.*?\])\.map', page).group(1))
-    )
+    ) - {"-", "=", "~"}  # "-", "=" and "~" are dividers in the menu, not a link
     assert asked | {name for name, _ in explore.TOPICS} <= places

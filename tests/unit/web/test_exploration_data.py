@@ -485,8 +485,14 @@ def test_the_causes_of_our_misses_are_the_ones_counted():
 def test_the_analyses_table_is_taken_from_the_generated_analyses():
     en = _texts()["en"]
     rows = [k for k in en if k.startswith("ov.an.") and k.endswith(".v")]
-    assert len(rows) == 14
-    for k in rows:
+    assert len(rows) == 15
+    for u, (ok, no) in enumerate(
+        zip(en["ov.an.explained.v"].split(" | "), en["ov.an.unexpl.v"].split(" | "))
+    ):
+        assert round(100 - float(no.rstrip("%")), 1) == float(ok.rstrip("%")), (
+            u
+        )  # explained = 100% - not explained
+    for k in [r for r in rows if r != "ov.an.explained.v"]:
         for u, cell in enumerate(en[k].split(" | "), 1):
             with open(
                 os.path.join(explore.paths.ROOT, "analyses", "u%d.md" % u), encoding="utf-8"
