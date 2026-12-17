@@ -8,7 +8,7 @@ from decimal import Decimal
 from typing import Any
 
 from cashflow.analyse import report
-from cashflow.chat import intent
+from cashflow.chat import intent, scope
 from cashflow.util import echoes
 from cashflow.web import texts
 from cashflow.web import ui_data as ud
@@ -217,6 +217,17 @@ def with_year(text: str, facts: Any) -> str:
     return text
 
 
+def flat(text: str, names: Sequence[str]) -> str:
+    """The text folded, with amounts and months as the facts write them, names of payees kept."""
+    return intent.fold(plain(NAMED.sub(" ", IN_BRACKETS.sub(")", text)), []))
+
+
+def month_words(t: str) -> str:
+    """A folded text with its months in words again, as `false_lack` reads them."""
+    every = [intent.fold(x) for x in NAMES[texts.now()]]
+    return re.sub(r"\b\d{4}-(0[1-9]|1[0-2])(?!\d)", lambda m: every[int(m[1]) - 1], t)
+
+
 ASIDE = re.compile(r"\(([^()]*)\)")
 # "agosto não está coberto por inteiro" is true of a month that misses days, and of no other
 IN_PART = re.compile(
@@ -257,6 +268,10 @@ def nothing_of(known: dict[str, Any]) -> list[str]:
     return [p for (a, b), p in NONE_OF.items() if (known.get(a) or {}).get(b) == 0]
 
 
+# the name of a category in a list, not a claim: "No category (R$ 10.00) and Travel"
+NAMED = re.compile(r"\b(No category|Sem categoria)\b(?=\s*([(,;.]|and\b|or\b|e\b|ou\b|$))")
+
+
 def false_lack(text: str, short: Iterable[str] = (), none: Sequence[str] = ()) -> str | None:
     """The part of a sentence that says the data lacks something it has, or None.
 
@@ -267,10 +282,7 @@ def false_lack(text: str, short: Iterable[str] = (), none: Sequence[str] = ()) -
     text = re.sub(
         r"(?i)\bwith(out)? no category\b|\bwithout (a )?category\b", "uncategorised", text
     )
-    # the name of a category in a list, not a claim: "No category (R$ 10.00) and Travel"
-    text = re.sub(
-        r"\b(No category|Sem categoria)\b(?=\s*([(,;.]|and\b|or\b|e\b|ou\b|$))", " ", text
-    )
+    text = NAMED.sub(" ", text)
     for sentence in re.split(r"(?<=[^\d])[.;:!?](?:\s|$)|\b(?:mas|porem|but)\b", intent.fold(text)):
         for m in LACKS.finditer(sentence):
             start = m.start()
@@ -331,6 +343,23 @@ def not_all(text: str, known: dict[str, Any]) -> bool:
         return False
     t = intent.fold(text)
     return any(not DENIED.search(t[: m.start()]) for m in ALL_MONEY.finditer(t))
+
+
+def said_of_all(text: str, known: dict[str, Any]) -> bool:
+    """Whether the figures of some categories are said to be of all the spending. "Not all your
+    spending" and "all your spending on groceries" are true of the groceries."""
+    asked = [x["category"] for x in known.get("figures_are_only_of_categories") or ()]
+    of = r"\s+(on|in|with|com|em|n[oa]s?|d[eao]s?)\s+(the\s+|category\s+|categoria\s+)*(%s)\b" % (
+        "|".join(re.escape(x) for x in asked)
+    )
+    return bool(asked) and any(
+        not scope.DENIED.search(intent.fold(text[: m.start()]) + " ")
+        or re.search(
+            r"(?i)\b(not|não)\s+(only|just|só|apenas|somente)\b[^.,;]*$", text[: m.start()]
+        )
+        for m in WHOLE.finditer(text)
+        if not re.match(of, text[m.end() :], re.I)
+    )
 
 
 MEDIAN = re.compile(r"\bm[ée]di[ao]s?\b|\baverage\b", re.I)
@@ -611,7 +640,17 @@ def rejected(
         why.append("amounts are written as %s" % ud.brl_pt(123456))
     p = known.get("period") or {}
     short = [p[k] for k in ("from", "to") if p.get(END[k] + "_month_complete") is False]
-    advice, lack = ADVICE.search(text), false_lack(text, short, nothing_of(known))
+    advice = ADVICE.search(text)
+    rest, covers = scope.read(flat(text, names), known, names, FILLER)
+    if covers:
+        why.append(covers)
+    day = scope.of_days(flat(text, names), known, names)
+    if day:
+        why.append(day)
+    sign = scope.wrong_sign(flat(text, names), known)
+    if sign:
+        why.append(sign)
+    lack = false_lack(month_words(rest), short, nothing_of(known))
     if advice:
         why.append("a word of advice: " + advice.group())
     if lack:
@@ -625,7 +664,7 @@ def rejected(
         why.append("it repeats part of the instructions")
     if any(not carries(text, [x], names) for x in full):
         why.append("the list is not complete: give all its entries, each with its amount")
-    if known.get("figures_are_only_of_categories") and "share" not in known and WHOLE.search(text):
+    if "share" not in known and said_of_all(text, known):
         why.append("the figures are of the category asked about, not of all the spending")
     if not_all(text, known):
         why.append(

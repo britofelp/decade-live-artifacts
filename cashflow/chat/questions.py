@@ -23,8 +23,8 @@ from typing import Any
 from cashflow import llm
 from cashflow.analyse import report
 from cashflow.analyse.analysis import _add_months, counted_in
-from cashflow.chat import dates, intent, picture, reuse, steps
-from cashflow.chat.wording import REASON, carries, plain, rejected, sentences
+from cashflow.chat import dates, intent, picture, reuse, scope, steps
+from cashflow.chat.wording import FILLER, REASON, carries, flat, plain, rejected, sentences
 from cashflow.decide import corrections
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
@@ -152,8 +152,10 @@ def right_days(known: Json, names: Sequence[str]) -> Callable[..., Any] | None:
     asked = [WEEK.index(x) for x in week["days"]]
 
     def wrong(text: str) -> str | None:
+        # "weekdays are left out" names other days, and gives them no figure
+        text = scope.read(flat(text, names), known, names, FILLER)[0]
         said = dates.day_sets(text)
-        if asked not in [days for _, days in said]:
+        if asked not in [days for _, days in said] and not (said and scope.fits_days(text, asked)):
             return "say which days of the week the figures are of, and no others"
         total = known.get("total")
         if not total:
@@ -161,7 +163,9 @@ def right_days(known: Json, names: Sequence[str]) -> Callable[..., Any] | None:
         if not carries(text, [total["sum_of_period"]], names):
             return "give the total of those days"
         if not rest:
-            return None if len(said) == 1 else "no figure is of other days of the week"
+            return (
+                None if scope.fits_days(text, asked) else "no figure is of other days of the week"
+            )
         # each amount belongs to the days named last before it
         at = 0
         for part in re.split(r"(?<=[.,]\d\d)(?!\d)", text):
