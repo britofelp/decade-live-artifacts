@@ -400,3 +400,86 @@ def test_every_conversation_text_is_in_both_languages():
                 k for k in json.load(f) if k.startswith("talk.") or k == "nav.conversations"
             }
     assert texts["en"] == texts["pt"] and len(texts["en"]) == 24
+
+
+# ---------------------------------------------------------------- the overview's fixed sentences
+
+
+def _texts():
+    folder = os.path.join(os.path.dirname(explore.__file__), "texts")
+    return {lang: json.load(open(os.path.join(folder, lang + ".json"))) for lang in ("en", "pt")}
+
+
+def _played(engine):
+    with open(os.path.join(explore.CONVERSATIONS, engine + ".jsonl"), encoding="utf-8") as f:
+        return {(r["case"], r["run"]): r["replies"] for r in map(json.loads, f) if r}
+
+
+def test_the_overview_says_the_same_numbers_in_both_languages():
+    texts = _texts()
+    for k, v in texts["en"].items():
+        if k.startswith("ov."):
+            assert sorted(re.findall(r"\d+", v)) == sorted(re.findall(r"\d+", texts["pt"][k])), k
+
+
+def test_what_the_fixes_did_is_what_the_conversation_results_hold():
+    groups, said = explore.page()["conversations"]["groups"], _texts()
+    got = {
+        (g, e): (groups[g][e]["right"], groups[g][e]["of"])
+        for g, e in [("original", "ours_before"), ("original", "ours"), ("added", "ours")]
+        + [("added", "regenerate"), ("added", "ai_code")]
+    }
+    assert got == {
+        ("original", "ours_before"): (162, 197),
+        ("original", "ours"): (175, 197),
+        ("added", "ours"): (129, 222),
+        ("added", "regenerate"): (208, 222),
+        ("added", "ai_code"): (215, 222),
+    }
+    by_id, later = {c.id: c for c in conversations.load_all()}, explore.pages.added()
+    before, after = _played("ours_before"), _played("ours")
+    fixed = 0
+    for (case, run), replies in after.items():
+        if (
+            case in later or (case, run) not in before
+        ):  # ours before the fixes ran determinism three times, the rest once
+            continue
+        pairs = zip(
+            explore.scoring.detail(by_id[case], before[(case, run)]),
+            explore.scoring.detail(by_id[case], replies),
+        )
+        fixed += sum(
+            a is not None and b is not None and a["correct"] is not True and b["correct"] is True
+            for a, b in pairs
+        )
+    assert fixed == 31
+    for lang in ("en", "pt"):
+        for n in ("162", "175", "197", "31", "129", "208", "215", "222"):
+            assert re.search(r"\b%s\b" % n, said[lang]["ov.mean.fixes.p"]), (lang, n)
+
+
+def test_the_causes_of_our_misses_are_the_ones_counted():
+    # docs: 7 causes of the 27 messages ours missed on the new cases, run 1 (21 real faults, 5 arguably too strict, 1 borderline)
+    en = _texts()["en"]
+    counts = {
+        k: int(en["ov.cause.%s.n" % k])
+        for k in ("label", "pick", "outside", "period", "track", "mortgage", "other")
+    }
+    assert list(counts.values()) == [7, 5, 6, 4, 2, 2, 1] and sum(counts.values()) == 27
+    assert "27" in en["ov.cause.title"] and all(n in en["ov.cause.note"] for n in ("21", "5", "1"))
+
+
+def test_the_analyses_table_is_taken_from_the_generated_analyses():
+    en = _texts()["en"]
+    rows = [k for k in en if k.startswith("ov.an.") and k.endswith(".v")]
+    assert len(rows) == 14
+    for k in rows:
+        for u, cell in enumerate(en[k].split(" | "), 1):
+            with open(
+                os.path.join(explore.paths.ROOT, "analyses", "u%d.md" % u), encoding="utf-8"
+            ) as f:
+                md = f.read()
+            assert all(n in md for n in re.findall(r"\d[\d,]*\.\d+", cell)), (k, u, cell)
+    with open(os.path.join(explore.paths.ROOT, "README.md"), encoding="utf-8") as f:
+        readme = f.read()
+    assert all(c in readme for c in en["ov.meas.first.v"].split(" | ")) and "3,351" in readme
