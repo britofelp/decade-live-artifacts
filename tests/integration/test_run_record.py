@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from cashflow import cli as run
-from cashflow.decide import privacy as pv
+from cashflow.analyse import oneoff
 from cashflow.ingest.ofb_mock.server import Transmitter
 from cashflow.paths import under
 from tests.helpers.builders import FIX, quiet_main
@@ -185,7 +185,7 @@ CUSTOMER_PATHS = (
 def forget_holder():
     """A run keeps the holder's name and ids in module memory: clear them for the next test."""
     yield
-    pv.load_holder(None)
+    oneoff.load_user(None)
 
 
 def test_customer_data_is_never_served_stored_or_sent(tmp_path, forget_holder):
