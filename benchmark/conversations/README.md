@@ -1,13 +1,13 @@
 # Conversation benchmark
 
-82 conversations with known right answers, grouped by the four properties in Decade's brief. Each case is one page you can read without knowing any code.
+118 conversations with known right answers, grouped by the four properties in Decade's brief. Each case is one page you can read without knowing any code.
 
 | Folder | What it asks | happy | sad | edge | cases |
 |---|---|---|---|---|---|
-| [determinism](determinism/README.md) | Does the same question get the same answer? | 13 | 6 | 5 | 24 |
-| [cheap_reruns](cheap_reruns/README.md) | Does asking again cost less, and stay right? | 8 | 6 | 5 | 19 |
-| [flexibility](flexibility/README.md) | Does it take corrections in plain words, and keep them? | 10 | 8 | 3 | 21 |
-| [verifiability](verifiability/README.md) | Can each figure be checked? | 5 | 6 | 7 | 18 |
+| [determinism](determinism/README.md) | Does the same question get the same answer? | 16 | 9 | 8 | 33 |
+| [cheap_reruns](cheap_reruns/README.md) | Does asking again cost less, and stay right? | 11 | 9 | 8 | 28 |
+| [flexibility](flexibility/README.md) | Does it take corrections in plain words, and keep them? | 13 | 11 | 6 | 30 |
+| [verifiability](verifiability/README.md) | Can each figure be checked? | 8 | 9 | 10 | 27 |
 
 - **happy**: an ordinary request that should simply work.
 - **sad**: the right reply is a refusal, a question back or a change of mind, or there is a tempting wrong answer.
@@ -15,7 +15,9 @@
 
 ## Where the right answers come from
 
-Most cases are about *casa*, an invented household with eight months of bank files. [build_user.py](authoring/build_user.py) writes the files and tags every row by hand as it goes, so every sum is known. A few use two of the three provided users, and only where the bank's own label and the raw files settle which rows count. No figure of the third passed that test: its purchases come up under several ids. No answer comes from the project's ledger: a figure taken from the rule under test proves nothing.
+Most of the first cases are about *casa*, an invented household with eight months of bank files. [build_user.py](authoring/build_user.py) writes the files and tags every row by hand as it goes, so every sum is known. No answer comes from the project's ledger: a figure taken from the rule under test proves nothing.
+
+36 cases are about the three provided users, U1, U2 and U3: three per property for each, one happy, one sad and one edge at least. Five more of the first cases use U1 or U2. [provided.py](authoring/provided.py) reads each answer from the raw bank files through the benchmark's own second reading of an export, and uses a figure only when the files settle which rows count: the bank's own label decides the rows (a card purchase's name such as 'Padaria', an account row's type such as FOLHA_PAGAMENTO, or the payments of the financing contract); both ways of dating a card purchase give the same rows; no row is a purchase listed under two ids or has a look-alike; no card row is an instalment; nothing that matches is left out for a reason; rounding each row or the sum gives the same cents; UTC and Brasília time give the same rows; and a closed month does not change with all the data the bank ever sent. Outside one case about it, a card month gives the same rows by the bill's month and by the purchase's. Most of U3's card purchases fail these tests, because by July the bank lists 557 of them under a second id; U3's cases use its account, its mortgage, its card's annual fee and the IOF on its foreign purchases, which pass.
 
 A second invented person, *lia*, carries the cases added later. Her rows put a rule to the test months after it was taught: a payment three times the rent, a purchase far above the usual at the dog's shop, a purchase the bank sends again. [build_second_user.py](authoring/build_second_user.py) writes them.
 
@@ -42,6 +44,6 @@ uv run pytest benchmark/tests/test_conversations.py benchmark/conversations/test
 BENCHMARK_DATA=... python3 -m benchmark.conversations.authoring.build_cases    # writes the cases again
 ```
 
-One run is 197 messages, 20 confirmations and 41 month arrivals, from 7 different starting points. Three runs are 591 messages. An engine that makes one or two model calls per message makes 197 to 394 calls a run, and 591 to 1,182 in three. Reading each history for the first time and each new month come on top, and depend on the engine.
+One run is 271 messages, 27 confirmations and 48 month arrivals, from 11 different starting points. Three runs are 813 messages. An engine that makes one or two model calls per message makes 271 to 542 calls a run, and 813 to 1,626 in three. Reading each history for the first time and each new month come on top, and depend on the engine.
 
 Cases, answers and scoring are locked by [LOCK](LOCK). What was added or changed, when and why is in [LOCK-HISTORY.md](LOCK-HISTORY.md).
