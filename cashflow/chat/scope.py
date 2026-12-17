@@ -286,7 +286,7 @@ def read(t: str, known: dict[str, Any], names: Sequence[str], filler: set[str]) 
     the others or None). t: amounts with a point and months as YYYY-MM."""
     f, wrong, out = Figures(known, names), "", []
     for s in re.split(r"(?<=[.;!?]) ", t):
-        if DATA.search(s):  # about the data, and not about a figure
+        if OF_DATA.search(s):  # about the data, and not about a figure
             out.append(s)
             continue
         s = month_names(s, f)
@@ -327,6 +327,19 @@ def read(t: str, known: dict[str, Any], names: Sequence[str], filler: set[str]) 
     return " ".join(out), wrong or None
 
 
+# The data itself is what the sentence speaks of: "the data does not include", "is not in the data".
+# "Based on your records, this total covers only" speaks of a figure.
+OF_DATA = re.compile(
+    r"(?:^|[,;:] |\b(?:and|but|because|e|mas|porque|que|that) )\W*(?:(?:the|your|this|bank"
+    r"|available|os|seus|as|suas|esses|o|seu) )*%(d)s"
+    r"(?: (?:here|available|disponive(?:l|is)|itself|do banco))*"
+    r"(?! (?:show|say|indicat|tell|mostra|indica|diz)\w*)"
+    r"(?= \w)(?! (?:this|that|the|ess|est|o |a )\w*)"
+    r"|\bno (?=data|stat|inf|rec)%(d)s"
+    r"|\b(?:sem|nenhum(?:a)?|there (?:is|are)|ha) (?:\w+ )?%(d)s"
+    r"|(?:\b(?:not|nao|nem|never)|n't)(?: \w+){0,2} (?:in|n[oa]s?|from|part of|d[oa]s?)"
+    r"(?: \w+){0,2} %(d)s" % {"d": DATA.pattern}
+)
 NOT_INCLUDED = re.compile(r" ?(?:not|nao|only|just|so|somente|apenas)\b")
 
 
@@ -408,19 +421,23 @@ def fits_days(text: str, asked: list[int]) -> bool:
 
 OVER = (
     r"(?:left over|leftover|(?<!money )\bleft\b(?! (?:out|your|the|for|to|aside))|leaving|leaves"
-    r"|surplus"
+    r"|surplus|lucr(?:o|os|ou|aram)\b|profit(?:s|ed)?\b|gain(?:s|ed)?\b|ganho\b"
+    r"|(?:balance|saldo) (?:\w+ )?(?:grew|rose|increased|went up|cresceu|aumentou|subiu)"
     r"|saved|savings of|positive|in the black|sobr(?:ou|aram|a|am|ando)|economizou|poupou|guardou"
     r"|superavit|positiv[oa]|no azul|(?:less|menos) (?:than|d?o? ?que) (?:you |voce )?(?:came in"
     r"|earned"
     r"|received|your income|entrou|recebeu|ganhou))"
 )
 SHORT = (
-    r"(?:(?<!in )short(?:fall)?\b(?! list)|falt(?:ou|aram|ando)|faltam?|deficit|negativ[eao]"
+    r"(?:prejuizos?\b|loss(?:es)?\b|lost\b|perdas?\b|perdeu|(?:balance|saldo) (?:\w+ )?"
+    r"(?:fell|shrank|dropped|decreased|went down|caiu|diminuiu|encolheu)"
+    r"|(?<!in )short(?:fall)?\b(?! list)"
+    r"|falt(?:ou|aram|ando)|faltam?|deficit|negativ[eao]"
     r"|in the red|no vermelho|overspent|(?:more|mais) (?:than|d?o? ?que) (?:you |voce )?(?:came in"
     r"|earned|received|your income|entrou|recebeu|ganhou))"
 )
 SIGN = re.compile(r"\b(?:(?P<over>%s)|(?P<short>%s))" % (OVER, SHORT))
-NONE = re.compile(r"\b(nothing|no|not|nao|nada|nem|\w+n't)( \w+){0,2} $")
+NONE = re.compile(r"\b(nothing|no|not|nao|nada|nem|sem|without|neither|\w+n't)( \w+){0,2} $")
 
 
 def signs(facts: Any) -> tuple[set[Decimal], set[Decimal]]:

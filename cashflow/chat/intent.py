@@ -214,6 +214,7 @@ SINCE = re.compile(
     r"\b(desde|a partir d[eo]|since|from|starting( in| from)?|depois d[eo]|after) " + WHEN
 )
 AFTER = re.compile(WHEN + r" (em|para) (diante|frente)\b|" + WHEN + r" onwards?\b")
+ONWARDS = re.compile(r"\b(em diante|para frente|onwards?)\b")
 UNTIL = re.compile(
     r"\b(ate|until|till|through|up to|before|antes d[eo]|than|do que|compared (to|with)|vs) " + WHEN
 )
@@ -325,7 +326,7 @@ PART = re.compile(
 )
 
 
-def _periods(t: str) -> list[tuple[int | None, int, int, str, tuple[int, int]]]:
+def periods(t: str) -> list[tuple[int | None, int, int, str, tuple[int, int]]]:
     """(units ago, or None for a number of months back from now; months in a unit; how many; what
     stands before it; where it is) for each relative period of a folded text."""
     out: list[tuple[int | None, int, int, str, tuple[int, int]]] = []
@@ -347,6 +348,64 @@ def _periods(t: str) -> list[tuple[int | None, int, int, str, tuple[int, int]]]:
     return out
 
 
+_OUT_OF = re.compile(
+    r",? ?\(?\b(?:excluding|except(?: for)?|not counting|not including|without(?: counting)?"
+    r"|leaving (?:out|aside)|other than|apart from|besides|minus|but not|exceto|menos(?! em\b)"
+    r"|tirando|sem(?: contar| considerar| incluir)?|fora|excluindo|descontando|desconsiderando"
+    r"|mas nao|nao contando|a nao ser|(?P<but>but))"
+    r"(?: (?:em|in|for|o|os|the|month|mes|months|meses|de|of|do|no|on))*"
+    r" (?:%(m)s)\b(?:(?:,? (?:e|and|ou|or|nor|nem)|,|&)(?: (?:em|in|de|of|the|o))* (?:%(m)s)\b)*"
+    r"(?P<year>,?(?: (?:de|of|do))? 20\d\d\b)?\)?"
+    % {
+        "m": "|".join(sorted(MONTHS, key=len, reverse=True))
+        + r"|(?:this|last|current|past|previous|est[ea]|ess[ea]|ultimo) (?:month|year|mes|ano)"
+        r"|(?:month|year|mes|ano) (?:passad[oa]|atual|anterior)|20\d\d"
+    }
+)
+
+
+def left_out(text: str) -> tuple[str, bool]:
+    """(the text without the months or years it wants left out of the sum, whether there are any):
+    "this year excluding March" is about this year, and nothing here leaves March out of it."""
+    t = fold(text)
+    for m in _OUT_OF.finditer(t):
+        before = t[: m.start()]
+        if m["but"] and not re.search(r"\b(all|every\w*|any|whole|entire|year|months?)\b", before):
+            continue
+        rest = before + " " + t[m.end() :]
+        if m["year"] and re.search(r"\b(ano|year)\b", rest) and not periods(rest):
+            rest = before + m["year"] + t[m.end() :]
+        return left_out(rest)[0], True
+    return text, False
+
+
+# words that set a month beside a year, instead of saying which March it is
+_BESIDE = re.compile(
+    r"\b(highest|lowest|higher|lower|more|less|most|least|best|worst|rest|compar\w*|than|mais|menos"
+    r"|maior|menor|melhor|pior|resto|do que|versus|vs)\b"
+)
+_SAME = re.compile(
+    r"\b(same|mesm[oa]) (month|mes|period\w*|time|quarter|trimestre|epoca)\b|\bthis time\b"
+    r"|\bepoca do ano\b|\b(natal|christmas|carnaval|easter|pascoa|reveillon)\b"
+)
+
+
+def _month_of(t: str, a: int, b: int) -> bool:
+    """Whether the one month a folded text names is of the year at [a:b]: "March this year", "last
+    year in March", and not "in March, and how much this year?"."""
+    at = [m for m in re.finditer(r"[a-z]+", MAY.sub(lambda x: "#" * len(x.group()), t))
+          if m.group() in MONTHS]  # fmt: skip
+    if len(at) != 1:
+        return not at
+    m = at[0]
+    if m.end() <= a:
+        return bool(re.fullmatch(r"\W*(?:(?:de|do|of|in|no|na|the|la) ?)*", t[m.end() : a]))
+    between = t[b : m.start()]
+    return not re.search(
+        r"\b(and|e|but|mas|or|ou|from|to|until|ate|desde|since)\b|[;?!]", between
+    ) and (len(between.split()) <= 2 or not _BESIDE.search(t))
+
+
 def period(text: str, months: list[str], whole: str | None = None) -> tuple[str, str] | None:
     """The one period a message names from the month on screen ("this year", "últimos 3 meses"), or
     the one year it names, or a month of it, as (first month, last month). None when it names none,
@@ -363,8 +422,8 @@ def period(text: str, months: list[str], whole: str | None = None) -> tuple[str,
     def name(n: int) -> str:
         return "%04d-%02d" % (n // 12, n % 12 + 1)
 
-    found, named = _periods(t), named_months(t)
-    if len(found) > 1:
+    found, named = periods(t), named_months(t)
+    if len(found) > 1 or _SAME.search(t):
         return None
     if found:
         ((ago, size, many, lead, (a, b)),) = found
@@ -383,13 +442,17 @@ def period(text: str, months: list[str], whole: str | None = None) -> tuple[str,
         lead = (re.findall(_LEAD + years[0], t) or [""])[0].strip()
         first, size = int(years[0]) * 12, 12
         last, rest = first + 11, t.replace(years[0], " ")
+        a = t.index(years[0])
+        b = a + 4
     if lead and lead not in _FROM:
         return None
     if size == 12 and PART.search(rest):
         return None
     if named:
-        since = not found and (SINCE.search(t) or AFTER.search(t) or UNTIL.search(t))
-        if len(named) > 1 or size != 12 or since or found and ago is None:
+        ends = SINCE.search(t) or AFTER.search(t) or UNTIL.search(t) or ONWARDS.search(t)
+        if len(named) > 1 or size != 12 or ends or found and ago is None:
+            return None
+        if not _month_of(t, a, b):
             return None
         first = last = first + next(iter(named)) - 1
     if lead:
@@ -415,6 +478,7 @@ def keep_period(
     A question that names one month and nothing else about time is about that month."""
     if "first_day" in plan["view"]:  # days were read by code (dates.read): no month beside them
         return dict(plan, view=dict(plan["view"]), month=None)
+    text = left_out(text)[0]
     t, named = fold(text), named_months(text)
     follows = bool(FOLLOWS.search(t))
     out = dict(plan, view=dict(plan["view"]))

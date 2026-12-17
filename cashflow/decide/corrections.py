@@ -275,6 +275,9 @@ NOT_BY = re.compile(
     r"|exceto|fora|tirando)( (by|via|with|through|in|the|por|pelo|com|no|o|os|de|do|em|a))*"
     r" (pix|teds?|doc|boletos?)\b"
 )
+BY = re.compile(
+    r"\b(by|via|with|through|por|pelo|com|no|em|in) (a |an |um )?(pix|teds?|doc|boletos?)\b"
+)
 TYPE_WORDS = {
     "pix": "PIX",
     "ted": "TED",
@@ -635,6 +638,21 @@ def _made(text: str, made: Mapping[str, str]) -> str:
     return "".join(out + [text[at:]])
 
 
+def _unnamed(text: str, rows: Sequence[Row]) -> str:
+    """The folded text without the words for a means of payment that are part of the name of one of
+    these payees: "doc marmitas" is not a DOC."""
+    ws = re.findall(r"[^\W_]+", pv.fold(text))
+    pairs = {x for e in rows for x in zip(*[pv.tokens(e["descriptor"])[n:] for n in (0, 1)])}
+    pairs = {x for x in pairs if not {*x} <= pv.PAYMENT_WORDS}
+    out = [
+        w
+        for n, w in enumerate(ws)
+        if not MEANS.fullmatch(w)
+        or not {(w, *ws[n + 1 : n + 2]), (*ws[max(n - 1, 0) : n], w)} & pairs
+    ]
+    return " ".join(out)
+
+
 def _whole_payee(
     p: Json, rows: Sequence[Row], text: str, before: Sequence[Mapping[str, Any]]
 ) -> None:
@@ -651,17 +669,19 @@ def _whole_payee(
     mine = [e for e in rows if e["direction"] == p["direction"] and who(e["dkey"]) in asked]
     if not mine:
         return
-    said = pv.fold(text)
+    said = _unnamed(text, mine)
     for t in reversed(before):
         if MEANS.search(said):
             break
         if asked == {who(k) for k in (t["args"].get("view") or {}).get("keys", ())}:
-            said = pv.fold(t["shown"])
+            said = _unnamed(t["shown"], mine)
     types = {TYPE_WORDS[t] for t in pv.tokens(said) if t in TYPE_WORDS}
     if types and NOT_BY.search(said):
         types = {e["tx_type"] or "" for e in mine} - types
         p.pop("type", None)
-    elif len(types) == 1:
+    elif len(types) == 1 and (
+        types <= {e["tx_type"] for e in rows} or BY.search(said)
+    ):  # a word that no payment here has as its means is no means, unless it is put as one
         p["type"] = min(types)
     elif types or not MEANS.search(said):
         p.pop("type", None)
@@ -1123,6 +1143,12 @@ def _propose(
         return _refused("days", say(e.key, **e.values))
     inherited = False
     week = None if about else dates.weekdays(got["text"])
+    which: dates.BadDate | None = None  # days a question names that cannot be counted
+    if questions and not about:
+        try:
+            span, week = dates.ask(got["text"], max(e["date"] for e in rows))
+        except dates.BadDate as e:
+            which = e
     week_before = False
     said_before = (turns or [{"args": {}}])[-1]["args"].get("view") or {}
     # "and in restaurants?" after a range of days
@@ -1383,6 +1409,17 @@ def _propose(
         ):
             sure = (got["allowed"] or set()) | called(got["text"])
             prop = plain.reading(words, text, sure, rows, refs, made) or prop
+        if (
+            which
+            and isinstance(prop, dict)
+            and (
+                prop.get("op") in ("view", "ask")
+                or prop.get("op") in ("refuse", "no_answer")
+                and prop.get("why") != "advice"
+                and plain.about_money(text)
+            )
+        ):
+            return _refused("days", say(which.key, **which.values), 1)
         if (
             (span or week)
             and isinstance(prop, dict)
