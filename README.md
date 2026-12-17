@@ -2,26 +2,13 @@
 
 This prototype turns one person's raw Open Finance export into a cashflow analysis, then keeps it current month after month. A model decides what a new kind of transaction is **once**. The decision is stored, and plain code replays it on every later run.
 
-It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31).
-
-| | Result |
-|---|---|
-| Labelling a user's 13 months, one month at a time | 21 to 26 model calls, US$0.08 to 0.10 in total |
-| Re-running a month with nothing new | 0 calls, US$0, the same ledger and analysis, byte for byte |
-| Settled labels that changed without new data or a correction | 0. This is by construction: decisions are replayed, not asked again |
-| Example corrections still holding three months later | 8 of 8. A script picked them from the data, among changes our operations can do, so this is the easy case |
-| Requests in plain language, on a benchmark written by others | **7 of 17 done, then 8** after a fix to the name lookup. Code written by the model did 12 |
-| 118 conversations, against two engines that lean on the model | **On the first 82, after two fixes, ours is level with the best:** 175 of 197 messages right in run 1, against 169 for `regenerate` (AI redoes everything) and 177 for `ai_code` (AI writes code); the fixes were shaped by those cases. **On 36 about the three real users, it is clearly behind:** 129 of 222 over three runs, against 208 and 215, from a few missing kinds of correction and unstable reading of the bank's labels. **It is still the cheapest,** at about a third of the cost (labelling payees beforehand not included); it is the steadiest overall (101 of 113 determinism messages the same in every run) only because of the first 82, and the least steady on the 36 (19 of 29, against 25 and 25) |
-| Those requests, checked again in later months | 8 of 12 right, then 12 of 14 |
-| Money the analyses cannot explain, leaving out moves between own accounts | U1 44.1%, U2 97.0%, U3 88.4% |
-
 **The four items of the brief** are indexed in [deliverables/](deliverables/README.md).
 
-**The three analyses:** [U1](analyses/u1.md), [U2](analyses/u2.md), [U3](analyses/u3.md). Each opens with what stands out and the open questions. How to check every figure is in its appendix. Names of people are masked.
+**Start with `/explore`** (http://127.0.0.1:8765/explore after starting the page, below): it is the overview of the whole project.
 
 ## See it
 
-You need only Python 3.9 or later. From the repo root:
+You need only Python 3.9 or later to run it (and [uv](https://docs.astral.sh/uv/), for the tests). From the repo root:
 
 ```sh
 python3 -m cashflow.web.server     # then open http://127.0.0.1:8765
@@ -31,7 +18,7 @@ The exports and the three finished stores are in this repository, so the pages o
 
 - **`/`**, the start: what this is, and where to go.
 - **`/app`**, the product: one page per person and month, with cashflow, subscriptions, insights, open questions, recurring spending and transfers to people. Every figure opens to its transactions, and every transaction shows who decided its category and the bank response it came from.
-- **`/explore`**: five ways of doing this compared, with the benchmark's results.
+- **`/explore`**, the overview to open first (http://127.0.0.1:8765/explore once the page is started): how it works, what was built and measured, the three analyses, both benchmarks, the limits, and prompts to try the product by hand.
 
 Answer an open question in `/app` and the page recomputes. The answer holds in every later month; go back to an earlier month and it is not there yet. The page works on a copy in `storage/page/`, so the main stores never change. A button goes back to the original data, and can be undone.
 
@@ -46,6 +33,23 @@ Ask a question and you get an answer in words, with the numbers used, the filter
 A first question takes two calls. The same one takes none if repeated right away or naming its subject, else one. Code always computes figures. Other words for them take one, as does a new month.
 
 [docs/data-handling.md](docs/data-handling.md) lists what Claude is sent. Real calls stop at 7,000 or US$15 in all, shared by every command; by 2026-12-17, 6,533 calls and US$13.94 had been used, at the list price Claude Code reports (a Max plan, not billed).
+
+## Results at a glance
+
+It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31).
+
+| | Result |
+|---|---|
+| Labelling a user's 13 months, one month at a time | 21 to 26 model calls, US$0.08 to 0.10 in total |
+| Re-running a month with nothing new | 0 calls, US$0, the same ledger and analysis, byte for byte |
+| Settled labels that changed without new data or a correction | 0. This is by construction: decisions are replayed, not asked again |
+| Example corrections still holding three months later | 8 of 8. A script picked them from the data, among changes our operations can do, so this is the easy case |
+| Requests in plain language, on a benchmark written by others | **7 of 17 done, then 8** after a fix to the name lookup. Code written by the model did 12 |
+| 118 conversations, against two engines that lean on the model | **On the first 82, after two fixes, ours is level with the best:** 175 of 197 messages right in run 1, against 169 for `regenerate` (AI redoes everything) and 177 for `ai_code` (AI writes code). The fixes were shaped by those cases.<br>**On 36 about the three real users, it is clearly behind:** 129 of 222 over three runs, against 208 and 215, from a few missing kinds of correction and unstable reading of the bank's labels.<br>**It is still the cheapest,** at about a third of the cost (labelling payees beforehand not included).<br>It is the steadiest overall (101 of 113 determinism messages the same in every run) only because of the first 82, and the least steady on the 36 (19 of 29, against 25 and 25). |
+| Those requests, checked again in later months | 8 of 12 right, then 12 of 14 |
+| Money the analyses cannot explain, leaving out moves between own accounts | U1 44.1%, U2 97.0%, U3 88.4% |
+
+**The three analyses:** [U1](analyses/u1.md), [U2](analyses/u2.md), [U3](analyses/u3.md). Each opens with what stands out and the open questions. How to check every figure is in its appendix. Names of people are masked.
 
 ## How it works
 

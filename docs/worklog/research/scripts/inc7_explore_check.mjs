@@ -9,6 +9,9 @@
 // proportion to their values; (3) no digit on the page is without an address, apart from the names U1, U2, U3;
 // (4) a cell says "Not run" exactly when the file has no measurement; (5) both languages show the same addresses, and the
 // same value once the text is read back as a number; (6) with every fold open, every figure can be seen. Exit code 1 if anything differs.
+// The overview's figures are fixed sentences: their address is "texts/<key>" (or "#<n>", the n-th of " | "), and the page must show
+// texts/<language>.json as it is, with the same numbers in both languages. Which files those sentences come from is held by
+// tests/unit/web/test_exploration_data.py. The ticks of the test prompts are the visitor's own and are not checked.
 import {spawn} from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import {fileURLToPath} from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "cashflow", "engines");
 const url = process.argv[2] || "http://127.0.0.1:8765", home = path.join(root, "..", ".."), saved = process.argv[3] || path.join(home, "benchmark", "results"), chrome = process.argv[4] || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -17,6 +20,9 @@ const url = process.argv[2] || "http://127.0.0.1:8765", home = path.join(root, "
 const lines = JSON.parse(fs.readFileSync(path.join(root, "engine_results.json"), "utf8")), flat = new Map(lines);
 const first = JSON.parse(fs.readFileSync(path.join(root, "engine_first_prompt.json"), "utf8"));
 const source = fs.readFileSync(path.join(root, "compare.py"), "utf8");
+const TEXTS = Object.fromEntries(["en", "pt"].map(l => [l, JSON.parse(fs.readFileSync(path.join(root, "..", "web", "texts", l + ".json"), "utf8"))]));
+const sentence = (from, l) => { const [k, n] = from.slice(6).split("#"), v = TEXTS[l][k]; return v === undefined || n === undefined ? v : v.split(" | ")[+n]; };
+const digits = x => (x.match(/\d+/g) || []).sort().join(" ");
 const cuts = [...new Set(lines.map(l => (l[0].match(/^\/engines\/ours\/U1\/([\d-]+)\//) || [])[1]).filter(Boolean))].sort();
 const files = d => fs.existsSync(d) ? fs.readdirSync(d).sort() : [], json = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const cases = files(path.join(home, "benchmark", "cases")).filter(f => f.endsWith(".json")).map(f => json(path.join(home, "benchmark", "cases", f)));
@@ -137,7 +143,7 @@ const read = async l => JSON.parse((await call("Runtime.evaluate", {returnByValu
     for (const x of document.querySelectorAll("main details")) x.open = true;
     for (const el of document.querySelectorAll("main [data-from]")) if (!el.getClientRects().length) hidden.add(el.dataset.from);
     for (const t of new Set([...document.querySelectorAll("main table")].map(x => x.closest("[data-bars]") || x))) { const b = [...t.querySelectorAll("[data-bar]")].map(x => [x.dataset.bar, x.dataset.as, parseFloat(x.style.width)]); if (b.length) bars.push(b); }
-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (/\d/.test(n.data) && !p.closest("[data-from], script, style, #live-test")) loose.add(n.data); }
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (/\d/.test(n.data) && !p.closest("[data-from], script, style, #live-test, .ticks")) loose.add(n.data); }
     const user = document.querySelector("#earlier [aria-pressed=true]").textContent;
     document.querySelector("#earlier table").querySelectorAll("tbody tr").forEach((r, i) => [...r.cells].slice(1).forEach((c, j) => cells.push([user, i, j, /^(Not run|Não rodou)/.test(c.textContent)]))); };
   const press = (where, n) => document.querySelectorAll(where + " .filters .seg")[n[0]].querySelectorAll("button")[n[1]].click();
@@ -160,11 +166,16 @@ const address = g => new Map(g.seen.map(([from, as, text]) => [from + " (" + as 
 for (const k of new Set([...P.keys(), ...N.keys()])) {
   if (!P.has(k) || !N.has(k)) { bad.push("shown in one language only: " + k); continue; }
   const a = P.get(k), b = N.get(k);
+  if (/\(fixed\)$/.test(k)) { if (digits(a) !== digits(b)) bad.push(`${k}: other numbers in Portuguese, "${a}", than in English, "${b}"`); continue; }
   if (/\((text)\)$/.test(k) ? a !== b : plain(a, "pt") !== plain(b, "en")) bad.push(`${k}: "${a}" in Portuguese, "${b}" in English`);
 }
 let nbars = 0, figures = 0;
 for (lang of ["en", "pt"]) { got = both[lang];
   for (const [from, as, text] of got.seen) { figures++;
+    // scored from benchmark/results/conversations by the benchmark's own code, which this script does not repeat:
+    // tests/unit/web/test_exploration_data.py holds them to what inc11_talk_results.py check prints
+    if (from.startsWith("conversations/")) continue;
+    if (as === "fixed") { if (text !== sentence(from, lang)) bad.push(`${lang} ${from} (fixed): page "${text}", texts "${sentence(from, lang)}"`); continue; }
     if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
     if (as === "said") {  // a sentence recorded in English: itself in English; in Portuguese, another sentence with the same figures
       const v = value(from), figs = (s, f) => (s.match(/\d[\d.,]*/g) || []).map(x => f(x.replace(/[.,]$/, ""))).sort().join(" ");
