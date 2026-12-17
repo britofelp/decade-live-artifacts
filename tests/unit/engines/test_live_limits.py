@@ -50,7 +50,7 @@ def test_every_listed_case_has_an_estimate(engine):
 
 
 def test_the_shared_limit_stops_it_before_and_after_the_estimate(tmp_path):
-    spend(tmp_path, calls=4299)
+    spend(tmp_path, calls=6999)
     test = made(tmp_path, live.BenchmarkCases("fake:good"))
     with pytest.raises(explore.Refused, match="live.error.limit"):
         test.estimate(ONE, "ours")
@@ -73,5 +73,5 @@ def test_the_page_opens_with_the_real_client_and_shows_what_is_left(tmp_path):
     client = llm.ClaudeCodeClient(str(tmp_path / "budget.json"))
     app = ui.App(under(str(tmp_path)), str(tmp_path), client=client, model="claude")
     status = app.live.status()
-    assert status["on"] and status["left"] == {"calls": 3475, "cost_usd": 9.0}
+    assert status["on"] and status["left"] == {"calls": 6175, "cost_usd": 9.0}
     assert app.live.cases.model == "claude" and app.live.cases.budget == client.budget_path
