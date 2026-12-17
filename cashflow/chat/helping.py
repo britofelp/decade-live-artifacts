@@ -34,11 +34,12 @@ FILTER = {
     "to": "months",
     "first_day": "days",
     "last_day": "days",
+    "weekdays": "weekdays",
     "one_off": "one_off",
 }
 # what is asked for and not done: the reasons a reply may give, and how a request for it reads
 CANNOT = {
-    "weekend": r"\b(fi(m|ns) de semana|dias? (uteis|util)|weekends?|weekdays?|sabados?)\b",
+    "weekend": r"\b(dias? da semana|days? of (the )?week)\b",
     "one_income": r"\b(% ?|por cento |parte |percent )(of|do|da|de) (my |meu |minha )?(salar\w+)",
     "one_payment": None,
     "refund": r"\b(reembolsos?|estornos?|refunds?)\b.*\b(compras?|purchases?|com o|with the)\b",
@@ -48,7 +49,7 @@ CANNOT = {
 }
 _TELL = """
 - {"op": "help", "topic": "TOPICS"}: the request is about this chat and not about the person's money: what it can do, which views, changes or questions there are, where the numbers come from, what happens to the data, a greeting or thanks. advice: it asks whether this chat can give advice. Never refuse such a message.
-If a change or a view needs something that does not exist here, reply {"op": "refuse", "why": "REASONS"}: weekend, days of the week; one_income, the share of one single income; one_payment, one payment picked by its amount or date; refund, matching a refund to its purchase; exclusion, leaving something out of a sum; other, anything else."""  # noqa: E501
+If a change or a view needs something that does not exist here, reply {"op": "refuse", "why": "REASONS"}: weekend, a comparison of the seven days of the week; one_income, the share of one single income; one_payment, one payment picked by its amount or date; refund, matching a refund to its purchase; exclusion, leaving something out of a sum; other, anything else."""  # noqa: E501
 REASONS = [x for x in CANNOT if x != "advice"] + ["other"]
 PROMPT = _TELL.replace("TOPICS", "|".join(TOPICS)).replace("REASONS", "|".join(REASONS))
 

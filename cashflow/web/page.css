@@ -106,6 +106,7 @@ form.say textarea::placeholder{color:#716f6a}form.say textarea:focus{border-colo
 .small{margin-top:12px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .wait{display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--soft);font-size:14px}
+.log-of small{font-size:inherit}.log-of ol{list-style:none;margin:10px 0 0;padding:0}.log-of li{padding:9px 0;border-top:1px solid #dcd9d3}.log-of .st{display:flex;justify-content:space-between;gap:12px}.log-of .st b{font-weight:600}.log-of .st span{flex:none;color:var(--soft)}.log-of li p{margin:3px 0 0}.log-of .down{color:#8f2f2f}.log-of pre{margin:6px 0 0;padding:8px 10px;max-height:220px;overflow:auto;background:#fff;border-radius:6px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .wait i{flex:none;width:14px;height:14px;border:2px solid #c9c6c0;border-top-color:var(--ink);border-radius:50%;animation:turn .9s linear infinite}
 @keyframes turn{to{transform:rotate(1turn)}}
 .prop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}

@@ -202,11 +202,13 @@ def _walk(x: object) -> Iterator[tuple[str, object]]:
             yield from _walk(v)
     elif isinstance(x, list):
         for v in x:
+            if not isinstance(v, (dict, list)):
+                yield "", v  # an item of a list has no name
             yield from _walk(v)
 
 
 def _keys(facts: object) -> set[str]:
-    return {k for k, _ in _walk(facts)}
+    return {k for k, _ in _walk(facts) if k}
 
 
 def _signed(text: str) -> tuple[list[str], list[str]]:

@@ -142,9 +142,9 @@ def test_the_posting_day_is_used_when_the_bank_gives_no_other(chat):
     assert "1 pelo dia do lançamento" in " ".join(ud.days_note(v, p, {e["key"]}))
 
 
-def test_weekends_stay_out(chat):
+def test_days_no_calendar_here_knows_stay_out(chat):
     chat.claude.plan = {"op": "no_answer", "why": "calculation"}
-    m = chat.say("quanto gastei nos fins de semana de 10 a 20 de abril?")
+    m = chat.say("quanto gastei nos feriados de 10 a 20 de abril?")
     assert ud.day_long("2026-04-10") not in json.dumps(m, ensure_ascii=False)
 
 

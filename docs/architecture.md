@@ -79,6 +79,8 @@ The log records the kind of run but not the `--model` setting. The proof with Cl
 
 **Report paragraphs** are stored too, under a key made of the prompt, its version, the model and the numbers. A paragraph is written again only when one of those changes. U1's report took 7 calls (US$0.011), and the next run took 0 (`outputs/u1/report/runs.jsonl`, lines 8 and 9; `python3 -m cashflow --user 1 --report --cut 2026-08-31 --model claude`).
 
+**Every reply on the page keeps a log** ([`cashflow/chat/steps.py`](../cashflow/chat/steps.py)): its steps, their times, what each Claude call cost and wrote, and why a check turned a text down. The page shows the current step while it works, and the log under the reply.
+
 **A question on the page** takes two calls: one to read it into a plan, one to word the answer. Both are used again ([`cashflow/chat/reuse.py`](../cashflow/chat/reuse.py)):
 
 | Asked with Claude, U1, 2026-12-16 | Calls | Cost |
@@ -91,6 +93,9 @@ The log records the kind of run but not the `--model` setting. The proof with Cl
 These are single runs. Other words save a call only when Claude reads them into the same plan; in another try it did not, and the answer took two.
 
 - **A plan is stored** under the message, the language, the prompts and what Claude read beside it: saved views, categories the person made, and the payees the message names. A message that leans on the conversation ("and in April?") is stored with the messages before it, up to four. So is one that names no subject ("how much did I spend in July?"): repeated right away it takes no call, however long the conversation is, but after a different question it is read again, one call. One that speaks of a period holds only for its month. Payees are kept by their own key.
+- **Code reads the periods and the days, not Claude.** "This year", "last month" and "the last 3 months" are counted from the month on screen ([`intent.py`](../cashflow/chat/intent.py)). Weekends, Monday to Friday and single days of the week limit the rows by the day of the purchase ([`dates.py`](../cashflow/chat/dates.py)). Comparing all seven days, and leaving a group out of a sum, are still not done.
+- **"Why is this payee in this category?" is answered from the stored decision**: the person, a rule, or Claude. A text that names another is turned down.
+- **What cannot be answered comes first.** A question only about a balance, a limit or an investment gets the reason and one month's money in and out, with no call to word it.
 - **Only case, accents, spaces and final punctuation are ignored.** Nothing is matched by similarity.
 - **No figure is stored as an answer.** Code checks a stored plan again and computes the facts from today's data. A text is used only if the facts sent would be exactly the same, and it goes through the same checks. A text that says yes or no is used only for its own question.
 - **Never stored:** a request for a change or a view, a plan or text the checks refused, and a plan with a payee the message does not name.

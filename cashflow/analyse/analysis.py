@@ -10,6 +10,7 @@ rows and never changes a total.
 
 from __future__ import annotations
 
+import datetime
 import json
 import sqlite3
 from collections.abc import Collection, Iterable, Sequence
@@ -175,10 +176,14 @@ def view_period(p: dec.Params, first: str) -> tuple[str, str | None]:
 
 
 def counted_in(p: dec.Params, e: Row, spreads: Sequence[dec.Correction]) -> list[tuple[str, int]]:
-    """[(month, cents)] of a row for a filter. A range of days reads the day of the purchase and the
-    whole amount; everything else the months the money is counted in."""
-    if "first_day" in p:
-        return [(e["day"][:7], e["cents"])] if p["first_day"] <= e["day"] <= p["last_day"] else []
+    """[(month, cents)] of a row for a filter. A range of days, or days of the week, read the day of
+    the purchase and the whole amount; everything else the months the money is counted in."""
+    if "first_day" in p or "weekdays" in p:
+        day = e["day"]
+        inside = p.get("first_day", "") <= day <= p.get("last_day", "9999")
+        if "weekdays" in p:  # Monday is 0
+            inside = inside and datetime.date.fromisoformat(day).weekday() in p["weekdays"]
+        return [(day[:7], e["cents"])] if inside else []
     return placed(e, spreads)[0]
 
 
@@ -214,11 +219,13 @@ def view(
     rows at this cut (oneoff.keys), for a view of only those.
     """
     base = {k: p[k] for k in ("mcc", "type", "direction", "min_cents", "max_cents") if k in p}
+    months = list(months)
+    start = min(months, default="") if "weekdays" in p else ""  # bought before the data begins
 
     def inside(m: str) -> bool:
         lo = str(p.get("first_day") or p.get("from", ""))[:7]
         hi = str(p.get("last_day") or p.get("to", cut))[:7]
-        return lo <= m <= min(hi, cut[:7])
+        return max(lo, start) <= m <= min(hi, cut[:7])
 
     keep = any(k in p for k in ("labels", "keys", "words")) and not p.get("share_of")
     groups: dict[str, list[int]] = {}  # name: [cents, rows]

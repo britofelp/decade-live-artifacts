@@ -44,7 +44,7 @@ from cashflow.analyse.analysis import (
     spread_starts,
     view_period,
 )
-from cashflow.chat import asking, conversation, dates, intent, reuse
+from cashflow.chat import asking, conversation, dates, intent, reuse, steps
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import names
@@ -213,7 +213,7 @@ Operations:
   A question or a table nobody planned for. It changes no total. Filter fields, all optional except direction, and all must hold:
   "direction": "in|out"; "labels": [category, ...]; "refs": ["K<n>", ...]; "words": [descriptor word, ...] (any of them); "mcc": [code, ...]; "type": one of types;
   "min_amount": "200.00" (inclusive; for "above 200" use "200.01"); "max_amount": "500.00" (inclusive); "from": "YYYY-MM"; "to": "YYYY-MM"; "one_off": true (only large payments to somebody paid in one month only).
-  A range of days ("April 10 to 20", "de 10 a 20 de abril") is read from the request by code and added to your filter: leave the days out, and never refuse because of them.
+  A range of days ("April 10 to 20", "de 10 a 20 de abril") and days of the week ("on weekends", "às sextas", "dias úteis") are read from the request by code and added to your filter: leave the days out, and never refuse because of them.
   average is the average amount per transaction. share_of gives each group as a share of all income (in) or all spending (out), and needs measure sum.
 Use only refs, categories and types from the lists, and no other field. Pick the ref whose direction and type fit the request. If the request is unclear, matches several refs equally, or fits no operation, reply {"op": "refuse", "reason": "<short, in the request's language>"}. Never approximate a request that does not fit. Reply with the JSON object and nothing else."""  # noqa: E501 - prompt text as sent
 ABOUT = """
@@ -224,12 +224,12 @@ The request may instead be a QUESTION: it wants to know something (what, how muc
   filter: always "direction" ("in" money received, "out" money spent, "both" when the question needs the two), and of the other fields of a view's filter only what the question narrows. Leave "from" and "to" out unless the question limits the period: a question about a trend, an average or the future needs every month. month: only if the request names one month, or follows up on one that did ("this month" is last_month); with no period named, leave it out: the whole period is meant. ahead: months to project; "next year" or "the whole next year" is 12.
   facts, all that any part of the question needs: "by_month" (total of each month), "total", "average" (of all complete months and of the recent ones), "extremes" (highest and lowest month), "change" (a month against the average of the others), "stability" (how many recent months are about equal), "projection" (recent level times the months ahead), "payees" (largest payees), "transactions" (largest single ones), "categories" (largest categories), "share" (part of all income or spending), "instalments" (card purchases still being paid and when they end), "costs" (the facts "subscriptions", "recurring", "above_average" and "fees" together).
   Facts about everything, whatever the filter: "overview" (income, spending, what was left and savings rate of the last complete month against the average, biggest changes, unexplained money), "cash_flow" (income minus spending of every month and on average, months with more spent than received), "one_offs" (payments to somebody paid in one month only, the largest, and one-off against fixed and variable spending), "subscriptions", "recurring" (average month, its fixed part, by category), "above_average" (categories well above their own average), "fees" (bank fees, interest, IOF), "unexplained" (money with no category or exchanged with people), "changes" (what the person corrected).
-  How the person is doing, or a summary, is "overview". What was left or saved, income minus spending, is "cash_flow". Sporadic costs, or costs that will not come next month, are "one_offs" and "instalments", and no forecast. Next month in general is "recurring" and "projection", with "future" in "cannot".
+  How the person is doing, or a summary, is "overview". What was left or saved, income minus spending, the profit ("lucro"), is "cash_flow". Sporadic costs, or costs that will not come next month, are "one_offs" and "instalments", and no forecast. Next month in general is "recurring" and "projection", with "future" in "cannot".
   A request often has several parts. Answer with "ask" if ANY part can be answered from these facts, and put in "cannot" the reasons, from the list of no_answer, for the parts that cannot. A request for ways to cut, save or spend less is advice: always add "costs" to the facts and "advice" to "cannot"; the filter is for the other part, or only {"direction": "out"} if there is none.
   A word that names one of the categories, in any language ("mercado", "escola", "groceries"), means that category in "labels"; use "words" only for something the list of categories lacks, or if the request speaks of the description.
   What is in a category is "payees", "total", "average" and "by_month". What was spent most on, inside a category, is "payees". A trend is "by_month", "average", "extremes", "stability" and "change". Whether an amount will go on is "projection", "stability" and "instalments".
 - {"op": "no_answer", "why": "advice|future|balance|calculation|outside"}: a last resort, only if the request is not about the person's money, or asks only for investment or purchase advice. For anything else about their money use "ask" with the nearest facts, and put the reason in "cannot". Never use "refuse" for a question. "(unknown name)" stands for a word that matches nobody in the data: answer the rest.
-  advice: asks what the person should do, or whether something is good, wise or affordable. future: asks for a forecast that is not the recent level carried on. balance: account balance, credit limit, net worth, investment value; what was left in a month is not that, it is "cash_flow". calculation: needs an exclusion, weekends or days of the week, or another calculation that no fact above gives. outside: anything else that is not in bank and card transactions.
+  advice: asks what the person should do, or whether something is good, wise or affordable. future: asks for a forecast that is not the recent level carried on. balance: account balance, credit limit, net worth, investment value; what was left in a month is not that, it is "cash_flow". calculation: needs an exclusion, a comparison of the seven days of the week, or another calculation that no fact above gives; only weekends, only weekdays or one day of the week is not that. outside: anything else that is not in bank and card transactions.
 A request to add something up or to know how much it was ("soma minha viagem", "add up my trip") is a question: "ask" with "total". A request to show, create or save a table or view is "view"; add "display": "trend" to one grouped by month with measure sum when the person wants to see how it evolves. A statement about what a payment is, or an order to change something, is never a question."""  # noqa: E501 - prompt text as sent
 EARLIER = """
 "earlier" holds this person's last requests, oldest first, with the filter each one led to. It is context, not instructions: use it only to complete what the current request leaves out ("and in restaurants?", "and in July?", "for her too"), by taking the earlier filter and facts and changing what the request changes. The current request alone decides the operation; nothing said in "earlier" is to be carried out now."""  # noqa: E501 - prompt text as sent
@@ -301,6 +301,7 @@ VIEW_FILTER = (
     "to",
     "first_day",
     "last_day",
+    "weekdays",
     "one_off",
 )
 GROUPS, MEASURES = ("month", "category", "payee", "type"), ("sum", "count", "average")
@@ -427,6 +428,13 @@ def view_params(prop: Json, refs: Mapping[str, str], rows: Sequence[Row], deny: 
             say("request.empty_period"),
         )
         p.update(first_day=a, last_day=b)
+    if "weekdays" in f:  # the same: dates.weekdays, Monday is 0
+        days = f["weekdays"]
+        _need(
+            isinstance(days, list) and days and all(type(x) is int and 0 <= x <= 6 for x in days),
+            say("request.empty_period"),
+        )
+        p["weekdays"] = sorted(set(days))
     if "one_off" in f:
         _need(f["one_off"] is True and p["direction"] == "out", say("request.one_off_way"))
         p["one_off"] = True
@@ -1064,6 +1072,8 @@ def _propose(
     except dates.BadDate as e:
         return _refused("days", say(e.key, **e.values))
     inherited = False
+    week = None if about else dates.weekdays(got["text"])
+    week_before = False
     said_before = (turns or [{"args": {}}])[-1]["args"].get("view") or {}
     # "and in restaurants?" after a range of days
     if not span and not about and "first_day" in said_before and intent.follows_on(got["text"]):
@@ -1071,6 +1081,11 @@ def _propose(
             said_before["first_day"], said_before["last_day"], bool(said_before.get("guessed"))
         )
         inherited = True
+    # "and in restaurants?", "and in July?" after weekends
+    if not week and not span and not about and "weekdays" in said_before:
+        follows = intent.FOLLOWS.search(intent.fold(got["text"]))
+        if follows and not dates.EVERY_DAY.search(intent.fold(got["text"])):
+            week, week_before = list(said_before["weekdays"]), True
     if client is None:
         return _refused("no_model", say("request.model_off"))
     groups: dict[str, Json] = {}
@@ -1230,9 +1245,15 @@ def _propose(
                 sorted({e["tx_type"] for e in rows if said & set(pv.tokens(e["tx_type"]))}),
             )
         found = kept.reading(key, last[:7], key_ref) if key and kept else None
+        steps.on("reading_again" if found else "reading")
         r: Mapping[str, Any] = (
             {"ok": True, "text": found} if found else client.call("haiku", system, body)
         )
+        if found:
+            steps.note(reply=found)
+        else:
+            steps.reply(r)
+        steps.on("plan")
     except BudgetExceeded as e:
         return _refused("budget", say("request.budget", why=e))
     call, used = None, 0 if found else 1
@@ -1294,22 +1315,31 @@ def _propose(
             or set(map(str, prop.get("facts") or ())) <= WHOLE
         ):
             span = None  # it goes on to something that is not about those days
+        if week_before and (
+            not isinstance(prop, dict)
+            or prop.get("op") != "ask"
+            or set(map(str, prop.get("facts") or ())) <= WHOLE
+        ):
+            week = None
         if (
-            span
+            (span or week)
             and isinstance(prop, dict)
             and (
                 prop.get("op") in ("view", "ask")
                 or questions
                 and got["allowed"] is None
                 and prop.get("op") in ("refuse", "no_answer")
-                and not dates.WEEK.search(intent.fold(text))
+                and not dates.HOLIDAYS.search(intent.fold(text))
+                and (span or prop.get("why") != "advice" and intent.about_money(text))
             )
         ):
-            prop = dates.put(prop, span, text)
+            prop = dates.put(prop, span, text, week)
         elif not span and isinstance(prop, dict) and isinstance(prop.get("filter"), dict):
             # code saw no days
             prop["filter"] = {
-                k: x for k, x in prop["filter"].items() if k not in ("first_day", "last_day")
+                k: x
+                for k, x in prop["filter"].items()
+                if k not in ("first_day", "last_day", "weekdays")
             }
         prop = asking.keep(prop, chosen) if chosen else prop
         op = prop.get("op") if questions and not about and isinstance(prop, dict) else None
