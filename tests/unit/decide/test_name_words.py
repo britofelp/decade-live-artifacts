@@ -12,7 +12,7 @@ def payee(*descriptors: str) -> dict:
 
 
 HIDDEN = {
-    "Business A": payee("mercadinho boa vista"),
+    "Business A": payee("mercadinho boa vista lojinhas"),
     "Business B": payee("farmacia unica"),
     "Business C": payee("lanchonete parque zumbrela"),
     "Business D": payee("jardinal quaxley"),
@@ -33,8 +33,7 @@ def said(text: str) -> list[set[str]]:
         "quanto gastei no mercadinho este mês?",  # a kind of shop
         "foi a única vez que paguei isso?",  # an adjective
         "quanto gastei no parque em maio?",  # a place
-        "a boa notícia é que gastei menos?",
-        "quanto gastei no jardinal?",  # a word many payees have
+        "quantas lojinhas aparecem?",  # a diminutive of an ordinary word
     ],
 )
 def test_an_ordinary_word_alone_is_no_one(text):
@@ -74,7 +73,45 @@ def test_a_person_word_is_never_ordinary_however_many_have_it():
 
 @pytest.mark.parametrize(
     "word, ordinary",
-    [("mercadinho", True), ("lojinhas", True), ("lojas", True), ("zumbrela", False)],
+    [
+        ("lojinhas", True),
+        ("lojas", True),
+        ("zumbrela", False),
+        ("mota", False),  # a surname, not "moto" in the other gender
+        ("paulinho", False),
+    ],
 )
 def test_variants_of_ordinary_words(word, ordinary):
     assert names._variant(word) is ordinary
+
+
+def masked(hidden: dict, text: str) -> list[set[str]]:
+    return [words for _, _, words, _ in names.mentions(text, hidden, set(), set())]
+
+
+SHARED = {n: payee(d) for n, d in zip("ABC", ("quaxley lanches", "quaxley doces", "bar quaxley"))}
+
+
+@pytest.mark.parametrize(
+    "hidden, text, words",
+    [
+        # a word many payees have may still be a name
+        (SHARED, "quanto paguei pro quaxley?", {"quaxley"}),
+        (SHARED, "Quaxley me cobrou quanto?", {"quaxley"}),
+        (SHARED, "fiz um pix para quaxley ontem", {"quaxley"}),
+        (SHARED, "pix para Quaxley", {"quaxley"}),
+        # a surname that is another word in the other gender
+        ({"A": payee("mota pecas")}, "quanto paguei pro mota?", {"mota"}),
+        ({"A": payee("mota pecas")}, "quanto paguei pro Mota?", {"mota"}),
+        ({"A": payee("mota pecas")}, "fiz um pix para o mota", {"mota"}),
+        ({"A": payee("mota pecas")}, "quanto gastei no mota?", {"mota"}),
+        # surnames that are also place or plain words
+        ({"A": payee("jardim reformas")}, "quanto gastei com o jardim?", {"jardim"}),
+        ({"A": payee("auto posto grande")}, "quanto gastei no grande?", {"grande"}),
+        ({"A": payee("vila doces")}, "quanto gastei na vila?", {"vila"}),
+        # a shop word after a transfer word is taken for the payee
+        ({"A": payee("mercadinho")}, "fiz um pix para o mercadinho", {"mercadinho"}),
+    ],
+)
+def test_a_name_that_could_be_another_word_is_still_masked(hidden, text, words):
+    assert masked(hidden, text) == [words]
