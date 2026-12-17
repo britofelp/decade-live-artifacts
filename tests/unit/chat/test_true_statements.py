@@ -46,6 +46,11 @@ def check(lang, text, known):
     ("pt", "O total de julho de 2026 mudou porque chegaram dados novos do banco.",
      "Suas mudanças alteraram o mês fechado de julho de 2026.", CHANGES),
     ("en", "New bank data moved July 2026.", "July 2026 moved because of your changes, not the bank.", CHANGES),
+    ("en", "July 2026 changed because the bank sent new data, not because of your correction.",
+     "New bank data arrived and your correction moved July 2026.", CHANGES),
+    ("en", "You gave 1 answer.", "Your answer raised the total of July 2026.", CHANGES),
+    ("pt", "Você deu 1 resposta.", "Sua resposta aumentou julho de 2026.", CHANGES),
+    ("en", "New bank data moved July 2026.", "July 2026 went up after your correction.", CHANGES),
     # a day of the facts without its year
     ("en", "The data goes only up to 10 August.", "The data goes only up to 12 August.", ENDS),
     ("en", "The data goes only up to August 10.", "The data goes only up to July 10.", ENDS),

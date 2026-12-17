@@ -427,11 +427,20 @@ def called_usual(text: str, known: dict[str, Any], names: Sequence[str]) -> str 
 MOVED = re.compile(
     r"\b(mov|chang|shift|alter|mud|afet|affect|updat|atualiz|restat|revis|differ)\w*"
 )
+ROSE = re.compile(
+    r"\b(rais\w+|rose|went (up|down)|increas\w+|decreas\w+|reduc\w+|reduz\w+|lower\w*|aument\w+"
+    r"|diminu\w+|subi\w*|cai\w*)\b"
+)
+THEIRS = re.compile(  # a change the person made, but not "and not because of your change"
+    r"(?<!not )(?<!nao )(?<!not because of )(?<!nao por causa d[ae] )(?<!not by )(?<!rather than )"
+    r"\b(your|su?as?) (own )?(changes?|corrections?|answers?|choices?|labels?|mudancas?|corre\w+"
+    r"|respostas?|escolhas?)\b"
+)
 BANK = re.compile(
     r"\b(banks?|bancos?|(new|novos) (data|dados)|dados novos|statements?|extratos?)\b"
 )
 BY_PERSON = re.compile(
-    r"\b(because of|because you|due to|caused by|by|por causa d\w+|porque voce|devido a\w*)\b"
+    r"(?<!not )(?<!nao )\b(because of|because you|due to|caused by|by|por causa d\w+|porque voce|devido a\w*)\b"
     r"( (your|the|those|these|su?as?|[dn]?ess[ea]s?|[dn]?est[ea]s?))* ?"
     r"(changes?|corrections?|answers?|choices?|mudancas?|corre\w+|respostas?|escolhas?)?"
 )
@@ -447,12 +456,13 @@ def wrong_cause(text: str, known: dict[str, Any], names: Sequence[str]) -> str |
         return None
     for sentence in re.split(r"(?<=[^\d])[.;!?](?:\s|$)|(?<=\d)[.;!?](?:\s|$)", plain(text, names)):
         t = intent.fold(sentence)
-        if not MOVED.search(t) or not (
+        moves, theirs = MOVED.search(t), THEIRS.search(t)
+        if not (moves or theirs and ROSE.search(t)) or not (
             any(m in t for m in moved) or re.search(r"\bclosed month|\bmes(es)? (ja )?fechad", t)
         ):
             continue
         by = BY_PERSON.search(t)
-        if not BANK.search(t) or by and (by.group(3) or by[0].endswith(("you", "voce"))):
+        if not BANK.search(t) or theirs or by and (by.group(3) or by[0].endswith(("you", "voce"))):
             return "closed months moved because of new data from the bank, not what the person said"
     return None
 
