@@ -128,6 +128,17 @@ ADVISE = re.compile(
     r"\b(devo|deveria|vale a pena|worth|melhor|better|should|invist\w*|invest\w*)\b"
 )
 
+# "why is this payee housing?", and not "why did I spend so much there?"
+WHY = re.compile(
+    r"\b(por ?que|pq|why|how come|what makes|o que faz|(who|quem) (decided|put|set|chose|decidiu"
+    r"|colocou|classificou|escolheu))\b"
+)
+AMOUNT = re.compile(
+    r"\b(pag\w+|gast\w+|spen\w+|pa(y|id)\w*|receb\w+|much|many|quant[oa]s?|tant[oa]s?|more|less"
+    r"|mais|menos|higher?|lower|alt[oa]|subiu|caiu|aument\w+|rose|went|cost|custou)\b"
+)
+KIND = re.compile(r"\b(categor\w+|classif\w+|label\w*|marcad[oa]s?|tagged|filed|C\d+)\b", re.I)
+
 
 def fold(text: str) -> str:
     return " ".join(str(pv.fold(text)).split())
@@ -137,6 +148,13 @@ def topics(text: str) -> list[str]:
     """The facts a question plainly asks for."""
     t = fold(text)
     return [k for k, pattern in TOPICS if re.search(pattern, t)]
+
+
+def why_there(text: str) -> bool:
+    """Whether a question asks why something is in a category, if it names one; not why an amount is
+    what it is."""
+    t = fold(text)
+    return bool(WHY.search(t)) and not AMOUNT.search(t)
 
 
 def categories(text: str, words: list[list[str]] | None, names: dict[str, str]) -> list[str]:

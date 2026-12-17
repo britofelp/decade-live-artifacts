@@ -58,7 +58,7 @@ PASSIVE = (
 )
 ACTIVE = (
     r"\b(dados?|extratos?|informac\w+|inform(a|am|ar)|cobr(e|em|ir)|inclu(i|em|ir)|mostr(a|am|ar)"
-    r"|traz|trazem|contem|indic(a|am|ar)|registr\w+|fornec\w+|data|information|cover|include|show"
+    r"|traz|trazem|contem|diz|dizem|indic(a|am|ar)|registr\w+|fornec\w+|data|information|cover|include|show"
     r"|contain|provide|records?|(cover|include|show|contain|provide|state|report|list)s"
     r"|(say|tell|give|state|report|list)s?)\b"
 )
@@ -89,10 +89,21 @@ TRULY = [
     r"|\b(full|whole|complete) months?\b|\brest of the month\b",
     r"\b(movimentos?|transferencias?) entre (as )?(suas )?contas( proprias)?\b"
     r"|\b((moves?|transfers?) )?between (your |their )?own accounts\b",
+    # why the person did something, and what a purchase was of: the bank never knows
+    r"\b(why|por que|porque) (you|voce) (have |had |ja )?"
+    r"(chose|choose|chosen|picked|decided|made|gave|give|given|set|put|label+ed|changed|paid|sent|spent|bought|did"
+    r"|escolheu|decidiu|deu|colocou|classificou|marcou|mudou|pagou|enviou|mandou|gastou|comprou"
+    r"|fez)\b( (it|this|that|these|those|them|there|so|in|to|the|a|o|as|os|is[st]o|ess[ea]s?"
+    r"|est[ea]s?|ali|la|assim|category|categoria|label|choice|payment|pagamento|transactions?"
+    r"|transac\w+)\b)*",
+    r"\bwhat (was|were|you) (bought|purchased)\b|\bo que (foi comprado|voce comprou)\b"
+    r"|\b(items?|products?) (bought|purchased)\b|\b(itens|produtos) comprados\b",
     r"\bsuficientes?( para projetar)?\b|\bprojet\w+\b|\benough\b( to project)?",
 ]
 PURPOSE = re.compile(
-    r"\b(motivos?|finalidade|proposito|purposes?|reasons?)\b|\bwhat (it|they|these|this|that)"
+    r"\b(motivos?|motives?|razao|razoes|finalidade|proposito|purposes?|reasons?)\b"
+    r"|\bwhat (it|they|these|this|that"
+    r"|(the|this|that|these|those) (payments?|transfers?|money|purchases?))"
     r" (was|were|is|are) for\b|\bpara que (serv\w+|fo(i|ram)|sao)\b"
 )
 # "(o banco não informa o motivo)" after a payment: true of each one, whatever follows it
@@ -106,6 +117,7 @@ OF_PURPOSE = re.compile(
     r"\b(transferencias?|envios?|nenhuma?|remessas?|pessoas?|pagamentos?|lancamentos?|transac\w+|categorias?|enviad\w+"
     r"|recebid\w+"
     r"|dinheiro|gastos?|pessoais|transfers?|people|payments?|money|sent|received|category"
+    r"|choices?|decisions?|escolhas?|decis(ao|oes)"
     r"|valor(es)?|transactions?|entries|uncategori[sz]ed|categories|spending|personal|amounts?)\b"
 )
 WORDS = """
@@ -181,6 +193,30 @@ def plain(text: str, names: Sequence[str]) -> str:
     return re.sub(r"(?<=\s)[-–—](?=\s)", ";", text)
 
 
+def with_year(text: str, facts: Any) -> str:
+    """The text with the year added to each day that has none, "up to 10 August", if it is a date of
+    the facts. Any other day stays as it is, a number the facts do not have."""
+    days = {x[5:]: x for x in re.findall(r"\b\d{4}-\d\d-\d\d\b", str(facts))}
+    names = MONTHS[texts.now()]
+
+    def put(m: re.Match[str]) -> str:
+        g = m.groupdict()
+        month = g.get("n") or next(
+            n for n, x in enumerate(NAMES[texts.now()], 1) if x[:3] == g["m"].lower()[:3]
+        )
+        return str(days.get("%02d-%02d" % (int(month), int(g["d"])), m.group()))
+
+    no_year = r"(?![\w/]|[.,]\d|,? (?:de |of )?\d{4})"
+    forms = [r"(?<![\d.,/-])(?P<d>\d\d?)(?:st|nd|rd|th|º)? (?:de |of )?(?P<m>%s)\b" % names]
+    if texts.now() == "en":
+        forms.append(r"\b(?P<m>%s)\.? (?P<d>\d\d?)(?:st|nd|rd|th)?" % names)
+    else:
+        forms.append(r"(?<![\d.,/-])(?P<d>\d\d?)/(?P<n>0?[1-9]|1[0-2])")
+    for form in forms:
+        text = re.sub(form + no_year, put, text, flags=re.I)
+    return text
+
+
 ASIDE = re.compile(r"\(([^()]*)\)")
 # "agosto não está coberto por inteiro" is true of a month that misses days, and of no other
 IN_PART = re.compile(
@@ -204,11 +240,28 @@ def apart(text: str) -> str:
     return ". ".join([ASIDE.sub(take, text)] + found)
 
 
-def false_lack(text: str, short: Iterable[str] = ()) -> str | None:
+# what there may be none of, by the count in the facts that says so
+NONE_OF = {
+    (
+        "changes",
+        "other_changes",
+    ): r"\b(other |outras? )(changes?|corrections?|mudancas?|corre\w+)\b",
+    ("changes", "answers"): r"\b(answers?|respostas?)\b",
+    ("open_instalments", "purchases"): r"\b(open |card )*(instal+ments?)( (plans?|purchases?))?"
+    r"( open)?\b|\b(compras? )?parcel\w+( em aberto| abertas?)?\b",
+}
+
+
+def nothing_of(known: dict[str, Any]) -> list[str]:
+    """Patterns of the things the facts count as none: saying there are none is true."""
+    return [p for (a, b), p in NONE_OF.items() if (known.get(a) or {}).get(b) == 0]
+
+
+def false_lack(text: str, short: Iterable[str] = (), none: Sequence[str] = ()) -> str | None:
     """The part of a sentence that says the data lacks something it has, or None.
 
     Whatever is left of the claim once the things truly missing are taken out must be nothing.
-    short: the months that miss days, "2026-08"."""
+    short: the months that miss days, "2026-08". none: what the facts count as none (nothing_of)."""
     lang, text = texts.now(), apart(IN_BRACKETS.sub(")", text))
     missing_days = [intent.fold(NAMES[lang][int(m[5:]) - 1]) for m in short]
     text = re.sub(
@@ -235,7 +288,7 @@ def false_lack(text: str, short: Iterable[str] = ()) -> str | None:
                 claim = IN_PART.sub(" ", claim)
                 for month in missing_days:
                     claim = claim.replace(month, " ")
-            for pattern in TRULY:
+            for pattern in [*TRULY, *none]:
                 claim = re.sub(pattern, " ", claim)
             claim = re.sub(ACTIVE, " ", re.sub(PASSIVE, " ", claim))
             extra = [w for w in re.findall(r"[a-z]+", claim) if len(w) > 1 and w not in FILLER]
@@ -368,6 +421,39 @@ def called_usual(text: str, known: dict[str, Any], names: Sequence[str]) -> str 
                     m.group()
                     + " is the average of all spending, one-offs included, not a usual amount"
                 )
+    return None
+
+
+MOVED = re.compile(
+    r"\b(mov|chang|shift|alter|mud|afet|affect|updat|atualiz|restat|revis|differ)\w*"
+)
+BANK = re.compile(
+    r"\b(banks?|bancos?|(new|novos) (data|dados)|dados novos|statements?|extratos?)\b"
+)
+BY_PERSON = re.compile(
+    r"\b(because of|because you|due to|caused by|by|por causa d\w+|porque voce|devido a\w*)\b"
+    r"( (your|the|those|these|su?as?|[dn]?ess[ea]s?|[dn]?est[ea]s?))* ?"
+    r"(changes?|corrections?|answers?|choices?|mudancas?|corre\w+|respostas?|escolhas?)?"
+)
+
+
+def wrong_cause(text: str, known: dict[str, Any], names: Sequence[str]) -> str | None:
+    """A closed month said to have moved by anything but new data from the bank, or None. What the
+    person says changes no total of money in or out."""
+    moved = ((known.get("changes") or {}).get("closed_months_moved_by_new_bank_data") or {}).get(
+        "months"
+    )
+    if not moved:
+        return None
+    for sentence in re.split(r"(?<=[^\d])[.;!?](?:\s|$)|(?<=\d)[.;!?](?:\s|$)", plain(text, names)):
+        t = intent.fold(sentence)
+        if not MOVED.search(t) or not (
+            any(m in t for m in moved) or re.search(r"\bclosed month|\bmes(es)? (ja )?fechad", t)
+        ):
+            continue
+        by = BY_PERSON.search(t)
+        if not BANK.search(t) or by and (by.group(3) or by[0].endswith(("you", "voce"))):
+            return "closed months moved because of new data from the bank, not what the person said"
     return None
 
 
@@ -514,13 +600,14 @@ def rejected(
         why.append("amounts are written as %s" % ud.brl_pt(123456))
     p = known.get("period") or {}
     short = [p[k] for k in ("from", "to") if p.get(END[k] + "_month_complete") is False]
-    advice, lack = ADVICE.search(text), false_lack(text, short)
+    advice, lack = ADVICE.search(text), false_lack(text, short, nothing_of(known))
     if advice:
         why.append("a word of advice: " + advice.group())
     if lack:
         why.append("it says the data lacks something it has: " + lack)
-    if not report.numbers_ok(plain(text, names), known):
-        why.append("a number or month not in the facts: " + strange(plain(text, names), known))
+    numbers = plain(with_year(text, known), names)
+    if not report.numbers_ok(numbers, known):
+        why.append("a number or month not in the facts: " + strange(numbers, known))
     if not report.keys_absent(text, known):
         why.append("a field name")
     if echoes(text):
@@ -541,6 +628,9 @@ def rejected(
     unit = wrong_unit(text, known, names)
     if unit:
         why.append(unit)
+    cause = wrong_cause(text, known, names)
+    if cause:
+        why.append(cause)
     usual = called_usual(text, known, names)
     if usual:
         why.append(usual)

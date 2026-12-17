@@ -518,8 +518,12 @@ def changes(v: ud.View, label: Label) -> Block:
             {"name": a["name"], "category": label(codes[a["id"]]), "transactions": a["rows"]}
             for a in done[:TOP]
         ],
-        "closed_months_whose_totals_moved": [r["month"] for r in moved],
     }
+    if moved:  # beside the person's changes it was taken for their effect
+        known["closed_months_moved_by_new_bank_data"] = {
+            "months": [r["month"] for r in moved],
+            "cause": "new data from the bank, not the person's changes",
+        }
     show = [(say("fact.answers"), str(len(done))), (say("fact.others"), str(others))]
     for a in done[:TOP]:
         n = many("word.rows", a["rows"])
