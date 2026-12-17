@@ -14,6 +14,8 @@ It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31)
 | Those requests, checked again in later months | 8 of 12 right, then 12 of 14 |
 | Money the analyses cannot explain, leaving out moves between own accounts | U1 44.1%, U2 97.0%, U3 88.4% |
 
+**The four items of the brief** are indexed in [deliverables/](deliverables/README.md).
+
 **The three analyses:** [U1](analyses/u1.md), [U2](analyses/u2.md), [U3](analyses/u3.md). Each opens with what stands out and the open questions. How to check every figure is in its appendix. Names of people are masked.
 
 ## See it
@@ -131,10 +133,17 @@ Costs are the list price Claude Code reports per call, including its own overhea
 
 Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-judgment.md) and [reports](docs/worklog/build/2026-12-14-increment-3-analyses.md). The benchmark measured a version before the latest fixes and has not been run again ([docs/evaluation.md](docs/evaluation.md)).
 
-## Corrections: what breaks
+## Corrections: what works, what breaks
+
+**Works, once said and confirmed:** the brief's four examples (a monthly PIX is rent, spread a yearly tax, two payments cancel out, follow the dog's spending), a category nobody planned, and a table such as "groceries by month". The four examples are [tests](tests/properties/test_flexibility.py): given in March, checked in June.
+
+**Breaks:**
 
 - **Splitting one payment**, such as the dog's share of a supermarket purchase.
-- **Cancelling two different amounts**, such as a partial refund.
+- **Leaving something out of a total**, such as work expenses.
+- **Matching a refund to its purchase**, if the amounts differ or it should count in the month of the purchase.
+- **A share of one income**, such as salary. A share is of all income.
+- **Picking one payment by its date or amount** in the same sentence. The page asks which one.
 - **Undoing** a spread, a cancellation, a theme or a view one by one. A label can be replaced.
 - **Naming someone who is not in the data.** The request stops before anything is sent.
 
@@ -160,8 +169,9 @@ Sources: [labels, cost, stability](docs/worklog/build/2026-12-14-increment-2-jud
 
 | Path | What |
 |---|---|
+| [`deliverables/`](deliverables/README.md) | The four items of the brief, one page each |
 | [`analyses/`](analyses/) | The three generated analyses |
 | [`cashflow/`](cashflow/), [`tests/`](tests/) | The code and its tests |
-| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/). 82 conversations with locked answers, not scored yet |
+| [`benchmark/`](benchmark/) | Five engines, 42 cases whose answers were locked first, and the [results](benchmark/results/). 82 conversations with locked answers: results in [deliverables/4-evaluation.md](deliverables/4-evaluation.md#conversations) |
 | [`data/openfinance/`](data/openfinance/), [`storage/main/`](storage/main/) | The exports and one finished store per person |
 | [`docs/README.md`](docs/README.md) | Index of the documents, with [every path taken or rejected](docs/worklog/video-log.md) |
