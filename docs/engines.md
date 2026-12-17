@@ -6,6 +6,8 @@ For a reviewer. We built five engines for the same job: take a month of bank dat
 
 **The benchmark is older than the code.** The three bugs it found in ours are fixed, and two features were added after the measurement: a request can cover a range of days, and ours can ask back when a request is unclear. It has not been run again, so nothing here shows whether any of this helps.
 
+**The label figures of the two AI engines may be too low.** Masking took out the bank's words for "same holder" before the AI engines read the rows, while our rule reads them. That is 24 of 1,029 rows, more than the gap between `regenerate` and ours. [A fault in the category figures]
+
 | | `rules_only` | `resolve_once` | `ours` | `ai_code` | `regenerate` |
 |---|---|---|---|---|---|
 | Who labels | code | AI once, then code | AI once, then code | code the AI wrote | AI, every time |
@@ -44,7 +46,7 @@ For a reviewer. We built five engines for the same job: take a month of bank dat
 **How it works.** AI sees a sample of rows and writes one script that labels and adds up. The script runs every month without AI, and a request means asking AI for a new version.
 
 - **Good at:** requests. It did 12 of 17, said "done" wrongly on none, and all 21 later checks held. Its sums were all right. [Requests; Sums]
-- **Bad at:** labels, a little: 91.7% of rows right, against 94.8% for ours, with 7.6% left open that the data settles. Its totals do not open into rows with a reason. [Categories; Sums]
+- **Bad at:** labels, a little: 91.7% of rows right, against 94.8% for ours, with 7.6% left open that the data settles. Our masking may explain up to three quarters of that gap. Its totals do not open into rows with a reason. [Categories; Sums]
 - **A new month:** US$0, about 1 second. The first month is the slowest of the five, at 88 seconds. [Cost and time]
 - **Choose it when** requests are varied, someone can review code, and you can run untrusted code safely.
 
@@ -64,7 +66,7 @@ The benchmark supports part of that choice:
 - **Against `regenerate`:** right sums, stable months and a tenth of the cost.
 - **Against `rules_only`:** 94.8% of rows right instead of 83.1%.
 - **Against `resolve_once`:** nothing on categories. The gain is requests, 8 instead of 4 in the second run.
-- **Against `ai_code`:** a record of why each row has its label, and a few more rows right. On requests, ours loses.
+- **Against `ai_code`:** a record of why each row has its label. On requests, ours loses. Ours also got a few more rows right, but our masking may explain most of that.
 
 ## What ours gives up
 - **Requests nobody planned for.** All 7 wrong refusals in the second run have one cause: there was no operation. Examples are weekends against weekdays, leaving some spending out, and setting a refund against its purchase. [Where ours loses]

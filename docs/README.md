@@ -1,6 +1,6 @@
 # Documents
 
-Start with the [README](../README.md): what it does, how to run it, what was measured. Then, in this order:
+Start with the [README](../README.md): what it does, how to run it, what was measured. The brief's four items are in [deliverables/](../deliverables/README.md). Then, in this order:
 
 | Document | What it answers |
 |---|---|

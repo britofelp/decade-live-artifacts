@@ -15,7 +15,7 @@ The invented months ran three times with each engine that uses a model, and ever
 - **Requests: ours loses.** It carried out 7 of 17, and 8 after its name lookup was corrected. Code written by the model carried out 12, and the model redoing everything 10.
 - **Ours mostly refuses when it cannot do something**, but not always: in the second run it once said a tax was spread from January when its code started in February.
 - **"A correction holds in later months" is only partly true for ours.** 8 of 12 later checks held in the first run and 12 of 14 in the second. No stored correction was lost or changed. One failed because the bank reworded a payment, and our code did not recognise it.
-- **Categories: ours and `resolve_once` are level**, and leave less open than the AI engines. The AI engines were better on the easy user.
+- **Categories: ours and `resolve_once` are level**, and leave less open than the AI engines. The AI engines were better on the easy user. Part of the gap is [our fault](#a-fault-in-the-category-figures), so it does not show that ours labels better.
 - **Sums: only `regenerate` gets them wrong**, and only it changes closed months or gives another answer to the same input.
 - **Cost of a new month:** nothing for `ai_code`, under a tenth of a cent for ours, nine tenths of a cent for `regenerate`.
 
@@ -72,10 +72,13 @@ Right by rows, by kind of case:
 | Edge (tricky user) | 89.8% (318/354) | 88.4% (313/354; 86.4 to 89.8) | **96.6%** (342/354) | 85.6% (101/118) | **96.6%** (342/354) |
 
 - On the easy user, ours and `resolve_once` put one monthly leisure service under phone and internet in every run. A rule does that, so it repeats; `regenerate` gets it right.
-- On the tricky user, two thirds of what `regenerate` leaves open are moves between own accounts (24 of 36 rows, 8 of 12 in each run) [script: `python3 docs/worklog/research/scripts/inc6_claims.py runs`]. Ours has a rule for them, which looks for the bank's own wording.
+- On the tricky user, two thirds of what `regenerate` leaves open are moves between own accounts (24 of 36 rows, 8 of 12 in each run) [script: `python3 docs/worklog/research/scripts/inc6_claims.py runs`]. Ours has a rule for them, which looks for the bank's own wording. The AI engines were not shown that wording: see below.
 - **Sonnet instead of Haiku** (one run): `regenerate` 94.2% of rows (323/343), `ai_code` 91.5% (314/343). Both lie within or at the edge of Haiku's range, and neither had a stated mistake.
 
 **Provided users.** Nobody has labelled them, so there is no accuracy for them. Of 21 rows the raw data settles, every engine got 2 right and left 19 open. The 19 are moves to the holder's own id. The rows all engines share do not say whose id that is, so this measures our feed, not the engines.
+
+### A fault in the category figures
+Found on 2026-12-16, after the runs: masking took out the bank's words for "same holder" before the AI engines read the rows, while our rule reads them. In the tricky user this hides 8 moves between own accounts in each run, 24 of the 1,029 rows. In the cases that name these rows, both AI engines left exactly 8 rows open in each run, and ours none. If they had got all 24 right, `regenerate` would have 95.7% of rows right (985/1029) and `ai_code` 94.1% (968/1029), against 94.8% for ours. The benchmark was not run again, so the tables keep what was measured.
 
 ## Sums, counting, stability, trace
 Three runs of the invented months and one of the provided users, added up.
@@ -135,4 +138,4 @@ On Sonnet, `regenerate` cost US$0.0412 for a new month, about five times as much
 - **How accurate any engine is on real people.** The labelled users are invented, small and written by one person.
 - **That the AI engines would count right on their own.** They were given rows already counted once.
 - **That Sonnet would do no better on requests.** It was not run on them.
-- **That ours is more accurate than `regenerate`.** It leaves less open but states more mistakes, and the gap is 15 of 1,029 rows.
+- **That ours is more accurate than `regenerate` or `ai_code`.** It leaves less open but states more mistakes. The gap to `regenerate` is 15 of 1,029 rows, and 24 rows were hidden from the AI engines by [our masking](#a-fault-in-the-category-figures).
