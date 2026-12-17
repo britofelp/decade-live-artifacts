@@ -338,6 +338,24 @@ function vBench() {
     B.cases.length > 0 && h("div", {class: "folds last"}, fold("cases", T("bench.cases", {n: V("benchmark/cases", "len")}), T("bench.cases.line", Object.fromEntries(["happy", "sad", "edge"].map(b => [b, V("benchmark/cases", `bucket:${b}`)]))), h("p", {class: "note", css: {margin: "0 0 10px"}}, t("bench.recorded")),
       h("div", {class: "folds", css: {marginTop: "0"}}, ["happy", "sad", "edge"].map(b => fold(`cases-${b}`, T(`bench.cases.${b}`, {n: V("benchmark/cases", `bucket:${b}`)}), t(`bench.cases.${b}.line`), B.cases.map((C, c) => C.bucket === b && oneCase(C, c))))))));
 }
+// ---------------------------------------------------------------- the conversation benchmark
+const TALKERS = ["ours", "regenerate", "ai_code"], TC = "conversations";
+const rightOf = p => get(p) ? of(V(p + "/right", "int"), V(p + "/of", "int")) : notRun();
+function talkTable(region, head, cols, rows) {  // rows: [label, address of an engine's cell]
+  return h("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": t(region)}, h("table", {class: "pool fit"}, h("thead", {}, h("tr", {}, h("th", {}, t(head)), cols.map(([, name]) => h("th", {scope: "col"}, name)))),
+    h("tbody", {}, rows.map(([label, cell]) => h("tr", {}, h("th", {scope: "row"}, label), cols.map(([e]) => h("td", {}, cell(e))))))));
+}
+function vTalk() {
+  if (!get(TC)) return section("conversations", t("talk.title"), null, h("p", {}, notRun()));
+  const cols = TALKERS.map(e => [e, NAME(e)]), runs = e => (get(`${TC}/cost/${e}`) || []).map((x, i) => [i > 0 && " → ", V(`${TC}/cost/${e}/${i}`, "usd2")]);
+  return section("conversations", t("talk.title"), T("talk.intro", {cases: V(`${TC}/cases`, "int"), runs: V(`${TC}/runs`, "int"), added: V(`${TC}/added`, "int")}),
+    talkTable("talk.region.property", "talk.property", cols, [...["determinism", "cheap_reruns", "flexibility", "verifiability"].map(p => [t(`talk.prop.${p}`), e => rightOf(`${TC}/properties/${p}/${e}`)]),
+      [t("talk.same"), e => rightOf(`${TC}/same/${e}`)], [T("talk.cost", {cases: V(`${TC}/cases`, "int")}), e => get(`${TC}/cost/${e}`) ? runs(e) : notRun()]]),
+    h("p", {class: "note"}, t("talk.note")),
+    talkTable("talk.region.cases", "talk.cases", [["ours_before", t("talk.before")], ...cols], [[T("talk.group.original", {n: V(`${TC}/original`, "int")}), e => rightOf(`${TC}/groups/original/${e}`)],
+      [T("talk.group.added", {n: V(`${TC}/added`, "int")}), e => rightOf(`${TC}/groups/added/${e}`)], ...["u1", "u2", "u3"].map(u => [t(`talk.group.${u}`), e => rightOf(`${TC}/groups/${u}/${e}`)])]),
+    h("ul", {class: "plain"}, ["cheap", "level", "behind", "gaps"].map(x => h("li", {}, t(`talk.read.${x}`)))));
+}
 function wording() {  // why the AI engines' requests in the earlier comparison may be too low
   return get("results/about/request_wording") && caveat(correction("requests.wording") || t("requests.wording.bare"));
 }
@@ -407,16 +425,16 @@ function vLive() {
 }
 function vLimits() {
   const users = ["U1", "U2", "U3"], cover = h("table", {class: "cmp"}, h("thead", {}, h("tr", {}, h("th", {}, t("limits.months")), users.map(u => h("th", {scope: "col"}, u)))), h("tbody", {}, ORDER.map(e => h("tr", {}, h("th", {scope: "row"}, NAME(e)), users.map(u => { const on = D.cuts.filter(c => ran(E(e, u, c))); return h("td", {}, on.length ? on.map(mon).join(", ") : notRun()); })))));
-  return section("limits", t("nav.limits"), null, h("ol", {class: "items two"}, ["version", "accuracy", "few", "models", "requests", "judging", "counting"].map(k => h("li", {}, h("span", {class: "num", "aria-hidden": "true"}, "!"), h("div", {}, h("h3", {}, t(`limits.${k}`)), h("p", {}, t(`limits.${k}.text`)))))),
+  return section("limits", t("nav.limits"), null, h("ol", {class: "items two"}, ["version", "accuracy", "few", "models", "requests", "judging", "counting"].map(k => h("li", {}, h("span", {class: "num", "aria-hidden": "true"}, "!"), h("div", {}, h("h3", {}, k === "version" ? T("limits.version", {n: V("benchmark/cases", "len")}) : t(`limits.${k}`)), h("p", {}, t(`limits.${k}.text`)))))),
     h("div", {class: "folds"}, fold("ran", t("limits.ran"), t("limits.ran.line"), h("div", {class: "scroll"}, cover), why("U2"), caveat(t("explore.recorded")), caveat(T("limits.source", {date: V("results/about/date", "date"), command: V("results/about/command", "text"), calls: V("results/about/real_calls/calls", "int"), cost: V("results/about/real_calls/cost_usd", "usd2")})))));
 }
 function draw() {  // the whole page, at the start and when the language changes: what was open stays open, and the reading place is kept
-  $("nav").replaceChildren(...["question", "found", "engines", "benchmark", "earlier", "side-by-side", "requests", "breaks", "live-test", "limits"].map(id => h("a", {href: "#" + id}, t(`nav.${id}`))));
+  $("nav").replaceChildren(...["question", "found", "engines", "benchmark", "conversations", "earlier", "side-by-side", "requests", "breaks", "live-test", "limits"].map(id => h("a", {href: "#" + id}, t(`nav.${id}`))));
   if (failed !== null) $("main").replaceChildren(h("section", {}, h("h1", {}, t("explore.failed")), h("p", {class: "err", role: "alert"}, failed || t("error.server"))));
   if (!D) return;
   const open = [...$("main").querySelectorAll("details")].map(x => x.open), here = [...$("main").querySelectorAll("section[id]")].filter(x => x.getBoundingClientRect().top < 120).pop(), top = here && here.getBoundingClientRect().top;
   live.length = 0;
-  $("main").replaceChildren(vQuestion(), vFound(), vEngines(), vBench(), vScore(), vSide(), vRequests(), vBreaks(), vLive(), vLimits());
+  $("main").replaceChildren(vQuestion(), vFound(), vEngines(), vBench(), vTalk(), vScore(), vSide(), vRequests(), vBreaks(), vLive(), vLimits());
   [...$("main").querySelectorAll("details")].forEach((x, i) => { x.open = !!open[i]; });
   if (here) scrollTo({top: $(here.id).getBoundingClientRect().top + scrollY - top, behavior: "instant"});
   follow();

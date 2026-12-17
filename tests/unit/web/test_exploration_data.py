@@ -332,3 +332,71 @@ def test_a_conversation_about_a_provided_person_is_kept_as_amounts_only():
 
 def test_the_old_request_results_carry_their_warning():
     assert "valid from the day" in explore.page()["results"]["about"]["request_wording"]
+
+
+# ------------------------------------------------------------ the conversation benchmark
+def test_the_conversation_totals_are_those_inc11_check_prints():
+    """docs/worklog/research/scripts/inc11_talk_results.py check, summed over the properties."""
+    c = explore.page()["conversations"]
+
+    def total(where):
+        return {e: (x["right"], x["of"]) for e, x in where.items()}
+
+    every = {
+        e: tuple(
+            sum(c["properties"][p][e][k] for p in explore.TALK_PROPERTIES) for k in ("right", "of")
+        )
+        for e in explore.TALKERS
+    }
+    assert every == {"ours": (649, 813), "regenerate": (717, 813), "ai_code": (732, 813)}
+    assert total(c["groups"]["original"]) == {
+        "ours_before": (162, 197),
+        "ours": (175, 197),
+        "regenerate": (169, 197),
+        "ai_code": (177, 197),
+    }
+    assert total(c["groups"]["added"]) == {
+        "ours": (129, 222),
+        "regenerate": (208, 222),
+        "ai_code": (215, 222),
+    }
+    assert total(c["groups"]["u1"]) == {
+        "ours": (42, 72),
+        "regenerate": (67, 72),
+        "ai_code": (72, 72),
+    }
+    assert total(c["groups"]["u2"]) == {
+        "ours": (42, 75),
+        "regenerate": (68, 75),
+        "ai_code": (73, 75),
+    }
+    assert total(c["groups"]["u3"]) == {
+        "ours": (45, 75),
+        "regenerate": (73, 75),
+        "ai_code": (70, 75),
+    }
+    assert total(c["same"]) == {"ours": (101, 113), "regenerate": (92, 113), "ai_code": (88, 108)}
+    assert [round(x, 2) for x in c["cost"]["ours"]] == [0.39, 0.16, 0.15]
+    assert (c["cases"], c["original"], c["added"], c["runs"]) == (118, 82, 36, 3)
+
+
+def test_ours_before_the_fixes_is_absent_where_it_did_not_run_never_zero():
+    groups = explore.page()["conversations"]["groups"]
+    assert all("ours_before" not in groups[g] for g in ("added", "u1", "u2", "u3"))
+
+
+def test_no_saved_conversations_means_none(tmp_path):
+    assert explore.conversations(str(tmp_path)) is None
+
+
+def test_every_conversation_text_is_in_both_languages():
+    texts = {}
+    for lang in ("en", "pt"):
+        with open(
+            os.path.join(os.path.dirname(explore.__file__), "texts", lang + ".json"),
+            encoding="utf-8",
+        ) as f:
+            texts[lang] = {
+                k for k in json.load(f) if k.startswith("talk.") or k == "nav.conversations"
+            }
+    assert texts["en"] == texts["pt"] and len(texts["en"]) == 24

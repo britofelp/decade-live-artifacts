@@ -6,6 +6,8 @@ Nothing here opens a person's copy of the store. Every figure is read from a sav
                             (written by docs/worklog/research/scripts/inc7_first_prompt.py)
   benchmark/cases           cases with known answers, and benchmark/results for what each
                             engine did on them (format: benchmark/contract.py, benchmark/run.py)
+  benchmark/results/conversations  the conversation benchmark's replies, scored again here by
+                            its own scoring (packed by research/scripts/inc11_talk_results.py)
 A figure that is missing stays missing: status "not run" and the reason, never a zero.
 
 route() sends a message typed on the opening page to the product or to a section here. It looks
@@ -17,6 +19,7 @@ estimate already shown: no text and no code from the browser.
 from __future__ import annotations
 
 import datetime
+import functools
 import glob
 import json
 import os
@@ -26,6 +29,9 @@ import threading
 import unicodedata
 from typing import Any, Callable, Protocol
 
+from benchmark.conversations import cases as talk
+from benchmark.conversations import scoring
+from benchmark.talk import pages
 from cashflow import paths
 from cashflow.engines import compare
 
@@ -38,6 +44,10 @@ BENCH_RESULTS = os.path.join(BENCH, "results")
 # name lookup
 BESIDE = {"sonnet": "sonnet", "before_wording_fix": "replaced", "after_names_fix": "second"}
 OURS = "ours"
+CONVERSATIONS = os.path.join(BENCH_RESULTS, "conversations")
+# the engines of the conversation benchmark, and ours before its two fixes (first 82 cases only)
+TALKERS = ("ours", "regenerate", "ai_code")
+TALK_PROPERTIES = ("determinism", "cheap_reruns", "flexibility", "verifiability")
 
 Json = dict[str, Any]
 _saved: Callable[[str], Json] = compare.load
@@ -220,6 +230,76 @@ def benchmark(bench: str = BENCH, results: str = BENCH_RESULTS) -> Json:
     return out
 
 
+# -------------------------------------------------- the conversation benchmark
+@functools.lru_cache(maxsize=4)
+def conversations(folder: str = CONVERSATIONS) -> Json | None:
+    """Whole replies right of the messages scored, per engine: by property over every case and run,
+    and for the first 82 cases (run 1, also ours before its two fixes), the 36 added about the
+    provided users and each of them (every run). The verdicts are the benchmark's own
+    (benchmark/conversations/scoring.py), counted as inc11_talk_results.py check counts them: a
+    message with no usable reply is wrong. "same": determinism messages with the same answer in
+    every run. "cost": US$ of every case, per run. None when nothing was saved."""
+    by_id = {c.id: c for c in talk.load_all()}
+    later = pages.added()
+    played: dict[str, dict[tuple[str, int], Any]] = {}
+    for engine in (*TALKERS, "ours_before"):
+        path = os.path.join(folder, engine + ".jsonl")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                rows = [json.loads(line) for line in f if line.strip()]
+            played[engine] = {(r["case"], r["run"]): r["replies"] for r in rows}
+    if not played:
+        return None
+    Takes = Callable[[Any, int], bool]  # case, run
+
+    def of_user(u: str) -> Takes:
+        return lambda c, run: c.id in later and c.user == u
+
+    def of_property(p: str) -> Takes:
+        return lambda c, run: c.property == p
+
+    groups: dict[str, Takes] = {
+        "original": lambda c, run: c.id not in later and run == 1,
+        "added": lambda c, run: c.id in later,
+        **{u: of_user(u) for u in ("u1", "u2", "u3")},
+    }
+    out: Json = {"properties": {p: {} for p in TALK_PROPERTIES}, "same": {}, "cost": {}}
+    out["groups"] = {g: {} for g in groups}
+    out["original"], out["added"] = len(by_id) - len(later), len(later)
+    out["cases"], out["runs"] = len(by_id), max(run for _, run in played[TALKERS[0]])
+
+    def right(engine: str, takes: Takes) -> Json:
+        found = [
+            d["correct"] is True
+            for (case, run), replies in played[engine].items()
+            if takes(by_id[case], run)
+            for d in scoring.detail(by_id[case], replies)
+            if d is not None
+        ]
+        return {"right": sum(found), "of": len(found)}
+
+    for engine, some in played.items():
+        for g, takes in groups.items():
+            if engine in TALKERS or g == "original":
+                out["groups"][g][engine] = right(engine, takes)
+        if engine not in TALKERS:
+            continue
+        for p in TALK_PROPERTIES:
+            out["properties"][p][engine] = right(engine, of_property(p))
+        ran = [by_id[case] for case in {case for case, _ in some}]
+        agree = scoring.score(ran, some)["determinism"]["measures"]["runs_agree"]
+        out["same"][engine] = {"right": agree.right, "of": agree.of}
+        runs = sorted({run for _, run in some})
+        out["cost"][engine] = [
+            round(
+                sum(r["usage"]["cost_usd"] for (_, n), rs in some.items() if n == run for r in rs),
+                4,
+            )
+            for run in runs
+        ]
+    return out
+
+
 def page(results: str = compare.RESULTS, first_prompt: str = FIRST_PROMPT) -> Json:
     data = _saved(results)
     first = None
@@ -232,6 +312,7 @@ def page(results: str = compare.RESULTS, first_prompt: str = FIRST_PROMPT) -> Js
         "against": against_ours(data),
         "cuts": compare.CUTS,
         "benchmark": benchmark(),
+        "conversations": conversations(),
     }
 
 

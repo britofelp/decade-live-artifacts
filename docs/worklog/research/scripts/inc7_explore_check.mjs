@@ -165,6 +165,9 @@ for (const k of new Set([...P.keys(), ...N.keys()])) {
 let nbars = 0, figures = 0;
 for (lang of ["en", "pt"]) { got = both[lang];
   for (const [from, as, text] of got.seen) { figures++;
+    // scored from benchmark/results/conversations by the benchmark's own code, which this script does not repeat:
+    // tests/unit/web/test_exploration_data.py holds them to what inc11_talk_results.py check prints
+    if (from.startsWith("conversations/")) continue;
     if (from === "prompt" || from === "first/prompt") { const [, about] = text.match(/^(.{80})/s); if (from === "prompt" ? !source.includes(about) : text !== first.prompt) bad.push("prompt differs: " + from); continue; }
     if (as === "said") {  // a sentence recorded in English: itself in English; in Portuguese, another sentence with the same figures
       const v = value(from), figs = (s, f) => (s.match(/\d[\d.,]*/g) || []).map(x => f(x.replace(/[.,]$/, ""))).sort().join(" ");
