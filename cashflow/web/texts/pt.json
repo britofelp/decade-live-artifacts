@@ -1144,6 +1144,8 @@
  "fact.short_months": "Meses com mais saída que entrada",
  "fact.savings_rate_of": "Taxa de poupança desses meses",
  "said.cash_flow": "Na média de {months}, {flow} por mês. A saída passou da entrada em {x} de {y}.",
+ "said.flow_period": "{when}, entraram {inn} e saíram {out}: {left}.",
+ "said.incomplete": "{month} está incompleto: {days}.",
  "said.one_off_rule": "favorecido pago em um só dos {n} meses, ou não identificado, com valor a partir de {value}",
  "fact.one_off_rule": "O que conta como pontual",
  "fact.one_offs": "Pagamentos pontuais",

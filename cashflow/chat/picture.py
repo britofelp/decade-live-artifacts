@@ -177,10 +177,12 @@ def average(avg: int | None, when: str) -> str:
     return "" if avg is None else say("fact.average", value=ud.brl_pt(avg), when=when)
 
 
-def cash_flow(v: ud.View, label: Label) -> Block:
-    """Income, spending and the difference, month by month."""
+def cash_flow(v: ud.View, label: Label, span: tuple[str, str] | None = None) -> Block:
+    """Income, spending and the difference, month by month. span: the first and the last month asked
+    about; then their sums come first, and no figure is of another month."""
     inn, out, net = v.series("in"), v.series("out"), v.series("net")
-    months = v.complete or v.months
+    every = [m for m in v.months if not span or span[0] <= m <= span[1]]
+    months = [m for m in v.complete if m in every] or every
     short = [m for m in months if net[m] < 0]
     a_in, a_out, a_net = (v.avg(s, months) for s in (inn, out, net))
     known: Facts = {
@@ -192,7 +194,7 @@ def cash_flow(v: ud.View, label: Label) -> Block:
                 "spending": brl(out[m]),
                 "income_minus_spending": left_fact(net[m]),
             }
-            for m in v.months
+            for m in every
         ],
         "averages_cover": covers(months),
         "average_per_month": {
@@ -217,9 +219,27 @@ def cash_flow(v: ud.View, label: Label) -> Block:
         rate = Decimal(sum(net[m] for m in months)) / total
         known["average_per_month"]["savings_rate_percent"] = report.pct(rate)
         show.append((say("fact.savings_rate_of") + ", " + over(months), ud.pct_pt(rate)))
-    for m in v.months:
+    for m in every:
         name = ud.cap(ud.month_pt(m)) + ("*" if m in v.partial else "")
         show.append((name, flow(inn[m], out[m], net[m])))
+    if span:
+        i, o, rest = (sum(s[m] for m in every) for s in (inn, out, net))
+        sums = {"income": brl(i), "spending": brl(o), "income_minus_spending": left_fact(rest)}
+        if len(months) < 2:  # one month has no average and no count of months
+            known, show = {"months": known["months"]}, show[-len(every) :]
+        known = {"from": every[0], "to": every[-1], "sum_of_period": sums, **dated(known, months)}
+        a, b = ud.month_pt(every[0]), ud.month_pt(every[-1])
+        when = say("said.when", month=a) if a == b else say("said.span", a=a, b=b)
+        line = say(
+            "said.flow_period",
+            when=ud.cap(when.strip()),
+            inn=ud.brl_pt(i),
+            out=ud.brl_pt(o),
+            left=left(rest),
+        )
+        if a != b:
+            show.insert(0, (ud.cap(when.strip()), flow(i, o, rest)))
+        return Block(known, line, [brl(abs(rest))], show)
     line = say(
         "said.cash_flow", months=n, flow=flow(a_in, a_out, a_net), x=len(short), y=len(months)
     )

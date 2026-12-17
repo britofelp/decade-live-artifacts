@@ -61,7 +61,8 @@ TOPICS = [
         r"|\bsavings? rate\b|\beconomizei\b|\b(did|have) i saved?\b|\bmais do (que|q) (gasto"
         r"|recebo|ganho)\b"
         r"|\bentra e quanto sai\b|\bincome (minus|vs)\b|\bleft over\b|\bin the red\b"
-        r"|\bmore than i (earn|make|receive)\b|\bspend(ing)? more than\b|\bcomes? in and\b",
+        r"|\bmore than i (earn|make|receive)\b|\bspend(ing)? more than\b|\bcomes? in and\b"
+        r"|\blucr(o|os|ei)\b|\bprofits?\b",
     ),
     (
         "one_offs",
@@ -170,6 +171,9 @@ SINCE = re.compile(
     r"\b(desde|a partir d[eo]|since|from|starting( in| from)?|depois d[eo]|after) " + WHEN
 )
 AFTER = re.compile(WHEN + r" (em|para) (diante|frente)\b|" + WHEN + r" onwards?\b")
+UNTIL = re.compile(
+    r"\b(ate|until|till|through|up to|before|antes d[eo]|than|do que|compared (to|with)|vs) " + WHEN
+)
 # a period that has an end without a month's name
 LAST = re.compile(
     r"\b(mes passado|ultimo mes|(este|esse|neste|nesse) mes|mes atual|ano passado|(este|neste) ano"
@@ -261,13 +265,15 @@ def _periods(t: str) -> list[tuple[int | None, int, int, str, tuple[int, int]]]:
     return out
 
 
-def period(text: str, months: list[str]) -> tuple[str, str] | None:
+def period(text: str, months: list[str], whole: str | None = None) -> tuple[str, str] | None:
     """The one period a message names from the month on screen ("this year", "últimos 3 meses"), or
-    the one year it names, as (first month, last month). None when it names none, several, an end
-    without a start, or something to compare with: then the months stand as they were read.
+    the one year it names, or a month of it, as (first month, last month). None when it names none,
+    several, an end without a start, or something to compare with: then the months stand as they
+    were read.
 
     months: those with data, oldest first; the last is the month on screen, and no period that
-    started goes beyond it. "The last 3 months" end with it, whole or not."""
+    started goes beyond it. "The last 3 months" end with it, whole or not. whole: the last complete
+    month, which is what "o último mês" and "the last month" mean: not always the one before."""
     t, now = fold(text), months[-1]
     t = re.sub(r"\b(year to date|ytd|so far this year)\b", "this year", t)
     at = int(now[:4]) * 12 + int(now[5:]) - 1
@@ -300,11 +306,14 @@ def period(text: str, months: list[str]) -> tuple[str, str] | None:
     if size == 12 and PART.search(rest):
         return None
     if named:
-        if len(named) > 1 or not found or size != 12 or ago is None:
+        since = not found and (SINCE.search(t) or AFTER.search(t) or UNTIL.search(t))
+        if len(named) > 1 or size != 12 or since or found and ago is None:
             return None
         first = last = first + next(iter(named)) - 1
     if lead:
         last = at
+    if whole and re.search(r"\b(ultimo mes|the last month|past month)\b", t):
+        return whole, name(at) if lead else whole
     return name(first), name(min(last, at))
 
 
@@ -315,7 +324,9 @@ def follows_on(text: str) -> bool:
     return bool(FOLLOWS.search(t)) and not timed
 
 
-def keep_period(plan: Plan, text: str, last: Plan, months: list[str]) -> Plan:
+def keep_period(
+    plan: Plan, text: str, last: Plan, months: list[str], whole: str | None = None
+) -> Plan:
     """The plan with no single month and no limits of time that nobody asked for.
 
     A month counts if the message names it, or if the message follows up on an answer about it.
@@ -342,7 +353,7 @@ def keep_period(plan: Plan, text: str, last: Plan, months: list[str]) -> Plan:
     if len(named) == 1 and not out["month"] and not limited and not RANGE.search(t):
         hit = [x for x in months if int(x[5:]) in named]
         out["month"] = hit[-1] if hit else None
-    asked = period(text, months)
+    asked = period(text, months, whole)
     if asked:  # what the model made of "this year" does not matter
         one = asked[0] == asked[1] and asked[0] in months
         limits = {} if one else dict(zip(("from", "to"), asked))

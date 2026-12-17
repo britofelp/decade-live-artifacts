@@ -36,12 +36,22 @@ MONTHS = ["2025-%02d" % n for n in range(8, 13)] + ["2026-%02d" % n for n in ran
         ("gastos nos fins de semana deste ano", ("2026-01", "2026-08")),
         ("gastos no fim de semana este ano", ("2026-01", "2026-08")),
         ("a maior compra do ano", ("2026-01", "2026-08")),
+        ("quanto gastei em março de 2026?", ("2026-03", "2026-03")),
+        ("how much did I spend in October 2025", ("2025-10", "2025-10")),
         ("last quarter", ("2026-04", "2026-06")),
         ("neste trimestre", ("2026-07", "2026-08")),
     ],
 )
 def test_a_period_is_counted_from_the_month_on_screen(text, want):
     assert intent.period(text, MONTHS) == want
+
+
+def test_o_ultimo_mes_is_the_last_complete_one():
+    assert intent.period("no último mês", MONTHS, "2026-08") == ("2026-08", "2026-08")
+    assert intent.period("no último mês", MONTHS, "2026-07") == ("2026-07", "2026-07")
+    assert intent.period("in the last month", MONTHS, "2026-08") == ("2026-08", "2026-08")
+    assert intent.period("last month", MONTHS, "2026-08") == ("2026-07", "2026-07")
+    assert intent.period("no mês passado", MONTHS, "2026-08") == ("2026-07", "2026-07")
 
 
 @pytest.mark.parametrize(
@@ -58,6 +68,9 @@ def test_a_period_is_counted_from_the_month_on_screen(text, want):
         "no segundo semestre de 2025",
         "the first three months of this year",
         "at the end of last year",
+        "since March 2026",
+        "até março de 2026",
+        "de janeiro a março de 2026",
         "between 2025 and 2026",
         "payments above R$ 2026",
         "spending in 2019",  # no such year in the data: the model's months stand
