@@ -101,21 +101,32 @@ def unpack(folder, name="now"):
 
 def totals(folder):
     c = pages.Campaign(folder, cases.load_all())
-    for prop in PROPERTIES:
-        for engine, played in c.played.items():
-            for run in (1, 2, 3):
-                found = [
-                    d["correct"] is True
-                    for (case, n) in played
-                    if n == run and c.cases[case].property == prop
-                    for d in c.found[engine][case, n]
-                    if d is not None
-                ]
-                if found:
-                    print(
-                        "%-14s %-11s run %d: right %d of %d"
-                        % (prop, engine, run, sum(found), len(found))
-                    )
+    later = pages.added()
+    groups = {
+        "all": lambda case: True,
+        "first 82": lambda case: case.id not in later,
+        "added 36": lambda case: case.id in later,
+        **{
+            "added " + u.upper(): (lambda case, u=u: case.id in later and case.user == u)
+            for u in ("u1", "u2", "u3")
+        },
+    }
+    for group, takes in groups.items():
+        for prop in PROPERTIES:
+            for engine, played in c.played.items():
+                for run in (1, 2, 3):
+                    found = [
+                        d["correct"] is True
+                        for (case, n) in played
+                        if n == run and c.cases[case].property == prop and takes(c.cases[case])
+                        for d in c.found[engine][case, n]
+                        if d is not None
+                    ]
+                    if found:
+                        print(
+                            "%-9s %-14s %-11s run %d: right %d of %d"
+                            % (group, prop, engine, run, sum(found), len(found))
+                        )
     for engine, played in c.played.items():
         asked, calls, dollars = [], 0, 0.0
         for (case, run), replies in played.items():
