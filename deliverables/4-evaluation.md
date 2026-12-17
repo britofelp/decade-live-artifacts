@@ -100,7 +100,7 @@ It was first run on 2026-12-16. That run was unfair: masking hid from the two AI
 
 **Other words for the same question are the weakest point.** Ten questions were each asked in 4 to 6 ways, in three runs. Ours got every wording right for five of the ten, the same five each time. The largest cause of its mistakes is our own code: it looks for payees' names in the message and sometimes takes an ordinary word for one. [All the reasons, the limits and what changed between runs](../docs/evaluation.md#conversations).
 
-The [first benchmark](../docs/evaluation.md) has the same fault in its category figures, for 8 of 343 payments in each run ([details](../docs/evaluation.md#a-fault-in-the-category-figures)). It was not run again.
+The [first benchmark](../docs/evaluation.md) has that same masking fault in its category figures, for 8 of 343 payments in each run ([details](../docs/evaluation.md#a-fault-in-the-category-figures)). It was not run again.
 
 ## What I would build next
 
