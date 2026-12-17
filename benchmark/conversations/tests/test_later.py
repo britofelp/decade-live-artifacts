@@ -169,10 +169,11 @@ def test_flagging_everything_loses_on_the_controls_and_nowhere_else() -> None:
 
 
 @pytest.mark.parametrize("name", ["labels_blindly", "flags_all"])
-def test_the_new_fakes_are_right_on_all_the_first_cases(name: str) -> None:
-    first = [c for c in CASES.values() if c.id[:3] not in NEW]
-    found = score(first, {(c.id, 1): fakes.play(name, c) for c in first})["all"]["measures"]
-    assert len(first) == 72 and not [m for m, t in found.items() if t.lost]
+def test_the_new_fakes_are_right_on_every_case_without_an_odd_payment(name: str) -> None:
+    """The 72 first cases and the 36 about the provided users added on 2026-12-17."""
+    others = [c for c in CASES.values() if c.id[:3] not in NEW]
+    found = score(others, {(c.id, 1): fakes.play(name, c) for c in others})["all"]["measures"]
+    assert len(others) == 72 + 36 and not [m for m, t in found.items() if t.lost]
 
 
 def rows_of(case: Case) -> list[tuple[Expected, Any]]:
