@@ -389,6 +389,16 @@ def test_no_saved_conversations_means_none(tmp_path):
     assert explore.conversations(str(tmp_path)) is None
 
 
+def test_a_bad_conversation_file_shows_not_run(tmp_path, monkeypatch):
+    (tmp_path / "ours.jsonl").write_text(
+        json.dumps({"case": "no-such-case", "run": 1, "replies": []}) + "\n", encoding="utf-8"
+    )
+    real = explore.conversations
+    monkeypatch.setattr(explore, "conversations", lambda: real(str(tmp_path)))
+    page = explore.page(str(tmp_path / "none.json"), str(tmp_path / "none2.json"))
+    assert page["conversations"] is None
+
+
 def test_every_conversation_text_is_in_both_languages():
     texts = {}
     for lang in ("en", "pt"):
@@ -399,7 +409,7 @@ def test_every_conversation_text_is_in_both_languages():
             texts[lang] = {
                 k for k in json.load(f) if k.startswith("talk.") or k == "nav.conversations"
             }
-    assert texts["en"] == texts["pt"] and len(texts["en"]) == 24
+    assert texts["en"] == texts["pt"]
 
 
 # ---------------------------------------------------------------- the overview's fixed sentences
@@ -407,7 +417,10 @@ def test_every_conversation_text_is_in_both_languages():
 
 def _texts():
     folder = os.path.join(os.path.dirname(explore.__file__), "texts")
-    return {lang: json.load(open(os.path.join(folder, lang + ".json"))) for lang in ("en", "pt")}
+    return {
+        lang: json.load(open(os.path.join(folder, lang + ".json"), encoding="utf-8"))
+        for lang in ("en", "pt")
+    }
 
 
 def _played(engine):

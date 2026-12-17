@@ -231,6 +231,7 @@ def benchmark(bench: str = BENCH, results: str = BENCH_RESULTS) -> Json:
 
 
 # -------------------------------------------------- the conversation benchmark
+# Results are read once per process: restart the page after a new run.
 @functools.lru_cache(maxsize=4)
 def conversations(folder: str = CONVERSATIONS) -> Json | None:
     """Whole replies right of the messages scored, per engine: by property over every case and run,
@@ -305,6 +306,13 @@ def page(results: str = compare.RESULTS, first_prompt: str = FIRST_PROMPT) -> Js
     first = None
     if os.path.exists(first_prompt):
         first = read(first_prompt)
+    try:
+        talked = conversations()
+    except (
+        Exception
+    ) as e:  # a bad results file shows "not run"; log the type only, never the content
+        print("conversations unreadable:", type(e).__name__)
+        talked = None
     return {
         "results": data,
         "first": first,
@@ -312,7 +320,7 @@ def page(results: str = compare.RESULTS, first_prompt: str = FIRST_PROMPT) -> Js
         "against": against_ours(data),
         "cuts": compare.CUTS,
         "benchmark": benchmark(),
-        "conversations": conversations(),
+        "conversations": talked,
     }
 
 
