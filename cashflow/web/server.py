@@ -46,7 +46,7 @@ from typing import Any, cast
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from cashflow import llm, paths
-from cashflow.analyse import report
+from cashflow.analyse import oneoff, report
 from cashflow.chat import (
     asking,
     conversation,
@@ -318,6 +318,7 @@ class App:
             except (OSError, SystemExit):
                 raise Missing(texts.say("missing.source", user=n), "") from None
             pv.load_holder(os.path.join(export, "customer_data.json"))
+            oneoff.load_taken(export)
             self.holder_of = n
 
     def _view(self, n: int, cut: str | None) -> tuple[sqlite3.Connection, ud.View]:

@@ -11,6 +11,7 @@ from unittest import mock
 import pytest
 
 from cashflow import llm
+from cashflow.analyse import oneoff
 from cashflow.paths import under
 from tests.helpers.builders import FIX, quiet_main
 
@@ -93,12 +94,17 @@ class World:
     """One synthetic person (user 7) with an export and a runs folder under root, driven through the command line. Every
     prompt the fake model gets is kept in prompts. The env fixture (conftest.py) builds it and cleans it up."""
 
+    fetched = None  # the day the bank was asked, as its responses say; none: the export has no day
+
     def build(self, root):
         self.root, self.prompts, self.opened = str(root), [], []
         self.dir = os.path.join(self.root, "export")
         os.makedirs(self.dir)
         tx, cards = export()
-        self.write("accounts", [{"id": "A", "transactions": tx}])
+        fetched = (
+            {"meta": {"requestDateTime": self.fetched + "T12:00:00Z"}} if self.fetched else None
+        )
+        self.write("accounts", [dict({"id": "A", "transactions": tx}, balances=fetched)])
         self.write("credit_cards", [{"id": "K", "transactions": cards, "bills": []}])
         return self
 
@@ -168,6 +174,7 @@ class Env(World):
         patcher.start()
         self.addCleanup(patcher.stop)
         self.addCleanup(self.close)
+        self.addCleanup(oneoff.load_taken, None)  # the CLI set it from this export
 
     def addCleanup(self, f, *args):  # a class may call it before this setUp
         self.cleanups = getattr(self, "cleanups", []) + [(f, args)]

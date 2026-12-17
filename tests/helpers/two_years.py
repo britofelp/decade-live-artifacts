@@ -1,4 +1,5 @@
-"""The person of conversation.py with two more months of the year before, and the last month cut short."""
+"""The person of conversation.py with two more months of the year before, and the last month cut short:
+the bank was asked on 12 May 2026."""
 
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ def export(base=tc.export):
 def chat():
     """The page over that export, its months run."""
     c, real = tc.Chat(), tc.export
+    c.fetched = "2026-05-12"
     tc.export = export
     try:
         c.setUp()

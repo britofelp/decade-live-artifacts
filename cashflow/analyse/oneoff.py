@@ -31,6 +31,46 @@ class Split(NamedTuple):
     bucket: dict[str, str]
 
 
+# what the loaded export says about the day it was taken: "taken", the date of its latest fetch
+# (meta.requestDateTime), and "pending", the months of its payments not yet posted. Set with the
+# holder, one user at a time; empty when no export is loaded.
+EXPORT: dict[str, Any] = {"taken": None, "pending": frozenset()}
+
+
+def load_taken(export_dir: str | None) -> str | None:
+    """Read the export's fetch day and pending months into EXPORT; None and none without one."""
+    from cashflow.ingest.ofb_mock import (
+        server,
+    )  # the mock reads exports; nothing here needs it else
+
+    data: dict[str, Any] = dict(server.load_export(export_dir)) if export_dir else {}
+    fetched: list[str] = []
+
+    def walk(x: object) -> None:
+        if isinstance(x, dict):
+            meta = x.get("meta")
+            if isinstance(meta, dict) and isinstance(meta.get("requestDateTime"), str):
+                fetched.append(meta["requestDateTime"][:10])
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+
+    walk(data)
+    lists = [a for k in ("accounts", "credit_cards") for a in data.get(k) or []]
+    posted = {r.get("transactionId") for a in lists for r in a.get("transactions") or []}
+    taken = max(fetched) if fetched else None
+    EXPORT["taken"] = taken
+    EXPORT["pending"] = frozenset(
+        str(r.get("transactionDateTime") or "")[:7]
+        for a in lists
+        for r in a.get("transactions_current") or []
+        if r.get("transactionId") not in posted and r.get("transactionDateTime")
+    )
+    return taken
+
+
 class Calendar(NamedTuple):
     months: list[str]
     partial: dict[str, tuple[str, str]]  # month with missing days: (sentence key, day)
@@ -39,7 +79,13 @@ class Calendar(NamedTuple):
     last_day: str
 
 
-def calendar(rows: Iterable[Row], cut: str) -> Calendar:
+def calendar(
+    rows: Iterable[Row], cut: str, taken: str | None = None, pending: Collection[str] | None = None
+) -> Calendar:
+    """taken: the day the data was fetched; pending: months with payments not yet posted. By default
+    the loaded export's; with none, the cut and no month."""
+    taken = min(cut, taken or EXPORT["taken"] or cut)
+    pending = EXPORT["pending"] if pending is None else pending
     cm, dates = cut[:7], [e["date"] for e in rows] or [cut]
     first, last = min(dates), max(dates)
     months = [first[:7]]
@@ -51,7 +97,9 @@ def calendar(rows: Iterable[Row], cut: str) -> Calendar:
         partial[first[:7]] = ("partial.from", first)
     y, m = int(cm[:4]), int(cm[5:])
     after = datetime.date(y + m // 12, m % 12 + 1, 1)
-    if last < (after - datetime.timedelta(days=1)).isoformat():
+    # the month misses days when its data was fetched before it ended, whatever day it was last
+    # paid, and is not settled while a payment of it is pending (the ledger leaves those out)
+    if taken < (after - datetime.timedelta(days=1)).isoformat() or cm in pending:
         partial[cm] = ("partial.to", last)
     complete = [m for m in months if m not in partial]
     return Calendar(months, partial, complete, complete[-WINDOW:] or months[-1:], last)

@@ -50,7 +50,7 @@ import time
 from typing import Any, TypedDict
 
 from cashflow import paths
-from cashflow.analyse import metrics, report
+from cashflow.analyse import metrics, oneoff, report
 from cashflow.analyse.analysis import Share, analyse, trace
 from cashflow.analyse.views import render
 from cashflow.decide import corrections
@@ -688,6 +688,7 @@ def main(
     export = args.export_dir or find_export(args.data_root, args.user)
     # memory only: never stored, served or sent
     pv.load_holder(os.path.join(export, "customer_data.json"))
+    oneoff.load_taken(export)
     folders = paths.chosen(args)
     out_root = folders.output(args.user)
     os.makedirs(out_root, exist_ok=True)
