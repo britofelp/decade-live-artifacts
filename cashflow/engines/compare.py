@@ -48,7 +48,7 @@ from collections.abc import Callable, Mapping, Sequence, Set
 from typing import Any, cast
 
 from cashflow import llm, paths
-from cashflow.analyse import report
+from cashflow.analyse import oneoff, report
 from cashflow.analyse.analysis import Analysis, analyse, spread_parts
 from cashflow.cli import STATE, find_export
 from cashflow.decide import corrections, names
@@ -1578,7 +1578,7 @@ def collect(a: argparse.Namespace, users: tuple[int, int, int]) -> Json:
 
 def context(a: argparse.Namespace, n: int, client: llm.Client | None = None) -> Context:
     export = a.export_dir or find_export(a.data_root, n)
-    pv.load_holder(os.path.join(export, "customer_data.json"))  # memory only, as in cli.py
+    oneoff.load_user(export)  # memory only, as in cli.py
     ctx = Context(
         n, a.store or os.path.join(a.stores, "u%d.sqlite" % n), a.out, client, a.tier, a.first
     )

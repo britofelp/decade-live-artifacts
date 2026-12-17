@@ -14,6 +14,7 @@ import time
 from typing import Any
 
 from cashflow import llm, paths
+from cashflow.analyse import oneoff
 from cashflow.analyse.analysis import placed
 from cashflow.cli import set_as_of
 from cashflow.decide import decisions, judgment, privacy
@@ -66,9 +67,7 @@ class Adapter:
         calls = PaidCalls(
             folder_of(step.workdir), self.inner, step.calls_left, step.cost_left, self.reserve
         )
-        privacy.load_holder(
-            os.path.join(step.export_dir, "customer_data.json")
-        )  # in memory, to mask the holder
+        oneoff.load_user(step.export_dir)  # in memory, to mask the holder
         conn = open_store(os.path.join(step.workdir, "store.sqlite"))
         try:
             decisions.init(conn)

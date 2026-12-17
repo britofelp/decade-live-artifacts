@@ -8,6 +8,7 @@ import sqlite3
 import threading
 from contextlib import closing
 
+from cashflow.analyse import oneoff
 from cashflow.decide import privacy as pv
 from cashflow.paths import under
 from cashflow.web import server as ui
@@ -29,6 +30,7 @@ class Ui(Env):
         self.app = ui.App(under(self.tmp.name), "/nonexistent", self.dir)
         self.addCleanup(lambda: [v.conn.close() for v in self.app.views.values()])
         self.addCleanup(pv.load_holder, None)
+        self.addCleanup(oneoff.load_user, None)
 
     def sha(self):
         with open(self.store, "rb") as f:

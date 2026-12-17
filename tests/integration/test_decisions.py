@@ -8,6 +8,7 @@ import sqlite3
 import pytest
 
 from cashflow import cli as run
+from cashflow.analyse import oneoff
 from cashflow.decide import decisions as dec
 from cashflow.decide import judgment as jd
 from cashflow.decide import privacy as pv
@@ -82,7 +83,7 @@ def test_no_name_or_cpf_in_any_prompt_html_or_call_log(env):
 @pytest.fixture
 def no_holder_after():
     yield
-    pv.load_holder(None)
+    oneoff.load_user(None)
 
 
 def test_holder_name_in_a_boleto_is_masked_in_prompt_and_html(env, no_holder_after):
