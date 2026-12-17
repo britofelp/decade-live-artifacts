@@ -520,7 +520,7 @@ def facts(
         )
     if "keys" in p:
         asked = sorted(
-            {ud.name_pt(e["name"], e["dkey"]) for e in v.rows if e["dkey"] in p["keys"]}
+            set(ud.payee_names([e for e in v.rows if e["dkey"] in p["keys"]], v.rows).values())
         )[:5]
         names += asked
         out["payees_asked"] = asked
@@ -996,7 +996,9 @@ def view_for(v: ud.View, plan: Json) -> Json | None:
         else say("app.income" if p["direction"] == "in" else "app.spending")
     )
     if "keys" in p:
-        who = sorted({ud.name_pt(e["name"], e["dkey"]) for e in v.rows if e["dkey"] in p["keys"]})
+        who = sorted(
+            set(ud.payee_names([e for e in v.rows if e["dkey"] in p["keys"]], v.rows).values())
+        )
         what = who[0] if len(who) == 1 else what
     if "weekdays" in p:
         what += " " + ud.days_of_week(p["weekdays"])

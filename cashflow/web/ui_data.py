@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
-from collections.abc import Callable, Iterator, Mapping, Sequence, Set
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence, Set
 from decimal import Decimal
 from typing import Any, cast
 
@@ -1705,6 +1705,25 @@ def join(xs: Sequence[str], last: str) -> str:
     return last.join(x for x in (", ".join(xs[:-1]), xs[-1]) if x) if xs else ""
 
 
+def payee_names(rows: Iterable[Row], every: Iterable[Row]) -> dict[str, str]:
+    """{decision key: the payee's name} of the rows. Where the bank only wrote the means of payment
+    ("Pix"), the name the same payee has in another of its rows."""
+
+    def bare(name: str) -> bool:
+        return all(t in pv.SAFE for t in pv.tokens(name))
+
+    known: dict[str, str] = {}
+    for e in every:
+        if not e["dkey"].startswith("row:") and not bare(e["name"]):
+            known.setdefault(e["party"], e["name"])
+    return {
+        e["dkey"]: name_pt(
+            known.get(e["party"], e["name"]) if bare(e["name"]) else e["name"], e["dkey"]
+        )
+        for e in rows
+    }
+
+
 def type_pt(t: str | None) -> str:
     return type_name(t) if t else say("type.unnamed")
 
@@ -1858,10 +1877,10 @@ def filter_pt(v: View, kind: str, p: Json) -> str:
             ways.setdefault(e["party"], set()).add(type_pt(e["tx_type"]))
         # everything of a payee paid in several ways is the payee, whatever the means
         whole = {x for x, types in ways.items() if len(types) > 1 and x not in part}
+        called = payee_names(hit, v.rows)
         seen = sorted(
             {
-                name_pt(e["name"], e["dkey"])
-                + ("" if e["party"] in whole else " (%s)" % type_pt(e["tx_type"]))
+                called[e["dkey"]] + ("" if e["party"] in whole else " (%s)" % type_pt(e["tx_type"]))
                 for e in hit
             }
         )
