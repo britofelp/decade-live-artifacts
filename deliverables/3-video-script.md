@@ -2,7 +2,7 @@
 
 Read the plain paragraphs aloud. Lines that start with **On screen** are cues, not speech.
 
-About 8 minutes 20 seconds: 1,096 spoken words at 140 words a minute, plus 30 seconds of waiting for replies in the demo.
+About 8 minutes 45 seconds: 1,153 spoken words at 140 words a minute, plus 30 seconds of waiting for replies in the demo.
 
 | Starts at | Section | Words |
 |---|---|---|
@@ -11,10 +11,10 @@ About 8 minutes 20 seconds: 1,096 spoken words at 140 words a minute, plus 30 se
 | 1:45 | 3. How it works | 128 |
 | 2:40 | 4. What I rejected | 163 |
 | 3:50 | 5. Demo, with User 2 | 137, and 30 s of waiting |
-| 5:20 | 6. What I measured | 213 |
-| 6:50 | 7. Where mine loses | 145 |
-| 7:55 | 8. What I would do next | 65 |
-| 8:20 | End | |
+| 5:20 | 6. What I measured | 249 |
+| 7:05 | 7. Where mine loses | 166 |
+| 8:15 | 8. What I would do next | 65 |
+| 8:45 | End | |
 
 Each "why" below comes from the [decision log](../docs/decisions.md) or the [log of paths](../docs/worklog/video-log.md). Change any sentence that is not how you would say it.
 
@@ -110,9 +110,9 @@ Labelling thirteen months cost eight to ten cents of a dollar per user. Running 
 
 Then I tested conversations: eighty-two of them, with the right answers locked before any engine ran. I ran my engine against two that lean on the model: one redoes everything each time, the other writes code.
 
-Mine was the steadiest. It gave the same answer in all three runs on seventy-seven questions of eighty-four. The others did that on sixty-seven of eighty-four, and sixty-three of seventy-nine. It also cost less than half.
+Mine was the steadiest. It gave the same answer in all three runs on seventy-seven questions of eighty-four. The others did that on sixty-seven of eighty-four, and sixty-three of seventy-nine. It also cost less than half, not counting the labelling done before.
 
-But it was not the most often right. On corrections and odd requests, mine got thirty replies of forty. The others got thirty-six and thirty-two. When the same question came in other words, mine did worst.
+But it was not the most often right. On corrections and odd requests, mine got thirty replies of forty. The others got thirty-six and thirty-two. On checking figures, mine got fifteen of twenty-five, against eighteen and nineteen. And when the same question came in other words, mine did worst. The largest single cause is my own code: it sometimes takes an ordinary word for a name.
 
 My first comparison was unfair: my masking hid some information from the other two. I fixed that and ran it again. They got better, and these are those numbers.
 

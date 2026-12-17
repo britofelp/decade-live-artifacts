@@ -11,7 +11,7 @@ It runs on all three users, over 13 monthly cuts each (2025-08-31 to 2026-08-31)
 | Settled labels that changed without new data or a correction | 0. This is by construction: decisions are replayed, not asked again |
 | Example corrections still holding three months later | 8 of 8. A script picked them from the data, among changes our operations can do, so this is the easy case |
 | Requests in plain language, on a benchmark written by others | **7 of 17 done, then 8** after a fix to the name lookup. Code written by the model did 12 |
-| 82 conversations, against two engines that lean on the model | **Same answer in all three runs: 77 of 84**, against 67 of 84 and 63 of 79, at less than half the cost. But ours was right less often on flexibility (30 of 40, against 36 and 32) and verifiability (15 of 25, against 18 and 19) |
+| 82 conversations, against two engines that lean on the model | **Steadier and cheaper:** the same answer in all three runs for 77 of 84 messages, against 67 of 84 and 63 of 79, at less than half the cost (labelling payees beforehand not included). **Not right more often:** 213 of 252 on determinism, against 237 and 227; 30 of 40 on flexibility, against 36 and 32; 15 of 25 on verifiability, against 18 and 19. The same question in other words is its weakest point |
 | Those requests, checked again in later months | 8 of 12 right, then 12 of 14 |
 | Money the analyses cannot explain, leaving out moves between own accounts | U1 44.1%, U2 97.0%, U3 88.4% |
 
