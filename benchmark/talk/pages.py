@@ -17,7 +17,7 @@ import os
 from typing import Any
 
 from benchmark.conversations import scoring
-from benchmark.conversations.cases import HERE, KINDS, PROPERTIES
+from benchmark.conversations.cases import KINDS, PROPERTIES, load_all
 from benchmark.conversations.contract import NO_REPLY, NOT_SUPPORTED
 
 Json = dict[str, Any]
@@ -53,18 +53,15 @@ def expects_figure(turn: Any, reply: Json) -> bool:
     return bool(turn.figures) and not other
 
 
-NO_FIGURE = {
-    "v18-one-purchase-for-two-things"
-}  # added later too, and it has no figure to keep there
+# The first case added after the first results in each property (LOCK-HISTORY.md, 2026-12-17):
+# d25 to d33, c20 to c28, f22 to f30, v19 to v27. The ten added on 2026-12-16, before any run with a
+# model, belong with the first 72: together they are the 82 every engine was first measured on.
+FIRST_ADDED = {"d": 25, "c": 20, "f": 22, "v": 19}
 
 
 def added() -> set[str]:
-    """The cases added after the first lock: the author keeps their answers in files of their own."""
-    out: set[str] = set()
-    for path in glob.glob(os.path.join(HERE, "answers-*.json")):
-        with open(path, encoding="utf-8") as f:
-            out |= set(json.load(f))
-    return out | NO_FIGURE
+    """The 36 cases about the provided users, written after the first results were seen."""
+    return {c.id for c in load_all() if int(c.id[1:3]) >= FIRST_ADDED[c.id[0]]}
 
 
 class Campaign:
@@ -199,22 +196,26 @@ def summary(c: Campaign, first_lock: Campaign | None = None) -> str:
         "both answers were right.",
         "- **Not supported:** a turn the engine cannot take by construction. It is not a wrong "
         "answer, and it is in no average. No usable reply is a wrong answer.",
-        "",
-        "Two of the three provided people are in these conversations. U3 is not: no figure about U3 "
-        "passed the author's check against the raw files, since its purchases come up under several "
-        "ids. So nothing here says how an engine does on U3.",
     ]
-    later = {i for i in c.cases if i in added()}
+    played = {i for some in c.played.values() for i, _ in some}
+    people = sorted({t.user for i in played for t in c.cases[i].turns} - {"casa", "lia"})
+    out += [
+        "",
+        "Provided people in these conversations: %s. No case asks about a category of U3's card "
+        "purchases: by July the bank lists many of them under a second id as well, so no such figure "
+        "could be settled (`benchmark/conversations/LOCK-HISTORY.md`)."
+        % (", ".join(p.upper() for p in people) or "none"),
+    ]
+    later = added() & played
     if later:
         names = ", ".join(sorted(later))
         out += [
             "",
-            "**%d cases were added after the first lock** (%s), before any run with a "
-            % (len(later), names)
-            + "model. An outside review of what the benchmark covers found them missing, above all a "
-            "rule that was right when it was taught and no longer fits a later payment. Our own "
-            "engine was known to fail f18 when it was written. The reasons are in "
-            "`benchmark/conversations/LOCK-HISTORY.md`. Each table is given with and without them.",
+            "**%d cases were added after the first results were seen** (%s), about the provided "
+            "people, at the owner's request. Their author read no engine and no result. "
+            "The ten cases added on 2026-12-16, before any run with a model, count with the first 82. "
+            "The reasons are in `benchmark/conversations/LOCK-HISTORY.md`. Each table is given with "
+            "and without them." % (len(later), names),
         ]
     for prop in PROPERTIES:
         title = prop.replace("_", " ").capitalize()
@@ -298,7 +299,7 @@ def of_property(c: Campaign, prop: str) -> str:
     for case in c.cases.values():
         if case.property != prop:
             continue
-        mark = " (added after the first lock)" if case.id in later else ""
+        mark = " (added after the first results)" if case.id in later else ""
         out += [
             "",
             "## %s: %s%s" % (case.id, case.title, mark),
