@@ -109,7 +109,7 @@ class App:
         self.folders, self.data_root, self.export_dir = folders, data_root, export_dir
         self.ui_root = ui_root or folders.page
         self.client, self.model, self.asking = client, model, threading.Lock()
-        self.working: dict[int, steps.Log] = {}  # per user: the message being answered
+        self.working: dict[int, list[steps.Log]] = {}  # per user: the messages being answered
         # one request at a time: the holder's denylist is a module global
         self.lock = threading.Lock()
         self.views: collections.OrderedDict[tuple[int, str], ud.View] = collections.OrderedDict()
@@ -537,8 +537,8 @@ class App:
     def progress(self, u: int | str) -> Json:
         """The step of the message being answered, or nothing. Takes no lock: it is asked while the
         answer is being worked out."""
-        log = self.working.get(self._user(u))
-        return log.now() if log else {}
+        logs = self.working.get(self._user(u))
+        return logs[-1].now() if logs else {}
 
     def chat(
         self,
@@ -550,14 +550,15 @@ class App:
     ) -> dict[str, list[Json]]:
         """As _chat, with a log of its steps, which the page can follow."""
         n, log = self._user(u), steps.Log()
-        mine = self.working.setdefault(n, log) is log  # a second message is turned away as busy
+        # one sent while the reply before it is being saved is the one the page waits for
+        logs = self.working.setdefault(n, [])
+        logs.append(log)
         try:
             with steps.watch(log):
                 steps.on("prepare")
                 return self._chat(u, cut, text, after, choice, log)
         finally:
-            if mine:
-                self.working.pop(n, None)
+            logs.remove(log)
 
     def _chat(
         self,

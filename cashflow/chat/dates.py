@@ -177,13 +177,20 @@ _AFTER = re.compile(
 _NOT = re.compile(
     r"\b(?:exceto|tirando|excluindo|sem(?: contar)?|fora|(?:tudo|todos os dias) menos|menos os"
     r"|nao(?: contando)?|except(?: for)?|excluding|without(?: counting)?|not(?: counting)?"
-    r"|leaving out|other than)(?: (?:em|os?|as?|nos?|nas?|aos?|d[oa]s?|on|the))* $"
+    r"|leaving out|other than|apart from|besides|(?:all|every|any)(?: \w+)? but|other \w+ than"
+    r"|que nao (?:seja|sejam)|a nao ser)(?: (?:em|os?|as?|nos?|nas?|aos?|d[oa]s?|on|the))* $"
 )
+# "dias uteis menos sexta" takes a day out of those before it; "gasto menos as sextas" does not
+_LESS = re.compile(r",? (?:menos|mas nao|but|minus)(?: (?:os?|as?|aos?|nas?|nos?|on|the))* ")
 # one weekend or day, the latest: a range of days
 _ONE = re.compile(
     r"\b(?:ultim[oa]|n?est[ea]|n?ess[ea]|last|this|past|previous) (?P<a>%s|%s|%s)\b"
     r"|\b(?P<b>%s|%s|%s) (?:passad[oa]|anterior)\b" % ((_WEEKEND, _SURE, _BARE) * 2)
 )
+
+
+# "a ultima sexta e sabado": what goes on from it is a day, so it is one
+_AND_DAY = re.compile(r"(?:,| e| a| ate)(?: o| a)? (?:%s)\b" % _SURE)
 
 
 def _number(word: str) -> int:
@@ -196,16 +203,49 @@ def _one(t: str) -> re.Match[str] | None:
     for m in _ONE.finditer(t):
         word = m["a"] or m["b"]
         many = re.fullmatch(r"fins.*|finais.*|.*[^f]ds|.*s", word)
-        if not many and (m["b"] or not re.fullmatch(_BARE, word) or _AFTER.match(t, m.end())):
+        if not many and (
+            m["b"]
+            or not re.fullmatch(_BARE, word)
+            or _AFTER.match(t, m.end())
+            or _AND_DAY.match(t, m.end())
+        ):
             return m
     return None
 
 
-def _latest(t: str, last_day: str) -> Span | None:
-    """The latest whole weekend, or the latest of that day, with data; inside the month named, if
-    there is one."""
+def _run(t: str) -> tuple[int, int, list[int], bool] | None:
+    """(start, end, the days in the order said, whether all between them count too) of the one
+    weekend or day named, with the single days that go on from it: "last Friday and Saturday",
+    "last Friday to Sunday"."""
     m = _one(t)
     if not m:
+        return None
+    word, end = m["a"] or m["b"], m.end()
+    if re.fullmatch(_WEEKEND, word):
+        return m.start(), end, WEEKEND, True
+    days, through = [_number(word)], False
+    while not through:
+        to = _TO.match(t, end)
+        go = to or _AND.match(t, end)
+        more = re.compile(
+            r"(?:(?:n?[oa]|the|on) )?(?:(?:last|ultim[oa]|this|n?est[ea]) )?(?P<day>%s|%s)\b"
+            % (_SURE, _BARE)
+        ).match(t, go.end() if go else end)
+        if not go or not go.group().strip() or not more:
+            break
+        day = more["day"]
+        many = day.endswith("s") or re.search(r"\b(ou|or)\b", go.group())
+        if many or re.fullmatch(_BARE, day) and not _AFTER.match(t, more.end()):
+            break
+        days, end, through = days + [_number(day)], more.end(), bool(to)
+    return m.start(), end, days, through
+
+
+def _latest(t: str, last_day: str) -> Span | None:
+    """The latest whole weekend, or the latest of that day, with data; inside the month or year
+    named, if there is one. Of several days, the last one said is the latest."""
+    run = _run(t)
+    if not run:
         return None
     end, named = datetime.date.fromisoformat(last_day), intent.named_months(t)
     if len(named) == 1:
@@ -214,21 +254,43 @@ def _latest(t: str, last_day: str) -> Span | None:
         y = int(year[1]) if year else end.year - (month > end.month)
         after = datetime.date(y + month // 12, month % 12 + 1, 1)
         end = min(end, after - datetime.timedelta(days=1))
-    word = m["a"] or m["b"]
-    weekend = re.fullmatch(_WEEKEND, word)
-    day = 6 if weekend else _number(word)
-    last = end - datetime.timedelta(days=(end.weekday() - day) % 7)
-    first = last - datetime.timedelta(days=1 if weekend else 0)
+    elif re.search(r"\b20\d\d\b", t):
+        years = re.findall(r"\b20\d\d\b", t)
+        end = min(end, datetime.date(int(years[0]), 12, 31))
+    days = run[2]
+    last = end - datetime.timedelta(days=(end.weekday() - days[-1]) % 7)
+    first = last
+    for a, b in zip(days[-2::-1], days[:0:-1]):
+        first -= datetime.timedelta(days=(b - a) % 7)
     return Span(first.isoformat(), last.isoformat(), True)
 
 
-def day_sets(text: str) -> list[tuple[int, list[int]]]:
+def _gaps(t: str) -> list[int] | None:
+    """The days to count inside the range of "last Friday and Sunday", where a day is between."""
+    run = _run(t)
+    if not run or run[3]:
+        return None
+    days = run[2]
+    return sorted({*days}) if any((b - a) % 7 != 1 for a, b in zip(days, days[1:])) else None
+
+
+_COMPARES = re.compile(
+    r"\b(mais|menos|more|less|maior(es)?|menor(es)?|higher|lower|when|quando|which|qual|quais"
+    r"|compar\w*|differen\w*|diferenca)\b"
+)
+_EITHER = re.compile(r"\b(compar\w*|differen\w*|diferenca)\b")
+
+
+def day_sets(text: str, apart: bool = False) -> list[tuple[int, list[int]]]:
     """(where, the days of the week) for each group of days a text names: "Saturdays and Sundays"
-    is one group, "weekends or weekdays" is two. One date ("last Friday") is no day of the week."""
+    is one group, "weekends or weekdays" is two. One date ("last Friday") is no day of the week.
+    apart: "more on Fridays or Saturdays?" is two groups to compare."""
     t = intent.fold(text)
-    one = _one(t)
+    one = _run(t)
     if one:
-        t = t[: one.start()] + "#" * (one.end() - one.start()) + t[one.end() :]
+        t = t[: one[0]] + "#" * (one[1] - one[0]) + t[one[1] :]
+    either = apart and bool(_EITHER.search(t))
+    split = either or apart and bool(_COMPARES.search(t) and re.search(r"\b(or|ou)\b", t))
     words = list(DAY_WORD.finditer(t))
 
     def day(m: re.Match[str]) -> list[int]:
@@ -248,9 +310,11 @@ def day_sets(text: str) -> list[tuple[int, list[int]]]:
 
     out: list[tuple[int, list[int]]] = []
     n, linked = 0, False  # linked: the word before was a day, and this one goes on from it
+    without = False  # the group before is what is left without some days
     while n < len(words):
         m, before = words[n], t[: words[n].start()]
-        fine = ends(n) and (not m["bare"] or linked or bool(_BEFORE.search(before)))
+        less = bool(out) and bool(_LESS.fullmatch(t[words[n - 1].end() : m.start()]))
+        fine = ends(n) and (not m["bare"] or linked or less or bool(_BEFORE.search(before)))
         if m.group() == "domingos" and re.search(r"\b(o|do|ao|pro|para|pra|to|com) $", before):
             fine = False  # a person's name
         if not fine:
@@ -262,13 +326,20 @@ def day_sets(text: str) -> list[tuple[int, list[int]]]:
             b = day(words[last])[0]
             days = [(days[0] + i) % 7 for i in range((b - days[0]) % 7 + 1)]
         days = sorted(days)
-        if _NOT.search(before):
+        no = less or bool(_NOT.search(before))
+        if out and (no and {*days} < {*out[-1][1]} or linked and without and {*days} < {*range(7)}):
+            kept = [x for x in out[-1][1] if x not in days]  # "weekdays except Friday"
+            out[-1], without = (out[-1][0], kept), True
+            linked, n = joined(last, _AND), last + 1
+            continue
+        if no:
             days = [x for x in range(7) if x not in days]
-        both = sorted({*out[-1][1], *days}) if linked and out else []
+        both = sorted({*out[-1][1], *days}) if linked and out and not split else []
         if both and len(both) < 7:
             out[-1] = (out[-1][0], both)
         elif len(days) < 7:
             out.append((m.start(), days))
+        without = no
         linked, n = joined(last, _AND), last + 1
     return out
 
@@ -276,8 +347,161 @@ def day_sets(text: str) -> list[tuple[int, list[int]]]:
 def weekdays(text: str) -> list[int] | None:
     """The days of the week a message limits itself to, Monday as 0, or None. Of two groups, the
     first: the other is what it is compared with."""
-    found = day_sets(text)
-    return found[0][1] if found else None
+    found = day_sets(text, apart=True)
+    return found[0][1] if found else _gaps(intent.fold(text))
+
+
+def compared(text: str) -> list[list[int]]:
+    """The groups of days a message sets against each other, or nothing."""
+    found = [days for _, days in day_sets(text, apart=True)]
+    return found if len(found) > 1 else []
+
+
+_N = r"(?:\d{1,3}|%s|few|couple of|poucos?)" % "|".join(intent.COUNTS)
+_ORDER = (
+    r"(?:first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th|primeir[oa]s?|segund[oa]|terceir[oa]"
+    r"|quart[oa]|quint[oa]|penultim[oa])"
+)
+_LAST = r"(?:last|past|previous|ultim[oa]s)"
+_MONTH = r"(?:%s|months?|mes(?:es)?)" % "|".join(sorted(intent.MONTHS, key=len, reverse=True))
+_EACH = re.compile(
+    r"\b(?:cada|each|every|todos? os?|todo|any) (?:mes(?:es)?|months?|ano|year)\b|\bper month\b"
+    r"|\bpor mes\b|\bmonthly\b"
+)
+# days that a question names in a way that no range or day of the week here stands for
+_UNSURE = re.compile(
+    r"\b{o} (?:{w}|{s}|{b}(?= (?:de|d[oa]|of|in|em)\b))\b"  # the first Saturday of April
+    r"|\b(?:{l} {n} |{n} {l} )(?:{w}|{s}|{b})\b|\b{l} (?:fins de semana|weekends"
+    r"|(?:{pt})s(?:[- ]feiras)?|sabados|domingos|(?:{en})s)\b"
+    r"|\b(?:{w}|{one}) (?:before last|retrasad[oa]|before|seguinte)\b"
+    r"|\b(?:except|menos|exceto|but|sem|tirando|excluding)(?: for)?(?: [oa]| the)?"
+    r" (?:last|ultim[oa]|first|primeir[oa])\b(?! (?:month|year|mes|ano))"
+    # part of a month, or days counted back from now
+    r"|\b(?:{o}|last|ultima) (?:weeks?|semanas?|fortnight|quinzena|half|metade)"
+    r"(?: (?:of|de|d[oa]|in|em|n[oa]|dest[ea]|dess[ea]))+ (?:the |this |last )*{m}\b"
+    r"|\b(?:half|metade) (?:of|de|do|dest[ea])(?: the| this| last)? {m}\b"
+    r"|\b(?:{o}|{l}|first|{l} os) {n} (?:days|weeks|dias|semanas)\b"
+    r"|\b{n} (?:{l}|first|primeir[oa]s) (?:days|weeks|dias|semanas)\b"
+    r"|\b(?:last|this|past|previous|current|n?est[ae]|[nd]?ess[ae]|ultima|dest[ae])"
+    r" (?:week|semana)\b(?!-)"
+    r"|\bsemana (?:passada|retrasada|atual)\b|\b(?:yesterday|ontem|anteontem)\b"
+    r"|\b(?:spent|did i (?:spend|pay|buy|get)|gastei|compr(?:ei|as)|bought|paid|paguei|recebi)\b"
+    r"[^?.!]*(?<!ate )(?<!until )(?<!to )(?<!till )\b(?:today|hoje)\b"
+    # days this page has no calendar for
+    r"|\b(?:no|on|at|over|during|durante o) (?:the )?(?:natal|christmas|carnaval|reveillon|ano novo"
+    r"|new year'?s?|easter|thanksgiving|black friday"
+    r"|dia d[aeo]s? (?:maes|pais|namorados|criancas|mulheres))\b(?! (?:gifts?|presents?))"
+    r"|\b(?:na|durante a) (?:pascoa|black friday|semana santa)\b".format(
+        o=_ORDER, w="(?:%s)" % _WEEKEND, s="(?:%s)" % _SURE, b=_BARE, l=_LAST, n=_N, m=_MONTH,
+        pt="|".join(_PT[:5]), en="|".join(_EN), one="(?:%s|%s)" % ("|".join(_EN), "sabado|domingo"),
+    )
+)  # fmt: skip
+_LEADS = (
+    r"(?P<lead>desde|since|from|a partir d[eo]|after|depois d[eo]|before|antes d[eo]|until|till"
+    r"|through|up to|ate|by)"
+)
+_SINCE = re.compile(r"desde|since|from|a partir d[eo]")
+_DATE = re.compile(
+    r"(?<![\w/,.-])(?:%s )?(?P<prep>(?:(?:on|o|no|ao|em|de|do|the|in|at) )*)"
+    r"(?P<dia>dias? )?(?:the )?"
+    r"(?P<d>%s)(?![\w/]|[.,]\d|-\d)" % (_LEADS, _ANY)
+)
+
+
+def _dates(t: str) -> list[tuple[re.Match[str], Part]]:
+    """The single dates of a folded text. "Os 3 de abril", "em março 3 compras" and "3/12" of an
+    instalment are none."""
+    out = []
+    for m in _DATE.finditer(t):
+        d, after = m["d"], t[m.end() :]
+        said = bool(
+            m["dia"] or re.search(r"\bon\b", m["prep"]) or re.search(r"\d(st|nd|rd|th|º)\b", d)
+        )
+        closed = said or bool(re.match(r"\W*$|\W*[,.?!;]|,? ?20\d\d\b| (?:and|e) \d", after))
+        if re.fullmatch(_FORMS[1], d):
+            a, b = (int(x) for x in d.split("/")[:2])
+            said = said or d.count("/") == 2 or m["prep"] == "em " or bool(m["lead"])
+            if not said or re.match(r" (parcel|instal|d[eo]s? )", after) or max(a, b) > 31:
+                continue
+            if b > 12 and (a > 12 or not re.search(r"\bon\b", m["prep"] + (m["lead"] or ""))):
+                continue
+            out.append((m, _part(d, b > 12)))
+            continue
+        if re.fullmatch(_FORMS[4], d):
+            sure = bool(m["dia"] or re.search(r"\bon the\b", m["prep"]) and said)
+        else:
+            sure = bool(closed or m["lead"] or re.search(r"20\d\d$|\d\S* (de|of) |^20", d))
+        if not sure or re.search(
+            r"\b(top|as|os|maiores|biggest|largest|r\$) ?$", t[: m.start("d")]
+        ):
+            continue
+        out.append((m, _part(d, False)))
+    return out
+
+
+def ask(text: str, last_day: str) -> tuple[Span | None, list[int] | None]:
+    """As `read` and `weekdays` together, for a question: one date is a range of one day, and a
+    dated weekend its two days. BadDate if the days named are not among what is counted here: then
+    the person is asked for the first and the last."""
+    t = intent.fold(text)
+    span, week = read(text, last_day), weekdays(text)
+    which = BadDate("days.which")
+    if (
+        _UNSURE.search(t)
+        or (_one(t) or DAY_WORD.search(t) and re.search(_ORDER, t))
+        and _EACH.search(t)
+    ):
+        raise which
+    run = _run(t)
+    if run:
+        rest = t[: run[0]] + "#" + t[run[1] :]
+        if day_sets(rest) or intent.periods(rest):
+            raise which
+    if span:
+        return span, week
+    found = _dates(t)
+    if not found:
+        return None, week
+    m, (day, month, year) = found[0]
+    before = t[: m.end("prep")]
+    if (  # several dates, or the same day of every month
+        len(found) > 1
+        or re.search(r"(?<!\d)\d\d?(st|nd|rd|th)?( (e|and|&|ou|or)|,) $", before)
+        or re.match(r" ?(e|and|&|ou|or) (the )?\d", t[m.end() :])
+        or _EACH.search(t)
+        or re.search(r"\b(todo|cada|every|each) $", before)
+    ):
+        raise which
+    end = datetime.date.fromisoformat(last_day)
+    named = intent.named_months(t)
+    years = re.findall(r"\b20\d\d\b", t)
+    if not month and len(named) == 1:
+        month = next(iter(named))
+    year = year or (int(years[0]) if len(years) == 1 and month else None)
+    guessed = not (month and year)
+    if not month:
+        month, year = end.month, end.year
+        if day > end.day:
+            month, year = (month - 1, year) if month > 1 else (12, year - 1)
+    if not year:
+        year = end.year - ((month, day) > (end.month, end.day))
+        while (month, day) == (2, 29) and year % 4:
+            year -= 1
+    one = _date(year, month, day)
+    if m["lead"]:
+        if not _SINCE.fullmatch(m["lead"]) or one > end:
+            raise which
+        return Span(one.isoformat(), last_day, guessed), week
+    if re.search(_WEEKEND, t):
+        if one.weekday() not in WEEKEND:
+            raise which
+        first = one - datetime.timedelta(days=one.weekday() - 5)
+        return Span(
+            first.isoformat(), (first + datetime.timedelta(days=1)).isoformat(), guessed
+        ), None
+    if week and week != [one.weekday()]:
+        raise which
+    return Span(one.isoformat(), one.isoformat(), guessed), None
 
 
 # "my trip, April 10 to 20": the days say what the trip was, not the category called travel

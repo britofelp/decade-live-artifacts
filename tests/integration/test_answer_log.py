@@ -75,6 +75,24 @@ def test_the_step_can_be_followed_while_claude_works(chat):
     assert chat.app.progress(7) == {}
 
 
+def test_a_message_sent_while_the_one_before_is_saved_shows_its_own_step(chat):
+    """The reply to the first is out, and its log is closed a little later."""
+    before = steps.Log()
+    before.on("save")
+    chat.app.working.setdefault(7, []).append(before)
+    seen, real = [], chat.claude.call
+
+    def call(*a):
+        seen.append(chat.app.progress(7)["step"])
+        return real(*a)
+
+    chat.claude.call = call
+    chat.say(QUESTION)
+    assert seen == ["reading", "wording"]
+    assert chat.app.progress(7)["step"] == "save"
+    chat.app.working[7].remove(before)
+
+
 def test_nothing_stays_under_way_after_a_message_that_is_refused(chat):
     with pytest.raises(Refused):
         chat.app.chat(7, CUTS[4], " ")
