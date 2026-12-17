@@ -158,7 +158,7 @@ _SURE = r"(?:%s)s?[- ]feiras?|sabados?|domingos?|(?<!black )(?<!good )(?<!cyber 
     "|".join(_EN),
 )
 _BARE = r"(?:%s)s?" % "|".join(_PT[:5])
-_DAY_WORD = re.compile(
+DAY_WORD = re.compile(
     r"\b(?:(?P<weekend>%s)|(?P<work>%s)|(?P<sure>%s)|(?P<bare>%s))\b"
     % (_WEEKEND, _WORK, _SURE, _BARE)
 )
@@ -169,7 +169,8 @@ _TO = re.compile(r" ?(?:-|–|a|ate|to|through|thru|till|until) (?:(?:a|o) )?| ?
 # "na segunda" is Monday and "na segunda parcela" is the second: what stands around it tells
 _BEFORE = re.compile(r"\b(?:as|nas|das|na|todas?|cada|numa|n?esta|n?essa|ultima|de) $")
 _AFTER = re.compile(
-    r"\W*$|[?.!;:)]|,? (?:em|no|na|nos|nas|com|por|entre|ate|desde|durante|n?est[ea]|n?ess[ea]"
+    r"\W*$|[?.!;:)]|(?<=s), |,? (?:em|no|na|nos|nas|com|por|entre|ate|desde|durante|n?est[ea]"
+    r"|n?ess[ea]"
     r"|dest[ea]|dess[ea]|quanto|quais|qual|eu|a (?:noite|tarde)|de manha|passadas?|on|in"
     r"|d[eo] (?:%s|20\d\d|mes|ano|cada))\b" % "|".join(intent.MONTHS)
 )
@@ -228,7 +229,7 @@ def day_sets(text: str) -> list[tuple[int, list[int]]]:
     one = _one(t)
     if one:
         t = t[: one.start()] + "#" * (one.end() - one.start()) + t[one.end() :]
-    words = list(_DAY_WORD.finditer(t))
+    words = list(DAY_WORD.finditer(t))
 
     def day(m: re.Match[str]) -> list[int]:
         word = m.group()
@@ -308,7 +309,7 @@ def put(
         theirs = ("first_day", "last_day", "weekdays") + (("from", "to") if span else ())
         keep = {k: x for k, x in f.items() if k not in theirs}
         if week and isinstance(keep.get("words"), list):  # the days are no words of a description
-            keep["words"] = [w for w in keep["words"] if not _DAY_WORD.search(intent.fold(str(w)))]
+            keep["words"] = [w for w in keep["words"] if not DAY_WORD.search(intent.fold(str(w)))]
             if not keep["words"]:
                 keep.pop("words")
         if span and TRIP.search(intent.fold(text)) and keep.get("labels", ["travel"]) == ["travel"]:
